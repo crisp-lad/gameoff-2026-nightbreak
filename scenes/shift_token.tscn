@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://y0j10nsc311u"]
+
+[ext_resource type="Script" uid="uid://bemsvry1rapf3" path="res://scenes/shift_token.gd" id="1_aehrj"]
+
+[node name="ShiftToken" type="Node2D" unique_id=1243493791]
+script = ExtResource("1_aehrj")
