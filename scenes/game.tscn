@@ -30,6 +30,7 @@ side = 1
 
 [node name="PlayerHand" parent="PlayerSide" unique_id=1778114301 instance=ExtResource("3_gee14")]
 position = Vector2(838, 980)
+deck = NodePath("../PlayerDeck")
 
 [node name="PlayerDeck" parent="PlayerSide" unique_id=1347499130 instance=ExtResource("4_0tnpc")]
 position = Vector2(1401, 717)

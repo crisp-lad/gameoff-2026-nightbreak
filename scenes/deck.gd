@@ -1,6 +1,5 @@
-class_name Deck extends Node2D
+class_name Deck extends SideNode
 
-@export var side : Side.Type
 ## Card definitions in this deck. A Card node is only created for a card when
 ## it is drawn.
 @export var cards: Array[CardData]

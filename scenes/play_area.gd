@@ -1,16 +1,6 @@
-class_name PlayArea extends Node2D
-
-@export var side : Side.Type
-
 ## Cards in play are child Card nodes of this play area. Their child order is
 ## their left-to-right order: index 0 is the leftmost card.
-func get_cards() -> Array[Card]:
-	var result : Array[Card] = []
-	for child in get_children():
-		var card := child as Card
-		if card != null:
-			result.append(card)
-	return result
+class_name PlayArea extends CardZone
 
 ## Returns the card `offset` slots away from `card` (negative is left,
 ## positive is right), or null if there is no card there or `card` is not in

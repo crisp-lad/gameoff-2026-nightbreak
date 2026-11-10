@@ -3,6 +3,7 @@ extends Node
 signal game_started
 signal game_ended
 
+signal turn_started(side: Side.Type)
 signal turn_ended(side: Side.Type)
 signal phase_ended(side: Side.Type)
 signal card_drawn(side: Side.Type, card: CardData)

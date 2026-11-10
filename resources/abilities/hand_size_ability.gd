@@ -12,7 +12,7 @@ func trigger_ability(card: Card, _shift: Shift.Type) -> void:
 	var play_area := card.get_parent() as PlayArea
 	if play_area == null:
 		return
-	var hand := Hand.get_for_side(card.get_tree(), play_area.side)
+	var hand := Hand.get_for_side(play_area.side)
 	if hand == null:
 		return
 	var modifier := StatModifier.new(amount)

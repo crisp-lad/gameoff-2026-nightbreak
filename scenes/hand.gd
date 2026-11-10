@@ -1,30 +1,41 @@
-class_name Hand extends Node2D
+## Cards in the hand are its child Card nodes.
+class_name Hand extends CardZone
 
 ## Emitted when a modifier changes the hand size. `size` is the new value of
 ## get_hand_size().
 signal hand_size_changed(size: int)
 
-const GROUP := &"hands"
+const CARD_SCENE := preload("res://scenes/card.tscn")
 
-@export var side : Side.Type
 ## Number of cards the hand holds before modifiers. Use get_hand_size() for
 ## the current value.
 @export var hand_size : int = 3
+## The deck this hand draws from. Set in the scene.
+@export var deck : Deck
 
 # Changes to the hand size from abilities. Each one is a unique object, so
 # removing one (even twice) never removes a change from another source.
 var _size_modifiers : Array[StatModifier] = []
 
 func _ready() -> void:
-	add_to_group(GROUP)
+	EventBus.turn_started.connect(_on_turn_started)
 
 ## Returns the hand for `side`, or null if that side has no hand.
-static func get_for_side(tree: SceneTree, p_side: Side.Type) -> Hand:
-	for node in tree.get_nodes_in_group(GROUP):
-		var hand := node as Hand
-		if hand != null and hand.side == p_side:
-			return hand
-	return null
+static func get_for_side(p_side: Side.Type) -> Hand:
+	return SideNode.find(Hand, p_side) as Hand
+
+## Draws from `deck` until the hand holds get_hand_size() cards or the deck is
+## empty. Never discards if the hand already holds more.
+func draw_to_hand_size() -> void:
+	if deck == null:
+		return
+	while get_cards().size() < get_hand_size():
+		var data := deck.draw_card()
+		if data == null:
+			return
+		var card := CARD_SCENE.instantiate() as Card
+		card.data = data
+		add_child(card)
 
 ## Returns the hand size including modifiers, never below 0.
 func get_hand_size() -> int:
@@ -42,3 +53,7 @@ func remove_size_modifier(modifier: StatModifier) -> void:
 	if _size_modifiers.has(modifier):
 		_size_modifiers.erase(modifier)
 		hand_size_changed.emit(get_hand_size())
+
+func _on_turn_started(p_side: Side.Type) -> void:
+	if p_side == side:
+		draw_to_hand_size()
