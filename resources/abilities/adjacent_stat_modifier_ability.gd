@@ -19,8 +19,18 @@ func trigger_ability(card: Card, shift: Shift.Type) -> void:
 		if card.data.is_persistent():
 			# Remove the buff when `card` leaves play. This ability resource is
 			# shared between cards, so the signal connection holds the per-card
-			# state. Godot drops the connection if `target` is freed first.
-			card.tree_exiting.connect(target.remove_modifier.bind(modifier), CONNECT_ONE_SHOT)
+			# state. A lambda is used instead of bind(): callables that differ
+			# only in their bound arguments count as the same connection, so a
+			# second trigger on the same target (e.g. in the next shift) would
+			# fail to connect. Removing twice is harmless. `target` is held as a
+			# WeakRef because Godot logs an error when a lambda runs after one of
+			# its captured objects was freed.
+			var target_ref : WeakRef = weakref(target)
+			var remove := func() -> void:
+				var current := target_ref.get_ref() as Card
+				if current != null:
+					current.remove_modifier(modifier)
+			card.tree_exiting.connect(remove, CONNECT_ONE_SHOT)
 
 func get_targets(card: Card, play_area: PlayArea) -> Array[Card]:
 	var offsets : Array[int] = []
