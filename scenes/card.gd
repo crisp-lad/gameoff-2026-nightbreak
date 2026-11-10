@@ -58,7 +58,8 @@ func get_ability(shift: Shift.Type) -> Ability:
 
 ## Switches the card to the given shift: removes the modifiers of every other
 ## shift, then triggers this shift's ability. Does nothing if the card is
-## already in this shift, so modifiers never stack.
+## already in this shift, so modifiers never stack. A non-persistent card
+## (INSTANCE) in play then resolves: it leaves play and is freed.
 func apply_shift(shift: Shift.Type) -> void:
 	if _has_active_shift and _active_shift == shift:
 		return
@@ -71,6 +72,8 @@ func apply_shift(shift: Shift.Type) -> void:
 	var ability := get_ability(shift)
 	if ability != null:
 		ability.trigger_ability(self, shift)
+	if data != null and not data.is_persistent() and get_parent() is PlayArea:
+		_leave_play()
 
 ## Removes all shift modifiers and clears the active shift, so the next
 ## apply_shift() call triggers its ability again.
@@ -78,6 +81,13 @@ func reset_shift() -> void:
 	_day_modifiers.clear()
 	_night_modifiers.clear()
 	_has_active_shift = false
+
+## Removes the card from its play area right away, not just queue_free():
+## other cards may trigger later in the same shift and must not see it as a
+## neighbour.
+func _leave_play() -> void:
+	get_parent().remove_child(self)
+	queue_free()
 
 func _shift_modifiers(shift: Shift.Type) -> Array[StatModifier]:
 	return _day_modifiers if shift == Shift.Type.DAY else _night_modifiers
