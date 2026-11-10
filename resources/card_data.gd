@@ -14,6 +14,12 @@ enum Type { CREATURE, MODIFIER, INSTANCE }
 func get_stat(shift: Shift.Type) -> int:
 	return day_stat if shift == Shift.Type.DAY else night_stat
 
+## True for CREATURE and MODIFIER cards, whose effects only last while the
+## card is in play and during the shift they were triggered in. False for
+## INSTANCE cards, whose effects are permanent.
+func is_persistent() -> bool:
+	return type != Type.INSTANCE
+
 ## Returns the ability for the given shift, or null if there is none.
 func get_ability(shift: Shift.Type) -> Ability:
 	return day_ability if shift == Shift.Type.DAY else night_ability
