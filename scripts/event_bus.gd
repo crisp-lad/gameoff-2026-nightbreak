@@ -3,20 +3,11 @@ extends Node
 signal game_started
 signal game_ended
 
-signal player_turn_ended
-signal player_card_played
-signal player_was_hit
-signal player_killed
-signal player_card_drawn
+signal turn_ended(side: Side.Type)
+signal phase_ended(side: Side.Type)
+signal card_drawn(side: Side.Type, card: CardData)
+signal card_played(side: Side.Type, card: CardData)
+signal hit(side: Side.Type)
+signal killed(side: Side.Type)
 
-signal monster_was_hit
-signal monster_phase_ended
-signal monster_turn_ended
-signal monster_killed
-signal monster_card_drawn
-
-signal shifted_day
-signal shifted_night
-
-func _ready() -> void:
-	print("event bus ready")
+signal shifted(shift: Shift.Type)

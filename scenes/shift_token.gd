@@ -1,6 +1,8 @@
-extends Node2D
+class_name ShiftToken extends Node2D
 
-var shift_type : Shift.Type
+## The current shift. Change it with shift_to() or toggle() so the change is
+## broadcast on EventBus.shifted.
+var shift_type : Shift.Type = Shift.Type.DAY
 
 var is_day: bool :
 	get():
@@ -9,3 +11,10 @@ var is_day: bool :
 var is_night: bool :
 	get():
 		return shift_type == Shift.Type.NIGHT
+
+func shift_to(shift: Shift.Type) -> void:
+	shift_type = shift
+	EventBus.shifted.emit(shift)
+
+func toggle() -> void:
+	shift_to(Shift.Type.NIGHT if is_day else Shift.Type.DAY)

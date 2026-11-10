@@ -13,26 +13,26 @@ script = ExtResource("1_p57ef")
 [node name="ShiftToken" parent="." unique_id=1243493791 instance=ExtResource("6_kvpfn")]
 position = Vector2(312, 291)
 
-[node name="Monster" type="Node" parent="." unique_id=95467142]
+[node name="MonsterSide" type="Node" parent="." unique_id=95467142]
 
-[node name="Monster" parent="Monster" unique_id=1889755351 instance=ExtResource("2_u5sy4")]
+[node name="Monster" parent="MonsterSide" unique_id=1889755351 instance=ExtResource("2_u5sy4")]
 position = Vector2(797, 74)
 
-[node name="MonsterDeck" parent="Monster" unique_id=1678109123 instance=ExtResource("4_0tnpc")]
+[node name="MonsterDeck" parent="MonsterSide" unique_id=1678109123 instance=ExtResource("4_0tnpc")]
 position = Vector2(1374, 252)
-deck_type = 1
+side = 1
 
-[node name="MonsterPlayArea" parent="Monster" unique_id=409471140 instance=ExtResource("5_vtaks")]
+[node name="MonsterPlayArea" parent="MonsterSide" unique_id=409471140 instance=ExtResource("5_vtaks")]
 position = Vector2(801, 213)
-play_area_type = 1
+side = 1
 
-[node name="Player" type="Node" parent="." unique_id=1581439149]
+[node name="PlayerSide" type="Node" parent="." unique_id=1581439149]
 
-[node name="PlayerHand" parent="Player" unique_id=1778114301 instance=ExtResource("3_gee14")]
+[node name="PlayerHand" parent="PlayerSide" unique_id=1778114301 instance=ExtResource("3_gee14")]
 position = Vector2(838, 980)
 
-[node name="PlayerDeck" parent="Player" unique_id=1347499130 instance=ExtResource("4_0tnpc")]
+[node name="PlayerDeck" parent="PlayerSide" unique_id=1347499130 instance=ExtResource("4_0tnpc")]
 position = Vector2(1401, 717)
 
-[node name="PlayerPlayArea" parent="Player" unique_id=1470620009 instance=ExtResource("5_vtaks")]
+[node name="PlayerPlayArea" parent="PlayerSide" unique_id=1470620009 instance=ExtResource("5_vtaks")]
 position = Vector2(835, 791)

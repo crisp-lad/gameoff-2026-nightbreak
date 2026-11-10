@@ -1,1 +1,1 @@
-extends Node2D
+class_name Monster extends Node2D

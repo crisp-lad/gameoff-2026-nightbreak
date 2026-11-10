@@ -6,19 +6,19 @@ class_name Card extends Node2D
 
 var revealed := true
 
-# Modifiers that apply in both shifts (added outside a shift ability).
+# Modifiers that apply in both shifts and last until removed.
 var _modifiers : Array[StatModifierAbility] = []
+# Modifiers that only count towards one shift's stat. They are removed when
+# the card leaves that shift.
+var _day_modifiers : Array[StatModifierAbility] = []
+var _night_modifiers : Array[StatModifierAbility] = []
 
-# The shift this card's stats are currently applied for.
+# The shift this card's abilities were last applied for.
 var _has_active_shift := false
 var _active_shift : Shift.Type = Shift.Type.DAY
-# Modifiers added by the active shift's ability. They only count towards the
-# active shift's stat and are removed when the shift changes.
-var _shift_modifiers : Array[StatModifierAbility] = []
 
 func _ready() -> void:
-	EventBus.shifted_day.connect(apply_shift.bind(Shift.Type.DAY))
-	EventBus.shifted_night.connect(apply_shift.bind(Shift.Type.NIGHT))
+	EventBus.shifted.connect(apply_shift)
 
 func get_base_stat(shift: Shift.Type) -> int:
 	return data.get_stat(shift) if data != null else 0
@@ -27,50 +27,55 @@ func get_stat(shift: Shift.Type) -> int:
 	var total := get_base_stat(shift)
 	for modifier in _modifiers:
 		total += modifier.amount
-	if _has_active_shift and shift == _active_shift:
-		for modifier in _shift_modifiers:
-			total += modifier.amount
+	for modifier in _shift_modifiers(shift):
+		total += modifier.amount
 	return total
 
+## Adds a modifier that applies in both shifts until it is removed.
 func add_modifier(modifier: StatModifierAbility) -> void:
 	_modifiers.append(modifier)
 
+## Adds a modifier that only counts towards the given shift's stat and is
+## removed when this card leaves that shift.
+func add_shift_modifier(modifier: StatModifierAbility, shift: Shift.Type) -> void:
+	_shift_modifiers(shift).append(modifier)
+
 func remove_modifier(modifier: StatModifierAbility) -> void:
 	_modifiers.erase(modifier)
-	_shift_modifiers.erase(modifier)
+	_day_modifiers.erase(modifier)
+	_night_modifiers.erase(modifier)
 
 func clear_modifiers() -> void:
 	_modifiers.clear()
-	_shift_modifiers.clear()
+	_day_modifiers.clear()
+	_night_modifiers.clear()
 
 ## Returns the card's ability for the given shift, or null if it has none.
 func get_ability(shift: Shift.Type) -> Ability:
 	return data.get_ability(shift) if data != null else null
 
-## Switches the card to the given shift: reverts the modifiers added by the
-## previous shift's ability, then triggers this shift's ability. Does nothing
-## if the card is already in this shift, so modifiers never stack.
+## Switches the card to the given shift: removes the modifiers of every other
+## shift, then triggers this shift's ability. Does nothing if the card is
+## already in this shift, so modifiers never stack.
 func apply_shift(shift: Shift.Type) -> void:
 	if _has_active_shift and _active_shift == shift:
 		return
-	_revert_shift_modifiers()
+	for other : Shift.Type in Shift.Type.values():
+		if other != shift:
+			_shift_modifiers(other).clear()
 	_has_active_shift = true
 	_active_shift = shift
 
 	var ability := get_ability(shift)
-	if ability == null:
-		return
-	# Any modifier the ability adds belongs to this shift and is reverted later.
-	var count_before := _modifiers.size()
-	ability.trigger_ability(self)
-	_shift_modifiers = _modifiers.slice(count_before)
-	_modifiers.resize(count_before)
+	if ability != null:
+		ability.trigger_ability(self, shift)
 
-## Removes the active shift's modifiers and clears the active shift, so the
-## next apply_shift() call triggers its ability again.
+## Removes all shift modifiers and clears the active shift, so the next
+## apply_shift() call triggers its ability again.
 func reset_shift() -> void:
-	_revert_shift_modifiers()
+	_day_modifiers.clear()
+	_night_modifiers.clear()
 	_has_active_shift = false
 
-func _revert_shift_modifiers() -> void:
-	_shift_modifiers.clear()
+func _shift_modifiers(shift: Shift.Type) -> Array[StatModifierAbility]:
+	return _day_modifiers if shift == Shift.Type.DAY else _night_modifiers
