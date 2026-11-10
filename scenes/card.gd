@@ -6,8 +6,10 @@ class_name Card extends Node2D
 
 var revealed := true
 
-# Modifiers that apply in both shifts and last until removed.
-var _modifiers : Array[StatModifier] = []
+# Modifiers that last until removed, by the shift whose stat they count
+# towards. One that counts in both shifts is in both arrays.
+var _day_permanent_modifiers : Array[StatModifier] = []
+var _night_permanent_modifiers : Array[StatModifier] = []
 # Modifiers that only count towards one shift's stat. They are removed when
 # the card leaves that shift. Kept per shift (not one "current" array) because
 # a neighbour may add a buff for the new shift before this card has switched
@@ -44,15 +46,19 @@ func get_base_stat(shift: Shift.Type) -> int:
 
 func get_stat(shift: Shift.Type) -> int:
 	var total := get_base_stat(shift)
-	for modifier in _modifiers:
-		total += modifier.amount
-	for modifier in _shift_modifiers(shift):
+	for modifier in _permanent_modifiers(shift) + _shift_modifiers(shift):
 		total += modifier.amount
 	return total
 
 ## Adds a modifier that applies in both shifts until it is removed.
 func add_modifier(modifier: StatModifier) -> void:
-	_modifiers.append(modifier)
+	for shift : Shift.Type in Shift.Type.values():
+		add_stat_modifier(modifier, shift)
+
+## Adds a modifier that only counts towards the given shift's stat, and,
+## unlike add_shift_modifier(), lasts until it is removed.
+func add_stat_modifier(modifier: StatModifier, shift: Shift.Type) -> void:
+	_permanent_modifiers(shift).append(modifier)
 
 ## Adds a modifier that only counts towards the given shift's stat and is
 ## removed when this card leaves that shift.
@@ -60,14 +66,12 @@ func add_shift_modifier(modifier: StatModifier, shift: Shift.Type) -> void:
 	_shift_modifiers(shift).append(modifier)
 
 func remove_modifier(modifier: StatModifier) -> void:
-	_modifiers.erase(modifier)
-	_day_modifiers.erase(modifier)
-	_night_modifiers.erase(modifier)
+	for modifiers in _all_modifier_arrays():
+		modifiers.erase(modifier)
 
 func clear_modifiers() -> void:
-	_modifiers.clear()
-	_day_modifiers.clear()
-	_night_modifiers.clear()
+	for modifiers in _all_modifier_arrays():
+		modifiers.clear()
 
 ## Returns the card's ability for the given shift, or null if it has none.
 func get_ability(shift: Shift.Type) -> Ability:
@@ -110,3 +114,9 @@ func discard() -> void:
 
 func _shift_modifiers(shift: Shift.Type) -> Array[StatModifier]:
 	return _day_modifiers if shift == Shift.Type.DAY else _night_modifiers
+
+func _permanent_modifiers(shift: Shift.Type) -> Array[StatModifier]:
+	return _day_permanent_modifiers if shift == Shift.Type.DAY else _night_permanent_modifiers
+
+func _all_modifier_arrays() -> Array[Array]:
+	return [_day_permanent_modifiers, _night_permanent_modifiers, _day_modifiers, _night_modifiers]

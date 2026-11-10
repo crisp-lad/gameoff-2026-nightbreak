@@ -8,7 +8,7 @@
 script = ExtResource("1_l6qek")
 metadata/_custom_type_script = "uid://dvv8vxvcv2713"
 
-[sub_resource type="Resource" id="Resource_umd8c"]
+[sub_resource type="Resource" id="Resource_k7yv6"]
 script = ExtResource("2_e5h6m")
 metadata/_custom_type_script = "uid://dyihai0ioujei"
 
@@ -16,4 +16,4 @@ metadata/_custom_type_script = "uid://dyihai0ioujei"
 script = ExtResource("2_k7yv6")
 type = 2
 day_ability = SubResource("Resource_e5h6m")
-night_ability = SubResource("Resource_umd8c")
+night_ability = SubResource("Resource_k7yv6")

@@ -40,5 +40,31 @@ func get_ability(shift: Shift.Type) -> Ability:
 	return day_ability if shift == Shift.Type.DAY else night_ability
 
 func _validate_property(property: Dictionary) -> void:
-	if not has_stats() and property.name in [&"day_stat", &"night_stat"]:
+	if has_stats():
+		return
+	if property.name in [&"day_stat", &"night_stat"]:
 		property.usage = PROPERTY_USAGE_NO_EDITOR
+	elif property.name in [&"day_ability", &"night_ability"]:
+		property.hint_string = ",".join(_abilities_without_stats())
+
+## Names of the ability classes the inspector offers for cards without stats:
+## every non-abstract Ability whose needs_stats() is false. The picker also
+## offers each listed class's subclasses, so an ability that needs stats must
+## not extend one that doesn't (StatModifierAbility needs stats for this
+## reason, and AdjacentStatModifierAbility overrides it back).
+static func _abilities_without_stats() -> PackedStringArray:
+	var names := PackedStringArray()
+	for info in ProjectSettings.get_global_class_list():
+		var script := load(info["path"] as String) as Script
+		if script == null or script.is_abstract() or not _is_ability(script):
+			continue
+		if not script.call(&"needs_stats"):
+			names.append(info["class"] as String)
+	return names
+
+static func _is_ability(script: Script) -> bool:
+	while script != null:
+		if script.get_global_name() == &"Ability":
+			return true
+		script = script.get_base_script()
+	return false
