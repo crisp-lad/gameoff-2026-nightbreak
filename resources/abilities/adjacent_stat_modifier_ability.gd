@@ -1,0 +1,34 @@
+## Changes the stat of the card(s) next to this one in its play area, instead
+## of this card's own stat. Uses `amount` and `lasts_until_shift_change` from
+## StatModifierAbility. The modifier only lasts while this card stays in play:
+## it is removed from the neighbours when this card leaves.
+class_name AdjacentStatModifierAbility extends StatModifierAbility
+
+enum Direction { LEFT, RIGHT, BOTH }
+
+## Which neighbour(s) the modifier is applied to.
+@export var direction : Direction = Direction.BOTH
+
+func trigger_ability(card: Card, shift: Shift.Type) -> void:
+	var play_area := card.get_parent() as PlayArea
+	if play_area == null:
+		return
+	for target in get_targets(card, play_area):
+		var modifier := _apply_to(target, shift)
+		# Remove the buff when `card` leaves play. This ability resource is
+		# shared between cards, so the signal connection holds the per-card
+		# state. Godot drops the connection if `target` is freed first.
+		card.tree_exiting.connect(target.remove_modifier.bind(modifier), CONNECT_ONE_SHOT)
+
+func get_targets(card: Card, play_area: PlayArea) -> Array[Card]:
+	var offsets : Array[int] = []
+	match direction:
+		Direction.LEFT: offsets = [-1]
+		Direction.RIGHT: offsets = [1]
+		Direction.BOTH: offsets = [-1, 1]
+	var targets : Array[Card] = []
+	for offset in offsets:
+		var target := play_area.get_card_beside(card, offset)
+		if target != null:
+			targets.append(target)
+	return targets

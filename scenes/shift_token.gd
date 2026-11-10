@@ -12,6 +12,12 @@ var is_night: bool :
 	get():
 		return shift_type == Shift.Type.NIGHT
 
+func _ready() -> void:
+	EventBus.game_started.connect(_on_game_started)
+
+func _on_game_started() -> void:
+	shift_to(shift_type)
+
 func shift_to(shift: Shift.Type) -> void:
 	shift_type = shift
 	EventBus.shifted.emit(shift)

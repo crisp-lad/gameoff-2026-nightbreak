@@ -7,11 +7,13 @@ class_name Card extends Node2D
 var revealed := true
 
 # Modifiers that apply in both shifts and last until removed.
-var _modifiers : Array[StatModifierAbility] = []
+var _modifiers : Array[StatModifier] = []
 # Modifiers that only count towards one shift's stat. They are removed when
-# the card leaves that shift.
-var _day_modifiers : Array[StatModifierAbility] = []
-var _night_modifiers : Array[StatModifierAbility] = []
+# the card leaves that shift. Kept per shift (not one "current" array) because
+# a neighbour may add a buff for the new shift before this card has switched
+# to it; switching only clears the other shift's array, so that buff survives.
+var _day_modifiers : Array[StatModifier] = []
+var _night_modifiers : Array[StatModifier] = []
 
 # The shift this card's abilities were last applied for.
 var _has_active_shift := false
@@ -32,15 +34,15 @@ func get_stat(shift: Shift.Type) -> int:
 	return total
 
 ## Adds a modifier that applies in both shifts until it is removed.
-func add_modifier(modifier: StatModifierAbility) -> void:
+func add_modifier(modifier: StatModifier) -> void:
 	_modifiers.append(modifier)
 
 ## Adds a modifier that only counts towards the given shift's stat and is
 ## removed when this card leaves that shift.
-func add_shift_modifier(modifier: StatModifierAbility, shift: Shift.Type) -> void:
+func add_shift_modifier(modifier: StatModifier, shift: Shift.Type) -> void:
 	_shift_modifiers(shift).append(modifier)
 
-func remove_modifier(modifier: StatModifierAbility) -> void:
+func remove_modifier(modifier: StatModifier) -> void:
 	_modifiers.erase(modifier)
 	_day_modifiers.erase(modifier)
 	_night_modifiers.erase(modifier)
@@ -77,5 +79,5 @@ func reset_shift() -> void:
 	_night_modifiers.clear()
 	_has_active_shift = false
 
-func _shift_modifiers(shift: Shift.Type) -> Array[StatModifierAbility]:
+func _shift_modifiers(shift: Shift.Type) -> Array[StatModifier]:
 	return _day_modifiers if shift == Shift.Type.DAY else _night_modifiers
