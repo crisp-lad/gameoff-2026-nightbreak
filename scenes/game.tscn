@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://b3e6il6cit23q" path="res://scenes/deck.tscn" id="4_0tnpc"]
 [ext_resource type="PackedScene" uid="uid://cc5boi68aoaj4" path="res://scenes/play_area.tscn" id="5_vtaks"]
 [ext_resource type="PackedScene" uid="uid://y0j10nsc311u" path="res://scenes/shift_token.tscn" id="6_kvpfn"]
+[ext_resource type="PackedScene" path="res://scenes/discard_pile.tscn" id="7_dpile"]
 
 [node name="Game" type="Node2D" unique_id=1197141448]
 script = ExtResource("1_p57ef")
@@ -26,6 +27,10 @@ side = 1
 position = Vector2(801, 213)
 side = 1
 
+[node name="MonsterDiscardPile" parent="MonsterSide" unique_id=558317105 instance=ExtResource("7_dpile")]
+position = Vector2(1574, 252)
+side = 1
+
 [node name="PlayerSide" type="Node" parent="." unique_id=1581439149]
 
 [node name="PlayerHand" parent="PlayerSide" unique_id=1778114301 instance=ExtResource("3_gee14")]
@@ -37,3 +42,6 @@ position = Vector2(1401, 717)
 
 [node name="PlayerPlayArea" parent="PlayerSide" unique_id=1470620009 instance=ExtResource("5_vtaks")]
 position = Vector2(835, 791)
+
+[node name="PlayerDiscardPile" parent="PlayerSide" unique_id=1870733896 instance=ExtResource("7_dpile")]
+position = Vector2(1601, 717)

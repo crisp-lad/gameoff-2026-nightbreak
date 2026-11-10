@@ -8,6 +8,7 @@ signal turn_ended(side: Side.Type)
 signal phase_ended(side: Side.Type)
 signal card_drawn(side: Side.Type, card: CardData)
 signal card_played(side: Side.Type, card: CardData)
+signal card_discarded(side: Side.Type, card: CardData)
 signal hit(side: Side.Type)
 signal killed(side: Side.Type)
 

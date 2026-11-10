@@ -76,7 +76,7 @@ func get_ability(shift: Shift.Type) -> Ability:
 ## Switches the card to the given shift: removes the modifiers of every other
 ## shift, then triggers this shift's ability. Does nothing if the card is
 ## already in this shift, so modifiers never stack. A non-persistent card
-## (INSTANCE) in play then resolves: it leaves play and is freed.
+## (INSTANCE) in play then resolves: it is discarded.
 func apply_shift(shift: Shift.Type) -> void:
 	if _has_active_shift and _active_shift == shift:
 		return
@@ -90,13 +90,22 @@ func apply_shift(shift: Shift.Type) -> void:
 	if ability != null:
 		ability.trigger_ability(self, shift)
 	if data != null and not data.is_persistent() and is_in_play():
-		_leave_play()
+		discard()
 
-## Removes the card from its play area right away, not just queue_free():
-## other cards may trigger later in the same shift and must not see it as a
-## neighbour.
-func _leave_play() -> void:
-	get_parent().remove_child(self)
+## Moves the card to its side's discard pile and frees this node. Used when an
+## INSTANCE resolves and when a card is killed. The card is removed from its
+## zone right away, not just queue_free(): other cards may trigger later in
+## the same shift and must not see it as a neighbour. Leaving the tree first
+## also lets abilities clean up (tree_exiting) before card_discarded is
+## emitted. If the zone has no side or its side has no pile, the card is only
+## freed.
+func discard() -> void:
+	var zone := get_parent() as SideNode
+	if zone != null:
+		zone.remove_child(self)
+		var pile := DiscardPile.get_for_side(zone.side)
+		if pile != null:
+			pile.add_card(data)
 	queue_free()
 
 func _shift_modifiers(shift: Shift.Type) -> Array[StatModifier]:
