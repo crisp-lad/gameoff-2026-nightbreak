@@ -19,8 +19,25 @@ var _night_modifiers : Array[StatModifier] = []
 var _has_active_shift := false
 var _active_shift : Shift.Type = Shift.Type.DAY
 
-func _ready() -> void:
-	EventBus.shifted.connect(apply_shift)
+# Only cards in play react to shifts; a card in a hand or a deck does not
+# trigger its abilities. Reparenting a node exits and re-enters the tree, so
+# moving a card into or out of a play area always passes through here.
+func _enter_tree() -> void:
+	if is_in_play():
+		EventBus.shifted.connect(apply_shift)
+
+# Runs while the card is still a child of its play area. Leaving play (e.g.
+# returning to the hand) drops every modifier on the card, permanent ones
+# included, and clears the active shift so it triggers again if played again.
+func _exit_tree() -> void:
+	if EventBus.shifted.is_connected(apply_shift):
+		EventBus.shifted.disconnect(apply_shift)
+		clear_modifiers()
+		_has_active_shift = false
+
+## True if the card is in play, that is, a child of a PlayArea.
+func is_in_play() -> bool:
+	return get_parent() is PlayArea
 
 func get_base_stat(shift: Shift.Type) -> int:
 	return data.get_stat(shift) if data != null else 0
@@ -72,15 +89,8 @@ func apply_shift(shift: Shift.Type) -> void:
 	var ability := get_ability(shift)
 	if ability != null:
 		ability.trigger_ability(self, shift)
-	if data != null and not data.is_persistent() and get_parent() is PlayArea:
+	if data != null and not data.is_persistent() and is_in_play():
 		_leave_play()
-
-## Removes all shift modifiers and clears the active shift, so the next
-## apply_shift() call triggers its ability again.
-func reset_shift() -> void:
-	_day_modifiers.clear()
-	_night_modifiers.clear()
-	_has_active_shift = false
 
 ## Removes the card from its play area right away, not just queue_free():
 ## other cards may trigger later in the same shift and must not see it as a
