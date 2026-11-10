@@ -25,20 +25,34 @@ func _ready() -> void:
 static func get_player_hand() -> Hand:
 	return SideNode.find(Hand, Side.Type.PLAYER) as Hand
 
-## Draws from `deck` until the hand holds get_hand_size() cards or the deck is
-## empty. Never discards if the hand already holds more.
+## Draws from `deck` until the hand is full or the deck is empty. Never
+## discards if the hand already holds more.
 func draw_to_hand_size() -> void:
-	if deck == null:
-		return
-	while get_cards().size() < get_hand_size():
-		var data := deck.draw_card()
-		if data == null:
-			return
-		var card := CARD_SCENE.instantiate() as Card
-		card.data = data
-		add_child(card)
+	while draw_card():
+		pass
 
-## Returns the hand size including modifiers, never below 0.
+## Draws one card from `deck` into the hand. The hand size is a hard cap, so
+## this returns false without drawing if the hand is full, and also if there
+## is no deck or it is empty. Every card entering a hand must go through here
+## (or check is_full()) so the cap holds.
+func draw_card() -> bool:
+	if deck == null or is_full():
+		return false
+	var data := deck.draw_card()
+	if data == null:
+		return false
+	var card := CARD_SCENE.instantiate() as Card
+	card.data = data
+	add_child(card)
+	return true
+
+## True if the hand holds get_hand_size() cards or more. It can hold more
+## when the hand size shrinks; no cards are discarded then.
+func is_full() -> bool:
+	return get_cards().size() >= get_hand_size()
+
+## Returns the hand size including modifiers, never below 0. It is the most
+## cards the hand can be filled to.
 func get_hand_size() -> int:
 	var total := hand_size
 	for modifier in _size_modifiers:
