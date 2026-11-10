@@ -3,3 +3,7 @@ class_name Shift extends RefCounted
 ## Shared day/night definitions. Reference as Shift.Type.DAY / Shift.Type.NIGHT.
 
 enum Type { DAY, NIGHT }
+
+## Returns the other shift: NIGHT for DAY, DAY for NIGHT.
+static func opposite(shift: Type) -> Type:
+	return Type.NIGHT if shift == Type.DAY else Type.DAY
