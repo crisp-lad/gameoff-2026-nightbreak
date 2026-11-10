@@ -14,8 +14,9 @@ func _init() -> void:
 	add_to_group(GROUP)
 
 ## Returns the node of class `type` whose side is `p_side`, or null if there
-## is none. Subclasses wrap this in a typed get_for_side(). Static functions
-## have no node to call get_tree() on, so this uses the running SceneTree.
+## is none. Subclasses wrap this in a typed lookup (e.g.
+## Hand.get_player_hand()). Static functions have no node to call get_tree()
+## on, so this uses the running SceneTree.
 static func find(type: Script, p_side: Side.Type) -> SideNode:
 	var tree := Engine.get_main_loop() as SceneTree
 	for node in tree.get_nodes_in_group(GROUP):

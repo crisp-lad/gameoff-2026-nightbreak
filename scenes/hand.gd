@@ -20,9 +20,10 @@ var _size_modifiers : Array[StatModifier] = []
 func _ready() -> void:
 	EventBus.turn_started.connect(_on_turn_started)
 
-## Returns the hand for `side`, or null if that side has no hand.
-static func get_for_side(p_side: Side.Type) -> Hand:
-	return SideNode.find(Hand, p_side) as Hand
+## Returns the player's hand, or null if there is none. Only the player has a
+## hand; the monster never does.
+static func get_player_hand() -> Hand:
+	return SideNode.find(Hand, Side.Type.PLAYER) as Hand
 
 ## Draws from `deck` until the hand holds get_hand_size() cards or the deck is
 ## empty. Never discards if the hand already holds more.
