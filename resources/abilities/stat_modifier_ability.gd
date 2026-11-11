@@ -30,10 +30,6 @@ func get_description() -> String:
 static func needs_stats() -> bool:
 	return true
 
-## By default, the card itself.
-func get_targets(card: Card, _row: Array[Card]) -> Array[Card]:
-	return [card]
-
 ## Adds `modifier` to `target`. By default, if the source `card` is persistent
 ## (CREATURE or MODIFIER), it only counts during `shift`; if it is an
 ## INSTANCE, it is permanent.

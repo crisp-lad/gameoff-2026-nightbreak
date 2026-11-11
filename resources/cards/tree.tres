@@ -3,6 +3,10 @@
 [ext_resource type="Script" uid="uid://dhgn5lbjo6k4u" path="res://resources/abilities/growing_stat_ability.gd" id="1_nltxy"]
 [ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://resources/card_data.gd" id="3_n8cfg"]
 
+[sub_resource type="Resource" id="Resource_6u4wf"]
+script = ExtResource("1_nltxy")
+metadata/_custom_type_script = "uid://dhgn5lbjo6k4u"
+
 [sub_resource type="Resource" id="Resource_hb420"]
 script = ExtResource("1_nltxy")
 metadata/_custom_type_script = "uid://dhgn5lbjo6k4u"
@@ -10,5 +14,6 @@ metadata/_custom_type_script = "uid://dhgn5lbjo6k4u"
 [resource]
 script = ExtResource("3_n8cfg")
 day_stat = 1
+day_ability = SubResource("Resource_6u4wf")
 night_stat = 1
 night_ability = SubResource("Resource_hb420")

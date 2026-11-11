@@ -15,20 +15,49 @@ signal released
 
 var revealed := true
 
-## Draws a border around the card, e.g. while a dragged card's ability would
-## change it.
-var highlighted := false:
+## The shifts in which a dragged card's ability would change this card, in
+## Shift.Type order. A border in each shift's color is drawn for each one,
+## nested if there are both. Empty for no border.
+var highlight_shifts : Array[Shift.Type] = []:
 	set(value):
-		if highlighted != value:
-			highlighted = value
+		if highlight_shifts != value:
+			highlight_shifts = value
+			queue_redraw()
+
+## True if the dragged card's ability for the current shift would change this
+## card, so the change happens as soon as it is dropped. Drawn as a pulsing
+## glow around the card.
+var highlight_now := false:
+	set(value):
+		if highlight_now != value:
+			highlight_now = value
+			# Processing only redraws the pulse.
+			set_process(value)
 			queue_redraw()
 
 ## Stat label colors when modifiers raise or lower a stat from its base value.
 const BUFFED_STAT_COLOR := Color.GREEN
 const DEBUFFED_STAT_COLOR := Color.RED
-## Border drawn while the card is highlighted.
-const HIGHLIGHT_COLOR := Color.GOLD
+## Border color for each shift in highlight_shifts.
+const SHIFT_HIGHLIGHT_COLORS : Dictionary[Shift.Type, Color] = {
+	Shift.Type.DAY: Color.GOLD,
+	Shift.Type.NIGHT: Color.NAVY_BLUE,
+}
 const HIGHLIGHT_WIDTH := 4.0
+## Glow drawn outside the card while highlight_now is set: its color, how far
+## it reaches, how many fading rings it is drawn with, and the seconds one
+## pulse takes.
+const GLOW_COLOR := Color.WHITE
+const GLOW_WIDTH := 12.0
+const GLOW_STEPS := 4
+const GLOW_PERIOD := 1.0
+## Background color of the card for each card type. Dark enough that the
+## white text stays readable.
+const TYPE_COLORS : Dictionary[CardData.Type, Color] = {
+	CardData.Type.CREATURE: Color(0.2, 0.42, 0.22),
+	CardData.Type.MODIFIER: Color(0.2, 0.3, 0.55),
+	CardData.Type.INSTANCE: Color(0.55, 0.48, 0.12),
+}
 
 # Text shown on the card: the day stat and ability on top, the night ones at
 # the bottom.
@@ -53,17 +82,43 @@ var _has_active_shift := false
 var _active_shift : Shift.Type = Shift.Type.DAY
 
 func _ready() -> void:
+	set_process(highlight_now)
+	_apply_type_color()
 	_update_labels()
 	mouse_entered.connect(hover_started.emit)
 	mouse_exited.connect(hover_ended.emit)
 
+## Removes both the borders and the glow.
+func clear_highlight() -> void:
+	highlight_shifts = []
+	highlight_now = false
+
+func _process(_delta: float) -> void:
+	queue_redraw()
+
 # Runs after the Panel draws its background and before the child labels, so
-# the border sits on the background without covering the text.
+# the borders sit on the background without covering the text.
 func _draw() -> void:
-	if highlighted:
-		# A stroke is centred on the rect's edge; inset it to stay inside.
-		var inset := Vector2.ONE * HIGHLIGHT_WIDTH / 2.0
-		draw_rect(Rect2(inset, size - inset * 2.0), HIGHLIGHT_COLOR, false, HIGHLIGHT_WIDTH)
+	if highlight_now:
+		_draw_glow()
+	for i in highlight_shifts.size():
+		# A stroke is centred on the rect's edge; inset it to stay inside,
+		# each further shift's border inside the previous one.
+		var inset := Vector2.ONE * HIGHLIGHT_WIDTH * (i + 0.5)
+		draw_rect(Rect2(inset, size - inset * 2.0),
+				SHIFT_HIGHLIGHT_COLORS[highlight_shifts[i]], false, HIGHLIGHT_WIDTH)
+
+# Rings outside the card that fade outwards, their brightness pulsing over
+# time.
+func _draw_glow() -> void:
+	var seconds := Time.get_ticks_msec() / 1000.0
+	var pulse := lerpf(0.3, 1.0, (sin(seconds * TAU / GLOW_PERIOD) + 1.0) / 2.0)
+	var ring_width := GLOW_WIDTH / GLOW_STEPS
+	for i in GLOW_STEPS:
+		var grow := Vector2.ONE * ring_width * (i + 0.5)
+		var color := GLOW_COLOR
+		color.a = pulse * (1.0 - float(i) / GLOW_STEPS)
+		draw_rect(Rect2(-grow, size + grow * 2.0), color, false, ring_width)
 
 func _gui_input(event: InputEvent) -> void:
 	var button := event as InputEventMouseButton
@@ -170,6 +225,15 @@ func discard() -> void:
 		if pile != null:
 			pile.add_card(data)
 	queue_free()
+
+# Tints the background by card type. The scene's stylebox is shared by every
+# card, so each card gets its own copy with the type's color.
+func _apply_type_color() -> void:
+	if data == null:
+		return
+	var style := get_theme_stylebox(&"panel").duplicate() as StyleBoxFlat
+	style.bg_color = TYPE_COLORS[data.type]
+	add_theme_stylebox_override(&"panel", style)
 
 # Shows each shift's current stat (with modifiers) and ability text. The stat
 # is hidden on cards without stats. Called whenever a modifier changes.

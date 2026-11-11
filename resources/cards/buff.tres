@@ -16,6 +16,6 @@ metadata/_custom_type_script = "uid://bqgv7sgfmw8gv"
 
 [resource]
 script = ExtResource("3_wura3")
-type = 2
+type = 1
 day_ability = SubResource("Resource_abaan")
 night_ability = SubResource("Resource_0rtvn")

@@ -12,14 +12,16 @@ class_name Ability extends Resource
 static func count_text(count: int, noun: String) -> String:
 	return "%d %s%s" % [count, noun, "" if count == 1 else "s"]
 
-## Returns the cards in play this ability changes when `card` triggers it.
-## `row` is the cards of `card`'s play area in left-to-right order, `card`
-## included. It is passed in, not read from the play area, so the same rules
-## can preview where a card that is still being dragged would land (see
-## PlayArea.get_cards_affected_by()). Returns no cards by default, for
-## abilities that don't change cards in play.
-func get_targets(_card: Card, _row: Array[Card]) -> Array[Card]:
-	return []
+## Returns the cards in play this ability affects when `card` triggers it,
+## `card` itself included if it is affected. `row` is the cards of `card`'s
+## play area in left-to-right order, `card` included. It is passed in, not
+## read from the play area, so the same rules can preview where a card that is
+## still being dragged would land (see PlayArea.get_cards_affected_by()).
+## Returns `card` by default: the card's own stat for StatModifierAbility, and
+## the card itself for abilities whose effect is outside the play area (e.g.
+## drawing), so dragging it still shows that it does something.
+func get_targets(card: Card, _row: Array[Card]) -> Array[Card]:
+	return [card]
 
 ## True if the ability only does something on a card with stats (a CREATURE),
 ## for example because it changes the card's own stat. The CardData inspector

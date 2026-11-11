@@ -29,26 +29,42 @@ func play_card(card: Card, global_point: Vector2) -> void:
 	if token != null:
 		card.apply_shift(token.shift_type)
 
-## Returns the cards in play that `card`'s ability for the current shift
-## would change if `card` were played at `global_point`, not counting `card`
-## itself. Used to highlight them while `card` is dragged over this play area.
-## Empty if there is no shift token or the card has no ability in that shift.
-func get_cards_affected_by(card: Card, global_point: Vector2) -> Array[Card]:
-	var token := ShiftToken.get_shift_token()
-	var ability := card.get_ability(token.shift_type) if token != null else null
+## Returns the cards that `card`'s ability for `shift` would affect if `card`
+## were played at `global_point`: cards in play, and `card` itself if it is
+## affected (see Ability.get_targets()). Empty if the card has no ability in
+## that shift.
+func get_cards_affected_by(card: Card, global_point: Vector2, shift: Shift.Type) -> Array[Card]:
+	var ability := card.get_ability(shift)
 	if ability == null:
 		return []
 	var row := get_cards()
 	row.insert(_drop_index(row, global_point), card)
-	var targets := ability.get_targets(card, row)
-	targets.erase(card)
-	return targets
+	return ability.get_targets(card, row)
 
-## Highlights the cards in `cards` and clears the highlight of every other card
-## in play here. Pass an empty array to clear them all.
-func highlight_cards(cards: Array[Card]) -> void:
+## Highlights the cards that `card`'s day and night abilities would affect if
+## it were played at `global_point`, `card` itself included
+## (Card.highlight_shifts), and marks those its ability for the current shift
+## affects, which happens as soon as it is dropped (Card.highlight_now). Used
+## while `card` is dragged over this play area.
+func highlight_targets_of(card: Card, global_point: Vector2) -> void:
+	var token := ShiftToken.get_shift_token()
+	var targets_by_shift : Dictionary[Shift.Type, Array] = {}
+	for shift : Shift.Type in Shift.Type.values():
+		targets_by_shift[shift] = get_cards_affected_by(card, global_point, shift)
+	var cards := get_cards()
+	cards.append(card)
+	for highlighted in cards:
+		var shifts : Array[Shift.Type] = []
+		for shift : Shift.Type in Shift.Type.values():
+			if targets_by_shift[shift].has(highlighted):
+				shifts.append(shift)
+		highlighted.highlight_shifts = shifts
+		highlighted.highlight_now = token != null and shifts.has(token.shift_type)
+
+## Clears the highlight of every card in play here.
+func clear_highlights() -> void:
 	for card in get_cards():
-		card.highlighted = cards.has(card)
+		card.clear_highlight()
 
 # Returns where in `cards` (this play area's cards, left to right) a card
 # dropped at `global_point` goes: the index of the leftmost card whose centre

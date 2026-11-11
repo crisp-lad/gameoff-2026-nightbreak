@@ -6,7 +6,6 @@
 
 [sub_resource type="Resource" id="Resource_day"]
 script = ExtResource("2_ability")
-amount = 0
 
 [sub_resource type="Resource" id="Resource_gtu41"]
 script = ExtResource("2_wrr6j")
