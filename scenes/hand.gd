@@ -39,7 +39,6 @@ const DRAG_Z_INDEX := 10
 # removing one (even twice) never removes a change from another source.
 var _size_modifiers : Array[StatModifier] = []
 
-var _layout_queued := false
 # The card under the mouse, shown straight, enlarged and on top. Null if none.
 var _hovered_card : Card = null
 # The running move of each card, killed before starting a new one so two
@@ -52,11 +51,8 @@ var _dragged_card : Card = null
 # It stays above the other cards until it lands.
 var _returning_card : Card = null
 
-@onready var _panel : Control = $Panel
-
 func _ready() -> void:
 	EventBus.turn_started.connect(_on_turn_started)
-	child_order_changed.connect(_queue_layout)
 	child_entered_tree.connect(_on_child_entered)
 	child_exiting_tree.connect(_on_child_exiting)
 	set_process(false)
@@ -126,26 +122,16 @@ func remove_size_modifier(modifier: StatModifier) -> void:
 		_size_modifiers.erase(modifier)
 		hand_size_changed.emit(get_hand_size())
 
-# Deferred so drawing several cards in a row lays them out once, and so a card
-# that is leaving the hand is already gone when the rest are placed.
-func _queue_layout() -> void:
-	if not _layout_queued:
-		_layout_queued = true
-		_layout_cards.call_deferred()
-
 # Fans the cards out along an arc centred in the Panel, the middle card highest
 # and outer cards tilted away from it. Child order is left-to-right order.
 func _layout_cards() -> void:
-	_layout_queued = false
 	var cards := get_cards()
 	cards.erase(_dragged_card)
 	if cards.is_empty():
 		return
 	var area := _panel.size
 	var card_size := cards[0].size
-	var spacing := card_spacing
-	if cards.size() > 1:
-		spacing = minf(spacing, (area.x - card_size.x) / (cards.size() - 1))
+	var spacing := _fit_spacing(card_spacing, card_size.x, cards.size())
 	var middle := (cards.size() - 1) / 2.0
 	for i in cards.size():
 		var offset := i - middle
@@ -179,9 +165,7 @@ func _layout_cards() -> void:
 # Eases out, so a card slows down as it reaches its place.
 func _move_card(card: Card, target: Vector2, angle: float, card_scale: float,
 		duration: float) -> Tween:
-	var old_tween : Tween = _tweens.get(card)
-	if old_tween != null:
-		old_tween.kill()
+	_kill_tween(card)
 	var tween := card.create_tween().set_parallel() \
 			.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	tween.tween_property(card, "position", target, duration)
@@ -189,6 +173,19 @@ func _move_card(card: Card, target: Vector2, angle: float, card_scale: float,
 	tween.tween_property(card, "scale", Vector2.ONE * card_scale, duration)
 	_tweens[card] = tween
 	return tween
+
+# Stops the card's running move, if any, leaving it where it is.
+func _kill_tween(card: Card) -> void:
+	var tween : Tween = _tweens.get(card)
+	if tween != null:
+		tween.kill()
+	_tweens.erase(card)
+
+# Shows the card straight and at normal size, drawn at `z`.
+func _reset_card(card: Card, z: int) -> void:
+	card.rotation = 0.0
+	card.scale = Vector2.ONE
+	card.z_index = z
 
 # The returning card has landed: lay out again so it drops back to its normal
 # draw order.
@@ -217,13 +214,8 @@ func _on_child_exiting(node: Node) -> void:
 	card.hover_ended.disconnect(_clear_hovered)
 	card.pressed.disconnect(_start_drag)
 	card.released.disconnect(_on_card_released)
-	var tween : Tween = _tweens.get(card)
-	if tween != null:
-		tween.kill()
-	_tweens.erase(card)
-	card.rotation = 0.0
-	card.scale = Vector2.ONE
-	card.z_index = 0
+	_kill_tween(card)
+	_reset_card(card, 0)
 	if card == _hovered_card:
 		_hovered_card = null
 	if card == _returning_card:
@@ -234,17 +226,12 @@ func _on_child_exiting(node: Node) -> void:
 # Picks the card up: it is shown straight, at normal size and above
 # everything else, and follows the mouse until released.
 func _start_drag(card: Card) -> void:
-	var tween : Tween = _tweens.get(card)
-	if tween != null:
-		tween.kill()
-	_tweens.erase(card)
+	_kill_tween(card)
 	_dragged_card = card
 	_hovered_card = null
 	if card == _returning_card:
 		_returning_card = null
-	card.rotation = 0.0
-	card.scale = Vector2.ONE
-	card.z_index = DRAG_Z_INDEX
+	_reset_card(card, DRAG_Z_INDEX)
 	set_process(true)
 	_queue_layout()
 

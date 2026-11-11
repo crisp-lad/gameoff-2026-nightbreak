@@ -6,13 +6,6 @@ class_name PlayArea extends CardZone
 ## Cards overlap once the row is wider than the Panel.
 @export var card_gap : float = 20.0
 
-var _layout_queued := false
-
-@onready var _panel : Control = $Panel
-
-func _ready() -> void:
-	child_order_changed.connect(_queue_layout)
-
 ## Returns the card `offset` slots away from `card` (negative is left,
 ## positive is right), or null if there is no card there or `card` is not in
 ## this play area.
@@ -55,24 +48,14 @@ func _first_card_right_of(local_x: float) -> Card:
 			return card
 	return null
 
-# Deferred so several changes in a row (a card played, one discarded) are laid
-# out once, after a leaving card is gone.
-func _queue_layout() -> void:
-	if not _layout_queued:
-		_layout_queued = true
-		_layout_cards.call_deferred()
-
 # Places the cards in one row centred in the Panel, in child order.
 func _layout_cards() -> void:
-	_layout_queued = false
 	var cards := get_cards()
 	if cards.is_empty():
 		return
 	var area := _panel.size
 	var card_size := cards[0].size
-	var spacing := card_size.x + card_gap
-	if cards.size() > 1:
-		spacing = minf(spacing, (area.x - card_size.x) / (cards.size() - 1))
+	var spacing := _fit_spacing(card_size.x + card_gap, card_size.x, cards.size())
 	var row_width := card_size.x + spacing * (cards.size() - 1)
 	var left := (area.x - row_width) / 2.0
 	for i in cards.size():

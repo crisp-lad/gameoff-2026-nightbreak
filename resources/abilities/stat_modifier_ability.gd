@@ -16,7 +16,8 @@ func trigger_ability(card: Card, shift: Shift.Type) -> void:
 		# A card leaving play drops its own modifiers, so only modifiers on
 		# other cards need removing when `card` leaves.
 		if target != card and card.data.is_persistent():
-			_remove_when_card_leaves(card, target, modifier)
+			_on_card_leaves(card, target,
+					func(current: Card) -> void: current.remove_modifier(modifier))
 
 func get_description() -> String:
 	return "%+d stat" % amount
@@ -38,18 +39,3 @@ func _add_modifier(card: Card, target: Card, modifier: StatModifier, shift: Shif
 		target.add_shift_modifier(modifier, shift)
 	else:
 		target.add_modifier(modifier)
-
-# Removes `modifier` from `target` when `card` leaves play. This ability
-# resource is shared between cards, so the signal connection holds the
-# per-card state. A lambda is used instead of bind(): callables that differ
-# only in their bound arguments count as the same connection, so a second
-# trigger on the same target (e.g. in the next shift) would fail to connect.
-# Removing twice is harmless. `target` is held as a WeakRef because Godot logs
-# an error when a lambda runs after one of its captured objects was freed.
-static func _remove_when_card_leaves(card: Card, target: Card, modifier: StatModifier) -> void:
-	var target_ref : WeakRef = weakref(target)
-	var remove := func() -> void:
-		var current := target_ref.get_ref() as Card
-		if current != null:
-			current.remove_modifier(modifier)
-	card.tree_exiting.connect(remove, CONNECT_ONE_SHOT)

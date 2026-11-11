@@ -19,19 +19,9 @@ func trigger_ability(card: Card, _shift: Shift.Type) -> void:
 	hand.add_size_modifier(modifier)
 	if not card.data.is_persistent():
 		return
-
-	# This ability resource is shared between cards, so the signal connections
-	# hold the per-card state. A lambda is used instead of bind(): callables
-	# that differ only in their bound arguments count as the same connection,
-	# so a second trigger could fail to connect. Removing twice is harmless.
-	# `hand` is held as a WeakRef because Godot logs an error when a lambda
-	# runs after one of its captured objects was freed.
-	var hand_ref : WeakRef = weakref(hand)
-	var remove := func() -> void:
-		var current := hand_ref.get_ref() as Hand
-		if current != null:
-			current.remove_size_modifier(modifier)
-	card.tree_exiting.connect(remove, CONNECT_ONE_SHOT)
+	# Removing twice (on leaving play and at the next shift) is harmless.
+	var remove := _on_card_leaves(card, hand,
+			func(current: Hand) -> void: current.remove_size_modifier(modifier))
 	# Connections made while `shifted` is being emitted are not called until
 	# the next shift.
 	EventBus.shifted.connect(remove.unbind(1), CONNECT_ONE_SHOT)
