@@ -15,6 +15,17 @@ enum Stat { DAY, NIGHT, BOTH }
 ## Which of this card's stats grow.
 @export var stat : Stat = Stat.BOTH
 
+func get_description() -> String:
+	return "Grow %+d %s" % [amount, get_stat_text(stat)]
+
+## Names the stat(s) `grown_stat` picks, for descriptions. Shared with
+## AdjacentGrowingStatAbility.
+static func get_stat_text(grown_stat: Stat) -> String:
+	match grown_stat:
+		Stat.DAY: return "day stat"
+		Stat.NIGHT: return "night stat"
+	return "stat"
+
 func _add_modifier(_card: Card, target: Card, modifier: StatModifier, _shift: Shift.Type) -> void:
 	add_growth(target, modifier, stat)
 

@@ -1,10 +1,21 @@
-class_name Card extends Node2D
+class_name Card extends Panel
+
+## Emitted when the mouse starts or stops pointing at the card.
+signal hover_started
+signal hover_ended
 
 ## The card's definition. Base stats and abilities are read from here; this
 ## node only holds runtime state.
 @export var data : CardData
 
 var revealed := true
+
+# Text shown on the card: the day stat and ability on top, the night ones at
+# the bottom.
+@onready var _day_stat_label : Label = $DayStat
+@onready var _day_ability_label : Label = $DayAbility
+@onready var _night_stat_label : Label = $NightStat
+@onready var _night_ability_label : Label = $NightAbility
 
 # Modifiers that last until removed, by the shift whose stat they count
 # towards. One that counts in both shifts is in both arrays.
@@ -20,6 +31,11 @@ var _night_modifiers : Array[StatModifier] = []
 # The shift this card's abilities were last applied for.
 var _has_active_shift := false
 var _active_shift : Shift.Type = Shift.Type.DAY
+
+func _ready() -> void:
+	_update_labels()
+	mouse_entered.connect(hover_started.emit)
+	mouse_exited.connect(hover_ended.emit)
 
 # Only cards in play react to shifts; a card in a hand or a deck does not
 # trigger its abilities. Reparenting a node exits and re-enters the tree, so
@@ -59,19 +75,23 @@ func add_modifier(modifier: StatModifier) -> void:
 ## unlike add_shift_modifier(), lasts until it is removed.
 func add_stat_modifier(modifier: StatModifier, shift: Shift.Type) -> void:
 	_permanent_modifiers(shift).append(modifier)
+	_update_labels()
 
 ## Adds a modifier that only counts towards the given shift's stat and is
 ## removed when this card leaves that shift.
 func add_shift_modifier(modifier: StatModifier, shift: Shift.Type) -> void:
 	_shift_modifiers(shift).append(modifier)
+	_update_labels()
 
 func remove_modifier(modifier: StatModifier) -> void:
 	for modifiers in _all_modifier_arrays():
 		modifiers.erase(modifier)
+	_update_labels()
 
 func clear_modifiers() -> void:
 	for modifiers in _all_modifier_arrays():
 		modifiers.clear()
+	_update_labels()
 
 ## Returns the card's ability for the given shift, or null if it has none.
 func get_ability(shift: Shift.Type) -> Ability:
@@ -87,6 +107,7 @@ func apply_shift(shift: Shift.Type) -> void:
 	for other : Shift.Type in Shift.Type.values():
 		if other != shift:
 			_shift_modifiers(other).clear()
+	_update_labels()
 	_has_active_shift = true
 	_active_shift = shift
 
@@ -111,6 +132,18 @@ func discard() -> void:
 		if pile != null:
 			pile.add_card(data)
 	queue_free()
+
+# Shows each shift's current stat (with modifiers) and ability text. The stat
+# is hidden on cards without stats. Called whenever a modifier changes.
+func _update_labels() -> void:
+	_update_shift_labels(Shift.Type.DAY, _day_stat_label, _day_ability_label)
+	_update_shift_labels(Shift.Type.NIGHT, _night_stat_label, _night_ability_label)
+
+func _update_shift_labels(shift: Shift.Type, stat_label: Label, ability_label: Label) -> void:
+	stat_label.visible = data != null and data.has_stats()
+	stat_label.text = str(get_stat(shift))
+	var ability := get_ability(shift)
+	ability_label.text = ability.get_description() if ability != null else ""
 
 func _shift_modifiers(shift: Shift.Type) -> Array[StatModifier]:
 	return _day_modifiers if shift == Shift.Type.DAY else _night_modifiers

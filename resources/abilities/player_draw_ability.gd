@@ -10,6 +10,9 @@ class_name PlayerDrawAbility extends Ability
 ## Number of cards drawn each time this ability triggers.
 @export var amount : int = 1
 
+func get_description() -> String:
+	return "Draw " + count_text(amount, "card")
+
 func trigger_ability(_card: Card, _shift: Shift.Type) -> void:
 	var hand := Hand.get_player_hand()
 	if hand == null:

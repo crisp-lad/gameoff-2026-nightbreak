@@ -10,5 +10,8 @@ class_name AdjacentGrowingStatAbility extends AdjacentStatModifierAbility
 ## Which of the neighbours' stats grow.
 @export var stat : GrowingStatAbility.Stat = GrowingStatAbility.Stat.BOTH
 
+func get_description() -> String:
+	return "Grow %s %+d %s" % [get_direction_text(), amount, GrowingStatAbility.get_stat_text(stat)]
+
 func _add_modifier(_card: Card, target: Card, modifier: StatModifier, _shift: Shift.Type) -> void:
 	GrowingStatAbility.add_growth(target, modifier, stat)

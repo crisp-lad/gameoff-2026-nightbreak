@@ -1,6 +1,58 @@
 [gd_scene format=3 uid="uid://bn1qeehouehf2"]
 
 [ext_resource type="Script" uid="uid://o1xodma4scn4" path="res://scenes/card.gd" id="1_d81rb"]
+[ext_resource type="Texture2D" uid="uid://ckafoehw3lulr" path="res://assets/icon.svg" id="2_6u4wf"]
 
-[node name="Card" type="Node2D" unique_id=1913129148]
+[node name="Card" type="Panel" unique_id=837315095]
+offset_right = 160.0
+offset_bottom = 224.0
 script = ExtResource("1_d81rb")
+
+[node name="Icon" type="Sprite2D" parent="." unique_id=534365394]
+position = Vector2(80, 112)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("2_6u4wf")
+
+[node name="DayStat" type="Label" parent="." unique_id=1203948571]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 4.0
+offset_right = 152.0
+offset_bottom = 28.0
+theme_override_font_sizes/font_size = 18
+text = "0"
+
+[node name="DayAbility" type="Label" parent="." unique_id=1774920386]
+custom_maximum_size = Vector2(144, 50)
+layout_mode = 0
+offset_left = 8.0
+offset_top = 28.0
+offset_right = 152.0
+offset_bottom = 78.0
+theme_override_font_sizes/font_size = 12
+text = "Day ability"
+autowrap_mode = 3
+clip_text = true
+
+[node name="NightAbility" type="Label" parent="." unique_id=902736154]
+custom_maximum_size = Vector2(144, 50)
+layout_mode = 0
+offset_left = 8.0
+offset_top = 146.0
+offset_right = 152.0
+offset_bottom = 196.0
+theme_override_font_sizes/font_size = 12
+text = "Night ability"
+vertical_alignment = 2
+autowrap_mode = 3
+clip_text = true
+
+[node name="NightStat" type="Label" parent="." unique_id=1588203467]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 196.0
+offset_right = 152.0
+offset_bottom = 220.0
+theme_override_font_sizes/font_size = 18
+text = "0"
+vertical_alignment = 2

@@ -13,12 +13,37 @@ const CARD_SCENE := preload("res://scenes/card.tscn")
 ## The deck this hand draws from. Set in the scene.
 @export var deck : Deck
 
+@export_group("Fan layout")
+## Horizontal distance between card centres while the hand has room. Cards
+## overlap more once the hand is wider than its Panel.
+@export var card_spacing : float = 120.0
+## Rotation between neighbouring cards, in degrees.
+@export var fan_angle : float = 4.0
+## How far the outermost card sits below the middle one.
+@export var arc_height : float = 30.0
+## Seconds a card takes to move to its new place.
+@export var move_duration : float = 0.15
+## How much the card under the mouse is enlarged so it can be read.
+@export var hover_scale : float = 1.5
+
 # Changes to the hand size from abilities. Each one is a unique object, so
 # removing one (even twice) never removes a change from another source.
 var _size_modifiers : Array[StatModifier] = []
 
+var _layout_queued := false
+# The card under the mouse, shown straight, enlarged and on top. Null if none.
+var _hovered_card : Card = null
+# The running move of each card, killed before starting a new one so two
+# tweens never fight over the same card.
+var _tweens : Dictionary[Card, Tween] = {}
+
+@onready var _panel : Control = $Panel
+
 func _ready() -> void:
 	EventBus.turn_started.connect(_on_turn_started)
+	child_order_changed.connect(_queue_layout)
+	child_entered_tree.connect(_on_child_entered)
+	child_exiting_tree.connect(_on_child_exiting)
 
 ## Returns the player's hand, or null if there is none. Only the player has a
 ## hand; the monster never does.
@@ -68,6 +93,96 @@ func remove_size_modifier(modifier: StatModifier) -> void:
 	if _size_modifiers.has(modifier):
 		_size_modifiers.erase(modifier)
 		hand_size_changed.emit(get_hand_size())
+
+# Deferred so drawing several cards in a row lays them out once, and so a card
+# that is leaving the hand is already gone when the rest are placed.
+func _queue_layout() -> void:
+	if not _layout_queued:
+		_layout_queued = true
+		_layout_cards.call_deferred()
+
+# Fans the cards out along an arc centred in the Panel, the middle card highest
+# and outer cards tilted away from it. Child order is left-to-right order.
+func _layout_cards() -> void:
+	_layout_queued = false
+	var cards := get_cards()
+	if cards.is_empty():
+		return
+	var area := _panel.size
+	var card_size := cards[0].size
+	var spacing := card_spacing
+	if cards.size() > 1:
+		spacing = minf(spacing, (area.x - card_size.x) / (cards.size() - 1))
+	var middle := (cards.size() - 1) / 2.0
+	for i in cards.size():
+		var offset := i - middle
+		# -1 for the leftmost card, 1 for the rightmost.
+		var spread := offset / middle if middle > 0.0 else 0.0
+		var angle := deg_to_rad(offset * fan_angle)
+		# Where the card's centre goes.
+		var centre := Vector2(area.x / 2.0 + offset * spacing,
+				area.y / 2.0 + spread * spread * arc_height)
+		var card := cards[i]
+		var card_scale := 1.0
+		card.z_index = 0
+		if card == _hovered_card:
+			# Grow upwards from the bottom of the hand. The enlarged card
+			# still covers the spot it was in, so the mouse stays on it
+			# instead of flickering between hovered and not.
+			angle = 0.0
+			card_scale = hover_scale
+			centre.y = area.y - card_size.y * card_scale / 2.0
+			card.z_index = 1
+		# Rotate and scale around the card's centre, not its top-left corner.
+		card.pivot_offset = card_size / 2.0
+		_move_card(card, centre - card_size / 2.0, angle, card_scale)
+
+func _move_card(card: Card, target: Vector2, angle: float, card_scale: float) -> void:
+	var old_tween : Tween = _tweens.get(card)
+	if old_tween != null:
+		old_tween.kill()
+	var tween := card.create_tween().set_parallel()
+	tween.tween_property(card, "position", target, move_duration)
+	tween.tween_property(card, "rotation", angle, move_duration)
+	tween.tween_property(card, "scale", Vector2.ONE * card_scale, move_duration)
+	_tweens[card] = tween
+
+func _on_child_entered(node: Node) -> void:
+	var card := node as Card
+	if card != null:
+		card.hover_started.connect(_set_hovered.bind(card))
+		card.hover_ended.connect(_clear_hovered.bind(card))
+
+# A card leaving the hand (played or discarded) stops reacting to hovers here
+# and is reset, so it doesn't stay enlarged or tilted wherever it goes next.
+# Move cards out with reparent(new_parent, false): the default keeps the global
+# transform and would put the hand's scale and rotation back.
+func _on_child_exiting(node: Node) -> void:
+	var card := node as Card
+	if card == null:
+		return
+	card.hover_started.disconnect(_set_hovered)
+	card.hover_ended.disconnect(_clear_hovered)
+	var tween : Tween = _tweens.get(card)
+	if tween != null:
+		tween.kill()
+	_tweens.erase(card)
+	card.rotation = 0.0
+	card.scale = Vector2.ONE
+	card.z_index = 0
+	if card == _hovered_card:
+		_hovered_card = null
+
+func _set_hovered(card: Card) -> void:
+	_hovered_card = card
+	_queue_layout()
+
+# Only clears if `card` is still the hovered one: the mouse may already have
+# moved onto a neighbour, whose hover_started can arrive first.
+func _clear_hovered(card: Card) -> void:
+	if card == _hovered_card:
+		_hovered_card = null
+		_queue_layout()
 
 func _on_turn_started(p_side: Side.Type) -> void:
 	if p_side == side:

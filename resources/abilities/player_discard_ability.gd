@@ -9,6 +9,9 @@ class_name PlayerDiscardAbility extends Ability
 ## Number of cards discarded each time this ability triggers.
 @export var amount : int = 1
 
+func get_description() -> String:
+	return "Discard %s at random" % count_text(amount, "card")
+
 func trigger_ability(_card: Card, _shift: Shift.Type) -> void:
 	var hand := Hand.get_player_hand()
 	if hand == null:

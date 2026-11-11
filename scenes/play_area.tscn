@@ -4,3 +4,8 @@
 
 [node name="PlayArea" type="Node2D" unique_id=1470620009]
 script = ExtResource("1_gtu41")
+
+[node name="Panel" type="Panel" parent="." unique_id=14801853]
+offset_right = 1400.0
+offset_bottom = 316.0
+mouse_filter = 2

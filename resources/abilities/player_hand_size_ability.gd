@@ -8,6 +8,9 @@ class_name PlayerHandSizeAbility extends Ability
 ## Amount added to the hand size. Use a negative value to reduce it.
 @export var amount : int = 1
 
+func get_description() -> String:
+	return "%+d hand size" % amount
+
 func trigger_ability(card: Card, _shift: Shift.Type) -> void:
 	var hand := Hand.get_player_hand()
 	if hand == null:

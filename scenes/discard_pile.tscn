@@ -1,6 +1,15 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bnlakpbt7jtx5"]
 
-[ext_resource type="Script" path="res://scenes/discard_pile.gd" id="1_dpile"]
+[ext_resource type="Script" uid="uid://cjgfjqwff2dm2" path="res://scenes/discard_pile.gd" id="1_dpile"]
+[ext_resource type="Texture2D" uid="uid://ckafoehw3lulr" path="res://assets/icon.svg" id="2_3ocai"]
 
-[node name="DiscardPile" type="Node2D"]
+[node name="DiscardPile" type="Node2D" unique_id=421461799]
 script = ExtResource("1_dpile")
+
+[node name="Panel" type="Panel" parent="." unique_id=1533638026]
+offset_right = 160.0
+offset_bottom = 224.0
+
+[node name="Icon" type="Sprite2D" parent="Panel" unique_id=530372399]
+position = Vector2(79, 99)
+texture = ExtResource("2_3ocai")

@@ -8,6 +8,9 @@
 ## token.
 class_name ShiftAbility extends Ability
 
+func get_description() -> String:
+	return "Shift day and night"
+
 func trigger_ability(_card: Card, shift: Shift.Type) -> void:
 	var token := ShiftToken.get_shift_token()
 	if token == null or token.shift_type != shift:

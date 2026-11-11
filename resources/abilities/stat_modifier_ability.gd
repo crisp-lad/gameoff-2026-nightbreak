@@ -18,6 +18,9 @@ func trigger_ability(card: Card, shift: Shift.Type) -> void:
 		if target != card and card.data.is_persistent():
 			_remove_when_card_leaves(card, target, modifier)
 
+func get_description() -> String:
+	return "%+d stat" % amount
+
 # Changes the card's own stat, which only CREATURE cards have.
 static func needs_stats() -> bool:
 	return true
