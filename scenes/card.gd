@@ -3,6 +3,11 @@ class_name Card extends Panel
 ## Emitted when the mouse starts or stops pointing at the card.
 signal hover_started
 signal hover_ended
+## Emitted when the left mouse button is pressed or released on the card.
+## After a press the card keeps receiving mouse events until the button is
+## released, even if the mouse has left it, so a release always follows.
+signal pressed
+signal released
 
 ## The card's definition. Base stats and abilities are read from here; this
 ## node only holds runtime state.
@@ -40,6 +45,16 @@ func _ready() -> void:
 	_update_labels()
 	mouse_entered.connect(hover_started.emit)
 	mouse_exited.connect(hover_ended.emit)
+
+func _gui_input(event: InputEvent) -> void:
+	var button := event as InputEventMouseButton
+	if button == null or button.button_index != MOUSE_BUTTON_LEFT:
+		return
+	if button.pressed:
+		pressed.emit()
+	else:
+		released.emit()
+	accept_event()
 
 # Only cards in play react to shifts; a card in a hand or a deck does not
 # trigger its abilities. Reparenting a node exits and re-enters the tree, so

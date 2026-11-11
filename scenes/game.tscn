@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://y0j10nsc311u" path="res://scenes/shift_token.tscn" id="6_kvpfn"]
 [ext_resource type="PackedScene" uid="uid://bnlakpbt7jtx5" path="res://scenes/discard_pile.tscn" id="7_dpile"]
 [ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://resources/card_data.gd" id="8_kvuet"]
+[ext_resource type="Resource" uid="uid://cml2avrha0k0d" path="res://resources/cards/buff.tres" id="9_ir15t"]
 [ext_resource type="Resource" uid="uid://bh1d3llnro713" path="res://resources/cards/tree.tres" id="9_trtic"]
 [ext_resource type="Resource" uid="uid://c8kr38ar08x48" path="res://resources/cards/basic_grunt.tres" id="10_ir15t"]
 [ext_resource type="Resource" uid="uid://biwg8knlrytsj" path="res://resources/cards/basic_librarian.tres" id="11_ca42v"]
@@ -39,14 +40,15 @@ side = 1
 
 [node name="PlayerSide" type="Node" parent="." unique_id=1581439149]
 
-[node name="PlayerHand" parent="PlayerSide" unique_id=1778114301 node_paths=PackedStringArray("deck") instance=ExtResource("3_gee14")]
+[node name="PlayerHand" parent="PlayerSide" unique_id=1778114301 node_paths=PackedStringArray("deck", "play_area") instance=ExtResource("3_gee14")]
 position = Vector2(88, 856)
 hand_size = 5
 deck = NodePath("../PlayerDeck")
+play_area = NodePath("../PlayerPlayArea")
 
 [node name="PlayerDeck" parent="PlayerSide" unique_id=1347499130 instance=ExtResource("4_0tnpc")]
 position = Vector2(1545, 575)
-cards = Array[ExtResource("8_kvuet")]([ExtResource("9_trtic"), ExtResource("10_ir15t"), ExtResource("11_ca42v"), ExtResource("12_rysoc"), ExtResource("13_ssvqc"), ExtResource("9_trtic")])
+cards = Array[ExtResource("8_kvuet")]([ExtResource("9_trtic"), ExtResource("10_ir15t"), ExtResource("11_ca42v"), ExtResource("12_rysoc"), ExtResource("13_ssvqc"), ExtResource("9_trtic"), ExtResource("9_ir15t")])
 
 [node name="PlayerPlayArea" parent="PlayerSide" unique_id=1470620009 instance=ExtResource("5_vtaks")]
 position = Vector2(88, 539)

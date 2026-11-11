@@ -12,6 +12,8 @@ const CARD_SCENE := preload("res://scenes/card.tscn")
 @export var hand_size : int = 3
 ## The deck this hand draws from. Set in the scene.
 @export var deck : Deck
+## Where cards dragged out of this hand are played. Set in the scene.
+@export var play_area : PlayArea
 
 @export_group("Fan layout")
 ## Horizontal distance between card centres while the hand has room. Cards
@@ -26,6 +28,10 @@ const CARD_SCENE := preload("res://scenes/card.tscn")
 ## How much the card under the mouse is enlarged so it can be read.
 @export var hover_scale : float = 1.5
 
+# Draw order of the card being dragged: above the other cards and above the
+# play area, which comes later in the scene tree.
+const DRAG_Z_INDEX := 10
+
 # Changes to the hand size from abilities. Each one is a unique object, so
 # removing one (even twice) never removes a change from another source.
 var _size_modifiers : Array[StatModifier] = []
@@ -36,6 +42,9 @@ var _hovered_card : Card = null
 # The running move of each card, killed before starting a new one so two
 # tweens never fight over the same card.
 var _tweens : Dictionary[Card, Tween] = {}
+# The card following the mouse, or null if none. It is left out of the layout
+# until it is dropped.
+var _dragged_card : Card = null
 
 @onready var _panel : Control = $Panel
 
@@ -44,6 +53,11 @@ func _ready() -> void:
 	child_order_changed.connect(_queue_layout)
 	child_entered_tree.connect(_on_child_entered)
 	child_exiting_tree.connect(_on_child_exiting)
+	set_process(false)
+
+# Only runs while a card is dragged. Keeps the card centred on the mouse.
+func _process(_delta: float) -> void:
+	_dragged_card.global_position = get_global_mouse_position() - _dragged_card.size / 2.0
 
 ## Returns the player's hand, or null if there is none. Only the player has a
 ## hand; the monster never does.
@@ -70,6 +84,17 @@ func draw_card() -> bool:
 	card.data = data
 	add_child(card)
 	return true
+
+## Ends a drag of `card` at `global_point`: plays the card if the point is
+## over `play_area`, otherwise returns it to its place in the hand. Returns
+## true if the card was played.
+func drop_card(card: Card, global_point: Vector2) -> bool:
+	_stop_drag()
+	if play_area != null and play_area.has_point(global_point):
+		play_area.play_card(card, global_point)
+		return true
+	_queue_layout()
+	return false
 
 ## True if the hand holds get_hand_size() cards or more. It can hold more
 ## when the hand size shrinks; no cards are discarded then.
@@ -106,6 +131,7 @@ func _queue_layout() -> void:
 func _layout_cards() -> void:
 	_layout_queued = false
 	var cards := get_cards()
+	cards.erase(_dragged_card)
 	if cards.is_empty():
 		return
 	var area := _panel.size
@@ -152,6 +178,8 @@ func _on_child_entered(node: Node) -> void:
 	if card != null:
 		card.hover_started.connect(_set_hovered.bind(card))
 		card.hover_ended.connect(_clear_hovered.bind(card))
+		card.pressed.connect(_start_drag.bind(card))
+		card.released.connect(_on_card_released.bind(card))
 
 # A card leaving the hand (played or discarded) stops reacting to hovers here
 # and is reset, so it doesn't stay enlarged or tilted wherever it goes next.
@@ -163,6 +191,8 @@ func _on_child_exiting(node: Node) -> void:
 		return
 	card.hover_started.disconnect(_set_hovered)
 	card.hover_ended.disconnect(_clear_hovered)
+	card.pressed.disconnect(_start_drag)
+	card.released.disconnect(_on_card_released)
 	var tween : Tween = _tweens.get(card)
 	if tween != null:
 		tween.kill()
@@ -172,8 +202,37 @@ func _on_child_exiting(node: Node) -> void:
 	card.z_index = 0
 	if card == _hovered_card:
 		_hovered_card = null
+	if card == _dragged_card:
+		_stop_drag()
 
+# Picks the card up: it is shown straight, at normal size and above
+# everything else, and follows the mouse until released.
+func _start_drag(card: Card) -> void:
+	var tween : Tween = _tweens.get(card)
+	if tween != null:
+		tween.kill()
+	_tweens.erase(card)
+	_dragged_card = card
+	_hovered_card = null
+	card.rotation = 0.0
+	card.scale = Vector2.ONE
+	card.z_index = DRAG_Z_INDEX
+	set_process(true)
+	_queue_layout()
+
+func _on_card_released(card: Card) -> void:
+	if card == _dragged_card:
+		drop_card(card, get_global_mouse_position())
+
+func _stop_drag() -> void:
+	_dragged_card = null
+	set_process(false)
+
+# Hovers are ignored while a card is dragged, so cards under the dragged one
+# don't pop up.
 func _set_hovered(card: Card) -> void:
+	if _dragged_card != null:
+		return
 	_hovered_card = card
 	_queue_layout()
 
