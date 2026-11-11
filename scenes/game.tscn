@@ -14,9 +14,15 @@
 [ext_resource type="Resource" uid="uid://biwg8knlrytsj" path="res://resources/cards/basic_librarian.tres" id="11_ca42v"]
 [ext_resource type="Resource" uid="uid://c4dlrau5pvbx8" path="res://resources/cards/basic_mage.tres" id="12_rysoc"]
 [ext_resource type="Resource" uid="uid://bkys0odg1xmaq" path="res://resources/cards/inspiration.tres" id="13_ssvqc"]
+[ext_resource type="Script" uid="uid://drafjwi8xf1rg" path="res://scenes/turn_manager.gd" id="14_turnm"]
+[ext_resource type="Script" uid="uid://bva8v6alqg8r" path="res://scenes/end_turn_button.gd" id="15_endtb"]
 
-[node name="Game" type="Node2D" unique_id=1197141448]
+[node name="Game" type="Node2D" unique_id=1197141448 node_paths=PackedStringArray("turn_manager")]
 script = ExtResource("1_p57ef")
+turn_manager = NodePath("TurnManager")
+
+[node name="TurnManager" type="Node" parent="." unique_id=1186822211]
+script = ExtResource("14_turnm")
 
 [node name="ShiftToken" parent="." unique_id=1243493791 instance=ExtResource("6_kvpfn")]
 position = Vector2(312, 291)
@@ -55,3 +61,12 @@ position = Vector2(88, 539)
 
 [node name="PlayerDiscardPile" parent="PlayerSide" unique_id=1870733896 instance=ExtResource("7_dpile")]
 position = Vector2(1730, 574)
+
+[node name="EndTurnButton" type="Button" parent="." unique_id=23973713 node_paths=PackedStringArray("turn_manager")]
+offset_left = 1630.0
+offset_top = 505.0
+offset_right = 1810.0
+offset_bottom = 561.0
+text = "End Turn"
+script = ExtResource("15_endtb")
+turn_manager = NodePath("../TurnManager")

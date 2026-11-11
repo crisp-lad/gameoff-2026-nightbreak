@@ -50,6 +50,10 @@ var _dragged_card : Card = null
 # A card flying back to the hand after a drop outside the play area, or null.
 # It stays above the other cards until it lands.
 var _returning_card : Card = null
+# True during this side's turn. Cards can only be picked up (and so played)
+# then. Turns alternate between the two sides, so another side's turn
+# starting means this side's turn is over.
+var _is_turn := false
 
 func _ready() -> void:
 	EventBus.turn_started.connect(_on_turn_started)
@@ -234,7 +238,10 @@ func _on_child_exiting(node: Node) -> void:
 
 # Picks the card up: it is shown straight, at normal size and above
 # everything else, and follows the mouse until released.
+# Does nothing outside this side's turn.
 func _start_drag(card: Card) -> void:
+	if not _is_turn:
+		return
 	_kill_tween(card)
 	_dragged_card = card
 	_hovered_card = null
@@ -278,5 +285,6 @@ func _clear_hovered(card: Card) -> void:
 		_queue_layout()
 
 func _on_turn_started(p_side: Side.Type) -> void:
-	if p_side == side:
+	_is_turn = p_side == side
+	if _is_turn:
 		draw_to_hand_size()

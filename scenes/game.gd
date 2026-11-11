@@ -1,5 +1,8 @@
 extends Node2D
 
+## Set in the scene.
+@export var turn_manager : TurnManager
+
 func _ready() -> void:
 	EventBus.game_started.emit()
-	EventBus.turn_started.emit(Side.Type.PLAYER)
+	turn_manager.start(Side.Type.PLAYER)
