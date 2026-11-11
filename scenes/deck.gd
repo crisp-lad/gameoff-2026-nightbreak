@@ -4,6 +4,13 @@ class_name Deck extends SideNode
 ## it is drawn.
 @export var cards: Array[CardData]
 
+func _ready() -> void:
+	EventBus.game_started.connect(shuffle)
+
+## Shuffles the deck into a random order.
+func shuffle() -> void:
+	cards.shuffle()
+
 ## Removes the top card and returns it, or returns null if the deck is empty.
 func draw_card() -> CardData:
 	if cards.is_empty():
