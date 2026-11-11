@@ -24,10 +24,10 @@ func get_direction_text() -> String:
 static func needs_stats() -> bool:
 	return false
 
-func _get_targets(card: Card) -> Array[Card]:
+func get_targets(card: Card, row: Array[Card]) -> Array[Card]:
 	var targets : Array[Card] = []
-	var play_area := card.get_parent() as PlayArea
-	if play_area == null:
+	var index := row.find(card)
+	if index == -1:
 		return targets
 	var offsets : Array[int] = []
 	match direction:
@@ -35,7 +35,7 @@ func _get_targets(card: Card) -> Array[Card]:
 		Direction.RIGHT: offsets = [1]
 		Direction.BOTH: offsets = [-1, 1]
 	for offset in offsets:
-		var target := play_area.get_card_beside(card, offset)
-		if target != null:
-			targets.append(target)
+		var target := index + offset
+		if target >= 0 and target < row.size():
+			targets.append(row[target])
 	return targets

@@ -15,9 +15,20 @@ signal released
 
 var revealed := true
 
+## Draws a border around the card, e.g. while a dragged card's ability would
+## change it.
+var highlighted := false:
+	set(value):
+		if highlighted != value:
+			highlighted = value
+			queue_redraw()
+
 ## Stat label colors when modifiers raise or lower a stat from its base value.
 const BUFFED_STAT_COLOR := Color.GREEN
 const DEBUFFED_STAT_COLOR := Color.RED
+## Border drawn while the card is highlighted.
+const HIGHLIGHT_COLOR := Color.GOLD
+const HIGHLIGHT_WIDTH := 4.0
 
 # Text shown on the card: the day stat and ability on top, the night ones at
 # the bottom.
@@ -45,6 +56,14 @@ func _ready() -> void:
 	_update_labels()
 	mouse_entered.connect(hover_started.emit)
 	mouse_exited.connect(hover_ended.emit)
+
+# Runs after the Panel draws its background and before the child labels, so
+# the border sits on the background without covering the text.
+func _draw() -> void:
+	if highlighted:
+		# A stroke is centred on the rect's edge; inset it to stay inside.
+		var inset := Vector2.ONE * HIGHLIGHT_WIDTH / 2.0
+		draw_rect(Rect2(inset, size - inset * 2.0), HIGHLIGHT_COLOR, false, HIGHLIGHT_WIDTH)
 
 func _gui_input(event: InputEvent) -> void:
 	var button := event as InputEventMouseButton

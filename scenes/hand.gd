@@ -57,9 +57,17 @@ func _ready() -> void:
 	child_exiting_tree.connect(_on_child_exiting)
 	set_process(false)
 
-# Only runs while a card is dragged. Keeps the card centred on the mouse.
+# Only runs while a card is dragged. Keeps the card centred on the mouse and
+# highlights the cards in play its ability would change if dropped here.
 func _process(_delta: float) -> void:
-	_dragged_card.global_position = get_global_mouse_position() - _dragged_card.size / 2.0
+	var point := get_global_mouse_position()
+	_dragged_card.global_position = point - _dragged_card.size / 2.0
+	if play_area == null:
+		return
+	var targets : Array[Card] = []
+	if play_area.has_point(point):
+		targets = play_area.get_cards_affected_by(_dragged_card, point)
+	play_area.highlight_cards(targets)
 
 ## Returns the player's hand, or null if there is none. Only the player has a
 ## hand; the monster never does.
@@ -239,9 +247,13 @@ func _on_card_released(card: Card) -> void:
 	if card == _dragged_card:
 		drop_card(card, get_global_mouse_position())
 
+# Also clears the highlights, before a dropped card's ability triggers.
 func _stop_drag() -> void:
 	_dragged_card = null
 	set_process(false)
+	if play_area != null:
+		var none : Array[Card] = []
+		play_area.highlight_cards(none)
 
 # Hovers are ignored while a card is dragged, so cards under the dragged one
 # don't pop up.

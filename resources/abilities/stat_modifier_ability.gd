@@ -1,7 +1,7 @@
 ## Changes this card's own stat by `amount` for the shift it triggered in. If
 ## this card is an INSTANCE, the change is permanent instead.
 ## Base of every stat-changing ability. Subclasses change which cards are
-## affected by overriding _get_targets() and how long the change lasts by
+## affected by overriding get_targets() and how long the change lasts by
 ## overriding _add_modifier(); trigger_ability() itself stays shared.
 class_name StatModifierAbility extends Ability
 
@@ -10,7 +10,11 @@ class_name StatModifierAbility extends Ability
 @export var amount : int = 1
 
 func trigger_ability(card: Card, shift: Shift.Type) -> void:
-	for target in _get_targets(card):
+	var row : Array[Card] = [card]
+	var play_area := card.get_parent() as PlayArea
+	if play_area != null:
+		row = play_area.get_cards()
+	for target in get_targets(card, row):
 		var modifier := StatModifier.new(amount)
 		_add_modifier(card, target, modifier, shift)
 		# A card leaving play drops its own modifiers, so only modifiers on
@@ -26,9 +30,8 @@ func get_description() -> String:
 static func needs_stats() -> bool:
 	return true
 
-## Returns the cards whose stat this ability changes. By default, the card
-## itself.
-func _get_targets(card: Card) -> Array[Card]:
+## By default, the card itself.
+func get_targets(card: Card, _row: Array[Card]) -> Array[Card]:
 	return [card]
 
 ## Adds `modifier` to `target`. By default, if the source `card` is persistent
