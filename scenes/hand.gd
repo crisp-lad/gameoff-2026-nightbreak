@@ -25,6 +25,9 @@ const CARD_SCENE := preload("res://scenes/card.tscn")
 @export var arc_height : float = 30.0
 ## Seconds a card takes to move to its new place.
 @export var move_duration : float = 0.15
+## Seconds a card dropped outside the play area takes to fly back to its
+## place in the hand.
+@export var return_duration : float = .75
 ## How much the card under the mouse is enlarged so it can be read.
 @export var hover_scale : float = 1.5
 
@@ -45,6 +48,9 @@ var _tweens : Dictionary[Card, Tween] = {}
 # The card following the mouse, or null if none. It is left out of the layout
 # until it is dropped.
 var _dragged_card : Card = null
+# A card flying back to the hand after a drop outside the play area, or null.
+# It stays above the other cards until it lands.
+var _returning_card : Card = null
 
 @onready var _panel : Control = $Panel
 
@@ -93,6 +99,7 @@ func drop_card(card: Card, global_point: Vector2) -> bool:
 	if play_area != null and play_area.has_point(global_point):
 		play_area.play_card(card, global_point)
 		return true
+	_returning_card = card
 	_queue_layout()
 	return false
 
@@ -150,6 +157,7 @@ func _layout_cards() -> void:
 				area.y / 2.0 + spread * spread * arc_height)
 		var card := cards[i]
 		var card_scale := 1.0
+		var duration := move_duration
 		card.z_index = 0
 		if card == _hovered_card:
 			# Grow upwards from the bottom of the hand. The enlarged card
@@ -159,19 +167,35 @@ func _layout_cards() -> void:
 			card_scale = hover_scale
 			centre.y = area.y - card_size.y * card_scale / 2.0
 			card.z_index = 1
+		if card == _returning_card:
+			duration = return_duration
+			card.z_index = DRAG_Z_INDEX
 		# Rotate and scale around the card's centre, not its top-left corner.
 		card.pivot_offset = card_size / 2.0
-		_move_card(card, centre - card_size / 2.0, angle, card_scale)
+		var tween := _move_card(card, centre - card_size / 2.0, angle, card_scale, duration)
+		if card == _returning_card:
+			tween.finished.connect(_on_return_finished.bind(card))
 
-func _move_card(card: Card, target: Vector2, angle: float, card_scale: float) -> void:
+# Eases out, so a card slows down as it reaches its place.
+func _move_card(card: Card, target: Vector2, angle: float, card_scale: float,
+		duration: float) -> Tween:
 	var old_tween : Tween = _tweens.get(card)
 	if old_tween != null:
 		old_tween.kill()
-	var tween := card.create_tween().set_parallel()
-	tween.tween_property(card, "position", target, move_duration)
-	tween.tween_property(card, "rotation", angle, move_duration)
-	tween.tween_property(card, "scale", Vector2.ONE * card_scale, move_duration)
+	var tween := card.create_tween().set_parallel() \
+			.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tween.tween_property(card, "position", target, duration)
+	tween.tween_property(card, "rotation", angle, duration)
+	tween.tween_property(card, "scale", Vector2.ONE * card_scale, duration)
 	_tweens[card] = tween
+	return tween
+
+# The returning card has landed: lay out again so it drops back to its normal
+# draw order.
+func _on_return_finished(card: Card) -> void:
+	if card == _returning_card:
+		_returning_card = null
+		_queue_layout()
 
 func _on_child_entered(node: Node) -> void:
 	var card := node as Card
@@ -202,6 +226,8 @@ func _on_child_exiting(node: Node) -> void:
 	card.z_index = 0
 	if card == _hovered_card:
 		_hovered_card = null
+	if card == _returning_card:
+		_returning_card = null
 	if card == _dragged_card:
 		_stop_drag()
 
@@ -214,6 +240,8 @@ func _start_drag(card: Card) -> void:
 	_tweens.erase(card)
 	_dragged_card = card
 	_hovered_card = null
+	if card == _returning_card:
+		_returning_card = null
 	card.rotation = 0.0
 	card.scale = Vector2.ONE
 	card.z_index = DRAG_Z_INDEX
