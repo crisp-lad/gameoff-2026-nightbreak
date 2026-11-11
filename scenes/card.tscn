@@ -3,9 +3,13 @@
 [ext_resource type="Script" uid="uid://o1xodma4scn4" path="res://scenes/card.gd" id="1_d81rb"]
 [ext_resource type="Texture2D" uid="uid://ckafoehw3lulr" path="res://assets/icon.svg" id="2_6u4wf"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_k7yv6"]
+bg_color = Color(0.3019608, 0.34509805, 0.5019608, 1)
+
 [node name="Card" type="Panel" unique_id=837315095]
 offset_right = 160.0
 offset_bottom = 224.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_k7yv6")
 script = ExtResource("1_d81rb")
 
 [node name="Icon" type="Sprite2D" parent="." unique_id=534365394]

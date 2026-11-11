@@ -10,6 +10,10 @@ signal hover_ended
 
 var revealed := true
 
+## Stat label colors when modifiers raise or lower a stat from its base value.
+const BUFFED_STAT_COLOR := Color.GREEN
+const DEBUFFED_STAT_COLOR := Color.RED
+
 # Text shown on the card: the day stat and ability on top, the night ones at
 # the bottom.
 @onready var _day_stat_label : Label = $DayStat
@@ -141,7 +145,15 @@ func _update_labels() -> void:
 
 func _update_shift_labels(shift: Shift.Type, stat_label: Label, ability_label: Label) -> void:
 	stat_label.visible = data != null and data.has_stats()
-	stat_label.text = str(get_stat(shift))
+	var stat := get_stat(shift)
+	var base_stat := get_base_stat(shift)
+	stat_label.text = str(stat)
+	if stat > base_stat:
+		stat_label.add_theme_color_override("font_color", BUFFED_STAT_COLOR)
+	elif stat < base_stat:
+		stat_label.add_theme_color_override("font_color", DEBUFFED_STAT_COLOR)
+	else:
+		stat_label.remove_theme_color_override("font_color")
 	var ability := get_ability(shift)
 	ability_label.text = ability.get_description() if ability != null else ""
 
