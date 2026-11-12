@@ -118,8 +118,18 @@ const TYPE_ICONS : Dictionary[CardData.Type, Texture2D] = {
 	CardData.Type.MODIFIER: preload("res://assets/modifier.svg"),
 	CardData.Type.INSTANCE: preload("res://assets/instance.svg"),
 }
+## Border color of the card for each rarity. Kept clear of Shift.COLORS, which
+## the highlight borders use.
+const RARITY_COLORS : Dictionary[CardData.Rarity, Color] = {
+	CardData.Rarity.COMMON: Color(0.6, 0.6, 0.6),
+	CardData.Rarity.UNCOMMON: Color(0.45, 0.85, 1.0),
+	CardData.Rarity.RARE: Color(0.75, 0.4, 1.0),
+	CardData.Rarity.LEGENDARY: Color(1.0, 0.55, 0.1),
+}
 ## Background color of a face-down card.
 const BACK_COLOR := Color(0.25, 0.12, 0.3)
+## Border color of a face-down card, which hides its rarity.
+const BACK_BORDER_COLOR := Color(0.8, 0.8, 0.8)
 ## How far each card attached to this one sticks out above the card in front
 ## of it, so the top of every attached card shows.
 const ATTACHED_OFFSET := 40.0
@@ -149,7 +159,7 @@ var _day_modifiers : Array[StatModifier] = []
 var _night_modifiers : Array[StatModifier] = []
 
 # This card's own copy of the scene's panel stylebox, which every card shares,
-# so its background can be tinted.
+# so its background and border can be tinted.
 var _style : StyleBoxFlat
 
 # True while this card is attached to a creature and under the mouse: it is
@@ -419,15 +429,17 @@ func apply_current_shift() -> void:
 
 # --- Labels ---
 
-# Shows the card's front, its background tinted and its icon picked by card
-# type (unless icon_override is set), or its back with no text and only
-# back_icon.
+# Shows the card's front, its background tinted by card type, its border by
+# rarity and its icon picked by card type (unless icon_override is set), or
+# its back with no text and only back_icon.
 func _update_face() -> void:
 	if not revealed:
 		_style.bg_color = BACK_COLOR
+		_style.border_color = BACK_BORDER_COLOR
 		_type_icon.texture = back_icon
 	elif data != null:
 		_style.bg_color = TYPE_COLORS[data.type]
+		_style.border_color = RARITY_COLORS[data.rarity]
 		_type_icon.texture = icon_override if icon_override != null else TYPE_ICONS[data.type]
 	else:
 		_type_icon.texture = null
