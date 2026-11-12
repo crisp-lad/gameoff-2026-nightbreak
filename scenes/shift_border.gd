@@ -1,7 +1,8 @@
 ## A soft glow along the edges of the screen in the current shift's color
 ## (Shift.COLORS), fading out towards the middle. It fades to the new color on
-## every EventBus.shifted. Covers the whole viewport, drawn above the board,
-## but ignores the mouse.
+## every EventBus.shifted. Covers the whole viewport and ignores the mouse.
+## Put it in a CanvasLayer (the shift token scene's Overlay) so it draws above
+## the board and stays on screen wherever its scene is placed.
 class_name ShiftBorder extends Control
 
 ## How far the glow reaches in from each edge.
@@ -21,13 +22,10 @@ var _tween : Tween
 
 func _ready() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
-	# Covers the screen wherever it sits in the tree: top_level drops the
-	# parent's transform (the ShiftToken's position), so its own position is
-	# on screen. The parent is a Node2D, so anchors can't stretch it; the
-	# viewport size is the base resolution (stretch mode canvas_items).
-	top_level = true
-	position = Vector2.ZERO
-	size = get_viewport_rect().size
+	# Stretched over the screen: its parent is a CanvasLayer, not a Control,
+	# so the anchors are relative to the viewport, and the layer ignores the
+	# ShiftToken's position.
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	EventBus.shifted.connect(_on_shifted)
 
 func _on_shifted(shift: Shift.Type) -> void:

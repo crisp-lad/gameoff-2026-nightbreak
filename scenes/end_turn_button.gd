@@ -1,22 +1,90 @@
-## Ends the player's turn when pressed. Disabled outside the player's turn,
-## including while its end of turn (combat) resolves.
+## Ends the player's turn when pressed. Enabled only while the player's turn
+## can end (TurnManager.can_end_turn()): disabled outside it, while its combat
+## resolves, and until the player has played a card. Clicking it while it
+## waits for a card shows a notice saying so.
 class_name EndTurnButton extends Button
+
+const NOTICE_TEXT := "Play at least one card before ending your turn."
+const NOTICE_WIDTH := 520.0
+const NOTICE_FONT_SIZE := 22
+## Seconds the notice fades out over, after notice_duration.
+const NOTICE_FADE := 0.5
 
 ## Set in the scene.
 @export var turn_manager : TurnManager
+## Seconds the notice stays fully visible.
+@export var notice_duration : float = 2.0
+
+# Shown above the button when it is clicked while the player still has to
+# play a card.
+var _notice : Label
+var _notice_tween : Tween
 
 func _ready() -> void:
 	# Disabled until the player's first turn starts.
 	disabled = true
-	EventBus.turn_started.connect(_on_turn_started)
-	EventBus.turn_ended.connect(_on_turn_ended)
+	_notice = _make_notice()
+	add_child(_notice)
+	EventBus.turn_started.connect(_queue_refresh.unbind(1))
+	# Not deferred: once a turn ends it can't be ended again, so the button
+	# is disabled before anyone can click it twice.
+	EventBus.turn_ended.connect(_refresh.unbind(1))
+	EventBus.card_played.connect(_queue_refresh.unbind(2))
 	pressed.connect(_on_pressed)
+	# A disabled button doesn't emit `pressed` but still gets mouse input.
+	gui_input.connect(_on_gui_input)
 
-func _on_turn_started(side: Side.Type) -> void:
-	disabled = side != Side.Type.PLAYER
+## Shows NOTICE_TEXT above the button, then fades it out.
+func show_notice() -> void:
+	_hide_notice()
+	_notice.visible = true
+	_notice_tween = _notice.create_tween()
+	_notice_tween.tween_interval(notice_duration)
+	_notice_tween.tween_property(_notice, "modulate:a", 0.0, NOTICE_FADE)
+	_notice_tween.tween_callback(_hide_notice)
 
-func _on_turn_ended(_side: Side.Type) -> void:
-	disabled = true
+func is_notice_visible() -> bool:
+	return _notice.visible
+
+# Deferred, so it runs after every listener of the event: the hand only draws
+# its cards on turn_started, and whether the player must play a card depends
+# on them.
+func _queue_refresh() -> void:
+	_refresh.call_deferred()
+
+func _refresh() -> void:
+	disabled = turn_manager == null or not turn_manager.can_end_turn(Side.Type.PLAYER)
+	if not disabled:
+		_hide_notice()
 
 func _on_pressed() -> void:
 	turn_manager.end_turn(Side.Type.PLAYER)
+
+func _on_gui_input(event: InputEvent) -> void:
+	var click := event as InputEventMouseButton
+	if click == null or not click.pressed or click.button_index != MOUSE_BUTTON_LEFT:
+		return
+	if turn_manager != null and turn_manager.must_play_card(Side.Type.PLAYER):
+		show_notice()
+
+func _hide_notice() -> void:
+	if _notice_tween != null:
+		_notice_tween.kill()
+	_notice.visible = false
+	_notice.modulate.a = 1.0
+
+# A label above the button, right-aligned with it (the button is near the
+# right edge of the screen), white with a dark outline so it reads on
+# any background. Hidden until show_notice().
+func _make_notice() -> Label:
+	var label := Label.new()
+	label.text = NOTICE_TEXT
+	label.visible = false
+	label.mouse_filter = MOUSE_FILTER_IGNORE
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	label.custom_minimum_size.x = NOTICE_WIDTH
+	label.position = Vector2(size.x - NOTICE_WIDTH, -NOTICE_FONT_SIZE * 2.0)
+	label.add_theme_font_size_override(&"font_size", NOTICE_FONT_SIZE)
+	label.add_theme_color_override(&"font_outline_color", Color.BLACK)
+	label.add_theme_constant_override(&"outline_size", 6)
+	return label

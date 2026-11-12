@@ -51,11 +51,14 @@ side = 1
 
 [node name="PlayerSide" type="Node" parent="." unique_id=1581439149]
 
-[node name="PlayerHand" parent="PlayerSide" unique_id=1778114301 node_paths=PackedStringArray("deck", "play_area") instance=ExtResource("3_gee14")]
+[node name="HandLayer" type="CanvasLayer" parent="PlayerSide" unique_id=656773325]
+layer = 3
+
+[node name="PlayerHand" parent="PlayerSide/HandLayer" unique_id=1778114301 node_paths=PackedStringArray("deck", "play_area") instance=ExtResource("3_gee14")]
 position = Vector2(88, 856)
 hand_size = 5
-deck = NodePath("../PlayerDeck")
-play_area = NodePath("../PlayerPlayArea")
+deck = NodePath("../../PlayerDeck")
+play_area = NodePath("../../PlayerPlayArea")
 
 [node name="PlayerDeck" parent="PlayerSide" unique_id=1347499130 instance=ExtResource("4_0tnpc")]
 position = Vector2(1545, 575)
@@ -67,11 +70,14 @@ position = Vector2(88, 539)
 [node name="PlayerDiscardPile" parent="PlayerSide" unique_id=1870733896 instance=ExtResource("7_dpile")]
 position = Vector2(1730, 574)
 
-[node name="EndTurnButton" type="Button" parent="." unique_id=23973713 node_paths=PackedStringArray("turn_manager")]
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1893193713]
+layer = 2
+
+[node name="EndTurnButton" type="Button" parent="HUD" unique_id=23973713 node_paths=PackedStringArray("turn_manager")]
 offset_left = 1630.0
 offset_top = 505.0
 offset_right = 1810.0
 offset_bottom = 561.0
 text = "End Turn"
 script = ExtResource("15_endtb")
-turn_manager = NodePath("../TurnManager")
+turn_manager = NodePath("../../TurnManager")
