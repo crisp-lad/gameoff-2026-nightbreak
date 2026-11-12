@@ -8,9 +8,13 @@ class_name Monster extends Node2D
 ## ends its turn.
 @export var turn_manager : TurnManager
 
+# --- Lifecycle ---
+
 func _ready() -> void:
 	EventBus.game_started.connect(play_starting_cards)
 	EventBus.turn_started.connect(_on_turn_started)
+
+# --- Starting cards ---
 
 ## Plays `data`'s starting card face up, then every card of its deck in a
 ## random order, face down, to its right. Face-down cards don't trigger their
@@ -37,13 +41,6 @@ func play_starting_cards() -> void:
 		else:
 			push_error("Monster: deck cards must be MODIFIER or INSTANCE, not played: %s" % _describe(card))
 
-# The monster has nothing to do on its turn yet, so it ends it straight away;
-# its cards attack as the turn ends (Combat). Deferred, so every listener gets
-# turn_started before the turn ends.
-func _on_turn_started(side: Side.Type) -> void:
-	if side == Side.Type.MONSTER and turn_manager != null:
-		turn_manager.end_turn.call_deferred(Side.Type.MONSTER)
-
 # Names `card` in an error message: its file, or its type if it has none.
 static func _describe(card: CardData) -> String:
 	if card == null:
@@ -51,3 +48,12 @@ static func _describe(card: CardData) -> String:
 	if not card.resource_path.is_empty():
 		return card.resource_path
 	return CardData.Type.keys()[card.type]
+
+# --- Turns ---
+
+# The monster has nothing to do on its turn yet, so it ends it straight away;
+# its cards attack as the turn ends (Combat). Deferred, so every listener gets
+# turn_started before the turn ends.
+func _on_turn_started(side: Side.Type) -> void:
+	if side == Side.Type.MONSTER and turn_manager != null:
+		turn_manager.end_turn.call_deferred(Side.Type.MONSTER)

@@ -20,6 +20,8 @@ const NOTICE_FADE := 0.5
 var _notice : Label
 var _notice_tween : Tween
 
+# --- Lifecycle ---
+
 func _ready() -> void:
 	# Disabled until the player's first turn starts.
 	disabled = true
@@ -34,17 +36,7 @@ func _ready() -> void:
 	# A disabled button doesn't emit `pressed` but still gets mouse input.
 	gui_input.connect(_on_gui_input)
 
-## Shows NOTICE_TEXT above the button, then fades it out.
-func show_notice() -> void:
-	_hide_notice()
-	_notice.visible = true
-	_notice_tween = _notice.create_tween()
-	_notice_tween.tween_interval(notice_duration)
-	_notice_tween.tween_property(_notice, "modulate:a", 0.0, NOTICE_FADE)
-	_notice_tween.tween_callback(_hide_notice)
-
-func is_notice_visible() -> bool:
-	return _notice.visible
+# --- Button ---
 
 # Deferred, so it runs after every listener of the event: the hand only draws
 # its cards on turn_started, and whether the player must play a card depends
@@ -59,6 +51,20 @@ func _refresh() -> void:
 
 func _on_pressed() -> void:
 	turn_manager.end_turn(Side.Type.PLAYER)
+
+# --- Notice ---
+
+## Shows NOTICE_TEXT above the button, then fades it out.
+func show_notice() -> void:
+	_hide_notice()
+	_notice.visible = true
+	_notice_tween = _notice.create_tween()
+	_notice_tween.tween_interval(notice_duration)
+	_notice_tween.tween_property(_notice, "modulate:a", 0.0, NOTICE_FADE)
+	_notice_tween.tween_callback(_hide_notice)
+
+func is_notice_visible() -> bool:
+	return _notice.visible
 
 func _on_gui_input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton

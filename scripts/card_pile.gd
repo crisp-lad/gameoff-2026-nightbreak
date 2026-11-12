@@ -28,11 +28,23 @@ const EMPTY_ALPHA := 0.35
 
 var _count_label : Label
 
+# --- Lifecycle ---
+
 # Connected in _init, not _ready, so a subclass's _ready doesn't need to call
 # super() (see SideNode._init).
 func _init() -> void:
 	super()
 	ready.connect(_on_ready)
+
+func _on_ready() -> void:
+	_count_label = OutlinedLabel.new(COUNT_FONT_SIZE)
+	_count_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_count_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	_panel.add_child(_count_label)
+	_update_count()
+
+# --- Stack ---
 
 ## Where a card's top-left corner goes to sit on the stack, in global
 ## coordinates.
@@ -42,14 +54,6 @@ func get_global_card_position() -> Vector2:
 ## How many card backs are drawn behind the stack.
 func get_layer_count() -> int:
 	return clampi(cards.size() - 1, 0, MAX_LAYERS)
-
-func _on_ready() -> void:
-	_count_label = OutlinedLabel.new(COUNT_FONT_SIZE)
-	_count_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_count_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-	_panel.add_child(_count_label)
-	_update_count()
 
 # Runs before the children draw, so the backs sit behind the stack.
 func _draw() -> void:

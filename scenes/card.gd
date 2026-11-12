@@ -123,6 +123,8 @@ var _shown_in_front := false
 var _has_active_shift := false
 var _active_shift : Shift.Type = Shift.Type.DAY
 
+# --- Lifecycle ---
+
 func _ready() -> void:
 	set_process(highlight_now)
 	_style = get_theme_stylebox(&"panel").duplicate() as StyleBoxFlat
@@ -137,47 +139,8 @@ func _ready() -> void:
 	hover_ended.connect(_show_in_front.bind(false))
 	child_order_changed.connect(_layout_attached)
 
-## Removes both the borders and the glow.
-func clear_highlight() -> void:
-	highlight_shifts = []
-	highlight_now = false
-
 func _process(_delta: float) -> void:
 	queue_redraw()
-
-# Runs after the Panel draws its background and before the child labels, so
-# the borders sit on the background without covering the text.
-func _draw() -> void:
-	if highlight_now:
-		_draw_glow()
-	for i in highlight_shifts.size():
-		# A stroke is centred on the rect's edge; inset it to stay inside,
-		# each further shift's border inside the previous one.
-		var inset := Vector2.ONE * HIGHLIGHT_WIDTH * (i + 0.5)
-		draw_rect(Rect2(inset, size - inset * 2.0),
-				Shift.COLORS[highlight_shifts[i]], false, HIGHLIGHT_WIDTH)
-
-# Rings outside the card that fade outwards, their brightness pulsing over
-# time.
-func _draw_glow() -> void:
-	var seconds := Time.get_ticks_msec() / 1000.0
-	var pulse := lerpf(0.3, 1.0, (sin(seconds * TAU / GLOW_PERIOD) + 1.0) / 2.0)
-	var ring_width := GLOW_WIDTH / GLOW_STEPS
-	for i in GLOW_STEPS:
-		var grow := Vector2.ONE * ring_width * (i + 0.5)
-		var color := GLOW_COLOR
-		color.a = pulse * (1.0 - float(i) / GLOW_STEPS)
-		draw_rect(Rect2(-grow, size + grow * 2.0), color, false, ring_width)
-
-func _gui_input(event: InputEvent) -> void:
-	var button := event as InputEventMouseButton
-	if button == null or button.button_index != MOUSE_BUTTON_LEFT:
-		return
-	if button.pressed:
-		pressed.emit()
-	else:
-		released.emit()
-	accept_event()
 
 # Only cards in play react to shifts; a card in a hand or a deck does not
 # trigger its abilities. Reparenting a node exits and re-enters the tree, so
@@ -197,6 +160,20 @@ func _exit_tree() -> void:
 		clear_modifiers()
 		damage_taken = 0
 
+# --- Input ---
+
+func _gui_input(event: InputEvent) -> void:
+	var button := event as InputEventMouseButton
+	if button == null or button.button_index != MOUSE_BUTTON_LEFT:
+		return
+	if button.pressed:
+		pressed.emit()
+	else:
+		released.emit()
+	accept_event()
+
+# --- Play area ---
+
 ## True if the card is in play: a child of a PlayArea, or attached to a card
 ## in play.
 func is_in_play() -> bool:
@@ -209,6 +186,39 @@ func get_play_area() -> PlayArea:
 	if host != null:
 		return host.get_play_area()
 	return get_parent() as PlayArea
+
+## The card this card's abilities act from: the creature it is attached to,
+## or the card itself if it isn't attached. A MODIFIER's "own stat" is its
+## creature's, and its neighbours are its creature's neighbours.
+func get_ability_anchor() -> Card:
+	var host := get_host()
+	return host if host != null else self
+
+## Moves the card to its side's discard pile, where it flies onto the pile and
+## is freed (DiscardPile.discard()). Used when an INSTANCE resolves and when a
+## card is killed. The cards attached to it are discarded first: they leave
+## play with it. The card is removed from its zone right away, not when it
+## lands: other cards may trigger later in the same shift and must not see it
+## as a neighbour. Leaving the tree first also lets abilities clean up
+## (tree_exiting) before card_discarded is emitted. If the zone has no side or
+## its side has no pile, the card is only freed.
+func discard() -> void:
+	for attached in get_attached_cards():
+		attached.discard()
+	var zone := get_ability_anchor().get_parent() as SideNode
+	if zone == null:
+		queue_free()
+		return
+	var from := global_position
+	get_parent().remove_child(self)
+	show_behind_parent = false
+	var pile := DiscardPile.get_for_side(zone.side)
+	if pile != null:
+		pile.discard(self, from)
+	else:
+		queue_free()
+
+# --- Attached cards ---
 
 ## The creature this card is attached to (CardData.is_played_on_creature()),
 ## or null if it isn't attached.
@@ -228,12 +238,38 @@ static func get_child_cards(node: Node) -> Array[Card]:
 			cards.append(card)
 	return cards
 
-## The card this card's abilities act from: the creature it is attached to,
-## or the card itself if it isn't attached. A MODIFIER's "own stat" is its
-## creature's, and its neighbours are its creature's neighbours.
-func get_ability_anchor() -> Card:
+# Stacks the attached cards behind this card, each sticking out further above
+# it, the most recently attached closest. The one under the mouse is drawn in
+# front of this card and of the other attached cards instead, so it can be
+# read.
+func _layout_attached() -> void:
+	var attached := get_attached_cards()
+	for i in attached.size():
+		var card := attached[i]
+		card.show_behind_parent = not card._shown_in_front
+		card.z_index = 1 if card._shown_in_front else 0
+		card.position = Vector2(0.0, -ATTACHED_OFFSET * (attached.size() - i))
+
+# Brings this card in front of the creature it is attached to while it is
+# hovered. Does nothing for a card that isn't attached.
+func _show_in_front(shown: bool) -> void:
 	var host := get_host()
-	return host if host != null else self
+	if host == null:
+		return
+	_shown_in_front = shown
+	host._layout_attached()
+
+# An attached card stacked behind its creature only takes the mouse on the
+# strip of it that shows above the card in front (ATTACHED_OFFSET high), so
+# it doesn't take hovers from the cards covering it. Once it is shown in
+# front, the whole card does, so it stays shown while the mouse is on it.
+func _has_point(point: Vector2) -> bool:
+	var height := size.y
+	if get_host() != null and not _shown_in_front:
+		height = ATTACHED_OFFSET
+	return Rect2(0.0, 0.0, size.x, height).has_point(point)
+
+# --- Stats ---
 
 func get_base_stat(shift: Shift.Type) -> int:
 	return data.get_stat(shift) if data != null else 0
@@ -271,6 +307,8 @@ func take_damage(amount: int) -> void:
 func heal() -> void:
 	damage_taken = 0
 
+# --- Modifiers ---
+
 ## Adds a modifier that applies in both shifts until it is removed.
 func add_modifier(modifier: StatModifier) -> void:
 	for shift : Shift.Type in Shift.Type.values():
@@ -297,6 +335,17 @@ func clear_modifiers() -> void:
 	for modifiers in _all_modifier_arrays():
 		modifiers.clear()
 	_update_labels()
+
+func _shift_modifiers(shift: Shift.Type) -> Array[StatModifier]:
+	return _day_modifiers if shift == Shift.Type.DAY else _night_modifiers
+
+func _permanent_modifiers(shift: Shift.Type) -> Array[StatModifier]:
+	return _day_permanent_modifiers if shift == Shift.Type.DAY else _night_permanent_modifiers
+
+func _all_modifier_arrays() -> Array[Array]:
+	return [_day_permanent_modifiers, _night_permanent_modifiers, _day_modifiers, _night_modifiers]
+
+# --- Abilities ---
 
 ## Returns the card's ability for the given shift, or null if it has none.
 func get_ability(shift: Shift.Type) -> Ability:
@@ -331,60 +380,7 @@ func apply_current_shift() -> void:
 	if token != null:
 		apply_shift(token.shift_type)
 
-## Moves the card to its side's discard pile, where it flies onto the pile and
-## is freed (DiscardPile.discard()). Used when an INSTANCE resolves and when a
-## card is killed. The cards attached to it are discarded first: they leave
-## play with it. The card is removed from its zone right away, not when it
-## lands: other cards may trigger later in the same shift and must not see it
-## as a neighbour. Leaving the tree first also lets abilities clean up
-## (tree_exiting) before card_discarded is emitted. If the zone has no side or
-## its side has no pile, the card is only freed.
-func discard() -> void:
-	for attached in get_attached_cards():
-		attached.discard()
-	var zone := get_ability_anchor().get_parent() as SideNode
-	if zone == null:
-		queue_free()
-		return
-	var from := global_position
-	get_parent().remove_child(self)
-	show_behind_parent = false
-	var pile := DiscardPile.get_for_side(zone.side)
-	if pile != null:
-		pile.discard(self, from)
-	else:
-		queue_free()
-
-# Stacks the attached cards behind this card, each sticking out further above
-# it, the most recently attached closest. The one under the mouse is drawn in
-# front of this card and of the other attached cards instead, so it can be
-# read.
-func _layout_attached() -> void:
-	var attached := get_attached_cards()
-	for i in attached.size():
-		var card := attached[i]
-		card.show_behind_parent = not card._shown_in_front
-		card.z_index = 1 if card._shown_in_front else 0
-		card.position = Vector2(0.0, -ATTACHED_OFFSET * (attached.size() - i))
-
-# Brings this card in front of the creature it is attached to while it is
-# hovered. Does nothing for a card that isn't attached.
-func _show_in_front(shown: bool) -> void:
-	var host := get_host()
-	if host == null:
-		return
-	_shown_in_front = shown
-	host._layout_attached()
-
-# An attached card stacked behind its creature only takes the mouse on the
-# strip of it that shows above the card in front (ATTACHED_OFFSET high), so
-# it doesn't take hovers from the cards covering it. Once it is shown in
-# front, the whole card does, so it stays shown while the mouse is on it.
-func _has_point(point: Vector2) -> bool:
-	var height := size.y
-	if get_host() != null and not _shown_in_front:
-		height = ATTACHED_OFFSET
-	return Rect2(0.0, 0.0, size.x, height).has_point(point)
+# --- Labels ---
 
 # Shows the card's front, its background tinted by card type, or its back
 # with no text.
@@ -435,11 +431,33 @@ func _is_inactive_shift(shift: Shift.Type) -> bool:
 	var token := ShiftToken.get_shift_token()
 	return token != null and shift != token.shift_type
 
-func _shift_modifiers(shift: Shift.Type) -> Array[StatModifier]:
-	return _day_modifiers if shift == Shift.Type.DAY else _night_modifiers
+# --- Highlight ---
 
-func _permanent_modifiers(shift: Shift.Type) -> Array[StatModifier]:
-	return _day_permanent_modifiers if shift == Shift.Type.DAY else _night_permanent_modifiers
+## Removes both the borders and the glow.
+func clear_highlight() -> void:
+	highlight_shifts = []
+	highlight_now = false
 
-func _all_modifier_arrays() -> Array[Array]:
-	return [_day_permanent_modifiers, _night_permanent_modifiers, _day_modifiers, _night_modifiers]
+# Runs after the Panel draws its background and before the child labels, so
+# the borders sit on the background without covering the text.
+func _draw() -> void:
+	if highlight_now:
+		_draw_glow()
+	for i in highlight_shifts.size():
+		# A stroke is centred on the rect's edge; inset it to stay inside,
+		# each further shift's border inside the previous one.
+		var inset := Vector2.ONE * HIGHLIGHT_WIDTH * (i + 0.5)
+		draw_rect(Rect2(inset, size - inset * 2.0),
+				Shift.COLORS[highlight_shifts[i]], false, HIGHLIGHT_WIDTH)
+
+# Rings outside the card that fade outwards, their brightness pulsing over
+# time.
+func _draw_glow() -> void:
+	var seconds := Time.get_ticks_msec() / 1000.0
+	var pulse := lerpf(0.3, 1.0, (sin(seconds * TAU / GLOW_PERIOD) + 1.0) / 2.0)
+	var ring_width := GLOW_WIDTH / GLOW_STEPS
+	for i in GLOW_STEPS:
+		var grow := Vector2.ONE * ring_width * (i + 0.5)
+		var color := GLOW_COLOR
+		color.a = pulse * (1.0 - float(i) / GLOW_STEPS)
+		draw_rect(Rect2(-grow, size + grow * 2.0), color, false, ring_width)

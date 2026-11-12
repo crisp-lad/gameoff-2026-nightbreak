@@ -38,6 +38,8 @@ const DAMAGE_RISE := 80.0
 ## Seconds of pause after each hit and after each revealed card.
 @export var pause : float = 0.6
 
+# --- Resolution ---
+
 ## Resolves `side`'s attacks on the other side's cards. A coroutine: await it
 ## to continue once every hit and its consequences have played. Returns true
 ## if `side` had creatures to attack with but the other side had none to hit,
@@ -74,6 +76,32 @@ func _attack_directly(attacker: Card, play_area: PlayArea) -> void:
 	var target := play_area.get_global_center() - attacker.size / 2.0
 	await _lunge(attacker, target, EventBus.hit.emit.bind(play_area.side))
 
+func _hit(attacker: Card, target: Card, shift: Shift.Type) -> void:
+	var amount := attacker.get_damage(shift)
+	target.take_damage(amount)
+	EventBus.hit.emit((target.get_parent() as PlayArea).side)
+	_play_hit_effect(target, amount)
+
+# The player loses a defeated card. The monster card instead heals and the
+# monster reveals cards: one per full life's worth of damage taken, so the
+# damage is read before healing. Once the monster has no face-down card left,
+# its card is lost like a player's.
+func _defeat(card: Card, play_area: PlayArea, shift: Shift.Type) -> void:
+	if play_area.side == Side.Type.PLAYER or not play_area.has_face_down_card():
+		card.discard()
+		EventBus.killed.emit(play_area.side)
+		return
+	var life := card.get_max_life(shift)
+	@warning_ignore("integer_division")
+	var reveals := card.damage_taken / life if life > 0 else 1
+	card.heal()
+	for i in reveals:
+		if not play_area.reveal_next():
+			return
+		await _pause()
+
+# --- Animation ---
+
 # Lunges `attacker` towards `target` (where its top-left corner would be on
 # the target, in global coordinates) and back, calls `on_hit` at the far end,
 # then pauses.
@@ -91,12 +119,6 @@ func _lunge(attacker: Card, target: Vector2, on_hit: Callable) -> void:
 	await tween.finished
 	attacker.z_index = z
 	await _pause()
-
-func _hit(attacker: Card, target: Card, shift: Shift.Type) -> void:
-	var amount := attacker.get_damage(shift)
-	target.take_damage(amount)
-	EventBus.hit.emit((target.get_parent() as PlayArea).side)
-	_play_hit_effect(target, amount)
 
 # Flashes and shakes `target` and floats its damage number up from it. Not
 # awaited: the attack continues while it plays.
@@ -119,24 +141,6 @@ func _play_hit_effect(target: Card, amount: int) -> void:
 	fade.tween_property(label, "position:y", label.position.y - DAMAGE_RISE, hit_duration * 2.0)
 	fade.tween_property(label, "modulate:a", 0.0, hit_duration * 2.0).set_ease(Tween.EASE_IN)
 	fade.chain().tween_callback(label.queue_free)
-
-# The player loses a defeated card. The monster card instead heals and the
-# monster reveals cards: one per full life's worth of damage taken, so the
-# damage is read before healing. Once the monster has no face-down card left,
-# its card is lost like a player's.
-func _defeat(card: Card, play_area: PlayArea, shift: Shift.Type) -> void:
-	if play_area.side == Side.Type.PLAYER or not play_area.has_face_down_card():
-		card.discard()
-		EventBus.killed.emit(play_area.side)
-		return
-	var life := card.get_max_life(shift)
-	@warning_ignore("integer_division")
-	var reveals := card.damage_taken / life if life > 0 else 1
-	card.heal()
-	for i in reveals:
-		if not play_area.reveal_next():
-			return
-		await _pause()
 
 func _pause() -> void:
 	await get_tree().create_timer(pause).timeout

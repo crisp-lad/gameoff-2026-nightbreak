@@ -31,9 +31,13 @@ var _cards_played := 0
 # True once the game has ended; no turn starts after that.
 var _game_over := false
 
+# --- Lifecycle ---
+
 func _ready() -> void:
 	EventBus.card_played.connect(_on_card_played)
 	EventBus.killed.connect(_on_killed)
+
+# --- Turns ---
 
 ## Starts the first turn, `side`'s. Call it after EventBus.game_started has
 ## been emitted, so everything set up on game start (e.g. the deck shuffle)
@@ -90,15 +94,6 @@ func end_turn(side: Side.Type) -> void:
 			token.toggle()
 	_begin_turn(Side.opposite(side))
 
-## Ends the game for the reason `result`: no turn can end or start after
-## this. Emits EventBus.game_ended. Does nothing if the game is already over.
-func end_game(result: GameResult.Type) -> void:
-	if _game_over:
-		return
-	_game_over = true
-	_running = false
-	EventBus.game_ended.emit(result)
-
 func _begin_turn(side: Side.Type) -> void:
 	current_side = side
 	_cards_played = 0
@@ -109,17 +104,28 @@ func _begin_turn(side: Side.Type) -> void:
 	if side == Side.Type.PLAYER and _player_hand_is_empty():
 		end_game(GameResult.Type.NO_CARDS_IN_HAND)
 
-# True if there is a player hand and it holds no card. Without a hand (e.g.
-# in tests of turn order) there is no rule about playing cards.
-static func _player_hand_is_empty() -> bool:
-	var hand := Hand.get_player_hand()
-	return hand != null and hand.get_cards().is_empty()
-
 # Cards played outside a running turn (e.g. the monster's cards on game start)
 # don't count.
 func _on_card_played(side: Side.Type, _card: CardData) -> void:
 	if _running and side == current_side:
 		_cards_played += 1
+
+# --- Game end ---
+
+## Ends the game for the reason `result`: no turn can end or start after
+## this. Emits EventBus.game_ended. Does nothing if the game is already over.
+func end_game(result: GameResult.Type) -> void:
+	if _game_over:
+		return
+	_game_over = true
+	_running = false
+	EventBus.game_ended.emit(result)
+
+# True if there is a player hand and it holds no card. Without a hand (e.g.
+# in tests of turn order) there is no rule about playing cards.
+static func _player_hand_is_empty() -> bool:
+	var hand := Hand.get_player_hand()
+	return hand != null and hand.get_cards().is_empty()
 
 # The monster card is only killed (rather than healed) once every monster
 # card is revealed, so killing it wins the game.

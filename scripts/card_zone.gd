@@ -9,11 +9,15 @@ var _layout_queued := false
 # The area the cards are laid out in. Every zone scene has a Panel child.
 @onready var _panel : Control = $Panel
 
+# --- Lifecycle ---
+
 # Connected in _init, not _ready, so a subclass's _ready doesn't need to call
 # super() (see SideNode._init).
 func _init() -> void:
 	super()
 	child_order_changed.connect(_queue_layout)
+
+# --- Cards ---
 
 ## Returns the Card children in child order.
 func get_cards() -> Array[Card]:
@@ -24,6 +28,8 @@ func _new_card(data: CardData) -> Card:
 	var card := CARD_SCENE.instantiate() as Card
 	card.data = data
 	return card
+
+# --- Layout ---
 
 # Lays the cards out at the end of the frame. Deferred so several changes in a
 # row (cards drawn, a card played and one discarded) are laid out once, after

@@ -23,6 +23,8 @@ enum Rarity { COMMON, UNCOMMON, RARE, LEGENDARY }
 @export var night_stat : int = 0
 @export var night_ability : Ability
 
+# --- Stats and abilities ---
+
 ## True only for CREATURE cards, the only type with stats.
 func has_stats() -> bool:
 	return type == Type.CREATURE
@@ -34,16 +36,18 @@ func get_stat(shift: Shift.Type) -> int:
 		return 0
 	return day_stat if shift == Shift.Type.DAY else night_stat
 
+## Returns the ability for the given shift, or null if there is none.
+func get_ability(shift: Shift.Type) -> Ability:
+	return day_ability if shift == Shift.Type.DAY else night_ability
+
+# --- Play rules ---
+
 ## True for CREATURE and MODIFIER cards, which stay in play and whose effects
 ## only last while the card is in play and during the shift they were
 ## triggered in. False for INSTANCE cards, which leave play as soon as their
 ## ability resolves, so their effects are permanent.
 func is_persistent() -> bool:
 	return type != Type.INSTANCE
-
-## Returns the ability for the given shift, or null if there is none.
-func get_ability(shift: Shift.Type) -> Ability:
-	return day_ability if shift == Shift.Type.DAY else night_ability
 
 ## True if the card must be played on a creature, which it then stays attached
 ## to (Card.get_host()): every MODIFIER, and an INSTANCE with an ability that
@@ -60,6 +64,8 @@ func is_played_on_creature() -> bool:
 				if ability != null and ability.affects_creatures():
 					return true
 	return false
+
+# --- Editor ---
 
 func _validate_property(property: Dictionary) -> void:
 	if not has_stats() and property.name in [&"day_stat", &"night_stat"]:

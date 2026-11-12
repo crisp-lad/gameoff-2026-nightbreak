@@ -59,6 +59,8 @@ var _is_turn := false
 # end.
 var _count_label : OutlinedLabel
 
+# --- Lifecycle ---
+
 func _ready() -> void:
 	EventBus.turn_started.connect(_on_turn_started)
 	EventBus.turn_ended.connect(_on_turn_ended)
@@ -89,10 +91,25 @@ func _process(_delta: float) -> void:
 	else:
 		_clear_highlights()
 
+# --- Lookup ---
+
 ## Returns the player's hand, or null if there is none. Only the player has a
 ## hand; the monster never does.
 static func get_player_hand() -> Hand:
 	return SideNode.find(Hand, Side.Type.PLAYER) as Hand
+
+# --- Turns ---
+
+func _on_turn_started(p_side: Side.Type) -> void:
+	_is_turn = p_side == side
+	if _is_turn:
+		draw_to_hand_size()
+
+func _on_turn_ended(p_side: Side.Type) -> void:
+	if p_side == side:
+		_is_turn = false
+
+# --- Drawing ---
 
 ## Draws from `deck` until the hand is full or the deck is empty. Never
 ## discards if the hand already holds more.
@@ -116,25 +133,7 @@ func draw_card() -> bool:
 	_flying_cards[card] = draw_duration
 	return true
 
-## Ends a drag of `card` at `global_point`: plays the card if it can be
-## played there (PlayArea.can_play(): over `play_area`, and over a creature
-## for a card played on one), otherwise returns it to its place in the hand.
-## Returns true if the card was played.
-func drop_card(card: Card, global_point: Vector2) -> bool:
-	_stop_drag()
-	if play_area != null and play_area.can_play(card, global_point):
-		play_area.play_card(card, global_point)
-		return true
-	_flying_cards[card] = return_duration
-	_queue_layout()
-	return false
-
-## True if a card in the hand can be played now (PlayArea.has_place_for()):
-## a card played on a creature can't while there is none. Without a play
-## area, any card counts.
-func has_playable_card() -> bool:
-	return get_cards().any(func(card: Card) -> bool:
-		return play_area == null or play_area.has_place_for(card))
+# --- Hand size ---
 
 ## True if the hand holds get_hand_size() cards or more. It can hold more
 ## when the hand size shrinks; no cards are discarded then.
@@ -171,6 +170,111 @@ func _update_count() -> void:
 		_count_label.add_theme_color_override(&"font_color", OVER_SIZE_COLOR)
 	else:
 		_count_label.remove_theme_color_override(&"font_color")
+
+# --- Playing ---
+
+## Ends a drag of `card` at `global_point`: plays the card if it can be
+## played there (PlayArea.can_play(): over `play_area`, and over a creature
+## for a card played on one), otherwise returns it to its place in the hand.
+## Returns true if the card was played.
+func drop_card(card: Card, global_point: Vector2) -> bool:
+	_stop_drag()
+	if play_area != null and play_area.can_play(card, global_point):
+		play_area.play_card(card, global_point)
+		return true
+	_flying_cards[card] = return_duration
+	_queue_layout()
+	return false
+
+## True if a card in the hand can be played now (PlayArea.has_place_for()):
+## a card played on a creature can't while there is none. Without a play
+## area, any card counts.
+func has_playable_card() -> bool:
+	return get_cards().any(func(card: Card) -> bool:
+		return play_area == null or play_area.has_place_for(card))
+
+# --- Card connections ---
+
+func _on_child_entered(node: Node) -> void:
+	var card := node as Card
+	if card != null:
+		card.hover_started.connect(_set_hovered.bind(card))
+		card.hover_ended.connect(_clear_hovered.bind(card))
+		card.pressed.connect(_start_drag.bind(card))
+		card.released.connect(_on_card_released.bind(card))
+
+# A card leaving the hand (played or discarded) stops reacting to hovers here
+# and is reset, so it doesn't stay enlarged or tilted wherever it goes next.
+# Move cards out with reparent(new_parent, false): the default keeps the global
+# transform and would put the hand's scale and rotation back.
+func _on_child_exiting(node: Node) -> void:
+	var card := node as Card
+	if card == null:
+		return
+	card.hover_started.disconnect(_set_hovered)
+	card.hover_ended.disconnect(_clear_hovered)
+	card.pressed.disconnect(_start_drag)
+	card.released.disconnect(_on_card_released)
+	_kill_tween(card)
+	_reset_card(card, 0)
+	if card == _hovered_card:
+		_hovered_card = null
+	_flying_cards.erase(card)
+	if card == _dragged_card:
+		_stop_drag()
+
+# --- Hover ---
+
+# Hovers are ignored while a card is dragged, so cards under the dragged one
+# don't pop up.
+func _set_hovered(card: Card) -> void:
+	if _dragged_card != null:
+		return
+	_hovered_card = card
+	_queue_layout()
+
+# Only clears if `card` is still the hovered one: the mouse may already have
+# moved onto a neighbour, whose hover_started can arrive first.
+func _clear_hovered(card: Card) -> void:
+	if card == _hovered_card:
+		_hovered_card = null
+		_queue_layout()
+
+# --- Dragging ---
+
+# Picks the card up: it is shown straight, at normal size and above
+# everything else, and follows the mouse until released.
+# Does nothing outside this side's turn.
+func _start_drag(card: Card) -> void:
+	if not _is_turn:
+		return
+	_kill_tween(card)
+	_dragged_card = card
+	_hovered_card = null
+	_flying_cards.erase(card)
+	_reset_card(card, Card.MOVING_Z_INDEX)
+	set_process(true)
+	_queue_layout()
+
+func _on_card_released(card: Card) -> void:
+	if card == _dragged_card:
+		drop_card(card, get_global_mouse_position())
+
+# Also clears the highlights, before a dropped card's ability triggers.
+func _stop_drag() -> void:
+	_clear_highlights()
+	_dragged_card = null
+	set_process(false)
+
+# Clears the highlights of the cards in play and of the dragged card, which is
+# highlighted when its ability affects it.
+func _clear_highlights() -> void:
+	if _dragged_card != null:
+		_dragged_card.clear_highlight()
+	if play_area != null:
+		play_area.clear_highlights()
+
+# --- Layout ---
 
 # Fans the cards out along an arc centred in the Panel, the middle card highest
 # and outer cards tilted away from it. Child order is left-to-right order.
@@ -242,87 +346,3 @@ func _reset_card(card: Card, z: int) -> void:
 func _on_flight_finished(card: Card) -> void:
 	if _flying_cards.erase(card):
 		_queue_layout()
-
-func _on_child_entered(node: Node) -> void:
-	var card := node as Card
-	if card != null:
-		card.hover_started.connect(_set_hovered.bind(card))
-		card.hover_ended.connect(_clear_hovered.bind(card))
-		card.pressed.connect(_start_drag.bind(card))
-		card.released.connect(_on_card_released.bind(card))
-
-# A card leaving the hand (played or discarded) stops reacting to hovers here
-# and is reset, so it doesn't stay enlarged or tilted wherever it goes next.
-# Move cards out with reparent(new_parent, false): the default keeps the global
-# transform and would put the hand's scale and rotation back.
-func _on_child_exiting(node: Node) -> void:
-	var card := node as Card
-	if card == null:
-		return
-	card.hover_started.disconnect(_set_hovered)
-	card.hover_ended.disconnect(_clear_hovered)
-	card.pressed.disconnect(_start_drag)
-	card.released.disconnect(_on_card_released)
-	_kill_tween(card)
-	_reset_card(card, 0)
-	if card == _hovered_card:
-		_hovered_card = null
-	_flying_cards.erase(card)
-	if card == _dragged_card:
-		_stop_drag()
-
-# Picks the card up: it is shown straight, at normal size and above
-# everything else, and follows the mouse until released.
-# Does nothing outside this side's turn.
-func _start_drag(card: Card) -> void:
-	if not _is_turn:
-		return
-	_kill_tween(card)
-	_dragged_card = card
-	_hovered_card = null
-	_flying_cards.erase(card)
-	_reset_card(card, Card.MOVING_Z_INDEX)
-	set_process(true)
-	_queue_layout()
-
-func _on_card_released(card: Card) -> void:
-	if card == _dragged_card:
-		drop_card(card, get_global_mouse_position())
-
-# Also clears the highlights, before a dropped card's ability triggers.
-func _stop_drag() -> void:
-	_clear_highlights()
-	_dragged_card = null
-	set_process(false)
-
-# Clears the highlights of the cards in play and of the dragged card, which is
-# highlighted when its ability affects it.
-func _clear_highlights() -> void:
-	if _dragged_card != null:
-		_dragged_card.clear_highlight()
-	if play_area != null:
-		play_area.clear_highlights()
-
-# Hovers are ignored while a card is dragged, so cards under the dragged one
-# don't pop up.
-func _set_hovered(card: Card) -> void:
-	if _dragged_card != null:
-		return
-	_hovered_card = card
-	_queue_layout()
-
-# Only clears if `card` is still the hovered one: the mouse may already have
-# moved onto a neighbour, whose hover_started can arrive first.
-func _clear_hovered(card: Card) -> void:
-	if card == _hovered_card:
-		_hovered_card = null
-		_queue_layout()
-
-func _on_turn_started(p_side: Side.Type) -> void:
-	_is_turn = p_side == side
-	if _is_turn:
-		draw_to_hand_size()
-
-func _on_turn_ended(p_side: Side.Type) -> void:
-	if p_side == side:
-		_is_turn = false

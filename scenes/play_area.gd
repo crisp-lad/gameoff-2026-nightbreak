@@ -8,12 +8,24 @@ class_name PlayArea extends CardZone
 ## Cards overlap once the row is wider than the Panel.
 @export var card_gap : float = 20.0
 
+# --- Lifecycle ---
+
 func _ready() -> void:
 	EventBus.turn_started.connect(_on_turn_started.unbind(1))
+
+# Every card that survived the last turn's combat is fully healed when the
+# next turn starts.
+func _on_turn_started() -> void:
+	for card in get_cards():
+		card.heal()
+
+# --- Lookup ---
 
 ## Returns the play area for `p_side`, or null if there is none.
 static func get_for_side(p_side: Side.Type) -> PlayArea:
 	return SideNode.find(PlayArea, p_side) as PlayArea
+
+# --- Cards in play ---
 
 ## Returns the face-up CREATURE cards in play here, left to right: the cards
 ## that attack and are attacked in combat.
@@ -55,6 +67,8 @@ func get_creature_at(global_point: Vector2) -> Card:
 			return creature
 	return null
 
+# --- Playing ---
+
 ## True if `card` can be played at `global_point`: the point is over this play
 ## area and, for a card played on a creature, over a creature
 ## (get_creature_at()).
@@ -65,14 +79,6 @@ func can_play(card: Card, global_point: Vector2) -> bool:
 ## or there is a face-up creature to play it on.
 func has_place_for(card: Card) -> bool:
 	return not card.data.is_played_on_creature() or not get_creatures().is_empty()
-
-## The middle of the area cards are laid out in, in global coordinates.
-func get_global_center() -> Vector2:
-	return _panel.get_global_rect().get_center()
-
-## True if `global_point` (e.g. the mouse position) is over this play area.
-func has_point(global_point: Vector2) -> bool:
-	return _panel.get_global_rect().has_point(global_point)
 
 ## Moves `card` into play, between the cards left and right of
 ## `global_point`'s x position, emits EventBus.card_played, then triggers the
@@ -119,6 +125,27 @@ func _on_played(card: Card) -> void:
 	# Last, because an INSTANCE is freed once it resolves.
 	card.apply_current_shift()
 
+# The card `card`'s abilities would act from if it were played at
+# `global_point` (Card.get_ability_anchor()): the creature there for a card
+# played on a creature (null if there is none), otherwise `card` itself,
+# which goes into the row.
+func _anchor_at(card: Card, global_point: Vector2) -> Card:
+	if card.data.is_played_on_creature():
+		return get_creature_at(global_point)
+	return card
+
+# Returns where in `cards` (this play area's cards, left to right) a card
+# dropped at `global_point` goes: the index of the leftmost card whose centre
+# is right of the point, or cards.size() if there is none.
+func _drop_index(cards: Array[Card], global_point: Vector2) -> int:
+	var local_x := to_local(global_point).x
+	for i in cards.size():
+		if cards[i].position.x + cards[i].size.x / 2.0 > local_x:
+			return i
+	return cards.size()
+
+# --- Highlight ---
+
 ## Returns the cards that `card`'s ability for `shift` would affect if `card`
 ## were played at `global_point`: cards in play, and `card` itself if it is
 ## affected (see Ability.get_targets()). A card played on a creature acts from
@@ -163,30 +190,15 @@ func clear_highlights() -> void:
 	for card in get_cards():
 		card.clear_highlight()
 
-# The card `card`'s abilities would act from if it were played at
-# `global_point` (Card.get_ability_anchor()): the creature there for a card
-# played on a creature (null if there is none), otherwise `card` itself,
-# which goes into the row.
-func _anchor_at(card: Card, global_point: Vector2) -> Card:
-	if card.data.is_played_on_creature():
-		return get_creature_at(global_point)
-	return card
+# --- Layout ---
 
-# Every card that survived the last turn's combat is fully healed when the
-# next turn starts.
-func _on_turn_started() -> void:
-	for card in get_cards():
-		card.heal()
+## The middle of the area cards are laid out in, in global coordinates.
+func get_global_center() -> Vector2:
+	return _panel.get_global_rect().get_center()
 
-# Returns where in `cards` (this play area's cards, left to right) a card
-# dropped at `global_point` goes: the index of the leftmost card whose centre
-# is right of the point, or cards.size() if there is none.
-func _drop_index(cards: Array[Card], global_point: Vector2) -> int:
-	var local_x := to_local(global_point).x
-	for i in cards.size():
-		if cards[i].position.x + cards[i].size.x / 2.0 > local_x:
-			return i
-	return cards.size()
+## True if `global_point` (e.g. the mouse position) is over this play area.
+func has_point(global_point: Vector2) -> bool:
+	return _panel.get_global_rect().has_point(global_point)
 
 # Places the cards in one row centred in the Panel, in child order.
 func _layout_cards() -> void:

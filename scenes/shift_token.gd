@@ -38,6 +38,8 @@ var _queue : Array[Shift.Type] = []
 var _announcing := false
 var _chained := 0
 
+# --- Lifecycle ---
+
 # Joined in _init, not _ready, so a subclass overriding _ready can't skip it.
 func _init() -> void:
 	add_to_group(GROUP)
@@ -46,13 +48,14 @@ func _ready() -> void:
 	_update_icon()
 	EventBus.game_started.connect(_on_game_started)
 
-func _update_icon() -> void:
-	_icon.texture = day_icon if shift_type == Shift.Type.DAY else night_icon
+# --- Lookup ---
 
 ## Returns the shift token, or null if there is none.
 static func get_shift_token() -> ShiftToken:
 	var tree := Engine.get_main_loop() as SceneTree
 	return tree.get_first_node_in_group(GROUP) as ShiftToken
+
+# --- Shifting ---
 
 ## Changes the shift and emits EventBus.shifted. A shift always goes from day
 ## to night or night to day: shifting to the current shift is an error and
@@ -85,3 +88,8 @@ func _announce(shift: Shift.Type) -> void:
 		EventBus.shifted.emit(_queue.pop_front())
 	_announcing = false
 	_chained = 0
+
+# --- Icon ---
+
+func _update_icon() -> void:
+	_icon.texture = day_icon if shift_type == Shift.Type.DAY else night_icon
