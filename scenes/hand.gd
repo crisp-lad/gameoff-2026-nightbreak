@@ -116,17 +116,25 @@ func draw_card() -> bool:
 	_flying_cards[card] = draw_duration
 	return true
 
-## Ends a drag of `card` at `global_point`: plays the card if the point is
-## over `play_area`, otherwise returns it to its place in the hand. Returns
-## true if the card was played.
+## Ends a drag of `card` at `global_point`: plays the card if it can be
+## played there (PlayArea.can_play(): over `play_area`, and over a creature
+## for a card played on one), otherwise returns it to its place in the hand.
+## Returns true if the card was played.
 func drop_card(card: Card, global_point: Vector2) -> bool:
 	_stop_drag()
-	if play_area != null and play_area.has_point(global_point):
+	if play_area != null and play_area.can_play(card, global_point):
 		play_area.play_card(card, global_point)
 		return true
 	_flying_cards[card] = return_duration
 	_queue_layout()
 	return false
+
+## True if a card in the hand can be played now (PlayArea.has_place_for()):
+## a card played on a creature can't while there is none. Without a play
+## area, any card counts.
+func has_playable_card() -> bool:
+	return get_cards().any(func(card: Card) -> bool:
+		return play_area == null or play_area.has_place_for(card))
 
 ## True if the hand holds get_hand_size() cards or more. It can hold more
 ## when the hand size shrinks; no cards are discarded then.

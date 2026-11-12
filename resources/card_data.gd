@@ -3,6 +3,8 @@
 ## changed at runtime; per-card state (modifiers, active shift) lives on Card.
 ## Only CREATURE cards have stats; MODIFIER and INSTANCE cards only have
 ## abilities. @tool so the inspector hides the stat fields for them.
+## A MODIFIER, and an INSTANCE whose abilities affect creatures, is played on
+## a creature (is_played_on_creature()).
 @tool
 class_name CardData extends Resource
 
@@ -43,32 +45,22 @@ func is_persistent() -> bool:
 func get_ability(shift: Shift.Type) -> Ability:
 	return day_ability if shift == Shift.Type.DAY else night_ability
 
-func _validate_property(property: Dictionary) -> void:
-	if has_stats():
-		return
-	if property.name in [&"day_stat", &"night_stat"]:
-		property.usage = PROPERTY_USAGE_NO_EDITOR
-	elif property.name in [&"day_ability", &"night_ability"]:
-		property.hint_string = ",".join(_abilities_without_stats())
-
-## Names of the ability classes the inspector offers for cards without stats:
-## every non-abstract Ability whose needs_stats() is false. The picker also
-## offers each listed class's subclasses, so an ability that needs stats must
-## not extend one that doesn't (StatModifierAbility needs stats for this
-## reason, and AdjacentStatModifierAbility overrides it back).
-static func _abilities_without_stats() -> PackedStringArray:
-	var names := PackedStringArray()
-	for info in ProjectSettings.get_global_class_list():
-		var script := load(info["path"] as String) as Script
-		if script == null or script.is_abstract() or not _is_ability(script):
-			continue
-		if not script.call(&"needs_stats"):
-			names.append(info["class"] as String)
-	return names
-
-static func _is_ability(script: Script) -> bool:
-	while script != null:
-		if script.get_global_name() == &"Ability":
+## True if the card must be played on a creature, which it then stays attached
+## to (Card.get_host()): every MODIFIER, and an INSTANCE with an ability that
+## affects creatures (Ability.affects_creatures()). Its abilities act from that
+## creature, so it can only ever affect creatures. A MODIFIER leaves play with
+## its creature. An INSTANCE that only acts elsewhere (e.g. drawing) can be
+## played anywhere in the play area.
+func is_played_on_creature() -> bool:
+	match type:
+		Type.MODIFIER:
 			return true
-		script = script.get_base_script()
+		Type.INSTANCE:
+			for ability in [day_ability, night_ability] as Array[Ability]:
+				if ability != null and ability.affects_creatures():
+					return true
 	return false
+
+func _validate_property(property: Dictionary) -> void:
+	if not has_stats() and property.name in [&"day_stat", &"night_stat"]:
+		property.usage = PROPERTY_USAGE_NO_EDITOR

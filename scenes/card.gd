@@ -89,6 +89,9 @@ const TYPE_COLORS : Dictionary[CardData.Type, Color] = {
 }
 ## Background color of a face-down card.
 const BACK_COLOR := Color(0.25, 0.12, 0.3)
+## How far each card attached to this one sticks out above the card in front
+## of it, so the top of every attached card shows.
+const ATTACHED_OFFSET := 40.0
 
 # Text shown on the card: the day stat and ability on top, the night ones at
 # the bottom.
@@ -112,6 +115,10 @@ var _night_modifiers : Array[StatModifier] = []
 # so its background can be tinted.
 var _style : StyleBoxFlat
 
+# True while this card is attached to a creature and under the mouse: it is
+# drawn in front of the creature so it can be read (_layout_attached()).
+var _shown_in_front := false
+
 # The shift this card's abilities were last applied for.
 var _has_active_shift := false
 var _active_shift : Shift.Type = Shift.Type.DAY
@@ -126,6 +133,9 @@ func _ready() -> void:
 	EventBus.shifted.connect(_on_shifted)
 	mouse_entered.connect(hover_started.emit)
 	mouse_exited.connect(hover_ended.emit)
+	hover_started.connect(_show_in_front.bind(true))
+	hover_ended.connect(_show_in_front.bind(false))
+	child_order_changed.connect(_layout_attached)
 
 ## Removes both the borders and the glow.
 func clear_highlight() -> void:
@@ -187,9 +197,43 @@ func _exit_tree() -> void:
 		clear_modifiers()
 		damage_taken = 0
 
-## True if the card is in play, that is, a child of a PlayArea.
+## True if the card is in play: a child of a PlayArea, or attached to a card
+## in play.
 func is_in_play() -> bool:
-	return get_parent() is PlayArea
+	return get_play_area() != null
+
+## The PlayArea this card is in, directly or through the creature it is
+## attached to, or null if it isn't in play.
+func get_play_area() -> PlayArea:
+	var host := get_host()
+	if host != null:
+		return host.get_play_area()
+	return get_parent() as PlayArea
+
+## The creature this card is attached to (CardData.is_played_on_creature()),
+## or null if it isn't attached.
+func get_host() -> Card:
+	return get_parent() as Card
+
+## The cards attached to this one, oldest first.
+func get_attached_cards() -> Array[Card]:
+	return get_child_cards(self)
+
+## Returns `node`'s Card children in child order.
+static func get_child_cards(node: Node) -> Array[Card]:
+	var cards : Array[Card] = []
+	for child in node.get_children():
+		var card := child as Card
+		if card != null:
+			cards.append(card)
+	return cards
+
+## The card this card's abilities act from: the creature it is attached to,
+## or the card itself if it isn't attached. A MODIFIER's "own stat" is its
+## creature's, and its neighbours are its creature's neighbours.
+func get_ability_anchor() -> Card:
+	var host := get_host()
+	return host if host != null else self
 
 func get_base_stat(shift: Shift.Type) -> int:
 	return data.get_stat(shift) if data != null else 0
@@ -289,23 +333,58 @@ func apply_current_shift() -> void:
 
 ## Moves the card to its side's discard pile, where it flies onto the pile and
 ## is freed (DiscardPile.discard()). Used when an INSTANCE resolves and when a
-## card is killed. The card is removed from its zone right away, not when it
+## card is killed. The cards attached to it are discarded first: they leave
+## play with it. The card is removed from its zone right away, not when it
 ## lands: other cards may trigger later in the same shift and must not see it
 ## as a neighbour. Leaving the tree first also lets abilities clean up
 ## (tree_exiting) before card_discarded is emitted. If the zone has no side or
 ## its side has no pile, the card is only freed.
 func discard() -> void:
-	var zone := get_parent() as SideNode
+	for attached in get_attached_cards():
+		attached.discard()
+	var zone := get_ability_anchor().get_parent() as SideNode
 	if zone == null:
 		queue_free()
 		return
 	var from := global_position
-	zone.remove_child(self)
+	get_parent().remove_child(self)
+	show_behind_parent = false
 	var pile := DiscardPile.get_for_side(zone.side)
 	if pile != null:
 		pile.discard(self, from)
 	else:
 		queue_free()
+
+# Stacks the attached cards behind this card, each sticking out further above
+# it, the most recently attached closest. The one under the mouse is drawn in
+# front of this card and of the other attached cards instead, so it can be
+# read.
+func _layout_attached() -> void:
+	var attached := get_attached_cards()
+	for i in attached.size():
+		var card := attached[i]
+		card.show_behind_parent = not card._shown_in_front
+		card.z_index = 1 if card._shown_in_front else 0
+		card.position = Vector2(0.0, -ATTACHED_OFFSET * (attached.size() - i))
+
+# Brings this card in front of the creature it is attached to while it is
+# hovered. Does nothing for a card that isn't attached.
+func _show_in_front(shown: bool) -> void:
+	var host := get_host()
+	if host == null:
+		return
+	_shown_in_front = shown
+	host._layout_attached()
+
+# An attached card stacked behind its creature only takes the mouse on the
+# strip of it that shows above the card in front (ATTACHED_OFFSET high), so
+# it doesn't take hovers from the cards covering it. Once it is shown in
+# front, the whole card does, so it stays shown while the mouse is on it.
+func _has_point(point: Vector2) -> bool:
+	var height := size.y
+	if get_host() != null and not _shown_in_front:
+		height = ATTACHED_OFFSET
+	return Rect2(0.0, 0.0, size.x, height).has_point(point)
 
 # Shows the card's front, its background tinted by card type, or its back
 # with no text.

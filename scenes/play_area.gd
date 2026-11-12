@@ -1,5 +1,7 @@
 ## Cards in play are child Card nodes of this play area. Their child order is
-## their left-to-right order: index 0 is the leftmost card.
+## their left-to-right order: index 0 is the leftmost card. A card played on a
+## creature (CardData.is_played_on_creature()) is attached to it instead: it
+## is a child of that Card, not part of the row.
 class_name PlayArea extends CardZone
 
 ## Horizontal gap between neighbouring cards while the row fits in the Panel.
@@ -27,13 +29,42 @@ func has_face_down_card() -> bool:
 	return get_cards().any(func(card: Card) -> bool: return not card.revealed)
 
 ## Reveals the leftmost face-down card, which triggers its ability for the
-## current shift (Card.revealed). Returns false if every card is face up.
+## current shift (Card.revealed). A revealed MODIFIER or INSTANCE is first
+## attached to the leftmost creature: for the monster, its starting card.
+## Returns false if every card is face up.
 func reveal_next() -> bool:
 	for card in get_cards():
 		if not card.revealed:
+			var creatures := get_creatures()
+			# Every non-creature, unlike is_played_on_creature(): the monster
+			# applies all its revealed cards to its starting card.
+			if not card.data.has_stats() and not creatures.is_empty():
+				card.reparent(creatures[0], false)
 			card.revealed = true
 			return true
 	return false
+
+## The face-up creature at `global_point`'s x position, or null if there is
+## none. Where cards overlap, the one drawn on top (further right).
+func get_creature_at(global_point: Vector2) -> Card:
+	var creatures := get_creatures()
+	creatures.reverse()
+	for creature in creatures:
+		var rect := creature.get_global_rect()
+		if global_point.x >= rect.position.x and global_point.x <= rect.end.x:
+			return creature
+	return null
+
+## True if `card` can be played at `global_point`: the point is over this play
+## area and, for a card played on a creature, over a creature
+## (get_creature_at()).
+func can_play(card: Card, global_point: Vector2) -> bool:
+	return has_point(global_point) and _anchor_at(card, global_point) != null
+
+## True if `card` can be played here somewhere: it isn't played on a creature,
+## or there is a face-up creature to play it on.
+func has_place_for(card: Card) -> bool:
+	return not card.data.is_played_on_creature() or not get_creatures().is_empty()
 
 ## The middle of the area cards are laid out in, in global coordinates.
 func get_global_center() -> Vector2:
@@ -46,20 +77,30 @@ func has_point(global_point: Vector2) -> bool:
 ## Moves `card` into play, between the cards left and right of
 ## `global_point`'s x position, emits EventBus.card_played, then triggers the
 ## card's ability for the current shift. The drop position matters because
-## abilities act on a card's neighbours. An INSTANCE resolves right away and is
-## discarded.
+## abilities act on a card's neighbours. A card played on a creature is
+## attached to the creature at `global_point` instead (check can_play() first;
+## without a creature there it is an error and nothing happens). An INSTANCE
+## resolves right away and is discarded.
 func play_card(card: Card, global_point: Vector2) -> void:
-	var cards := get_cards()
-	var index := _drop_index(cards, global_point)
-	# Not keeping the global transform: the old parent's scale and rotation
-	# would come along. The card stays where it was dropped until the layout
-	# places it, so an INSTANCE that resolves right away is discarded from
-	# there.
-	var dropped_at := card.global_position
-	card.reparent(self, false)
-	card.global_position = dropped_at
-	if index < cards.size():
-		move_child(card, cards[index].get_index())
+	var anchor := _anchor_at(card, global_point)
+	if anchor == null:
+		push_error("PlayArea: %s must be played on a creature." % card.data.resource_path)
+		return
+	if anchor != card:
+		# The creature places it (Card._layout_attached()).
+		card.reparent(anchor, false)
+	else:
+		var cards := get_cards()
+		var index := _drop_index(cards, global_point)
+		# Not keeping the global transform: the old parent's scale and
+		# rotation would come along. The card stays where it was dropped until
+		# the layout places it, so an INSTANCE that resolves right away is
+		# discarded from there.
+		var dropped_at := card.global_position
+		card.reparent(self, false)
+		card.global_position = dropped_at
+		if index < cards.size():
+			move_child(card, cards[index].get_index())
 	_on_played(card)
 
 ## Creates a card from `data` (e.g. just drawn from a deck) and plays it at the
@@ -80,15 +121,22 @@ func _on_played(card: Card) -> void:
 
 ## Returns the cards that `card`'s ability for `shift` would affect if `card`
 ## were played at `global_point`: cards in play, and `card` itself if it is
-## affected (see Ability.get_targets()). Empty if the card has no ability in
-## that shift.
+## affected (see Ability.get_targets()). A card played on a creature acts from
+## the creature at `global_point`. Empty if the card has no ability in that
+## shift, or can't be played there.
 func get_cards_affected_by(card: Card, global_point: Vector2, shift: Shift.Type) -> Array[Card]:
 	var ability := card.get_ability(shift)
 	if ability == null:
 		return []
-	var row := get_cards()
-	row.insert(_drop_index(row, global_point), card)
-	return ability.get_targets(card, row)
+	var anchor := _anchor_at(card, global_point)
+	if anchor == null:
+		return []
+	var row := get_creatures()
+	# A creature joins the row; any other card played into the row (e.g. an
+	# INSTANCE that draws) isn't one of the creatures abilities look at.
+	if anchor == card and card.data.has_stats():
+		row.insert(_drop_index(row, global_point), card)
+	return ability.get_targets(anchor, row)
 
 ## Highlights the cards that `card`'s day and night abilities would affect if
 ## it were played at `global_point`, `card` itself included
@@ -114,6 +162,15 @@ func highlight_targets_of(card: Card, global_point: Vector2) -> void:
 func clear_highlights() -> void:
 	for card in get_cards():
 		card.clear_highlight()
+
+# The card `card`'s abilities would act from if it were played at
+# `global_point` (Card.get_ability_anchor()): the creature there for a card
+# played on a creature (null if there is none), otherwise `card` itself,
+# which goes into the row.
+func _anchor_at(card: Card, global_point: Vector2) -> Card:
+	if card.data.is_played_on_creature():
+		return get_creature_at(global_point)
+	return card
 
 # Every card that survived the last turn's combat is fully healed when the
 # next turn starts.

@@ -48,14 +48,16 @@ func can_end_turn(side: Side.Type) -> bool:
 	return side == current_side and _running and not must_play_card(side)
 
 ## True while `side` can't end its turn because it hasn't played a card yet:
-## the player must play at least one card each turn. Not required when the
-## player's hand is empty (a player turn that starts with an empty hand loses
-## the game right away). Always false for the monster and outside `side`'s turn.
+## the player must play at least one card each turn. Not required when no card
+## in the player's hand can be played (Hand.has_playable_card()), e.g. the hand
+## is empty (a player turn that starts with an empty hand loses the game right
+## away) or only holds MODIFIER cards while no creature is in play. Always
+## false for the monster and outside `side`'s turn.
 func must_play_card(side: Side.Type) -> bool:
 	if side != Side.Type.PLAYER or side != current_side or not _running or _cards_played > 0:
 		return false
 	var hand := Hand.get_player_hand()
-	return hand != null and not hand.get_cards().is_empty()
+	return hand != null and hand.has_playable_card()
 
 ## Ends `side`'s turn: emits turn_ended, so nothing more can be played, then
 ## resolves combat (await-ed, it is animated), then, after the monster's turn,

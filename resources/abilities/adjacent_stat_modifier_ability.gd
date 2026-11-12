@@ -1,5 +1,6 @@
-## Changes the stat of the card(s) next to this one in its play area, instead
-## of this card's own stat. Uses `amount` from StatModifierAbility. If this
+## Changes the stat of the creature(s) next to this one in its play area
+## (next to the creature it is attached to, for a MODIFIER or an INSTANCE),
+## instead of this card's own stat. Uses `amount` from StatModifierAbility. If this
 ## card is persistent (CREATURE or MODIFIER), the modifier only lasts for the
 ## shift and while this card stays in play: it is removed from the neighbours
 ## when this card leaves. If it is an INSTANCE, the modifier is permanent.
@@ -20,13 +21,9 @@ func get_direction_text() -> String:
 		Direction.RIGHT: return "right card"
 	return "adjacent cards"
 
-# Changes the neighbours' stats, not this card's, so it works on any card type.
-static func needs_stats() -> bool:
-	return false
-
-func get_targets(card: Card, row: Array[Card]) -> Array[Card]:
+func get_targets(anchor: Card, row: Array[Card]) -> Array[Card]:
 	var targets : Array[Card] = []
-	var index := row.find(card)
+	var index := row.find(anchor)
 	if index == -1:
 		return targets
 	var offsets : Array[int] = []

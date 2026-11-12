@@ -17,12 +17,7 @@ func _init() -> void:
 
 ## Returns the Card children in child order.
 func get_cards() -> Array[Card]:
-	var result : Array[Card] = []
-	for child in get_children():
-		var card := child as Card
-		if card != null:
-			result.append(card)
-	return result
+	return Card.get_child_cards(self)
 
 # Returns a new Card node for `data`, not yet in the tree.
 func _new_card(data: CardData) -> Card:

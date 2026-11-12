@@ -14,7 +14,9 @@ func _ready() -> void:
 
 ## Plays `data`'s starting card face up, then every card of its deck in a
 ## random order, face down, to its right. Face-down cards don't trigger their
-## abilities until they are revealed (Card.revealed). Runs on
+## abilities until they are revealed (Card.revealed); a revealed card is
+## attached to the starting card, so its effects always go on it
+## (PlayArea.reveal_next()). Runs on
 ## EventBus.game_started, so every card is in play before the first turn
 ## starts. The monster has no Deck node: it plays its whole deck at once.
 ## A card of the wrong type (see MonsterData) is an error and isn't played.

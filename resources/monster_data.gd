@@ -12,8 +12,8 @@ class_name MonsterData extends Resource
 
 ## True if `card` can be a monster's starting card: a CREATURE.
 static func is_valid_starting_card(card: CardData) -> bool:
-	return card != null and card.type == CardData.Type.CREATURE
+	return card != null and card.has_stats()
 
 ## True if `card` can be in a monster's deck: a MODIFIER or an INSTANCE.
 static func is_valid_deck_card(card: CardData) -> bool:
-	return card != null and card.type != CardData.Type.CREATURE
+	return card != null and not card.has_stats()
