@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://resources/card_data.gd" id="1_data"]
+[ext_resource type="Script" uid="uid://dyihai0ioujei" path="res://resources/abilities/shift_ability.gd" id="2_shift"]
+[ext_resource type="Script" uid="uid://dxujxiwshetjm" path="res://resources/abilities/player_hand_size_ability.gd" id="3_hand"]
+
+[sub_resource type="Resource" id="Resource_day"]
+script = ExtResource("2_shift")
+metadata/_custom_type_script = "uid://dyihai0ioujei"
+
+[sub_resource type="Resource" id="Resource_night"]
+script = ExtResource("3_hand")
+metadata/_custom_type_script = "uid://dxujxiwshetjm"
+
+[resource]
+script = ExtResource("1_data")
+display_name = "Dusk Ritual"
+type = 2
+rarity = 2
+day_ability = SubResource("Resource_day")
+night_ability = SubResource("Resource_night")

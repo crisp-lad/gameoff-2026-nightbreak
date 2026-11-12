@@ -13,6 +13,8 @@ enum Type { CREATURE, MODIFIER, INSTANCE }
 ## How strong the card is, judged from its stats and abilities.
 enum Rarity { COMMON, UNCOMMON, RARE, LEGENDARY }
 
+## Shown at the top of the card's middle band.
+@export var display_name : String
 @export var type : Type:
 	set(value):
 		type = value

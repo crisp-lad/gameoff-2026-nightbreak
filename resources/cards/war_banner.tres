@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://resources/card_data.gd" id="1_data"]
+[ext_resource type="Script" uid="uid://bqgv7sgfmw8gv" path="res://resources/abilities/adjacent_stat_modifier_ability.gd" id="2_adj"]
+
+[sub_resource type="Resource" id="Resource_day"]
+script = ExtResource("2_adj")
+metadata/_custom_type_script = "uid://bqgv7sgfmw8gv"
+
+[resource]
+script = ExtResource("1_data")
+display_name = "War Banner"
+type = 1
+day_ability = SubResource("Resource_day")

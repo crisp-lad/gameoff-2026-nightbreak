@@ -138,6 +138,7 @@ const ATTACHED_OFFSET := 40.0
 # the bottom.
 @onready var _day_stat_label : Label = $DayStat
 @onready var _day_ability_label : Label = $DayAbility
+@onready var _name_label : Label = $Name
 @onready var _night_stat_label : Label = $NightStat
 @onready var _night_ability_label : Label = $NightAbility
 # DAMAGE_ICON or LIFE_ICON, left of each stat.
@@ -429,10 +430,11 @@ func apply_current_shift() -> void:
 
 # --- Labels ---
 
-# Shows the card's front, its background tinted by card type, its border by
-# rarity and its icon picked by card type (unless icon_override is set), or
-# its back with no text and only back_icon.
+# Shows the card's front, its name, its background tinted by card type, its
+# border by rarity and its icon picked by card type (unless icon_override is
+# set), or its back with no text and only back_icon.
 func _update_face() -> void:
+	_name_label.text = data.display_name if revealed and data != null else ""
 	if not revealed:
 		_style.bg_color = BACK_COLOR
 		_style.border_color = BACK_BORDER_COLOR

@@ -20,8 +20,8 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_k7yv6")
 script = ExtResource("1_d81rb")
 
 [node name="Icon" type="Sprite2D" parent="." unique_id=534365394]
-position = Vector2(80, 112)
-scale = Vector2(0.5, 0.5)
+position = Vector2(80, 121)
+scale = Vector2(0.4, 0.4)
 
 [node name="DayStatIcon" type="TextureRect" parent="." unique_id=1813529665]
 layout_mode = 0
@@ -51,6 +51,17 @@ theme_override_font_sizes/font_size = 12
 text = "Day ability"
 autowrap_mode = 3
 clip_text = true
+
+[node name="Name" type="Label" parent="." unique_id=1460513822]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 78.0
+offset_right = 152.0
+offset_bottom = 96.0
+theme_override_font_sizes/font_size = 13
+text = "Name"
+horizontal_alignment = 1
+text_overrun_behavior = 3
 
 [node name="NightAbility" type="Label" parent="." unique_id=902736154]
 custom_maximum_size = Vector2(144, 50)
