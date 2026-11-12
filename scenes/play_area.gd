@@ -22,6 +22,10 @@ func get_creatures() -> Array[Card]:
 			creatures.append(card)
 	return creatures
 
+## True if any card here is face down (not yet revealed).
+func has_face_down_card() -> bool:
+	return get_cards().any(func(card: Card) -> bool: return not card.revealed)
+
 ## Reveals the leftmost face-down card, which triggers its ability for the
 ## current shift (Card.revealed). Returns false if every card is face up.
 func reveal_next() -> bool:
@@ -30,6 +34,10 @@ func reveal_next() -> bool:
 			card.revealed = true
 			return true
 	return false
+
+## The middle of the area cards are laid out in, in global coordinates.
+func get_global_center() -> Vector2:
+	return _panel.get_global_rect().get_center()
 
 ## True if `global_point` (e.g. the mouse position) is over this play area.
 func has_point(global_point: Vector2) -> bool:

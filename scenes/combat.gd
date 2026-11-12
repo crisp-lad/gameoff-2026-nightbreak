@@ -10,6 +10,12 @@
 ## - A monster card with no life left is fully healed, and the monster reveals
 ##   one face-down card for each full life's worth of damage it took (twice its
 ##   life reveals two), left to right. Revealed cards trigger their ability.
+##   If every card was already revealed, the monster card is discarded
+##   instead, which wins the game (TurnManager).
+## A card discarded this way emits EventBus.killed for its side.
+## If the other side has no creature to hit, each attacker lunges at its empty
+## play area instead and the side is hit directly (resolve() returns true);
+## for the player that loses the game (TurnManager).
 ## Cards that survive are healed when the next turn starts (PlayArea).
 class_name Combat extends Node
 
@@ -35,37 +41,54 @@ const DAMAGE_RISE := 80.0
 @export var pause : float = 0.6
 
 ## Resolves `side`'s attacks on the other side's cards. A coroutine: await it
-## to continue once every hit and its consequences have played. Does nothing
+## to continue once every hit and its consequences have played. Returns true
+## if `side` had creatures to attack with but the other side had none to hit,
+## so the other side was hit directly. Does nothing (and returns false)
 ## without a shift token, since the shift decides each card's damage and life.
-func resolve(side: Side.Type) -> void:
+func resolve(side: Side.Type) -> bool:
 	var token := ShiftToken.get_shift_token()
 	var attacking := PlayArea.get_for_side(side)
 	var defending := PlayArea.get_for_side(Side.opposite(side))
 	if token == null or attacking == null or defending == null:
-		return
+		return false
 	var shift := token.shift_type
 	var attackers := attacking.get_creatures()
 	if attackers.is_empty():
-		return
+		return false
 	var defenders := defending.get_creatures()
+	if defenders.is_empty():
+		for attacker in attackers:
+			await _attack_directly(attacker, defending)
+		return true
 	for attacker in attackers:
 		for defender in defenders:
 			await _attack(attacker, defender, shift)
 	for defender in defenders:
 		if defender.is_depleted(shift):
 			await _defeat(defender, defending, shift)
+	return false
 
-# Lunges `attacker` towards `target` and back; the hit lands at the far end.
 func _attack(attacker: Card, target: Card, shift: Shift.Type) -> void:
+	await _lunge(attacker, target.global_position, _hit.bind(attacker, target, shift))
+
+# Lunges at the middle of `play_area`, which has no creature to hit.
+func _attack_directly(attacker: Card, play_area: PlayArea) -> void:
+	var target := play_area.get_global_center() - attacker.size / 2.0
+	await _lunge(attacker, target, EventBus.hit.emit.bind(play_area.side))
+
+# Lunges `attacker` towards `target` (where its top-left corner would be on
+# the target, in global coordinates) and back, calls `on_hit` at the far end,
+# then pauses.
+func _lunge(attacker: Card, target: Vector2, on_hit: Callable) -> void:
 	var start := attacker.position
 	var play_area := attacker.get_parent() as PlayArea
-	var reach := (play_area.to_local(target.global_position) - start) * LUNGE_REACH
+	var reach := (play_area.to_local(target) - start) * LUNGE_REACH
 	var z := attacker.z_index
 	attacker.z_index = ATTACKER_Z_INDEX
 	var half := lunge_duration / 2.0
 	var tween := attacker.create_tween().set_trans(Tween.TRANS_QUAD)
 	tween.tween_property(attacker, "position", start + reach, half).set_ease(Tween.EASE_IN)
-	tween.tween_callback(_hit.bind(attacker, target, shift))
+	tween.tween_callback(on_hit)
 	tween.tween_property(attacker, "position", start, half).set_ease(Tween.EASE_OUT)
 	await tween.finished
 	attacker.z_index = z
@@ -105,9 +128,10 @@ func _play_hit_effect(target: Card, amount: int) -> void:
 
 # The player loses a defeated card. The monster card instead heals and the
 # monster reveals cards: one per full life's worth of damage taken, so the
-# damage is read before healing.
+# damage is read before healing. Once the monster has no face-down card left,
+# its card is lost like a player's.
 func _defeat(card: Card, play_area: PlayArea, shift: Shift.Type) -> void:
-	if play_area.side == Side.Type.PLAYER:
+	if play_area.side == Side.Type.PLAYER or not play_area.has_face_down_card():
 		card.discard()
 		EventBus.killed.emit(play_area.side)
 		return

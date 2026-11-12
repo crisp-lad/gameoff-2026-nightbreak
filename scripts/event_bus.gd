@@ -1,7 +1,9 @@
 extends Node
 
 signal game_started
-signal game_ended
+## The game is over, for the reason `result` (GameResult.winner() says who
+## won). Nothing more is played after it.
+signal game_ended(result: GameResult.Type)
 
 signal turn_started(side: Side.Type)
 signal turn_ended(side: Side.Type)

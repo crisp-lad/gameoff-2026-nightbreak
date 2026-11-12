@@ -18,6 +18,7 @@
 [ext_resource type="Script" uid="uid://drafjwi8xf1rg" path="res://scenes/turn_manager.gd" id="14_turnm"]
 [ext_resource type="Script" uid="uid://bva8v6alqg8r" path="res://scenes/end_turn_button.gd" id="15_endtb"]
 [ext_resource type="Script" uid="uid://pabw5kjjccgm" path="res://scenes/combat.gd" id="16_combt"]
+[ext_resource type="Script" uid="uid://dp37clpftqan3" path="res://scenes/game_over_dialog.gd" id="18_gover"]
 
 [node name="Game" type="Node2D" unique_id=1197141448 node_paths=PackedStringArray("turn_manager")]
 script = ExtResource("1_p57ef")
@@ -81,3 +82,6 @@ offset_bottom = 561.0
 text = "End Turn"
 script = ExtResource("15_endtb")
 turn_manager = NodePath("../../TurnManager")
+
+[node name="GameOverDialog" type="AcceptDialog" parent="HUD" unique_id=1354452012]
+script = ExtResource("18_gover")

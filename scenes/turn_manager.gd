@@ -3,6 +3,12 @@
 ## The shift changes at the end of the monster's turn, before the player's
 ## turn starts, so each round is played in one shift.
 ##
+## It also ends the game (end_game(), see GameResult): the player loses at
+## the start of a turn with no card in hand to play, or when the monster
+## attacks and they have no creature to block it (it hits them directly), and
+## wins when the monster card is killed (Combat discards it once every monster
+## card is revealed).
+##
 ## The flow is one coroutine (end_turn()) rather than a state machine: the
 ## steps always run in the same order and nobody acts in between, so the
 ## order reads top to bottom. A flag tells a running turn from one that is
@@ -22,9 +28,12 @@ var current_side : Side.Type = Side.Type.PLAYER
 var _running := false
 # Cards current_side has played this turn.
 var _cards_played := 0
+# True once the game has ended; no turn starts after that.
+var _game_over := false
 
 func _ready() -> void:
 	EventBus.card_played.connect(_on_card_played)
+	EventBus.killed.connect(_on_killed)
 
 ## Starts the first turn, `side`'s. Call it after EventBus.game_started has
 ## been emitted, so everything set up on game start (e.g. the deck shuffle)
@@ -40,8 +49,8 @@ func can_end_turn(side: Side.Type) -> bool:
 
 ## True while `side` can't end its turn because it hasn't played a card yet:
 ## the player must play at least one card each turn. Not required when the
-## player's hand is empty (e.g. the deck ran out), so the game can't get
-## stuck. Always false for the monster and outside `side`'s turn.
+## player's hand is empty (a player turn that starts with an empty hand loses
+## the game right away). Always false for the monster and outside `side`'s turn.
 func must_play_card(side: Side.Type) -> bool:
 	if side != Side.Type.PLAYER or side != current_side or not _running or _cards_played > 0:
 		return false
@@ -68,21 +77,50 @@ func end_turn(side: Side.Type) -> void:
 	_running = false
 	EventBus.turn_ended.emit(side)
 	if combat != null:
-		await combat.resolve(side)
+		var hit_directly : bool = await combat.resolve(side)
+		if hit_directly and side == Side.Type.MONSTER:
+			end_game(GameResult.Type.NO_CREATURES)
+	if _game_over:
+		return
 	if side == Side.Type.MONSTER:
 		var token := ShiftToken.get_shift_token()
 		if token != null:
 			token.toggle()
 	_begin_turn(Side.opposite(side))
 
+## Ends the game for the reason `result`: no turn can end or start after
+## this. Emits EventBus.game_ended. Does nothing if the game is already over.
+func end_game(result: GameResult.Type) -> void:
+	if _game_over:
+		return
+	_game_over = true
+	_running = false
+	EventBus.game_ended.emit(result)
+
 func _begin_turn(side: Side.Type) -> void:
 	current_side = side
 	_cards_played = 0
 	_running = true
+	# The hand draws while turn_started is emitted, so it is full by the
+	# time the loss is checked.
 	EventBus.turn_started.emit(current_side)
+	if side == Side.Type.PLAYER and _player_hand_is_empty():
+		end_game(GameResult.Type.NO_CARDS_IN_HAND)
+
+# True if there is a player hand and it holds no card. Without a hand (e.g.
+# in tests of turn order) there is no rule about playing cards.
+static func _player_hand_is_empty() -> bool:
+	var hand := Hand.get_player_hand()
+	return hand != null and hand.get_cards().is_empty()
 
 # Cards played outside a running turn (e.g. the monster's cards on game start)
 # don't count.
 func _on_card_played(side: Side.Type, _card: CardData) -> void:
 	if _running and side == current_side:
 		_cards_played += 1
+
+# The monster card is only killed (rather than healed) once every monster
+# card is revealed, so killing it wins the game.
+func _on_killed(side: Side.Type) -> void:
+	if side == Side.Type.MONSTER:
+		end_game(GameResult.Type.MONSTER_DEFEATED)
