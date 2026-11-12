@@ -4,9 +4,13 @@ class_name Monster extends Node2D
 @export var data : MonsterData
 ## Where the monster plays its cards. Set in the scene.
 @export var play_area : PlayArea
+## Ends the monster's turns. Set in the scene. Without one, the monster never
+## ends its turn.
+@export var turn_manager : TurnManager
 
 func _ready() -> void:
 	EventBus.game_started.connect(play_starting_cards)
+	EventBus.turn_started.connect(_on_turn_started)
 
 ## Plays `data`'s starting card face up, then every card of its deck in a
 ## random order, face down, to its right. Face-down cards don't trigger their
@@ -30,6 +34,13 @@ func play_starting_cards() -> void:
 			play_area.play_new_card(card, false)
 		else:
 			push_error("Monster: deck cards must be MODIFIER or INSTANCE, not played: %s" % _describe(card))
+
+# The monster has nothing to do on its turn yet, so it ends it straight away;
+# its cards attack as the turn ends (Combat). Deferred, so every listener gets
+# turn_started before the turn ends.
+func _on_turn_started(side: Side.Type) -> void:
+	if side == Side.Type.MONSTER and turn_manager != null:
+		turn_manager.end_turn.call_deferred(Side.Type.MONSTER)
 
 # Names `card` in an error message: its file, or its type if it has none.
 static func _describe(card: CardData) -> String:

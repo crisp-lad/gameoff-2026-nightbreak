@@ -6,6 +6,31 @@ class_name PlayArea extends CardZone
 ## Cards overlap once the row is wider than the Panel.
 @export var card_gap : float = 20.0
 
+func _ready() -> void:
+	EventBus.turn_started.connect(_on_turn_started.unbind(1))
+
+## Returns the play area for `p_side`, or null if there is none.
+static func get_for_side(p_side: Side.Type) -> PlayArea:
+	return SideNode.find(PlayArea, p_side) as PlayArea
+
+## Returns the face-up CREATURE cards in play here, left to right: the cards
+## that attack and are attacked in combat.
+func get_creatures() -> Array[Card]:
+	var creatures : Array[Card] = []
+	for card in get_cards():
+		if card.revealed and card.data != null and card.data.has_stats():
+			creatures.append(card)
+	return creatures
+
+## Reveals the leftmost face-down card, which triggers its ability for the
+## current shift (Card.revealed). Returns false if every card is face up.
+func reveal_next() -> bool:
+	for card in get_cards():
+		if not card.revealed:
+			card.revealed = true
+			return true
+	return false
+
 ## True if `global_point` (e.g. the mouse position) is over this play area.
 func has_point(global_point: Vector2) -> bool:
 	return _panel.get_global_rect().has_point(global_point)
@@ -77,6 +102,12 @@ func highlight_targets_of(card: Card, global_point: Vector2) -> void:
 func clear_highlights() -> void:
 	for card in get_cards():
 		card.clear_highlight()
+
+# Every card that survived the last turn's combat is fully healed when the
+# next turn starts.
+func _on_turn_started() -> void:
+	for card in get_cards():
+		card.heal()
 
 # Returns where in `cards` (this play area's cards, left to right) a card
 # dropped at `global_point` goes: the index of the leftmost card whose centre

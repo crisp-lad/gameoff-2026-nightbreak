@@ -17,23 +17,29 @@
 [ext_resource type="Resource" uid="uid://bkys0odg1xmaq" path="res://resources/cards/inspiration.tres" id="13_ssvqc"]
 [ext_resource type="Script" uid="uid://drafjwi8xf1rg" path="res://scenes/turn_manager.gd" id="14_turnm"]
 [ext_resource type="Script" uid="uid://bva8v6alqg8r" path="res://scenes/end_turn_button.gd" id="15_endtb"]
+[ext_resource type="Script" uid="uid://pabw5kjjccgm" path="res://scenes/combat.gd" id="16_combt"]
 
 [node name="Game" type="Node2D" unique_id=1197141448 node_paths=PackedStringArray("turn_manager")]
 script = ExtResource("1_p57ef")
 turn_manager = NodePath("TurnManager")
 
-[node name="TurnManager" type="Node" parent="." unique_id=1186822211]
+[node name="TurnManager" type="Node" parent="." unique_id=1186822211 node_paths=PackedStringArray("combat")]
 script = ExtResource("14_turnm")
+combat = NodePath("../Combat")
+
+[node name="Combat" type="Node" parent="." unique_id=439499306]
+script = ExtResource("16_combt")
 
 [node name="ShiftToken" parent="." unique_id=1243493791 instance=ExtResource("6_kvpfn")]
 position = Vector2(312, 291)
 
 [node name="MonsterSide" type="Node" parent="." unique_id=95467142]
 
-[node name="Monster" parent="MonsterSide" unique_id=1889755351 node_paths=PackedStringArray("play_area") instance=ExtResource("2_u5sy4")]
+[node name="Monster" parent="MonsterSide" unique_id=1889755351 node_paths=PackedStringArray("play_area", "turn_manager") instance=ExtResource("2_u5sy4")]
 position = Vector2(876, 104)
 data = ExtResource("7_mdata")
 play_area = NodePath("../MonsterPlayArea")
+turn_manager = NodePath("../../TurnManager")
 
 [node name="MonsterPlayArea" parent="MonsterSide" unique_id=409471140 instance=ExtResource("5_vtaks")]
 position = Vector2(88, 221)

@@ -48,9 +48,23 @@ var highlight_now := false:
 			set_process(value)
 			queue_redraw()
 
+## Damage taken since the card was last healed. It counts against the life
+## stat (get_life()), whichever shift's stat that is, so it is a plain count
+## rather than a StatModifier: a modifier sits on one shift's stat, and life
+## moves to the other stat when the shift changes. Every card in play is
+## healed when a turn starts (PlayArea), and leaving play heals too.
+var damage_taken := 0:
+	set(value):
+		damage_taken = value
+		if is_node_ready():
+			_update_labels()
+
 ## Stat label colors when modifiers raise or lower a stat from its base value.
 const BUFFED_STAT_COLOR := Color.GREEN
 const DEBUFFED_STAT_COLOR := Color.RED
+## Color of the life stat label while the card is damaged. It then shows the
+## remaining life over the life stat.
+const DAMAGED_STAT_COLOR := Color.ORANGE
 ## Border color for each shift in highlight_shifts.
 const SHIFT_HIGHLIGHT_COLORS : Dictionary[Shift.Type, Color] = {
 	Shift.Type.DAY: Color.GOLD,
@@ -164,6 +178,7 @@ func _exit_tree() -> void:
 	if EventBus.shifted.is_connected(apply_shift):
 		EventBus.shifted.disconnect(apply_shift)
 		clear_modifiers()
+		damage_taken = 0
 		_has_active_shift = false
 
 ## True if the card is in play, that is, a child of a PlayArea.
@@ -178,6 +193,33 @@ func get_stat(shift: Shift.Type) -> int:
 	for modifier in _permanent_modifiers(shift) + _shift_modifiers(shift):
 		total += modifier.amount
 	return total
+
+## The damage this card deals in `shift`: its stat for that shift. Only
+## CREATURE cards have stats, so other cards deal 0.
+func get_damage(shift: Shift.Type) -> int:
+	return get_stat(shift)
+
+## The card's full life in `shift`: the other shift's stat. Damage taken
+## doesn't lower it; see get_life().
+func get_max_life(shift: Shift.Type) -> int:
+	return get_stat(Shift.opposite(shift))
+
+## The card's remaining life in `shift`: get_max_life() minus damage_taken.
+## Can be negative once more damage was taken than the card has life.
+func get_life(shift: Shift.Type) -> int:
+	return get_max_life(shift) - damage_taken
+
+## True if the card has no life left in `shift` (below 1).
+func is_depleted(shift: Shift.Type) -> bool:
+	return get_life(shift) < 1
+
+## Adds `amount` to damage_taken.
+func take_damage(amount: int) -> void:
+	damage_taken += amount
+
+## Removes all damage taken.
+func heal() -> void:
+	damage_taken = 0
 
 ## Adds a modifier that applies in both shifts until it is removed.
 func add_modifier(modifier: StatModifier) -> void:
@@ -221,9 +263,10 @@ func apply_shift(shift: Shift.Type) -> void:
 	for other : Shift.Type in Shift.Type.values():
 		if other != shift:
 			_shift_modifiers(other).clear()
-	_update_labels()
 	_has_active_shift = true
 	_active_shift = shift
+	# After the active shift changes, which decides the life stat's label.
+	_update_labels()
 
 	var ability := get_ability(shift)
 	if ability != null:
@@ -265,7 +308,8 @@ func _update_face() -> void:
 
 # Shows each shift's current stat (with modifiers) and ability text. The stat
 # is hidden on cards without stats, and everything on a face-down card.
-# Called whenever a modifier changes.
+# While the card is damaged, the life stat shows the remaining life over the
+# full life. Called whenever a modifier or the damage changes.
 func _update_labels() -> void:
 	_update_shift_labels(Shift.Type.DAY, _day_stat_label, _day_ability_label)
 	_update_shift_labels(Shift.Type.NIGHT, _night_stat_label, _night_ability_label)
@@ -276,7 +320,11 @@ func _update_shift_labels(shift: Shift.Type, stat_label: Label, ability_label: L
 	var stat := get_stat(shift)
 	var base_stat := get_base_stat(shift)
 	stat_label.text = str(stat)
-	if stat > base_stat:
+	var is_life := _has_active_shift and shift != _active_shift
+	if is_life and damage_taken > 0:
+		stat_label.text = "%d/%d" % [stat - damage_taken, stat]
+		stat_label.add_theme_color_override("font_color", DAMAGED_STAT_COLOR)
+	elif stat > base_stat:
 		stat_label.add_theme_color_override("font_color", BUFFED_STAT_COLOR)
 	elif stat < base_stat:
 		stat_label.add_theme_color_override("font_color", DEBUFFED_STAT_COLOR)

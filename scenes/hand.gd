@@ -48,13 +48,13 @@ var _dragged_card : Card = null
 # A card flying back to the hand after a drop outside the play area, or null.
 # It stays above the other cards until it lands.
 var _returning_card : Card = null
-# True during this side's turn. Cards can only be picked up (and so played)
-# then. Turns alternate between the two sides, so another side's turn
-# starting means this side's turn is over.
+# True during this side's turn, until it ends. Cards can only be picked up
+# (and so played) then, not while the turn's combat resolves.
 var _is_turn := false
 
 func _ready() -> void:
 	EventBus.turn_started.connect(_on_turn_started)
+	EventBus.turn_ended.connect(_on_turn_ended)
 	child_entered_tree.connect(_on_child_entered)
 	child_exiting_tree.connect(_on_child_exiting)
 	set_process(false)
@@ -284,3 +284,7 @@ func _on_turn_started(p_side: Side.Type) -> void:
 	_is_turn = p_side == side
 	if _is_turn:
 		draw_to_hand_size()
+
+func _on_turn_ended(p_side: Side.Type) -> void:
+	if p_side == side:
+		_is_turn = false
