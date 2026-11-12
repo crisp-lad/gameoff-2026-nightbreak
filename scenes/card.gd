@@ -13,7 +13,20 @@ signal released
 ## node only holds runtime state.
 @export var data : CardData
 
-var revealed := true
+## False while the card is face down: only its back is shown, so its type,
+## stats and abilities stay hidden, and its abilities don't trigger. Revealing
+## a card in play applies the current shift, so its ability triggers then.
+## Set it before the card enters play to deal it face down. Hiding a card
+## that is already in play doesn't undo effects it has already given.
+var revealed := true:
+	set(value):
+		if revealed == value:
+			return
+		revealed = value
+		if is_node_ready():
+			_update_face()
+		if revealed and is_in_play():
+			apply_current_shift()
 
 ## The shifts in which a dragged card's ability would change this card, in
 ## Shift.Type order. A border in each shift's color is drawn for each one,
@@ -58,6 +71,8 @@ const TYPE_COLORS : Dictionary[CardData.Type, Color] = {
 	CardData.Type.MODIFIER: Color(0.2, 0.3, 0.55),
 	CardData.Type.INSTANCE: Color(0.55, 0.48, 0.12),
 }
+## Background color of a face-down card.
+const BACK_COLOR := Color(0.25, 0.12, 0.3)
 
 # Text shown on the card: the day stat and ability on top, the night ones at
 # the bottom.
@@ -77,14 +92,19 @@ var _night_permanent_modifiers : Array[StatModifier] = []
 var _day_modifiers : Array[StatModifier] = []
 var _night_modifiers : Array[StatModifier] = []
 
+# This card's own copy of the scene's panel stylebox, which every card shares,
+# so its background can be tinted.
+var _style : StyleBoxFlat
+
 # The shift this card's abilities were last applied for.
 var _has_active_shift := false
 var _active_shift : Shift.Type = Shift.Type.DAY
 
 func _ready() -> void:
 	set_process(highlight_now)
-	_apply_type_color()
-	_update_labels()
+	_style = get_theme_stylebox(&"panel").duplicate() as StyleBoxFlat
+	add_theme_stylebox_override(&"panel", _style)
+	_update_face()
 	mouse_entered.connect(hover_started.emit)
 	mouse_exited.connect(hover_ended.emit)
 
@@ -192,10 +212,11 @@ func get_ability(shift: Shift.Type) -> Ability:
 
 ## Switches the card to the given shift: removes the modifiers of every other
 ## shift, then triggers this shift's ability. Does nothing if the card is
-## already in this shift, so modifiers never stack. A non-persistent card
-## (INSTANCE) in play then resolves: it is discarded.
+## already in this shift, so modifiers never stack, or if it is face down
+## (see revealed). A non-persistent card (INSTANCE) in play then resolves: it
+## is discarded.
 func apply_shift(shift: Shift.Type) -> void:
-	if _has_active_shift and _active_shift == shift:
+	if not revealed or (_has_active_shift and _active_shift == shift):
 		return
 	for other : Shift.Type in Shift.Type.values():
 		if other != shift:
@@ -209,6 +230,13 @@ func apply_shift(shift: Shift.Type) -> void:
 		ability.trigger_ability(self, shift)
 	if data != null and not data.is_persistent() and is_in_play():
 		discard()
+
+## Applies the shift token's current shift (apply_shift()). Does nothing if
+## there is no shift token.
+func apply_current_shift() -> void:
+	var token := ShiftToken.get_shift_token()
+	if token != null:
+		apply_shift(token.shift_type)
 
 ## Moves the card to its side's discard pile and frees this node. Used when an
 ## INSTANCE resolves and when a card is killed. The card is removed from its
@@ -226,23 +254,25 @@ func discard() -> void:
 			pile.add_card(data)
 	queue_free()
 
-# Tints the background by card type. The scene's stylebox is shared by every
-# card, so each card gets its own copy with the type's color.
-func _apply_type_color() -> void:
-	if data == null:
-		return
-	var style := get_theme_stylebox(&"panel").duplicate() as StyleBoxFlat
-	style.bg_color = TYPE_COLORS[data.type]
-	add_theme_stylebox_override(&"panel", style)
+# Shows the card's front, its background tinted by card type, or its back
+# with no text.
+func _update_face() -> void:
+	if not revealed:
+		_style.bg_color = BACK_COLOR
+	elif data != null:
+		_style.bg_color = TYPE_COLORS[data.type]
+	_update_labels()
 
 # Shows each shift's current stat (with modifiers) and ability text. The stat
-# is hidden on cards without stats. Called whenever a modifier changes.
+# is hidden on cards without stats, and everything on a face-down card.
+# Called whenever a modifier changes.
 func _update_labels() -> void:
 	_update_shift_labels(Shift.Type.DAY, _day_stat_label, _day_ability_label)
 	_update_shift_labels(Shift.Type.NIGHT, _night_stat_label, _night_ability_label)
 
 func _update_shift_labels(shift: Shift.Type, stat_label: Label, ability_label: Label) -> void:
-	stat_label.visible = data != null and data.has_stats()
+	stat_label.visible = revealed and data != null and data.has_stats()
+	ability_label.visible = revealed
 	var stat := get_stat(shift)
 	var base_stat := get_base_stat(shift)
 	stat_label.text = str(stat)

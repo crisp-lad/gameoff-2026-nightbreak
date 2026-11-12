@@ -23,11 +23,23 @@ func play_card(card: Card, global_point: Vector2) -> void:
 	card.reparent(self, false)
 	if index < cards.size():
 		move_child(card, cards[index].get_index())
+	_on_played(card)
+
+## Creates a card from `data` (e.g. just drawn from a deck) and plays it at the
+## right end of the row, like play_card(). A card played face down
+## (`revealed` false) doesn't trigger until it is revealed (Card.revealed).
+func play_new_card(data: CardData, revealed: bool) -> void:
+	var card := _new_card(data)
+	card.revealed = revealed
+	add_child(card)
+	_on_played(card)
+
+# Emits EventBus.card_played for `card`, which was just put in play, then
+# triggers its ability for the current shift.
+func _on_played(card: Card) -> void:
 	EventBus.card_played.emit(side, card.data)
 	# Last, because an INSTANCE is freed once it resolves.
-	var token := ShiftToken.get_shift_token()
-	if token != null:
-		card.apply_shift(token.shift_type)
+	card.apply_current_shift()
 
 ## Returns the cards that `card`'s ability for `shift` would affect if `card`
 ## were played at `global_point`: cards in play, and `card` itself if it is

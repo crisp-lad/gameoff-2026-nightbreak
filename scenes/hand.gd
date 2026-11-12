@@ -5,8 +5,6 @@ class_name Hand extends CardZone
 ## get_hand_size().
 signal hand_size_changed(size: int)
 
-const CARD_SCENE := preload("res://scenes/card.tscn")
-
 ## Number of cards the hand holds before modifiers. Use get_hand_size() for
 ## the current value.
 @export var hand_size : int = 3
@@ -95,9 +93,7 @@ func draw_card() -> bool:
 	var data := deck.draw_card()
 	if data == null:
 		return false
-	var card := CARD_SCENE.instantiate() as Card
-	card.data = data
-	add_child(card)
+	add_child(_new_card(data))
 	return true
 
 ## Ends a drag of `card` at `global_point`: plays the card if the point is

@@ -2,6 +2,8 @@
 ## PlayArea).
 class_name CardZone extends SideNode
 
+const CARD_SCENE := preload("res://scenes/card.tscn")
+
 var _layout_queued := false
 
 # The area the cards are laid out in. Every zone scene has a Panel child.
@@ -21,6 +23,12 @@ func get_cards() -> Array[Card]:
 		if card != null:
 			result.append(card)
 	return result
+
+# Returns a new Card node for `data`, not yet in the tree.
+func _new_card(data: CardData) -> Card:
+	var card := CARD_SCENE.instantiate() as Card
+	card.data = data
+	return card
 
 # Lays the cards out at the end of the frame. Deferred so several changes in a
 # row (cards drawn, a card played and one discarded) are laid out once, after

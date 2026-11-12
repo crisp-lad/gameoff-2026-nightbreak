@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3 uid="uid://cv0cyd4uvnv1k"]
+
+[ext_resource type="Script" uid="uid://boa142oo1db3b" path="res://resources/monster_data.gd" id="1_mdata"]
+[ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://resources/card_data.gd" id="2_cdata"]
+[ext_resource type="Resource" uid="uid://brhpond14pljt" path="res://resources/cards/basic_monster.tres" id="3_start"]
+[ext_resource type="Resource" uid="uid://cml2avrha0k0d" path="res://resources/cards/buff.tres" id="4_buff"]
+
+[resource]
+script = ExtResource("1_mdata")
+starting_card = ExtResource("3_start")
+deck = Array[ExtResource("2_cdata")]([ExtResource("4_buff"), ExtResource("4_buff"), ExtResource("4_buff")])

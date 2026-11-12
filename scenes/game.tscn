@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://cc5boi68aoaj4" path="res://scenes/play_area.tscn" id="5_vtaks"]
 [ext_resource type="PackedScene" uid="uid://y0j10nsc311u" path="res://scenes/shift_token.tscn" id="6_kvpfn"]
 [ext_resource type="PackedScene" uid="uid://bnlakpbt7jtx5" path="res://scenes/discard_pile.tscn" id="7_dpile"]
+[ext_resource type="Resource" uid="uid://cv0cyd4uvnv1k" path="res://resources/monsters/basic_monster.tres" id="7_mdata"]
 [ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://resources/card_data.gd" id="8_kvuet"]
 [ext_resource type="Resource" uid="uid://cml2avrha0k0d" path="res://resources/cards/buff.tres" id="9_ir15t"]
 [ext_resource type="Resource" uid="uid://bh1d3llnro713" path="res://resources/cards/tree.tres" id="9_trtic"]
@@ -29,12 +30,10 @@ position = Vector2(312, 291)
 
 [node name="MonsterSide" type="Node" parent="." unique_id=95467142]
 
-[node name="Monster" parent="MonsterSide" unique_id=1889755351 instance=ExtResource("2_u5sy4")]
+[node name="Monster" parent="MonsterSide" unique_id=1889755351 node_paths=PackedStringArray("play_area") instance=ExtResource("2_u5sy4")]
 position = Vector2(876, 104)
-
-[node name="MonsterDeck" parent="MonsterSide" unique_id=1678109123 instance=ExtResource("4_0tnpc")]
-position = Vector2(1536, 267)
-side = 1
+data = ExtResource("7_mdata")
+play_area = NodePath("../MonsterPlayArea")
 
 [node name="MonsterPlayArea" parent="MonsterSide" unique_id=409471140 instance=ExtResource("5_vtaks")]
 position = Vector2(88, 221)
