@@ -89,6 +89,10 @@ const DAMAGED_STAT_COLOR := Color.ORANGE
 ## Opacity of the ability label for the shift that won't trigger (see
 ## _is_inactive_shift()), so the player sees which ability applies.
 const INACTIVE_ABILITY_ALPHA := 0.35
+## Icons next to the stats: the stat of the shift that triggers deals damage,
+## the other one is the card's life (get_damage(), get_life()).
+const DAMAGE_ICON : Texture2D = preload("res://assets/damage.svg")
+const LIFE_ICON : Texture2D = preload("res://assets/life.svg")
 const HIGHLIGHT_WIDTH := 4.0
 ## Draw order of a card moving across the board (dragged, attacking, flying to
 ## or from a pile): above the cards around it and the play areas, which come
@@ -126,6 +130,9 @@ const ATTACHED_OFFSET := 40.0
 @onready var _day_ability_label : Label = $DayAbility
 @onready var _night_stat_label : Label = $NightStat
 @onready var _night_ability_label : Label = $NightAbility
+# DAMAGE_ICON or LIFE_ICON, left of each stat.
+@onready var _day_stat_icon : TextureRect = $DayStatIcon
+@onready var _night_stat_icon : TextureRect = $NightStatIcon
 # The card type's icon (TYPE_ICONS) or icon_override, in the middle of the
 # card, or back_icon while it is face down.
 @onready var _type_icon : Sprite2D = $Icon
@@ -430,13 +437,18 @@ func _update_face() -> void:
 # Shows each shift's current stat (with modifiers) and ability text. The stat
 # is hidden on cards without stats, and everything on a face-down card.
 # While the card is damaged, the life stat shows the remaining life over the
-# full life. Called whenever a modifier or the damage changes.
+# full life. Each stat shows DAMAGE_ICON or LIFE_ICON, following the same
+# shift as the dimmed ability (_is_inactive_shift()), and no icon without one.
+# Called whenever a modifier, the damage or the shift changes.
 func _update_labels() -> void:
-	_update_shift_labels(Shift.Type.DAY, _day_stat_label, _day_ability_label)
-	_update_shift_labels(Shift.Type.NIGHT, _night_stat_label, _night_ability_label)
+	_update_shift_labels(Shift.Type.DAY, _day_stat_label, _day_stat_icon, _day_ability_label)
+	_update_shift_labels(Shift.Type.NIGHT, _night_stat_label, _night_stat_icon, _night_ability_label)
 
-func _update_shift_labels(shift: Shift.Type, stat_label: Label, ability_label: Label) -> void:
+func _update_shift_labels(shift: Shift.Type, stat_label: Label, stat_icon: TextureRect,
+		ability_label: Label) -> void:
 	stat_label.visible = revealed and data != null and data.has_stats()
+	stat_icon.visible = stat_label.visible and _has_current_shift()
+	stat_icon.texture = LIFE_ICON if _is_inactive_shift(shift) else DAMAGE_ICON
 	ability_label.visible = revealed
 	var stat := get_stat(shift)
 	var base_stat := get_base_stat(shift)
@@ -457,6 +469,11 @@ func _update_shift_labels(shift: Shift.Type, stat_label: Label, ability_label: L
 
 func _on_shifted(_shift: Shift.Type) -> void:
 	_update_labels()
+
+# True if the card has a shift its ability triggers for: its active shift in
+# play, or the shift token's current one for any other card.
+func _has_current_shift() -> bool:
+	return _has_active_shift or ShiftToken.get_shift_token() != null
 
 # True if this card's ability for `shift` won't trigger: a card in play
 # triggers for its active shift, any other card for the shift token's current

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 128 128">
+  <!-- A heart: the stat that is the card's life. -->
+  <path d="M64 116 L 18 68 Q 0 46 14 26 Q 34 2 64 30 Q 94 2 114 26 Q 128 46 110 68 Z"
+      fill="#e04050" stroke="#1e1a14" stroke-width="8" stroke-linejoin="round"/>
+</svg>

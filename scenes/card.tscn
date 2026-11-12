@@ -23,9 +23,17 @@ script = ExtResource("1_d81rb")
 position = Vector2(80, 112)
 scale = Vector2(0.5, 0.5)
 
-[node name="DayStat" type="Label" parent="." unique_id=1203948571]
+[node name="DayStatIcon" type="TextureRect" parent="." unique_id=1813529665]
 layout_mode = 0
 offset_left = 8.0
+offset_top = 6.0
+offset_right = 28.0
+offset_bottom = 26.0
+mouse_filter = 2
+
+[node name="DayStat" type="Label" parent="." unique_id=1203948571]
+layout_mode = 0
+offset_left = 32.0
 offset_top = 4.0
 offset_right = 152.0
 offset_bottom = 28.0
@@ -57,9 +65,17 @@ vertical_alignment = 2
 autowrap_mode = 3
 clip_text = true
 
-[node name="NightStat" type="Label" parent="." unique_id=1588203467]
+[node name="NightStatIcon" type="TextureRect" parent="." unique_id=908698659]
 layout_mode = 0
 offset_left = 8.0
+offset_top = 198.0
+offset_right = 28.0
+offset_bottom = 218.0
+mouse_filter = 2
+
+[node name="NightStat" type="Label" parent="." unique_id=1588203467]
+layout_mode = 0
+offset_left = 32.0
 offset_top = 196.0
 offset_right = 152.0
 offset_bottom = 220.0
