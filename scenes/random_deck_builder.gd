@@ -29,12 +29,8 @@ func _ready() -> void:
 ## Returns every CardData resource in `dir`.
 static func load_card_pool(dir: String) -> Array[CardData]:
 	var pool : Array[CardData] = []
-	for file in ResourceLoader.list_directory(dir):
-		if file.ends_with("/"):
-			continue
-		var card := load(dir.path_join(file)) as CardData
-		if card != null:
-			pool.append(card)
+	pool.assign(ResourceFolder.load_all(dir).filter(
+			func(resource: Resource) -> bool: return resource is CardData))
 	return pool
 
 ## Returns RARITY_COUNTS cards picked at random from `pool`, grouped by rarity.

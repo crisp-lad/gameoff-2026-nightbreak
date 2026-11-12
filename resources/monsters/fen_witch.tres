@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" uid="uid://boa142oo1db3b" path="res://resources/monster_data.gd" id="1_mdata"]
+[ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://resources/card_data.gd" id="2_cdata"]
+[ext_resource type="Script" uid="uid://cp1yk5rminrol" path="res://resources/abilities/player_discard_ability.gd" id="3_disc"]
+[ext_resource type="Script" uid="uid://o1fl8pvxfe76" path="res://resources/abilities/stat_modifier_ability.gd" id="4_sm"]
+[ext_resource type="Script" uid="uid://dxujxiwshetjm" path="res://resources/abilities/player_hand_size_ability.gd" id="5_hand"]
+
+[sub_resource type="Resource" id="Resource_c0_day"]
+script = ExtResource("3_disc")
+metadata/_custom_type_script = "uid://cp1yk5rminrol"
+
+[sub_resource type="Resource" id="Resource_c0_night"]
+script = ExtResource("4_sm")
+metadata/_custom_type_script = "uid://o1fl8pvxfe76"
+
+[sub_resource type="Resource" id="Resource_c0"]
+script = ExtResource("2_cdata")
+display_name = "Fen Witch"
+rarity = 1
+day_stat = 1
+day_ability = SubResource("Resource_c0_day")
+night_stat = 3
+night_ability = SubResource("Resource_c0_night")
+
+[sub_resource type="Resource" id="Resource_c1_day"]
+script = ExtResource("5_hand")
+amount = -1
+metadata/_custom_type_script = "uid://dxujxiwshetjm"
+
+[sub_resource type="Resource" id="Resource_c1_night"]
+script = ExtResource("5_hand")
+amount = -1
+metadata/_custom_type_script = "uid://dxujxiwshetjm"
+
+[sub_resource type="Resource" id="Resource_c1"]
+script = ExtResource("2_cdata")
+display_name = "Hex"
+type = 2
+rarity = 3
+day_ability = SubResource("Resource_c1_day")
+night_ability = SubResource("Resource_c1_night")
+
+[sub_resource type="Resource" id="Resource_c2_day"]
+script = ExtResource("4_sm")
+amount = 2
+metadata/_custom_type_script = "uid://o1fl8pvxfe76"
+
+[sub_resource type="Resource" id="Resource_c2_night"]
+script = ExtResource("4_sm")
+amount = 2
+metadata/_custom_type_script = "uid://o1fl8pvxfe76"
+
+[sub_resource type="Resource" id="Resource_c2"]
+script = ExtResource("2_cdata")
+display_name = "Brew"
+type = 2
+rarity = 1
+day_ability = SubResource("Resource_c2_day")
+night_ability = SubResource("Resource_c2_night")
+
+[resource]
+script = ExtResource("1_mdata")
+starting_card = SubResource("Resource_c0")
+deck = Array[ExtResource("2_cdata")]([SubResource("Resource_c1"), SubResource("Resource_c2")])

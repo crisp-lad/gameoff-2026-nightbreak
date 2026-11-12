@@ -7,13 +7,13 @@
 [ext_resource type="PackedScene" uid="uid://cc5boi68aoaj4" path="res://scenes/play_area.tscn" id="5_vtaks"]
 [ext_resource type="PackedScene" uid="uid://y0j10nsc311u" path="res://scenes/shift_token.tscn" id="6_kvpfn"]
 [ext_resource type="PackedScene" uid="uid://bnlakpbt7jtx5" path="res://scenes/discard_pile.tscn" id="7_dpile"]
-[ext_resource type="Resource" uid="uid://cv0cyd4uvnv1k" path="res://resources/monsters/basic_monster.tres" id="7_mdata"]
 [ext_resource type="Texture2D" uid="uid://cginhsccbgu1s" path="res://assets/monster_card_back.svg" id="9_5newe"]
 [ext_resource type="Script" uid="uid://drafjwi8xf1rg" path="res://scenes/turn_manager.gd" id="14_turnm"]
 [ext_resource type="Script" uid="uid://bva8v6alqg8r" path="res://scenes/end_turn_button.gd" id="15_endtb"]
 [ext_resource type="Script" uid="uid://pabw5kjjccgm" path="res://scenes/combat.gd" id="16_combt"]
 [ext_resource type="Script" uid="uid://dp37clpftqan3" path="res://scenes/game_over_dialog.gd" id="18_gover"]
 [ext_resource type="Script" uid="uid://dg60gke410hg7" path="res://scenes/random_deck_builder.gd" id="19_rdeck"]
+[ext_resource type="Script" uid="uid://m7yn6uulcnbw" path="res://scenes/random_monster_picker.gd" id="20_rmons"]
 
 [node name="Game" type="Node2D" unique_id=1197141448 node_paths=PackedStringArray("turn_manager")]
 script = ExtResource("1_p57ef")
@@ -33,9 +33,12 @@ position = Vector2(170, 95)
 
 [node name="Monster" parent="MonsterSide" unique_id=1889755351 node_paths=PackedStringArray("play_area", "turn_manager") instance=ExtResource("2_u5sy4")]
 position = Vector2(876, 104)
-data = ExtResource("7_mdata")
 play_area = NodePath("../MonsterPlayArea")
 turn_manager = NodePath("../../TurnManager")
+
+[node name="RandomMonsterPicker" type="Node" parent="MonsterSide" unique_id=742096318 node_paths=PackedStringArray("monster")]
+script = ExtResource("20_rmons")
+monster = NodePath("../Monster")
 
 [node name="MonsterPlayArea" parent="MonsterSide" unique_id=409471140 instance=ExtResource("5_vtaks")]
 position = Vector2(88, 221)
