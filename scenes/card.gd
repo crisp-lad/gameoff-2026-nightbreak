@@ -65,6 +65,9 @@ const DEBUFFED_STAT_COLOR := Color.RED
 ## Color of the life stat label while the card is damaged. It then shows the
 ## remaining life over the life stat.
 const DAMAGED_STAT_COLOR := Color.ORANGE
+## Opacity of the ability label for the shift that won't trigger (see
+## _is_inactive_shift()), so the player sees which ability applies.
+const INACTIVE_ABILITY_ALPHA := 0.35
 const HIGHLIGHT_WIDTH := 4.0
 ## Draw order of a card moving across the board (dragged, attacking, flying to
 ## or from a pile): above the cards around it and the play areas, which come
@@ -118,6 +121,9 @@ func _ready() -> void:
 	_style = get_theme_stylebox(&"panel").duplicate() as StyleBoxFlat
 	add_theme_stylebox_override(&"panel", _style)
 	_update_face()
+	# Every card, in play or not, dims the ability of the shift that won't
+	# trigger. Cards in play also react to shifts through apply_shift.
+	EventBus.shifted.connect(_on_shifted)
 	mouse_entered.connect(hover_started.emit)
 	mouse_exited.connect(hover_ended.emit)
 
@@ -176,9 +182,10 @@ func _enter_tree() -> void:
 func _exit_tree() -> void:
 	if EventBus.shifted.is_connected(apply_shift):
 		EventBus.shifted.disconnect(apply_shift)
+		# First, so the label refreshes below already see the card out of play.
+		_has_active_shift = false
 		clear_modifiers()
 		damage_taken = 0
-		_has_active_shift = false
 
 ## True if the card is in play, that is, a child of a PlayArea.
 func is_in_play() -> bool:
@@ -335,6 +342,19 @@ func _update_shift_labels(shift: Shift.Type, stat_label: Label, ability_label: L
 		stat_label.remove_theme_color_override("font_color")
 	var ability := get_ability(shift)
 	ability_label.text = ability.get_description() if ability != null else ""
+	ability_label.modulate.a = INACTIVE_ABILITY_ALPHA if _is_inactive_shift(shift) else 1.0
+
+func _on_shifted(_shift: Shift.Type) -> void:
+	_update_labels()
+
+# True if this card's ability for `shift` won't trigger: a card in play
+# triggers for its active shift, any other card for the shift token's current
+# shift once it is played. Nothing is dimmed without either.
+func _is_inactive_shift(shift: Shift.Type) -> bool:
+	if _has_active_shift:
+		return shift != _active_shift
+	var token := ShiftToken.get_shift_token()
+	return token != null and shift != token.shift_type
 
 func _shift_modifiers(shift: Shift.Type) -> Array[StatModifier]:
 	return _day_modifiers if shift == Shift.Type.DAY else _night_modifiers
