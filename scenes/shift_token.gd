@@ -8,9 +8,19 @@ const GROUP := &"shift_token"
 ## would otherwise loop forever; the extra request is refused with an error.
 const MAX_CHAINED_SHIFTS := 3
 
+## Icons the token shows for each shift. Set in the scene.
+@export var day_icon : Texture2D
+@export var night_icon : Texture2D
+
 ## The current shift. Change it with shift_to() or toggle() so the change is
-## broadcast on EventBus.shifted.
-var shift_type : Shift.Type = Shift.Type.DAY
+## broadcast on EventBus.shifted. The icon follows it.
+var shift_type : Shift.Type = Shift.Type.DAY:
+	set(value):
+		shift_type = value
+		if is_node_ready():
+			_update_icon()
+
+@onready var _icon : Sprite2D = $Icon
 
 var is_day: bool :
 	get():
@@ -33,7 +43,11 @@ func _init() -> void:
 	add_to_group(GROUP)
 
 func _ready() -> void:
+	_update_icon()
 	EventBus.game_started.connect(_on_game_started)
+
+func _update_icon() -> void:
+	_icon.texture = day_icon if shift_type == Shift.Type.DAY else night_icon
 
 ## Returns the shift token, or null if there is none.
 static func get_shift_token() -> ShiftToken:

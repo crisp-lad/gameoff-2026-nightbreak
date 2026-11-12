@@ -31,7 +31,7 @@ combat = NodePath("../Combat")
 script = ExtResource("16_combt")
 
 [node name="ShiftToken" parent="." unique_id=1243493791 instance=ExtResource("6_kvpfn")]
-position = Vector2(312, 291)
+position = Vector2(170, 95)
 
 [node name="MonsterSide" type="Node" parent="." unique_id=95467142]
 
