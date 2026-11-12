@@ -1,13 +1,25 @@
 [gd_scene format=3 uid="uid://y0j10nsc311u"]
 
 [ext_resource type="Script" uid="uid://bemsvry1rapf3" path="res://scenes/shift_token.gd" id="1_aehrj"]
-[ext_resource type="Texture2D" path="res://assets/sun.svg" id="2_sun"]
-[ext_resource type="Texture2D" path="res://assets/moon.svg" id="3_moon"]
+[ext_resource type="Texture2D" uid="uid://c1qlhjckn1t5" path="res://assets/sun.svg" id="2_sun"]
+[ext_resource type="Texture2D" uid="uid://d2uemhqrnr8di" path="res://assets/moon.svg" id="3_moon"]
+[ext_resource type="Script" uid="uid://bny0xha5elj13" path="res://scenes/shift_border.gd" id="4_qhh0m"]
 
 [node name="ShiftToken" type="Node2D" unique_id=1243493791]
 script = ExtResource("1_aehrj")
 day_icon = ExtResource("2_sun")
 night_icon = ExtResource("3_moon")
 
-[node name="Icon" type="Sprite2D" parent="."]
+[node name="Icon" type="Sprite2D" parent="." unique_id=1821154541]
 texture = ExtResource("2_sun")
+
+[node name="ShiftBorder" type="Control" parent="." unique_id=94127321]
+layout_mode = 3
+anchors_preset = 0
+offset_left = -170.0
+offset_top = -95.0
+offset_right = -170.0
+offset_bottom = -95.0
+mouse_filter = 2
+script = ExtResource("4_qhh0m")
+width = 12.0

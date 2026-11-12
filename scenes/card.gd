@@ -30,7 +30,7 @@ var revealed := true:
 
 ## The shifts in which a dragged card's ability would change this card, in
 ## Shift.Type order. A border in each shift's color is drawn for each one,
-## nested if there are both. Empty for no border.
+## nested if there are both (Shift.COLORS). Empty for no border.
 var highlight_shifts : Array[Shift.Type] = []:
 	set(value):
 		if highlight_shifts != value:
@@ -65,11 +65,6 @@ const DEBUFFED_STAT_COLOR := Color.RED
 ## Color of the life stat label while the card is damaged. It then shows the
 ## remaining life over the life stat.
 const DAMAGED_STAT_COLOR := Color.ORANGE
-## Border color for each shift in highlight_shifts.
-const SHIFT_HIGHLIGHT_COLORS : Dictionary[Shift.Type, Color] = {
-	Shift.Type.DAY: Color.GOLD,
-	Shift.Type.NIGHT: Color.NAVY_BLUE,
-}
 const HIGHLIGHT_WIDTH := 4.0
 ## Glow drawn outside the card while highlight_now is set: its color, how far
 ## it reaches, how many fading rings it is drawn with, and the seconds one
@@ -140,7 +135,7 @@ func _draw() -> void:
 		# each further shift's border inside the previous one.
 		var inset := Vector2.ONE * HIGHLIGHT_WIDTH * (i + 0.5)
 		draw_rect(Rect2(inset, size - inset * 2.0),
-				SHIFT_HIGHLIGHT_COLORS[highlight_shifts[i]], false, HIGHLIGHT_WIDTH)
+				Shift.COLORS[highlight_shifts[i]], false, HIGHLIGHT_WIDTH)
 
 # Rings outside the card that fade outwards, their brightness pulsing over
 # time.
