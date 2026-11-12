@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- The monster's card back: a slit eye watching from a dark disc. -->
+  <circle cx="64" cy="64" r="56" fill="#2a0f22" stroke="#b0476e" stroke-width="4"/>
+  <path d="M14 64 Q 64 14 114 64 Q 64 114 14 64 Z" fill="#ffcc33" stroke="#1a0d14" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M64 30 Q 76 64 64 98 Q 52 64 64 30 Z" fill="#1a0d14"/>
+  <circle cx="64" cy="64" r="46" fill="none" stroke="#b0476e" stroke-width="2" stroke-dasharray="6 6"/>
+</svg>

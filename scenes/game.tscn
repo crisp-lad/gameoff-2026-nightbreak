@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" uid="uid://bnlakpbt7jtx5" path="res://scenes/discard_pile.tscn" id="7_dpile"]
 [ext_resource type="Resource" uid="uid://cv0cyd4uvnv1k" path="res://resources/monsters/basic_monster.tres" id="7_mdata"]
 [ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://resources/card_data.gd" id="8_kvuet"]
+[ext_resource type="Texture2D" uid="uid://cginhsccbgu1s" path="res://assets/monster_card_back.svg" id="9_5newe"]
 [ext_resource type="Resource" uid="uid://cml2avrha0k0d" path="res://resources/cards/buff.tres" id="9_ir15t"]
 [ext_resource type="Resource" uid="uid://bh1d3llnro713" path="res://resources/cards/tree.tres" id="9_trtic"]
 [ext_resource type="Resource" uid="uid://c8kr38ar08x48" path="res://resources/cards/basic_grunt.tres" id="10_ir15t"]
@@ -49,6 +50,7 @@ side = 1
 
 [node name="MonsterDiscardPile" parent="MonsterSide" unique_id=558317105 instance=ExtResource("7_dpile")]
 position = Vector2(1719, 265)
+icon = ExtResource("9_5newe")
 side = 1
 
 [node name="PlayerSide" type="Node" parent="." unique_id=1581439149]

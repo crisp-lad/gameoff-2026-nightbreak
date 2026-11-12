@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Two stacked chevrons pointing up. -->
+  <g fill="#f4ecd8" stroke="#1e1a14" stroke-width="4" stroke-linejoin="round">
+    <path d="M64 14 L 112 58 L 92 58 L 64 33 L 36 58 L 16 58 Z"/>
+    <path d="M64 62 L 112 106 L 92 106 L 64 81 L 36 106 L 16 106 Z"/>
+  </g>
+</svg>

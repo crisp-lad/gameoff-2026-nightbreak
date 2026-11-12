@@ -110,13 +110,16 @@ func play_card(card: Card, global_point: Vector2) -> void:
 	_on_played(card)
 
 ## Creates a card from `data` (e.g. just drawn from a deck) and plays it at the
-## right end of the row, like play_card(). A card played face down
-## (`revealed` false) doesn't trigger until it is revealed (Card.revealed).
-func play_new_card(data: CardData, revealed: bool) -> void:
+## right end of the row, like play_card(), and returns it. A card played face
+## down (`revealed` false) doesn't trigger until it is revealed
+## (Card.revealed). A revealed INSTANCE has already resolved and been
+## discarded when this returns.
+func play_new_card(data: CardData, revealed: bool) -> Card:
 	var card := _new_card(data)
 	card.revealed = revealed
 	add_child(card)
 	_on_played(card)
+	return card
 
 # Emits EventBus.card_played for `card`, which was just put in play, then
 # triggers its ability for the current shift.

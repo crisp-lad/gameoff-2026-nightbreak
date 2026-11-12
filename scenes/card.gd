@@ -8,6 +8,9 @@ signal hover_ended
 ## released, even if the mouse has left it, so a release always follows.
 signal pressed
 signal released
+## Emitted when a face-down card is revealed, after its ability has triggered
+## (see revealed).
+signal turned_face_up
 
 ## The card's definition. Base stats and abilities are read from here; this
 ## node only holds runtime state.
@@ -27,6 +30,24 @@ var revealed := true:
 			_update_face()
 		if revealed and is_in_play():
 			apply_current_shift()
+		if revealed:
+			turned_face_up.emit()
+
+## Shown instead of the card type's icon (TYPE_ICONS) when set, e.g. on the
+## monster's starting card (Monster). Hidden while the card is face down.
+var icon_override : Texture2D:
+	set(value):
+		icon_override = value
+		if is_node_ready():
+			_update_face()
+
+## Shown in the middle of the card while it is face down, e.g. the monster's
+## card back (Monster). No icon if null.
+var back_icon : Texture2D:
+	set(value):
+		back_icon = value
+		if is_node_ready():
+			_update_face()
 
 ## The shifts in which a dragged card's ability would change this card, in
 ## Shift.Type order. A border in each shift's color is drawn for each one,
@@ -87,6 +108,12 @@ const TYPE_COLORS : Dictionary[CardData.Type, Color] = {
 	CardData.Type.MODIFIER: Color(0.2, 0.3, 0.55),
 	CardData.Type.INSTANCE: Color(0.55, 0.48, 0.12),
 }
+## Icon shown in the middle of the card for each card type.
+const TYPE_ICONS : Dictionary[CardData.Type, Texture2D] = {
+	CardData.Type.CREATURE: preload("res://assets/creature.svg"),
+	CardData.Type.MODIFIER: preload("res://assets/modifier.svg"),
+	CardData.Type.INSTANCE: preload("res://assets/instance.svg"),
+}
 ## Background color of a face-down card.
 const BACK_COLOR := Color(0.25, 0.12, 0.3)
 ## How far each card attached to this one sticks out above the card in front
@@ -99,6 +126,9 @@ const ATTACHED_OFFSET := 40.0
 @onready var _day_ability_label : Label = $DayAbility
 @onready var _night_stat_label : Label = $NightStat
 @onready var _night_ability_label : Label = $NightAbility
+# The card type's icon (TYPE_ICONS) or icon_override, in the middle of the
+# card, or back_icon while it is face down.
+@onready var _type_icon : Sprite2D = $Icon
 
 # Modifiers that last until removed, by the shift whose stat they count
 # towards. One that counts in both shifts is in both arrays.
@@ -382,13 +412,19 @@ func apply_current_shift() -> void:
 
 # --- Labels ---
 
-# Shows the card's front, its background tinted by card type, or its back
-# with no text.
+# Shows the card's front, its background tinted and its icon picked by card
+# type (unless icon_override is set), or its back with no text and only
+# back_icon.
 func _update_face() -> void:
 	if not revealed:
 		_style.bg_color = BACK_COLOR
+		_type_icon.texture = back_icon
 	elif data != null:
 		_style.bg_color = TYPE_COLORS[data.type]
+		_type_icon.texture = icon_override if icon_override != null else TYPE_ICONS[data.type]
+	else:
+		_type_icon.texture = null
+	_type_icon.visible = _type_icon.texture != null
 	_update_labels()
 
 # Shows each shift's current stat (with modifiers) and ability text. The stat

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- A horned monster head with glowing eyes and fangs. -->
+  <g stroke="#1a0d14" stroke-width="4" stroke-linejoin="round">
+    <path d="M30 46 Q 10 30 14 6 Q 30 28 46 34 Z" fill="#d9cbb0"/>
+    <path d="M98 46 Q 118 30 114 6 Q 98 28 82 34 Z" fill="#d9cbb0"/>
+    <path d="M64 24 Q 104 24 108 62 Q 110 96 86 116 L 42 116 Q 18 96 20 62 Q 24 24 64 24 Z" fill="#6b2a4a"/>
+    <path d="M34 60 L 56 68 L 52 78 L 36 72 Z" fill="#ffcc33"/>
+    <path d="M94 60 L 72 68 L 76 78 L 92 72 Z" fill="#ffcc33"/>
+    <path d="M40 94 Q 64 104 88 94 L 84 112 L 44 112 Z" fill="#1a0d14"/>
+    <path d="M48 96 L 53 108 L 57 98 Z M80 96 L 75 108 L 71 98 Z" fill="#f4ecd8" stroke-width="2"/>
+  </g>
+</svg>

@@ -1,6 +1,6 @@
 ## Base class for side nodes that hold card definitions instead of Card nodes
 ## (Deck, DiscardPile), shown as one face-down stack: their Panel child, which
-## every pile scene must have. Cards drawn from a pile fly out of the stack,
+## every pile scene must have, with an Icon sprite in it showing `icon`. Cards drawn from a pile fly out of the stack,
 ## and discarded cards fly onto it. How many cards the pile holds is shown by
 ## a count on the stack and by card backs behind it, more of them the more
 ## cards there are; an empty pile is faded.
@@ -13,6 +13,13 @@ class_name CardPile extends SideNode
 	set(value):
 		cards = value
 		_update_count()
+## Shown in the middle of the stack: a card back, or e.g. the monster's icon
+## on its discard pile. Set in the scene.
+@export var icon : Texture2D:
+	set(value):
+		icon = value
+		if is_node_ready():
+			_icon.texture = icon
 
 ## Card backs drawn behind the stack: one per card below the top one, up to
 ## MAX_LAYERS, each LAYER_OFFSET further down and right.
@@ -25,6 +32,7 @@ const EMPTY_ALPHA := 0.35
 
 # The stack, the size of one card.
 @onready var _panel : Control = $Panel
+@onready var _icon : Sprite2D = $Panel/Icon
 
 var _count_label : Label
 
@@ -42,6 +50,7 @@ func _on_ready() -> void:
 	_count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_count_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	_panel.add_child(_count_label)
+	_icon.texture = icon
 	_update_count()
 
 # --- Stack ---
