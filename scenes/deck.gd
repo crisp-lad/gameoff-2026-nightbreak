@@ -1,8 +1,5 @@
-class_name Deck extends SideNode
-
-## Card definitions in this deck. A Card node is only created for a card when
-## it is drawn.
-@export var cards: Array[CardData]
+## A Card node is only created for a card when it is drawn (Hand.draw_card()).
+class_name Deck extends CardPile
 
 func _ready() -> void:
 	EventBus.game_started.connect(shuffle)
@@ -16,5 +13,6 @@ func draw_card() -> CardData:
 	if cards.is_empty():
 		return null
 	var card : CardData = cards.pop_back()
+	_update_count()
 	EventBus.card_drawn.emit(side, card)
 	return card

@@ -8,10 +8,14 @@ class_name CardData extends Resource
 
 enum Type { CREATURE, MODIFIER, INSTANCE }
 
+## How strong the card is, judged from its stats and abilities.
+enum Rarity { COMMON, UNCOMMON, RARE, LEGENDARY }
+
 @export var type : Type:
 	set(value):
 		type = value
 		notify_property_list_changed()
+@export var rarity : Rarity = Rarity.COMMON
 @export var day_stat : int = 0
 @export var day_ability : Ability
 @export var night_stat : int = 0

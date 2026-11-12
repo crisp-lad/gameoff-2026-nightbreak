@@ -26,12 +26,10 @@ signal hand_size_changed(size: int)
 ## Seconds a card dropped outside the play area takes to fly back to its
 ## place in the hand.
 @export var return_duration : float = .75
+## Seconds a drawn card takes to fly from the deck to its place in the hand.
+@export var draw_duration : float = 0.5
 ## How much the card under the mouse is enlarged so it can be read.
 @export var hover_scale : float = 1.5
-
-# Draw order of the card being dragged: above the other cards and above the
-# play area, which comes later in the scene tree.
-const DRAG_Z_INDEX := 10
 
 # Changes to the hand size from abilities. Each one is a unique object, so
 # removing one (even twice) never removes a change from another source.
@@ -45,9 +43,10 @@ var _tweens : Dictionary[Card, Tween] = {}
 # The card following the mouse, or null if none. It is left out of the layout
 # until it is dropped.
 var _dragged_card : Card = null
-# A card flying back to the hand after a drop outside the play area, or null.
-# It stays above the other cards until it lands.
-var _returning_card : Card = null
+# Cards flying into their place in the hand from elsewhere (drawn from the
+# deck, or dropped outside the play area), with the seconds the move takes.
+# They stay above the other cards until they land.
+var _flying_cards : Dictionary[Card, float] = {}
 # True during this side's turn, until it ends. Cards can only be picked up
 # (and so played) then, not while the turn's combat resolves.
 var _is_turn := false
@@ -93,7 +92,10 @@ func draw_card() -> bool:
 	var data := deck.draw_card()
 	if data == null:
 		return false
-	add_child(_new_card(data))
+	var card := _new_card(data)
+	add_child(card)
+	card.global_position = deck.get_global_card_position()
+	_flying_cards[card] = draw_duration
 	return true
 
 ## Ends a drag of `card` at `global_point`: plays the card if the point is
@@ -104,7 +106,7 @@ func drop_card(card: Card, global_point: Vector2) -> bool:
 	if play_area != null and play_area.has_point(global_point):
 		play_area.play_card(card, global_point)
 		return true
-	_returning_card = card
+	_flying_cards[card] = return_duration
 	_queue_layout()
 	return false
 
@@ -162,14 +164,14 @@ func _layout_cards() -> void:
 			card_scale = hover_scale
 			centre.y = area.y - card_size.y * card_scale / 2.0
 			card.z_index = 1
-		if card == _returning_card:
-			duration = return_duration
-			card.z_index = DRAG_Z_INDEX
+		if _flying_cards.has(card):
+			duration = _flying_cards[card]
+			card.z_index = Card.MOVING_Z_INDEX
 		# Rotate and scale around the card's centre, not its top-left corner.
 		card.pivot_offset = card_size / 2.0
 		var tween := _move_card(card, centre - card_size / 2.0, angle, card_scale, duration)
-		if card == _returning_card:
-			tween.finished.connect(_on_return_finished.bind(card))
+		if _flying_cards.has(card):
+			tween.finished.connect(_on_flight_finished.bind(card))
 
 # Eases out, so a card slows down as it reaches its place.
 func _move_card(card: Card, target: Vector2, angle: float, card_scale: float,
@@ -196,11 +198,10 @@ func _reset_card(card: Card, z: int) -> void:
 	card.scale = Vector2.ONE
 	card.z_index = z
 
-# The returning card has landed: lay out again so it drops back to its normal
-# draw order.
-func _on_return_finished(card: Card) -> void:
-	if card == _returning_card:
-		_returning_card = null
+# A flying card has landed: lay out again so it drops back to its normal draw
+# order.
+func _on_flight_finished(card: Card) -> void:
+	if _flying_cards.erase(card):
 		_queue_layout()
 
 func _on_child_entered(node: Node) -> void:
@@ -227,8 +228,7 @@ func _on_child_exiting(node: Node) -> void:
 	_reset_card(card, 0)
 	if card == _hovered_card:
 		_hovered_card = null
-	if card == _returning_card:
-		_returning_card = null
+	_flying_cards.erase(card)
 	if card == _dragged_card:
 		_stop_drag()
 
@@ -241,9 +241,8 @@ func _start_drag(card: Card) -> void:
 	_kill_tween(card)
 	_dragged_card = card
 	_hovered_card = null
-	if card == _returning_card:
-		_returning_card = null
-	_reset_card(card, DRAG_Z_INDEX)
+	_flying_cards.erase(card)
+	_reset_card(card, Card.MOVING_Z_INDEX)
 	set_process(true)
 	_queue_layout()
 

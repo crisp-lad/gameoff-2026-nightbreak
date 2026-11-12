@@ -21,8 +21,6 @@ class_name Combat extends Node
 
 ## How far an attacker lunges, as a fraction of the distance to its target.
 const LUNGE_REACH := 0.6
-## Draw order of the attacker while it lunges, above both play areas.
-const ATTACKER_Z_INDEX := 10
 ## Tint a hit card flashes, and the color of the damage number.
 const HIT_COLOR := Color(1.0, 0.3, 0.3)
 ## Horizontal offsets a hit card shakes through, ending back in place.
@@ -84,7 +82,7 @@ func _lunge(attacker: Card, target: Vector2, on_hit: Callable) -> void:
 	var play_area := attacker.get_parent() as PlayArea
 	var reach := (play_area.to_local(target) - start) * LUNGE_REACH
 	var z := attacker.z_index
-	attacker.z_index = ATTACKER_Z_INDEX
+	attacker.z_index = Card.MOVING_Z_INDEX
 	var half := lunge_duration / 2.0
 	var tween := attacker.create_tween().set_trans(Tween.TRANS_QUAD)
 	tween.tween_property(attacker, "position", start + reach, half).set_ease(Tween.EASE_IN)

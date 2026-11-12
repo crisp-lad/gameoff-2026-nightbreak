@@ -66,6 +66,10 @@ const DEBUFFED_STAT_COLOR := Color.RED
 ## remaining life over the life stat.
 const DAMAGED_STAT_COLOR := Color.ORANGE
 const HIGHLIGHT_WIDTH := 4.0
+## Draw order of a card moving across the board (dragged, attacking, flying to
+## or from a pile): above the cards around it and the play areas, which come
+## later in the scene tree.
+const MOVING_Z_INDEX := 10
 ## Glow drawn outside the card while highlight_now is set: its color, how far
 ## it reaches, how many fading rings it is drawn with, and the seconds one
 ## pulse takes.
@@ -276,21 +280,25 @@ func apply_current_shift() -> void:
 	if token != null:
 		apply_shift(token.shift_type)
 
-## Moves the card to its side's discard pile and frees this node. Used when an
-## INSTANCE resolves and when a card is killed. The card is removed from its
-## zone right away, not just queue_free(): other cards may trigger later in
-## the same shift and must not see it as a neighbour. Leaving the tree first
-## also lets abilities clean up (tree_exiting) before card_discarded is
-## emitted. If the zone has no side or its side has no pile, the card is only
-## freed.
+## Moves the card to its side's discard pile, where it flies onto the pile and
+## is freed (DiscardPile.discard()). Used when an INSTANCE resolves and when a
+## card is killed. The card is removed from its zone right away, not when it
+## lands: other cards may trigger later in the same shift and must not see it
+## as a neighbour. Leaving the tree first also lets abilities clean up
+## (tree_exiting) before card_discarded is emitted. If the zone has no side or
+## its side has no pile, the card is only freed.
 func discard() -> void:
 	var zone := get_parent() as SideNode
-	if zone != null:
-		zone.remove_child(self)
-		var pile := DiscardPile.get_for_side(zone.side)
-		if pile != null:
-			pile.add_card(data)
-	queue_free()
+	if zone == null:
+		queue_free()
+		return
+	var from := global_position
+	zone.remove_child(self)
+	var pile := DiscardPile.get_for_side(zone.side)
+	if pile != null:
+		pile.discard(self, from)
+	else:
+		queue_free()
 
 # Shows the card's front, its background tinted by card type, or its back
 # with no text.

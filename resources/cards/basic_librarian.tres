@@ -14,6 +14,7 @@ metadata/_custom_type_script = "uid://dvv8vxvcv2713"
 
 [resource]
 script = ExtResource("2_ofhic")
+rarity = 1
 day_stat = 1
 day_ability = SubResource("Resource_6u4wf")
 night_stat = 1

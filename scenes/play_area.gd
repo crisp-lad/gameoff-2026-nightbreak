@@ -52,8 +52,12 @@ func play_card(card: Card, global_point: Vector2) -> void:
 	var cards := get_cards()
 	var index := _drop_index(cards, global_point)
 	# Not keeping the global transform: the old parent's scale and rotation
-	# would come along. The layout places the card.
+	# would come along. The card stays where it was dropped until the layout
+	# places it, so an INSTANCE that resolves right away is discarded from
+	# there.
+	var dropped_at := card.global_position
 	card.reparent(self, false)
+	card.global_position = dropped_at
 	if index < cards.size():
 		move_child(card, cards[index].get_index())
 	_on_played(card)
