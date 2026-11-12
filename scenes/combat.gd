@@ -108,16 +108,12 @@ func _play_hit_effect(target: Card, amount: int) -> void:
 	for offset in SHAKE_OFFSETS:
 		shake.tween_property(target, "position:x", start_x + offset, hit_duration / SHAKE_OFFSETS.size())
 
-	var label := Label.new()
+	var label := OutlinedLabel.new(DAMAGE_FONT_SIZE)
 	label.text = "-%d" % amount
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.custom_minimum_size.x = target.size.x
 	label.position.y = target.size.y / 3.0
-	label.add_theme_font_size_override(&"font_size", DAMAGE_FONT_SIZE)
 	label.add_theme_color_override(&"font_color", HIT_COLOR)
-	label.add_theme_color_override(&"font_outline_color", Color.BLACK)
-	label.add_theme_constant_override(&"outline_size", 8)
 	target.add_child(label)
 	var fade := label.create_tween().set_parallel()
 	fade.tween_property(label, "position:y", label.position.y - DAMAGE_RISE, hit_duration * 2.0)

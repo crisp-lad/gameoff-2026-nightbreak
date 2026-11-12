@@ -31,6 +31,11 @@ signal hand_size_changed(size: int)
 ## How much the card under the mouse is enlarged so it can be read.
 @export var hover_scale : float = 1.5
 
+## The count above the hand: its font size, and its color while the hand
+## holds more cards than its size (after the size shrank).
+const COUNT_FONT_SIZE := 28
+const OVER_SIZE_COLOR := Color.ORANGE
+
 # Changes to the hand size from abilities. Each one is a unique object, so
 # removing one (even twice) never removes a change from another source.
 var _size_modifiers : Array[StatModifier] = []
@@ -50,6 +55,9 @@ var _flying_cards : Dictionary[Card, float] = {}
 # True during this side's turn, until it ends. Cards can only be picked up
 # (and so played) then, not while the turn's combat resolves.
 var _is_turn := false
+# Shows how many cards the hand holds over its size, above the Panel's right
+# end.
+var _count_label : OutlinedLabel
 
 func _ready() -> void:
 	EventBus.turn_started.connect(_on_turn_started)
@@ -57,6 +65,16 @@ func _ready() -> void:
 	child_entered_tree.connect(_on_child_entered)
 	child_exiting_tree.connect(_on_child_exiting)
 	set_process(false)
+	_count_label = OutlinedLabel.new(COUNT_FONT_SIZE)
+	_count_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_count_label.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_count_label.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_panel.add_child(_count_label)
+	# After the card has left or entered, unlike child_exiting_tree.
+	child_order_changed.connect(_update_count)
+	hand_size_changed.connect(_update_count.unbind(1))
+	_update_count()
 
 # Only runs while a card is dragged. Keeps the card centred on the mouse and,
 # while it is over the play area, highlights the cards in play its abilities
@@ -132,6 +150,19 @@ func remove_size_modifier(modifier: StatModifier) -> void:
 	if _size_modifiers.has(modifier):
 		_size_modifiers.erase(modifier)
 		hand_size_changed.emit(get_hand_size())
+
+# Shows "held/size", in OVER_SIZE_COLOR while the hand holds more than its
+# size. Not while the hand is being freed, when the label may already be gone.
+func _update_count() -> void:
+	if is_queued_for_deletion():
+		return
+	var held := get_cards().size()
+	var limit := get_hand_size()
+	_count_label.text = "%d/%d" % [held, limit]
+	if held > limit:
+		_count_label.add_theme_color_override(&"font_color", OVER_SIZE_COLOR)
+	else:
+		_count_label.remove_theme_color_override(&"font_color")
 
 # Fans the cards out along an arc centred in the Panel, the middle card highest
 # and outer cards tilted away from it. Child order is left-to-right order.

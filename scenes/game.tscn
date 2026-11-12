@@ -57,7 +57,6 @@ layer = 3
 
 [node name="PlayerHand" parent="PlayerSide/HandLayer" unique_id=1778114301 node_paths=PackedStringArray("deck", "play_area") instance=ExtResource("3_gee14")]
 position = Vector2(88, 856)
-hand_size = 5
 deck = NodePath("../../PlayerDeck")
 play_area = NodePath("../../PlayerPlayArea")
 
