@@ -18,6 +18,7 @@
 [ext_resource type="Script" uid="uid://drafjwi8xf1rg" path="res://scenes/turn_manager.gd" id="14_turnm"]
 [ext_resource type="Script" uid="uid://bva8v6alqg8r" path="res://scenes/end_turn_button.gd" id="15_endtb"]
 [ext_resource type="Script" uid="uid://pabw5kjjccgm" path="res://scenes/combat.gd" id="16_combt"]
+[ext_resource type="Resource" uid="uid://bxqbkhvy5ddx0" path="res://resources/cards/buff_inst.tres" id="18_1kice"]
 [ext_resource type="Script" uid="uid://dp37clpftqan3" path="res://scenes/game_over_dialog.gd" id="18_gover"]
 
 [node name="Game" type="Node2D" unique_id=1197141448 node_paths=PackedStringArray("turn_manager")]
@@ -62,7 +63,7 @@ play_area = NodePath("../../PlayerPlayArea")
 
 [node name="PlayerDeck" parent="PlayerSide" unique_id=1347499130 instance=ExtResource("4_0tnpc")]
 position = Vector2(1545, 575)
-cards = Array[ExtResource("8_kvuet")]([ExtResource("9_trtic"), ExtResource("10_ir15t"), ExtResource("11_ca42v"), ExtResource("12_rysoc"), ExtResource("13_ssvqc"), ExtResource("9_trtic"), ExtResource("9_ir15t")])
+cards = Array[ExtResource("8_kvuet")]([ExtResource("9_trtic"), ExtResource("10_ir15t"), ExtResource("11_ca42v"), ExtResource("12_rysoc"), ExtResource("13_ssvqc"), ExtResource("9_trtic"), ExtResource("9_ir15t"), ExtResource("18_1kice")])
 
 [node name="PlayerPlayArea" parent="PlayerSide" unique_id=1470620009 instance=ExtResource("5_vtaks")]
 position = Vector2(88, 539)

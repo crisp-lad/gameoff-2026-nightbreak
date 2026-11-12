@@ -1,8 +1,0 @@
-[gd_resource type="Resource" script_class="CardData" format=3 uid="uid://brhpond14pljt"]
-
-[ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://resources/card_data.gd" id="3_6iism"]
-
-[resource]
-script = ExtResource("3_6iism")
-day_stat = 3
-night_stat = 3
