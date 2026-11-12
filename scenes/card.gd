@@ -478,7 +478,7 @@ func _update_shift_labels(shift: Shift.Type, stat_label: Label, stat_icon: Textu
 	else:
 		stat_label.remove_theme_color_override("font_color")
 	var ability := get_ability(shift)
-	ability_label.text = ability.get_description() if ability != null else ""
+	ability_label.text = ability.get_description(data, shift) if ability != null else ""
 	ability_label.modulate.a = INACTIVE_ABILITY_ALPHA if _is_inactive_shift(shift) else 1.0
 
 func _on_shifted(_shift: Shift.Type) -> void:

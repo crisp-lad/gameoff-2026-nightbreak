@@ -28,8 +28,9 @@ static func _on_card_leaves(card: Card, target: Object, action: Callable) -> Cal
 
 # --- Description ---
 
-## Returns the short rules text shown on the card, e.g. "Draw 1 card".
-@abstract func get_description() -> String
+## Returns the short rules text shown on the card, e.g. "Draw 1 card", for
+## this ability on `card` in its `shift` slot (some effects depend on both).
+@abstract func get_description(card: CardData, shift: Shift.Type) -> String
 
 ## Returns e.g. "1 card" or "2 cards", for descriptions.
 static func count_text(count: int, noun: String) -> String:

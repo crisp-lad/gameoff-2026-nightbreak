@@ -10,21 +10,14 @@
 ## over if it is played again.
 class_name GrowingStatAbility extends StatModifierAbility
 
-enum Stat { DAY, NIGHT, BOTH }
-
 ## Which of this card's stats grow.
 @export var stat : Stat = Stat.BOTH
 
-func get_description() -> String:
-	return "Grow %+d %s" % [amount, get_stat_text(stat)]
+func get_description(card: CardData, shift: Shift.Type) -> String:
+	return "Grow %+d %s" % [amount, get_stat_text(get_affected_stat(card, shift))]
 
-## Names the stat(s) `grown_stat` picks, for descriptions. Shared with
-## AdjacentGrowingStatAbility.
-static func get_stat_text(grown_stat: Stat) -> String:
-	match grown_stat:
-		Stat.DAY: return "day stat"
-		Stat.NIGHT: return "night stat"
-	return "stat"
+func get_affected_stat(_card: CardData, _shift: Shift.Type) -> Stat:
+	return stat
 
 func _add_modifier(_card: Card, target: Card, modifier: StatModifier, _shift: Shift.Type) -> void:
 	add_growth(target, modifier, stat)
