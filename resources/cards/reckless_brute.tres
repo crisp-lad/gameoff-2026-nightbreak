@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="CardData" format=3]
+[gd_resource type="Resource" script_class="CardData" format=3 uid="uid://ppc4ui4rddt"]
 
 [ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://resources/card_data.gd" id="1_data"]
 [ext_resource type="Script" uid="uid://cp1yk5rminrol" path="res://resources/abilities/player_discard_ability.gd" id="2_disc"]
