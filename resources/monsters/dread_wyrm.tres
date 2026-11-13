@@ -10,12 +10,12 @@
 
 [sub_resource type="Resource" id="Resource_c1_day"]
 script = ExtResource("5_sm")
-amount = 2
+amount = 1
 metadata/_custom_type_script = "uid://o1fl8pvxfe76"
 
 [sub_resource type="Resource" id="Resource_c1_night"]
 script = ExtResource("5_sm")
-amount = 2
+amount = 1
 metadata/_custom_type_script = "uid://o1fl8pvxfe76"
 
 [sub_resource type="Resource" id="Resource_c1"]
@@ -82,17 +82,17 @@ script = ExtResource("3_shift")
 metadata/_custom_type_script = "uid://dyihai0ioujei"
 
 [sub_resource type="Resource" id="Resource_c0_night"]
-script = ExtResource("4_grow")
-amount = 2
-metadata/_custom_type_script = "uid://dhgn5lbjo6k4u"
+script = ExtResource("5_sm")
+amount = 1
+metadata/_custom_type_script = "uid://o1fl8pvxfe76"
 
 [sub_resource type="Resource" id="Resource_c0"]
 script = ExtResource("2_cdata")
 display_name = "Dread Wyrm"
 rarity = 3
-day_stat = 4
+day_stat = 3
 day_ability = SubResource("Resource_c0_day")
-night_stat = 4
+night_stat = 1
 night_ability = SubResource("Resource_c0_night")
 
 [resource]

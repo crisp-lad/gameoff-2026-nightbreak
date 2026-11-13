@@ -56,7 +56,7 @@ display_name = "Fen Witch"
 rarity = 1
 day_stat = 1
 day_ability = SubResource("Resource_c0_day")
-night_stat = 3
+night_stat = 2
 night_ability = SubResource("Resource_c0_night")
 
 [resource]
