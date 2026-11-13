@@ -179,7 +179,8 @@ func _ready() -> void:
 	add_theme_stylebox_override(&"panel", _style)
 	_update_face()
 	# Every card, in play or not, dims the ability of the shift that won't
-	# trigger. Cards in play also react to shifts through apply_shift.
+	# trigger. Cards in play also react to shifts through apply_shift, which
+	# PlayArea calls in priority order.
 	EventBus.shifted.connect(_on_shifted)
 	mouse_entered.connect(hover_started.emit)
 	mouse_exited.connect(hover_ended.emit)
@@ -190,19 +191,13 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	queue_redraw()
 
-# Only cards in play react to shifts; a card in a hand or a deck does not
-# trigger its abilities. Reparenting a node exits and re-enters the tree, so
-# moving a card into or out of a play area always passes through here.
-func _enter_tree() -> void:
-	if is_in_play():
-		EventBus.shifted.connect(apply_shift)
-
 # Runs while the card is still a child of its play area. Leaving play (e.g.
 # returning to the hand) drops every modifier on the card, permanent ones
 # included, and clears the active shift so it triggers again if played again.
+# Reparenting a node exits and re-enters the tree, so moving a card out of a
+# play area always passes through here.
 func _exit_tree() -> void:
-	if EventBus.shifted.is_connected(apply_shift):
-		EventBus.shifted.disconnect(apply_shift)
+	if is_in_play():
 		# First, so the label refreshes below already see the card out of play.
 		_has_active_shift = false
 		clear_modifiers()

@@ -3,6 +3,8 @@
 ## shift this ability triggered in. If the game has already left that shift
 ## (another shift ability triggered first in the same shift), this does
 ## nothing, so two shift cards don't cancel out or shift day to day. The
+## monster's cards react first (PlayArea.SHIFT_ORDER), so its shift card wins
+## over the player's. The
 ## change of shift is not undone when the card leaves play, so the card's
 ## type doesn't change how long it lasts. Does nothing if there is no shift
 ## token.

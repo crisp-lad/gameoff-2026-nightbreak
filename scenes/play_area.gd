@@ -8,10 +8,22 @@ class_name PlayArea extends CardZone
 ## Cards overlap once the row is wider than the Panel.
 @export var card_gap : float = 20.0
 
+## The order in which the sides' cards in play react to a shift. The monster
+## goes first, so it has priority: if both sides have a card that shifts
+## (ShiftAbility) in the same shift, the monster's shifts and the player's
+## then does nothing.
+const SHIFT_ORDER : Array[Side.Type] = [Side.Type.MONSTER, Side.Type.PLAYER]
+
 # --- Lifecycle ---
 
 func _ready() -> void:
 	EventBus.turn_started.connect(_on_turn_started.unbind(1))
+	# One static connection for every play area, not one per area or per
+	# card: the order signal listeners are called in is the order they
+	# connected, which would make the side that reacts first depend on when
+	# its cards entered play.
+	if not EventBus.shifted.is_connected(_apply_shift_to_all):
+		EventBus.shifted.connect(_apply_shift_to_all)
 
 # Every card that survived the last turn's combat is fully healed when the
 # next turn starts.
@@ -55,6 +67,24 @@ func place_next_reveal() -> Card:
 				card.reparent(creatures[0], false)
 			return card
 	return null
+
+## Applies `shift` (Card.apply_shift()) to every card in play: each play area
+## in SHIFT_ORDER, its cards left to right, each creature before the cards
+## attached to it. A card that leaves play while an earlier one triggers is
+## skipped.
+static func _apply_shift_to_all(shift: Shift.Type) -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var cards : Array[Card] = []
+	for side in SHIFT_ORDER:
+		for node in tree.get_nodes_in_group(SideNode.GROUP):
+			var area := node as PlayArea
+			if area != null and area.side == side:
+				for card in area.get_cards():
+					cards.append(card)
+					cards.append_array(card.get_attached_cards())
+	for card in cards:
+		if is_instance_valid(card) and card.is_in_play():
+			card.apply_shift(shift)
 
 ## The face-up creature at `global_point`'s x position, or null if there is
 ## none. Where cards overlap, the one drawn on top (further right).
