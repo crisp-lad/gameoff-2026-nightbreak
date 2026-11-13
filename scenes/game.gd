@@ -1,10 +1,20 @@
+## The main scene. Each game is one fight of the current run
+## (RunManager.get_run()): the player's deck gets the run's deck and the
+## monster the run's monster, before the game starts.
 extends Node2D
 
 ## Set in the scene.
 @export var turn_manager : TurnManager
+@export var deck : Deck
+@export var monster : Monster
 
-# Everything set up on game start (e.g. the deck shuffle, the monster's cards)
-# is done before the first turn starts.
+# Runs after every child's _ready, so the deck and monster are set before
+# game_started, and everything set up on game start (e.g. the deck shuffle,
+# the monster's cards) is done before the first turn starts.
 func _ready() -> void:
+	var run := RunManager.get_run()
+	# A copy: the Deck shuffles and draws from its own cards.
+	deck.cards = run.deck.duplicate()
+	monster.data = run.monster
 	EventBus.game_started.emit()
 	turn_manager.start(Side.Type.PLAYER)

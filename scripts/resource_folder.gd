@@ -1,6 +1,6 @@
-## Loads every resource file in a folder (not its subfolders). Shared by the
-## testing nodes that pick from a folder (RandomDeckBuilder,
-## RandomMonsterPicker).
+## Loads every resource file in a folder (not its subfolders). Shared by
+## everything that picks from a folder (RandomDeckBuilder.load_card_pool(),
+## MonsterData.load_all()).
 class_name ResourceFolder
 
 ## Returns every resource in `dir`.

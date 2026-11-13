@@ -12,13 +12,13 @@
 [ext_resource type="Script" uid="uid://bva8v6alqg8r" path="res://scenes/end_turn_button.gd" id="15_endtb"]
 [ext_resource type="Script" uid="uid://pabw5kjjccgm" path="res://scenes/combat.gd" id="16_combt"]
 [ext_resource type="Script" uid="uid://dp37clpftqan3" path="res://scenes/game_over_dialog.gd" id="18_gover"]
-[ext_resource type="Script" uid="uid://dg60gke410hg7" path="res://scenes/random_deck_builder.gd" id="19_rdeck"]
-[ext_resource type="Script" uid="uid://m7yn6uulcnbw" path="res://scenes/random_monster_picker.gd" id="20_rmons"]
 [ext_resource type="Script" uid="uid://chyirywyavlbh" path="res://scenes/reveal_display.gd" id="21_rvdsp"]
 
-[node name="Game" type="Node2D" unique_id=1197141448 node_paths=PackedStringArray("turn_manager")]
+[node name="Game" type="Node2D" unique_id=1197141448 node_paths=PackedStringArray("turn_manager", "deck", "monster")]
 script = ExtResource("1_p57ef")
 turn_manager = NodePath("TurnManager")
+deck = NodePath("PlayerSide/PlayerDeck")
+monster = NodePath("MonsterSide/Monster")
 
 [node name="TurnManager" type="Node" parent="." unique_id=1186822211 node_paths=PackedStringArray("combat")]
 script = ExtResource("14_turnm")
@@ -37,10 +37,6 @@ position = Vector2(170, 95)
 position = Vector2(876, 104)
 play_area = NodePath("../MonsterPlayArea")
 turn_manager = NodePath("../../TurnManager")
-
-[node name="RandomMonsterPicker" type="Node" parent="MonsterSide" unique_id=742096318 node_paths=PackedStringArray("monster")]
-script = ExtResource("20_rmons")
-monster = NodePath("../Monster")
 
 [node name="MonsterPlayArea" parent="MonsterSide" unique_id=409471140 instance=ExtResource("5_vtaks")]
 position = Vector2(88, 221)
@@ -64,10 +60,6 @@ play_area = NodePath("../../PlayerPlayArea")
 [node name="PlayerDeck" parent="PlayerSide" unique_id=1347499130 instance=ExtResource("4_0tnpc")]
 position = Vector2(1545, 575)
 
-[node name="RandomDeckBuilder" type="Node" parent="PlayerSide" unique_id=1630284417 node_paths=PackedStringArray("deck")]
-script = ExtResource("19_rdeck")
-deck = NodePath("../PlayerDeck")
-
 [node name="PlayerPlayArea" parent="PlayerSide" unique_id=1470620009 instance=ExtResource("5_vtaks")]
 position = Vector2(88, 539)
 
@@ -87,6 +79,8 @@ script = ExtResource("15_endtb")
 turn_manager = NodePath("../../TurnManager")
 
 [node name="GameOverDialog" type="AcceptDialog" parent="HUD" unique_id=1354452012]
+oversampling_override = 1.0
+unresizable = true
 script = ExtResource("18_gover")
 
 [node name="RevealDisplay" type="CanvasLayer" parent="." unique_id=1208183375]

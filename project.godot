@@ -19,6 +19,7 @@ config/icon="uid://nn2k3c5qmrmw"
 [autoload]
 
 EventBus="*uid://3damh44u6cyp"
+RunManager="*uid://dcqhgu63u1mnh"
 
 [debug]
 

@@ -10,6 +10,18 @@ class_name MonsterData extends Resource
 ## MODIFIER and INSTANCE cards (is_valid_deck_card()).
 @export var deck : Array[CardData]
 
+## How strong the monster is: its starting card's rarity
+## (docs/monster_guide.md).
+func get_rarity() -> CardData.Rarity:
+	return starting_card.rarity
+
+## Returns every MonsterData resource in `dir`.
+static func load_all(dir: String) -> Array[MonsterData]:
+	var monsters : Array[MonsterData] = []
+	monsters.assign(ResourceFolder.load_all(dir).filter(
+			func(resource: Resource) -> bool: return resource is MonsterData))
+	return monsters
+
 ## True if `card` can be a monster's starting card: a CREATURE.
 static func is_valid_starting_card(card: CardData) -> bool:
 	return card != null and card.has_stats()
