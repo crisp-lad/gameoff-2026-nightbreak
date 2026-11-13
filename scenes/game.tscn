@@ -88,12 +88,10 @@ turn_manager = NodePath("../../TurnManager")
 mobile_rect = Rect2(1545, 491, 345, 82)
 
 [node name="GameOverDialog" type="AcceptDialog" parent="HUD" unique_id=1354452012]
-oversampling_override = 1.0
 unresizable = true
 script = ExtResource("18_gover")
 
 [node name="CardViewer" type="AcceptDialog" parent="HUD" unique_id=1138834747]
-oversampling_override = 1.0
 unresizable = true
 script = ExtResource("22_pview")
 
