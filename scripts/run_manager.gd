@@ -15,11 +15,12 @@ func get_run() -> Run:
 		run = Run.new_random()
 	return run
 
-## Moves the run on after a game: on to the next monster if `won`, else to a
-## new run. Then reloads the game scene, which starts the next game.
-func continue_run(won: bool) -> void:
+## Moves the run on after a game: if `won`, on to the next monster with the
+## `reward` card the player picked added to the deck (Run.advance()), else to
+## a new run. Then reloads the game scene, which starts the next game.
+func continue_run(won: bool, reward: CardData = null) -> void:
 	if won:
-		get_run().advance()
+		get_run().advance(reward)
 	else:
 		run = null
 	get_tree().reload_current_scene()
