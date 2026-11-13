@@ -27,8 +27,12 @@ const MESSAGES : Dictionary[GameResult.Type, String] = {
 const DEFEATED_TEXT := "\n\nMonsters defeated this run: %d"
 const REWARD_TEXT := "\n\nChoose a card to add to your deck:"
 ## Space between the reward cards and around the row, wide enough for a
-## picked card's glow (Card.GLOW_WIDTH).
+## picked card's glow (Card.GLOW_WIDTH, scaled by the reward scale).
 const REWARD_SPACING := 32
+## How large the reward cards are shown, so they can be read: larger on a
+## phone (MobileUi).
+const REWARD_SCALE := 1.5
+const MOBILE_REWARD_SCALE := 2.0
 
 var _message : Label
 var _rewards : HBoxContainer
@@ -82,18 +86,17 @@ func show_result(result: GameResult.Type) -> void:
 
 ## The reward cards shown, left to right.
 func get_reward_cards() -> Array[Card]:
-	return Card.get_child_cards(_rewards)
+	return CardFrame.get_cards(_rewards)
 
 # Shows a card for each of `rewards` to pick from. The button stays disabled
 # until one is picked, unless there is none to pick.
 func _show_rewards(rewards: Array[CardData]) -> void:
 	_picked = null
+	var card_scale := MOBILE_REWARD_SCALE if MobileUi.enabled else REWARD_SCALE
 	for data in rewards:
 		var card := Card.create(data)
-		# A container sizes its children to their minimum size.
-		card.custom_minimum_size = card.size
 		card.pressed.connect(_pick.bind(card))
-		_rewards.add_child(card)
+		_rewards.add_child(CardFrame.create(card, card_scale))
 	if not rewards.is_empty():
 		_message.text += REWARD_TEXT
 		get_ok_button().disabled = true

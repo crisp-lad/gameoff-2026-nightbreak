@@ -8,6 +8,10 @@ extends Node2D
 @export var deck : Deck
 @export var monster : Monster
 
+# Runs when the scene is created, before any of its UI is set up.
+func _init() -> void:
+	MobileUi.apply_theme()
+
 # Runs after every child's _ready, so the deck and monster are set before
 # game_started, and everything set up on game start (e.g. the deck shuffle,
 # the monster's cards) is done before the first turn starts.

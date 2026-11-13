@@ -23,7 +23,7 @@ class_name CardPile extends SideNode
 			_icon.texture = icon
 ## Shows the pile's cards when it is clicked. A fixed pairing set in the game
 ## scene; without one, clicking does nothing.
-@export var viewer : PileViewer
+@export var viewer : CardViewer
 ## The viewer's title for this pile, e.g. "Draw Pile". Set in the scene.
 @export var view_title : String
 

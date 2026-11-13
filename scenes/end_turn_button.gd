@@ -1,12 +1,15 @@
 ## Ends the player's turn when pressed. Enabled only while the player's turn
 ## can end (TurnManager.can_end_turn()): disabled outside it, while its combat
 ## resolves, and until the player has played a card. Clicking it while it
-## waits for a card shows a notice saying so.
+## waits for a card shows a notice saying so. On a phone (MobileUi) it and
+## the notice are larger, so they can be tapped and read.
 class_name EndTurnButton extends Button
 
 const NOTICE_TEXT := "Play at least one card before ending your turn."
 const NOTICE_WIDTH := 520.0
 const NOTICE_FONT_SIZE := 22
+const MOBILE_NOTICE_WIDTH := 760.0
+const MOBILE_NOTICE_FONT_SIZE := 32
 ## Seconds the notice fades out over, after notice_duration.
 const NOTICE_FADE := 0.5
 
@@ -14,6 +17,9 @@ const NOTICE_FADE := 0.5
 @export var turn_manager : TurnManager
 ## Seconds the notice stays fully visible.
 @export var notice_duration : float = 2.0
+## The button's position and size on a phone (MobileUi), where it must be
+## big enough to tap. Set in the scene.
+@export var mobile_rect : Rect2
 
 # Shown above the button when it is clicked while the player still has to
 # play a card.
@@ -23,6 +29,9 @@ var _notice_tween : Tween
 # --- Lifecycle ---
 
 func _ready() -> void:
+	if MobileUi.enabled:
+		position = mobile_rect.position
+		size = mobile_rect.size
 	# Disabled until the player's first turn starts.
 	disabled = true
 	_notice = _make_notice()
@@ -83,14 +92,16 @@ func _hide_notice() -> void:
 # right edge of the screen), white with a dark outline so it reads on
 # any background. Hidden until show_notice().
 func _make_notice() -> Label:
+	var width := MOBILE_NOTICE_WIDTH if MobileUi.enabled else NOTICE_WIDTH
+	var font_size := MOBILE_NOTICE_FONT_SIZE if MobileUi.enabled else NOTICE_FONT_SIZE
 	var label := Label.new()
 	label.text = NOTICE_TEXT
 	label.visible = false
 	label.mouse_filter = MOUSE_FILTER_IGNORE
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	label.custom_minimum_size.x = NOTICE_WIDTH
-	label.position = Vector2(size.x - NOTICE_WIDTH, -NOTICE_FONT_SIZE * 2.0)
-	label.add_theme_font_size_override(&"font_size", NOTICE_FONT_SIZE)
+	label.custom_minimum_size.x = width
+	label.position = Vector2(size.x - width, -font_size * 2.0)
+	label.add_theme_font_size_override(&"font_size", font_size)
 	label.add_theme_color_override(&"font_outline_color", Color.BLACK)
 	label.add_theme_constant_override(&"outline_size", 6)
 	return label

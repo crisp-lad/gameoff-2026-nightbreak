@@ -1,8 +1,23 @@
 ## Base class for side nodes that hold cards as child Card nodes (Hand,
-## PlayArea).
+## PlayArea). Clicking one of its face-up cards (a press and release close
+## together) shows it large in `viewer`, with the cards attached to it
+## (CardViewer.show_card()): on a phone nothing can be hovered and cards are
+## small, so this is how cards are read there. Cards attached to a creature
+## aren't children of the zone, so clicking one shows nothing; clicking its
+## creature shows it.
 class_name CardZone extends SideNode
 
+## Shows a clicked card. A fixed pairing set in the game scene; without one,
+## clicking a card shows nothing.
+@export var viewer : CardViewer
+
+## How far the mouse may move between the press and the release for them to
+## still count as a click on a card, not a drag.
+const CLICK_DISTANCE := 16.0
+
 var _layout_queued := false
+# Where the mouse was last pressed on one of the zone's cards.
+var _press_position := Vector2.ZERO
 
 # The area the cards are laid out in. Every zone scene has a Panel child.
 @onready var _panel : Control = $Panel
@@ -14,12 +29,43 @@ var _layout_queued := false
 func _init() -> void:
 	super()
 	child_order_changed.connect(_queue_layout)
+	child_entered_tree.connect(_on_child_entered)
+	child_exiting_tree.connect(_on_child_exiting)
 
 # --- Cards ---
 
 ## Returns the Card children in child order.
 func get_cards() -> Array[Card]:
 	return Card.get_child_cards(self)
+
+# --- Card connections ---
+
+# A subclass that connects its own card signals overrides these two and calls
+# super().
+func _on_child_entered(node: Node) -> void:
+	var card := node as Card
+	if card != null:
+		card.pressed.connect(_remember_press)
+		card.released.connect(_view_if_clicked.bind(card))
+
+func _on_child_exiting(node: Node) -> void:
+	var card := node as Card
+	if card != null:
+		card.pressed.disconnect(_remember_press)
+		card.released.disconnect(_view_if_clicked)
+
+# --- Viewing ---
+
+func _remember_press() -> void:
+	_press_position = get_global_mouse_position()
+
+# Shows `card` in the viewer if it was clicked rather than dragged, unless it
+# is face down.
+func _view_if_clicked(card: Card) -> void:
+	if viewer == null or not card.revealed:
+		return
+	if get_global_mouse_position().distance_to(_press_position) <= CLICK_DISTANCE:
+		viewer.show_card(card)
 
 # --- Layout ---
 

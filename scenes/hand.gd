@@ -2,7 +2,8 @@
 ## draws from `deck` up to get_hand_size(), a hard cap (draw_card()). During
 ## its own turn a card can be dragged out and dropped on `play_area`
 ## (PlayArea.can_play() / play_card()); dropped anywhere else it flies back.
-## Outside its turn cards can be hovered but not picked up. Only the player
+## Outside its turn cards can be hovered but not picked up. Clicking a card
+## without dragging it away shows it large (CardZone). Only the player
 ## has a hand (get_player_hand()).
 class_name Hand extends CardZone
 
@@ -36,9 +37,11 @@ signal hand_size_changed(size: int)
 ## How much the card under the mouse is enlarged so it can be read.
 @export var hover_scale : float = 1.5
 
-## The count above the hand: its font size, and its color while the hand
-## holds more cards than its size (after the size shrank).
+## The count above the hand: its font size (larger on a phone, MobileUi),
+## and its color while the hand holds more cards than its size (after the
+## size shrank).
 const COUNT_FONT_SIZE := 28
+const MOBILE_COUNT_FONT_SIZE := 36
 const OVER_SIZE_COLOR := Color.ORANGE
 
 # Changes to the hand size from abilities. Each one is a unique object, so
@@ -69,10 +72,8 @@ var _count_label : OutlinedLabel
 func _ready() -> void:
 	EventBus.turn_started.connect(_on_turn_started)
 	EventBus.turn_ended.connect(_on_turn_ended)
-	child_entered_tree.connect(_on_child_entered)
-	child_exiting_tree.connect(_on_child_exiting)
 	set_process(false)
-	_count_label = OutlinedLabel.new(COUNT_FONT_SIZE)
+	_count_label = OutlinedLabel.new(MOBILE_COUNT_FONT_SIZE if MobileUi.enabled else COUNT_FONT_SIZE)
 	_count_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	_count_label.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_count_label.grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -201,6 +202,7 @@ func has_playable_card() -> bool:
 # --- Card connections ---
 
 func _on_child_entered(node: Node) -> void:
+	super(node)
 	var card := node as Card
 	if card != null:
 		card.hover_started.connect(_set_hovered.bind(card))
@@ -213,6 +215,7 @@ func _on_child_entered(node: Node) -> void:
 # Move cards out with reparent(new_parent, false): the default keeps the global
 # transform and would put the hand's scale and rotation back.
 func _on_child_exiting(node: Node) -> void:
+	super(node)
 	var card := node as Card
 	if card == null:
 		return

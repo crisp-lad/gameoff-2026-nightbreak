@@ -1,7 +1,8 @@
 ## Cards in play are child Card nodes of this play area. Their child order is
 ## their left-to-right order: index 0 is the leftmost card. A card played on a
 ## creature (CardData.is_played_on_creature()) is attached to it instead: it
-## is a child of that Card, not part of the row.
+## is a child of that Card, not part of the row. Clicking a face-up card
+## shows it large with the cards attached to it (CardZone).
 class_name PlayArea extends CardZone
 
 ## Horizontal gap between neighbouring cards while the row fits in the Panel.

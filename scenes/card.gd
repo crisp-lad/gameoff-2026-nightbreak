@@ -194,6 +194,24 @@ static func create(p_data: CardData) -> Card:
 	card.data = p_data
 	return card
 
+## Returns a new card, not yet in the tree, that looks like this one does
+## now: the same face, its current stats, damage taken and dimmed shift. It
+## is only for showing (CardViewer): it isn't in play, so it never triggers
+## or reacts to shifts.
+func create_copy() -> Card:
+	var copy := create(data)
+	copy.revealed = revealed
+	copy.icon_override = icon_override
+	copy.back_icon = back_icon
+	for shift : Shift.Type in Shift.Type.values():
+		var change := get_stat(shift) - get_base_stat(shift)
+		if change != 0:
+			copy.add_stat_modifier(StatModifier.new(change), shift)
+	copy.damage_taken = damage_taken
+	copy._has_active_shift = _has_active_shift
+	copy._active_shift = _active_shift
+	return copy
+
 func _ready() -> void:
 	set_process(highlight_now)
 	_style = get_theme_stylebox(&"panel").duplicate() as StyleBoxFlat
@@ -475,8 +493,12 @@ func _update_face() -> void:
 # While the card is damaged, the life stat shows the remaining life over the
 # full life. Each stat shows DAMAGE_ICON or LIFE_ICON, following the same
 # shift as the dimmed ability (_is_inactive_shift()), and no icon without one.
-# Called whenever a modifier, the damage or the shift changes.
+# Called whenever a modifier, the damage or the shift changes. Does nothing
+# before the card is ready (e.g. a copy being set up, create_copy()): _ready
+# shows them.
 func _update_labels() -> void:
+	if not is_node_ready():
+		return
 	_update_shift_labels(Shift.Type.DAY, _day_stat_label, _day_stat_icon, _day_ability_label)
 	_update_shift_labels(Shift.Type.NIGHT, _night_stat_label, _night_stat_icon, _night_ability_label)
 
