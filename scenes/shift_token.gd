@@ -7,10 +7,6 @@ class_name ShiftToken extends Node2D
 ## The shift token joins this group so abilities can look it up with
 ## get_shift_token().
 const GROUP := &"shift_token"
-## Most shifts that can be requested while one shift is being announced
-## (e.g. by ShiftAbility). Cards whose abilities keep shifting back and forth
-## would otherwise loop forever; the extra request is refused with an error.
-const MAX_CHAINED_SHIFTS := 3
 
 ## Icons the token shows for each shift. Set in the scene.
 @export var day_icon : Texture2D
@@ -40,7 +36,9 @@ var is_night: bool :
 # listeners before the shift they are still due to receive.
 var _queue : Array[Shift.Type] = []
 var _announcing := false
-var _chained := 0
+# Whether a shift was already requested while this shift change is being
+# announced (see shift_to()).
+var _chained := false
 
 # --- Lifecycle ---
 
@@ -64,15 +62,21 @@ static func get_shift_token() -> ShiftToken:
 ## Changes the shift and emits EventBus.shifted. A shift always goes from day
 ## to night or night to day: shifting to the current shift is an error and
 ## does nothing.
+##
+## Only one shift can be chained off a shift change: while one is being
+## announced, the first shift requested (e.g. by a ShiftAbility reacting to
+## it) goes ahead, and any further request is a rule, not an error, and does
+## nothing. Without it, two persistent cards that shift in opposite
+## directions (Dread Wyrm on day, Sun Crest on night) would undo each other
+## forever. The card reacting to the earlier shift wins.
 func shift_to(shift: Shift.Type) -> void:
 	if shift == shift_type:
 		push_error("ShiftToken: already in %s; a shift must change day to night or night to day." % Shift.Type.keys()[shift])
 		return
 	if _announcing:
-		if _chained >= MAX_CHAINED_SHIFTS:
-			push_error("ShiftToken: more than %d shifts chained off one shift; abilities are shifting back and forth in a loop." % MAX_CHAINED_SHIFTS)
+		if _chained:
 			return
-		_chained += 1
+		_chained = true
 	shift_type = shift
 	_announce(shift)
 
@@ -91,7 +95,7 @@ func _announce(shift: Shift.Type) -> void:
 	while not _queue.is_empty():
 		EventBus.shifted.emit(_queue.pop_front())
 	_announcing = false
-	_chained = 0
+	_chained = false
 
 # --- Icon ---
 

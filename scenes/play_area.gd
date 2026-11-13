@@ -8,10 +8,12 @@ class_name PlayArea extends CardZone
 ## Cards overlap once the row is wider than the Panel.
 @export var card_gap : float = 20.0
 
-## The order in which the sides' cards in play react to a shift. The monster
-## goes first, so it has priority: if both sides have a card that shifts
-## (ShiftAbility) in the same shift, the monster's shifts and the player's
-## then does nothing.
+## The order in which the sides' cards in play react to a shift. It has to be
+## fixed because both sides' abilities change the player's hand: with the
+## monster first, its discards and hand size changes happen before the
+## player's draws in the same shift, so a card the player draws isn't
+## discarded straight away. It doesn't decide which side's ShiftAbility
+## shifts: two shift cards reacting to the same shift shift the same way.
 const SHIFT_ORDER : Array[Side.Type] = [Side.Type.MONSTER, Side.Type.PLAYER]
 
 # --- Lifecycle ---

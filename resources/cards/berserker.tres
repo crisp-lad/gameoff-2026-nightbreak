@@ -10,7 +10,7 @@ metadata/_custom_type_script = "uid://cp1yk5rminrol"
 [resource]
 script = ExtResource("1_data")
 display_name = "Berserker"
-rarity = 1
+rarity = 2
 day_stat = 3
 night_stat = 3
 night_ability = SubResource("Resource_night")
