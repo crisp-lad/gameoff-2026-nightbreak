@@ -9,6 +9,12 @@ const VIEW_NOTE := "Sorted by rarity, then A-Z. The draw order stays hidden."
 func _ready() -> void:
 	EventBus.game_started.connect(shuffle)
 
+# --- Lookup ---
+
+## Returns the deck for `p_side`, or null if there is none.
+static func get_for_side(p_side: Side.Type) -> Deck:
+	return SideNode.find(Deck, p_side) as Deck
+
 # --- Drawing ---
 
 ## Shuffles the deck into a random order, then swaps a random CREATURE onto
@@ -28,11 +34,19 @@ func shuffle() -> void:
 
 ## Removes the top card and returns it, or returns null if the deck is empty.
 func draw_card() -> CardData:
+	var card := take_top()
+	if card != null:
+		EventBus.card_drawn.emit(side, card)
+	return card
+
+## Removes the top card and returns it without drawing it (no card_drawn), or
+## returns null if the deck is empty. For cards that leave the deck some other
+## way (PlayerMillAbility).
+func take_top() -> CardData:
 	if cards.is_empty():
 		return null
 	var card : CardData = cards.pop_back()
 	_update_count()
-	EventBus.card_drawn.emit(side, card)
 	return card
 
 # --- Viewing ---
