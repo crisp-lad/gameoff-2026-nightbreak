@@ -145,6 +145,12 @@ const BACK_BORDER_COLOR := Color(0.8, 0.8, 0.8)
 ## of it, so the top of every attached card shows.
 const ATTACHED_OFFSET := 40.0
 
+# The card scene, loaded by the first create() and kept: a loaded resource
+# leaves the cache once nothing references it, and card nodes don't, so
+# without this every card created would load and parse the scene again
+# (about five times the cost of instancing it).
+static var _scene : PackedScene
+
 # Text shown on the card: the day stat and ability on top, the night ones at
 # the bottom.
 @onready var _day_stat_label : Label = $DayStat
@@ -190,7 +196,9 @@ var _resolving := false
 ## Returns a new card made from the card scene for `p_data`, not yet in the
 ## tree. Loaded, not preloaded: the scene uses this script.
 static func create(p_data: CardData) -> Card:
-	var card := (load(SCENE_PATH) as PackedScene).instantiate() as Card
+	if _scene == null:
+		_scene = load(SCENE_PATH) as PackedScene
+	var card := _scene.instantiate() as Card
 	card.data = p_data
 	return card
 
