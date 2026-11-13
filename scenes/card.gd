@@ -179,6 +179,9 @@ var _shown_in_front := false
 # The shift this card's abilities were last applied for.
 var _has_active_shift := false
 var _active_shift : Shift.Type = Shift.Type.DAY
+# True while a non-persistent card (INSTANCE) is triggering its ability, before
+# it resolves (apply_shift()).
+var _resolving := false
 
 # --- Lifecycle ---
 
@@ -407,9 +410,12 @@ func get_ability(shift: Shift.Type) -> Ability:
 ## shift, then triggers this shift's ability. Does nothing if the card is
 ## already in this shift, so modifiers never stack, or if it is face down
 ## (see revealed). A non-persistent card (INSTANCE) in play then resolves: it
-## is discarded.
+## is discarded. It triggers only once: while its ability runs it ignores
+## further shifts. Otherwise an INSTANCE that shifts (ShiftAbility) would
+## react to its own shift, which is announced before it is discarded, and its
+## other shift's ability would shift straight back.
 func apply_shift(shift: Shift.Type) -> void:
-	if not revealed or (_has_active_shift and _active_shift == shift):
+	if not revealed or _resolving or (_has_active_shift and _active_shift == shift):
 		return
 	for other : Shift.Type in Shift.Type.values():
 		if other != shift:
@@ -419,10 +425,13 @@ func apply_shift(shift: Shift.Type) -> void:
 	# After the active shift changes, which decides the life stat's label.
 	_update_labels()
 
+	var resolves := data != null and not data.is_persistent()
 	var ability := get_ability(shift)
 	if ability != null:
+		_resolving = resolves
 		ability.trigger_ability(self, shift)
-	if data != null and not data.is_persistent() and is_in_play():
+		_resolving = false
+	if resolves and is_in_play():
 		discard()
 
 ## Applies the shift token's current shift (apply_shift()). Does nothing if
