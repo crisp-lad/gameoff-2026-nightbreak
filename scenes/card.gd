@@ -1,3 +1,12 @@
+## The one generic card scene. Its definition is `data` (a shared CardData);
+## the node holds only per-card runtime state: stat modifiers, damage taken,
+## the active shift and whether it is face up. It stays generic: it exposes
+## modifier primitives and signals and never knows about concrete abilities.
+## In play it is a child of a PlayArea, or of a creature it is attached to
+## (get_host(), get_attached_cards()); only cards in play react to shifts
+## (apply_shift(), driven by PlayArea). Leaving play clears its modifiers,
+## damage and active shift. A card that leaves play for good goes through
+## discard().
 class_name Card extends Panel
 
 ## Emitted when the mouse starts or stops pointing at the card.

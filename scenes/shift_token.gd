@@ -1,3 +1,7 @@
+## Owns the current shift (shift_type) and announces every change on
+## EventBus.shifted. Abilities find it with get_shift_token(). Its Icon sprite
+## shows day_icon / night_icon, so build it from its scene in tests
+## (GameTest.add_shift_token()).
 class_name ShiftToken extends Node2D
 
 ## The shift token joins this group so abilities can look it up with

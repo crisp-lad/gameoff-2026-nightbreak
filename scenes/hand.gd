@@ -1,4 +1,9 @@
-## Cards in the hand are its child Card nodes.
+## Cards in the hand are its child Card nodes. On its side's turn_started it
+## draws from `deck` up to get_hand_size(), a hard cap (draw_card()). During
+## its own turn a card can be dragged out and dropped on `play_area`
+## (PlayArea.can_play() / play_card()); dropped anywhere else it flies back.
+## Outside its turn cards can be hovered but not picked up. Only the player
+## has a hand (get_player_hand()).
 class_name Hand extends CardZone
 
 ## Emitted when a modifier changes the hand size. `size` is the new value of

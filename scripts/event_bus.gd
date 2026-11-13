@@ -1,5 +1,10 @@
 extends Node
 
+## Autoload: the global hub for game-flow events. Signals announce things that
+## happened; they are not commands to a particular node. An event that can
+## happen to either side is one signal with a `side` parameter, not a
+## player/monster pair.
+
 signal game_started
 ## The game is over, for the reason `result` (GameResult.winner() says who
 ## won). Nothing more is played after it.
