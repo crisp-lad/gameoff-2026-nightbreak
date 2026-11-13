@@ -145,7 +145,7 @@ func play_card(card: Card, global_point: Vector2) -> void:
 ## (Card.revealed). A revealed INSTANCE has already resolved and been
 ## discarded when this returns.
 func play_new_card(data: CardData, revealed: bool) -> Card:
-	var card := _new_card(data)
+	var card := Card.create(data)
 	card.revealed = revealed
 	add_child(card)
 	_on_played(card)

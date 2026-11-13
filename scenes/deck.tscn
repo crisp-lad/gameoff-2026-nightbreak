@@ -6,6 +6,7 @@
 [node name="Deck" type="Node2D" unique_id=1678109123]
 script = ExtResource("1_sdhao")
 icon = ExtResource("2_6rnap")
+view_title = "Draw Pile"
 
 [node name="Panel" type="Panel" parent="." unique_id=2002568777]
 offset_right = 160.0

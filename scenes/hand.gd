@@ -132,7 +132,7 @@ func draw_card() -> bool:
 	var data := deck.draw_card()
 	if data == null:
 		return false
-	var card := _new_card(data)
+	var card := Card.create(data)
 	add_child(card)
 	card.global_position = deck.get_global_card_position()
 	_flying_cards[card] = draw_duration

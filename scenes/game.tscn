@@ -13,6 +13,7 @@
 [ext_resource type="Script" uid="uid://pabw5kjjccgm" path="res://scenes/combat.gd" id="16_combt"]
 [ext_resource type="Script" uid="uid://dp37clpftqan3" path="res://scenes/game_over_dialog.gd" id="18_gover"]
 [ext_resource type="Script" uid="uid://chyirywyavlbh" path="res://scenes/reveal_display.gd" id="21_rvdsp"]
+[ext_resource type="Script" uid="uid://cckwg0suwl7j5" path="res://scenes/pile_viewer.gd" id="22_pview"]
 
 [node name="Game" type="Node2D" unique_id=1197141448 node_paths=PackedStringArray("turn_manager", "deck", "monster")]
 script = ExtResource("1_p57ef")
@@ -42,9 +43,11 @@ turn_manager = NodePath("../../TurnManager")
 position = Vector2(88, 221)
 side = 1
 
-[node name="MonsterDiscardPile" parent="MonsterSide" unique_id=558317105 instance=ExtResource("7_dpile")]
+[node name="MonsterDiscardPile" parent="MonsterSide" unique_id=558317105 node_paths=PackedStringArray("viewer") instance=ExtResource("7_dpile")]
 position = Vector2(1719, 265)
 icon = ExtResource("9_5newe")
+viewer = NodePath("../../HUD/PileViewer")
+view_title = "Monster's Discard Pile"
 side = 1
 
 [node name="PlayerSide" type="Node" parent="." unique_id=1581439149]
@@ -57,14 +60,16 @@ position = Vector2(88, 856)
 deck = NodePath("../../PlayerDeck")
 play_area = NodePath("../../PlayerPlayArea")
 
-[node name="PlayerDeck" parent="PlayerSide" unique_id=1347499130 instance=ExtResource("4_0tnpc")]
+[node name="PlayerDeck" parent="PlayerSide" unique_id=1347499130 node_paths=PackedStringArray("viewer") instance=ExtResource("4_0tnpc")]
 position = Vector2(1545, 575)
+viewer = NodePath("../../HUD/PileViewer")
 
 [node name="PlayerPlayArea" parent="PlayerSide" unique_id=1470620009 instance=ExtResource("5_vtaks")]
 position = Vector2(88, 539)
 
-[node name="PlayerDiscardPile" parent="PlayerSide" unique_id=1870733896 instance=ExtResource("7_dpile")]
+[node name="PlayerDiscardPile" parent="PlayerSide" unique_id=1870733896 node_paths=PackedStringArray("viewer") instance=ExtResource("7_dpile")]
 position = Vector2(1730, 574)
+viewer = NodePath("../../HUD/PileViewer")
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1893193713]
 layer = 2
@@ -82,6 +87,11 @@ turn_manager = NodePath("../../TurnManager")
 oversampling_override = 1.0
 unresizable = true
 script = ExtResource("18_gover")
+
+[node name="PileViewer" type="AcceptDialog" parent="HUD" unique_id=1138834747]
+oversampling_override = 1.0
+unresizable = true
+script = ExtResource("22_pview")
 
 [node name="RevealDisplay" type="CanvasLayer" parent="." unique_id=1208183375]
 layer = 4

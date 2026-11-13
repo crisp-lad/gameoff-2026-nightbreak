@@ -3,7 +3,8 @@
 ## every pile scene must have, with an Icon sprite in it showing `icon`. Cards drawn from a pile fly out of the stack,
 ## and discarded cards fly onto it. How many cards the pile holds is shown by
 ## a count on the stack and by card backs behind it, more of them the more
-## cards there are; an empty pile is faded.
+## cards there are; an empty pile is faded. Clicking the stack shows every
+## card in the pile in `viewer`, listed by get_view_cards().
 class_name CardPile extends SideNode
 
 ## Card definitions in this pile. The top card is last. The count shown
@@ -20,6 +21,11 @@ class_name CardPile extends SideNode
 		icon = value
 		if is_node_ready():
 			_icon.texture = icon
+## Shows the pile's cards when it is clicked. A fixed pairing set in the game
+## scene; without one, clicking does nothing.
+@export var viewer : PileViewer
+## The viewer's title for this pile, e.g. "Draw Pile". Set in the scene.
+@export var view_title : String
 
 ## Card backs drawn behind the stack: one per card below the top one, up to
 ## MAX_LAYERS, each LAYER_OFFSET further down and right.
@@ -29,6 +35,8 @@ const LAYER_BORDER_COLOR := Color(0.0, 0.0, 0.0, 0.6)
 const COUNT_FONT_SIZE := 36
 ## Opacity of the stack while the pile is empty.
 const EMPTY_ALPHA := 0.35
+## The viewer's note for a pile shown top card first (get_view_note()).
+const TOP_FIRST_NOTE := "Top card first."
 
 # The stack, the size of one card.
 @onready var _panel : Control = $Panel
@@ -51,6 +59,7 @@ func _on_ready() -> void:
 	_count_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	_panel.add_child(_count_label)
 	_icon.texture = icon
+	_panel.gui_input.connect(_on_panel_input)
 	_update_count()
 
 # --- Stack ---
@@ -78,3 +87,25 @@ func _update_count() -> void:
 	_count_label.text = str(cards.size())
 	_panel.modulate.a = EMPTY_ALPHA if cards.is_empty() else 1.0
 	queue_redraw()
+
+# --- Viewing ---
+
+## The pile's cards in the order the viewer shows them: the top card first.
+## A pile whose order must stay hidden overrides this (Deck).
+func get_view_cards() -> Array[CardData]:
+	var shown : Array[CardData] = cards.duplicate()
+	shown.reverse()
+	return shown
+
+## A line the viewer shows above the cards, saying how they are ordered.
+func get_view_note() -> String:
+	return TOP_FIRST_NOTE
+
+# A left click on the stack shows the pile in its viewer.
+func _on_panel_input(event: InputEvent) -> void:
+	var click := event as InputEventMouseButton
+	if click == null or not click.pressed or click.button_index != MOUSE_BUTTON_LEFT:
+		return
+	_panel.accept_event()
+	if viewer != null:
+		viewer.show_pile(self)

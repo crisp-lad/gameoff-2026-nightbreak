@@ -1,8 +1,15 @@
 ## A Card node is only created for a card when it is drawn (Hand.draw_card()).
+## Its order is hidden: the viewer lists its cards by rarity, then by name.
 class_name Deck extends CardPile
+
+const VIEW_NOTE := "Sorted by rarity, then A-Z. The draw order stays hidden."
+
+# --- Lifecycle ---
 
 func _ready() -> void:
 	EventBus.game_started.connect(shuffle)
+
+# --- Drawing ---
 
 ## Shuffles the deck into a random order, then swaps a random CREATURE onto
 ## the top, so the first turn's draw always holds a creature to play. Does
@@ -27,3 +34,18 @@ func draw_card() -> CardData:
 	_update_count()
 	EventBus.card_drawn.emit(side, card)
 	return card
+
+# --- Viewing ---
+
+## The cards by rarity, then by name A-Z, so the viewer doesn't give away the
+## draw order.
+func get_view_cards() -> Array[CardData]:
+	var shown : Array[CardData] = cards.duplicate()
+	shown.sort_custom(func(a: CardData, b: CardData) -> bool:
+		if a.rarity != b.rarity:
+			return a.rarity < b.rarity
+		return a.display_name.naturalnocasecmp_to(b.display_name) < 0)
+	return shown
+
+func get_view_note() -> String:
+	return VIEW_NOTE

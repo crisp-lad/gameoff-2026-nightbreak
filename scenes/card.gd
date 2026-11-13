@@ -135,6 +135,8 @@ const RARITY_COLORS : Dictionary[CardData.Rarity, Color] = {
 	CardData.Rarity.RARE: Color(0.75, 0.4, 1.0),
 	CardData.Rarity.LEGENDARY: Color(1.0, 0.55, 0.1),
 }
+## The card scene, which create() instances.
+const SCENE_PATH := "res://scenes/card.tscn"
 ## Background color of a face-down card.
 const BACK_COLOR := Color(0.25, 0.12, 0.3)
 ## Border color of a face-down card, which hides its rarity.
@@ -184,6 +186,13 @@ var _active_shift : Shift.Type = Shift.Type.DAY
 var _resolving := false
 
 # --- Lifecycle ---
+
+## Returns a new card made from the card scene for `p_data`, not yet in the
+## tree. Loaded, not preloaded: the scene uses this script.
+static func create(p_data: CardData) -> Card:
+	var card := (load(SCENE_PATH) as PackedScene).instantiate() as Card
+	card.data = p_data
+	return card
 
 func _ready() -> void:
 	set_process(highlight_now)

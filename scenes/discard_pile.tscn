@@ -6,6 +6,7 @@
 [node name="DiscardPile" type="Node2D" unique_id=421461799]
 script = ExtResource("1_dpile")
 icon = ExtResource("2_3ocai")
+view_title = "Discard Pile"
 
 [node name="Panel" type="Panel" parent="." unique_id=1533638026]
 offset_right = 160.0

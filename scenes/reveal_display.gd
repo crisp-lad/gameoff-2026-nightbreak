@@ -9,7 +9,6 @@
 ## camera, so the board's global positions line up with this layer's.
 class_name RevealDisplay extends CanvasLayer
 
-const CARD_SCENE : PackedScene = preload("res://scenes/card.tscn")
 ## How much the backdrop darkens the screen while a card is shown.
 const BACKDROP_COLOR := Color(0.0, 0.0, 0.0, 0.5)
 
@@ -51,8 +50,7 @@ func get_duration() -> float:
 func show_card(card: Card) -> void:
 	if not Animations.enabled:
 		return
-	var shown := CARD_SCENE.instantiate() as Card
-	shown.data = card.data
+	var shown := Card.create(card.data)
 	shown.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(shown)
 	var place := card.global_position

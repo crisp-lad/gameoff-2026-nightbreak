@@ -11,7 +11,6 @@
 ## so the text is in Message instead.
 class_name GameOverDialog extends AcceptDialog
 
-const CARD_SCENE : PackedScene = preload("res://scenes/card.tscn")
 const TITLES : Dictionary[Side.Type, String] = {
 	Side.Type.PLAYER: "Victory",
 	Side.Type.MONSTER: "Defeat",
@@ -41,10 +40,11 @@ var _picked : CardData
 # --- Lifecycle ---
 
 func _ready() -> void:
-	# Only the button closes it: the game can't go on once it is over, so
-	# closing it from its title bar opens it again.
+	# Only the button closes it: the game can't go on once it is over. An
+	# empty close icon hides the title bar's close button, and with it the
+	# spot that takes the click.
 	dialog_close_on_escape = false
-	canceled.connect(popup_centered.call_deferred)
+	add_theme_icon_override(&"close", ImageTexture.new())
 	EventBus.game_ended.connect(show_result)
 	confirmed.connect(func() -> void: RunManager.continue_run(_won, _picked))
 	_build_content()
@@ -89,8 +89,7 @@ func get_reward_cards() -> Array[Card]:
 func _show_rewards(rewards: Array[CardData]) -> void:
 	_picked = null
 	for data in rewards:
-		var card := CARD_SCENE.instantiate() as Card
-		card.data = data
+		var card := Card.create(data)
 		# A container sizes its children to their minimum size.
 		card.custom_minimum_size = card.size
 		card.pressed.connect(_pick.bind(card))
