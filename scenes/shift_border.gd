@@ -35,7 +35,7 @@ func _on_shifted(shift: Shift.Type) -> void:
 	if _tween != null:
 		_tween.kill()
 	_tween = create_tween()
-	_tween.tween_property(self, "_color", target, fade_duration)
+	_tween.tween_property(self, "_color", target, Animations.duration(fade_duration))
 
 # One band per edge, each a quad from the screen edge (full color) to `width`
 # inside it (transparent). Their diagonal ends meet at the corners.

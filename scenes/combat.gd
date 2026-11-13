@@ -9,7 +9,8 @@
 ## - A player card with no life left is discarded.
 ## - A monster card with no life left is fully healed, and the monster reveals
 ##   one face-down card for each full life's worth of damage it took (twice its
-##   life reveals two), left to right. Revealed cards trigger their ability.
+##   life reveals two), left to right. Each is first shown large in the middle
+##   of the screen (RevealDisplay), then triggers its ability.
 ##   If every card was already revealed, the monster card is discarded
 ##   instead, which wins the game (TurnManager).
 ## A card discarded this way emits EventBus.killed for its side.
@@ -37,6 +38,9 @@ const DAMAGE_RISE := 80.0
 @export var hit_duration : float = 0.4
 ## Seconds of pause after each hit and after each revealed card.
 @export var pause : float = 0.6
+## Shows each revealed card large before it triggers. Set in the scene.
+## Without one, cards are revealed in place.
+@export var reveal_display : RevealDisplay
 
 # --- Resolution ---
 
@@ -96,16 +100,23 @@ func _defeat(card: Card, play_area: PlayArea, shift: Shift.Type) -> void:
 	var reveals := card.damage_taken / life if life > 0 else 1
 	card.heal()
 	for i in reveals:
-		if not play_area.reveal_next():
+		var revealed := play_area.place_next_reveal()
+		if revealed == null:
 			return
+		if reveal_display != null:
+			await reveal_display.show_card(revealed)
+		revealed.revealed = true
 		await _pause()
 
 # --- Animation ---
 
 # Lunges `attacker` towards `target` (where its top-left corner would be on
 # the target, in global coordinates) and back, calls `on_hit` at the far end,
-# then pauses.
+# then pauses. While animations are off (Animations), only calls `on_hit`.
 func _lunge(attacker: Card, target: Vector2, on_hit: Callable) -> void:
+	if not Animations.enabled:
+		on_hit.call()
+		return
 	var start := attacker.position
 	var play_area := attacker.get_parent() as PlayArea
 	var reach := (play_area.to_local(target) - start) * LUNGE_REACH
@@ -121,8 +132,11 @@ func _lunge(attacker: Card, target: Vector2, on_hit: Callable) -> void:
 	await _pause()
 
 # Flashes and shakes `target` and floats its damage number up from it. Not
-# awaited: the attack continues while it plays.
+# awaited: the attack continues while it plays. Skipped while animations are
+# off (Animations).
 func _play_hit_effect(target: Card, amount: int) -> void:
+	if not Animations.enabled:
+		return
 	target.modulate = HIT_COLOR
 	target.create_tween().tween_property(target, "modulate", Color.WHITE, hit_duration)
 	var shake := target.create_tween()
@@ -143,4 +157,4 @@ func _play_hit_effect(target: Card, amount: int) -> void:
 	fade.chain().tween_callback(label.queue_free)
 
 func _pause() -> void:
-	await get_tree().create_timer(pause).timeout
+	await Animations.wait(self, pause)

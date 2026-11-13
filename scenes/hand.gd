@@ -322,6 +322,7 @@ func _move_card(card: Card, target: Vector2, angle: float, card_scale: float,
 	_kill_tween(card)
 	var tween := card.create_tween().set_parallel() \
 			.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	duration = Animations.duration(duration)
 	tween.tween_property(card, "position", target, duration)
 	tween.tween_property(card, "rotation", angle, duration)
 	tween.tween_property(card, "scale", Vector2.ONE * card_scale, duration)

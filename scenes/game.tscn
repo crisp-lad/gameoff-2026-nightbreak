@@ -14,6 +14,7 @@
 [ext_resource type="Script" uid="uid://dp37clpftqan3" path="res://scenes/game_over_dialog.gd" id="18_gover"]
 [ext_resource type="Script" uid="uid://dg60gke410hg7" path="res://scenes/random_deck_builder.gd" id="19_rdeck"]
 [ext_resource type="Script" uid="uid://m7yn6uulcnbw" path="res://scenes/random_monster_picker.gd" id="20_rmons"]
+[ext_resource type="Script" uid="uid://chyirywyavlbh" path="res://scenes/reveal_display.gd" id="21_rvdsp"]
 
 [node name="Game" type="Node2D" unique_id=1197141448 node_paths=PackedStringArray("turn_manager")]
 script = ExtResource("1_p57ef")
@@ -23,8 +24,9 @@ turn_manager = NodePath("TurnManager")
 script = ExtResource("14_turnm")
 combat = NodePath("../Combat")
 
-[node name="Combat" type="Node" parent="." unique_id=439499306]
+[node name="Combat" type="Node" parent="." unique_id=439499306 node_paths=PackedStringArray("reveal_display")]
 script = ExtResource("16_combt")
+reveal_display = NodePath("../RevealDisplay")
 
 [node name="ShiftToken" parent="." unique_id=1243493791 instance=ExtResource("6_kvpfn")]
 position = Vector2(170, 95)
@@ -86,3 +88,7 @@ turn_manager = NodePath("../../TurnManager")
 
 [node name="GameOverDialog" type="AcceptDialog" parent="HUD" unique_id=1354452012]
 script = ExtResource("18_gover")
+
+[node name="RevealDisplay" type="CanvasLayer" parent="." unique_id=1208183375]
+layer = 4
+script = ExtResource("21_rvdsp")

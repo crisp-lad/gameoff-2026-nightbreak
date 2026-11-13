@@ -30,7 +30,7 @@ func _ready() -> void:
 ## random order, face down (showing CARD_BACK_ICON), to its right. Face-down
 ## cards don't trigger their abilities until they are revealed
 ## (Card.revealed); a revealed card is attached to the starting card, so its
-## effects always go on it (PlayArea.reveal_next()). Runs on
+## effects always go on it (PlayArea.place_next_reveal()). Runs on
 ## EventBus.game_started, so every card is in play before the first turn
 ## starts. The monster has no Deck node: it plays its whole deck at once.
 ## A card of the wrong type (see MonsterData) is an error and isn't played.

@@ -26,5 +26,5 @@ func discard(card: Card, from: Vector2) -> void:
 	add_child(card)
 	card.global_position = from
 	var tween := card.create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-	tween.tween_property(card, "position", _panel.position, discard_duration)
+	tween.tween_property(card, "position", _panel.position, Animations.duration(discard_duration))
 	tween.tween_callback(card.queue_free)

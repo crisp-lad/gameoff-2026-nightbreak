@@ -40,11 +40,12 @@ func get_creatures() -> Array[Card]:
 func has_face_down_card() -> bool:
 	return get_cards().any(func(card: Card) -> bool: return not card.revealed)
 
-## Reveals the leftmost face-down card, which triggers its ability for the
-## current shift (Card.revealed). A revealed MODIFIER or INSTANCE is first
-## attached to the leftmost creature: for the monster, its starting card.
-## Returns false if every card is face up.
-func reveal_next() -> bool:
+## Moves the leftmost face-down card to where it goes once revealed, and
+## returns it, still face down: a MODIFIER or INSTANCE is attached to the
+## leftmost creature (for the monster, its starting card). Setting its
+## `revealed` then triggers its ability for the current shift (Combat shows it
+## first). Returns null if every card is face up.
+func place_next_reveal() -> Card:
 	for card in get_cards():
 		if not card.revealed:
 			var creatures := get_creatures()
@@ -52,9 +53,8 @@ func reveal_next() -> bool:
 			# applies all its revealed cards to its starting card.
 			if not card.data.has_stats() and not creatures.is_empty():
 				card.reparent(creatures[0], false)
-			card.revealed = true
-			return true
-	return false
+			return card
+	return null
 
 ## The face-up creature at `global_point`'s x position, or null if there is
 ## none. Where cards overlap, the one drawn on top (further right).
