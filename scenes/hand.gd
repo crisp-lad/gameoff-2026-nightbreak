@@ -13,7 +13,7 @@ signal hand_size_changed(size: int)
 
 ## Number of cards the hand holds before modifiers. Use get_hand_size() for
 ## the current value.
-@export var hand_size : int = 3
+@export var hand_size : int = 4
 ## The deck this hand draws from. Set in the scene.
 @export var deck : Deck
 ## Where cards dragged out of this hand are played. Set in the scene.
