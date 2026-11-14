@@ -2,21 +2,21 @@
 
 [ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://resources/card_data.gd" id="1_data"]
 [ext_resource type="Script" uid="uid://o1fl8pvxfe76" path="res://resources/abilities/stat_modifier_ability.gd" id="2_sm"]
-[ext_resource type="Script" uid="uid://bqgv7sgfmw8gv" path="res://resources/abilities/adjacent_stat_modifier_ability.gd" id="3_adj"]
+[ext_resource type="Script" uid="uid://dxujxiwshetjm" path="res://resources/abilities/player_hand_size_ability.gd" id="3_hand"]
 
 [sub_resource type="Resource" id="Resource_day"]
 script = ExtResource("2_sm")
-amount = 2
+amount = 3
 metadata/_custom_type_script = "uid://o1fl8pvxfe76"
 
 [sub_resource type="Resource" id="Resource_night"]
-script = ExtResource("3_adj")
+script = ExtResource("3_hand")
 amount = 2
-metadata/_custom_type_script = "uid://bqgv7sgfmw8gv"
+metadata/_custom_type_script = "uid://dxujxiwshetjm"
 
 [resource]
 script = ExtResource("1_data")
-display_name = "Twin Moons"
+display_name = "Moonrise"
 type = 2
 rarity = 2
 day_ability = SubResource("Resource_day")

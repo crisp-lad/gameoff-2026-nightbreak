@@ -1,10 +1,11 @@
 [gd_resource type="Resource" script_class="MonsterData" format=3]
 
 [ext_resource type="Script" uid="uid://boa142oo1db3b" path="res://resources/monster_data.gd" id="1_mdata"]
-[ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://resources/card_data.gd" id="2_cdata"]
+[ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://resources/card_data.gd" id="2_data"]
 [ext_resource type="Script" uid="uid://o1fl8pvxfe76" path="res://resources/abilities/stat_modifier_ability.gd" id="3_sm"]
 [ext_resource type="Script" uid="uid://dhgn5lbjo6k4u" path="res://resources/abilities/growing_stat_ability.gd" id="4_grow"]
-[ext_resource type="Script" uid="uid://dxujxiwshetjm" path="res://resources/abilities/player_hand_size_ability.gd" id="5_hand"]
+[ext_resource type="Script" uid="uid://bb4eevri2gxoo" path="res://resources/abilities/protect_ability.gd" id="5_protect"]
+[ext_resource type="Script" uid="uid://dyihai0ioujei" path="res://resources/abilities/shift_ability.gd" id="6_shift"]
 
 [sub_resource type="Resource" id="Resource_c0_day"]
 script = ExtResource("3_sm")
@@ -12,47 +13,40 @@ metadata/_custom_type_script = "uid://o1fl8pvxfe76"
 
 [sub_resource type="Resource" id="Resource_c0_night"]
 script = ExtResource("4_grow")
+amount = 1
 stat = 1
 metadata/_custom_type_script = "uid://dhgn5lbjo6k4u"
 
 [sub_resource type="Resource" id="Resource_c0"]
-script = ExtResource("2_cdata")
+script = ExtResource("2_data")
 display_name = "Eclipse Shade"
 rarity = 2
-day_stat = 1
+day_stat = 2
 day_ability = SubResource("Resource_c0_day")
-night_stat = 2
+night_stat = 4
 night_ability = SubResource("Resource_c0_night")
 
-[sub_resource type="Resource" id="Resource_c1_day"]
-script = ExtResource("3_sm")
-amount = 2
-metadata/_custom_type_script = "uid://o1fl8pvxfe76"
-
 [sub_resource type="Resource" id="Resource_c1_night"]
-script = ExtResource("3_sm")
-metadata/_custom_type_script = "uid://o1fl8pvxfe76"
+script = ExtResource("5_protect")
+metadata/_custom_type_script = "uid://bb4eevri2gxoo"
 
 [sub_resource type="Resource" id="Resource_c1"]
-script = ExtResource("2_cdata")
+script = ExtResource("2_data")
 display_name = "Shadow Veil"
 type = 1
 rarity = 3
-day_ability = SubResource("Resource_c1_day")
 night_ability = SubResource("Resource_c1_night")
 
 [sub_resource type="Resource" id="Resource_c2_day"]
-script = ExtResource("5_hand")
-amount = -1
-metadata/_custom_type_script = "uid://dxujxiwshetjm"
+script = ExtResource("6_shift")
+metadata/_custom_type_script = "uid://dyihai0ioujei"
 
 [sub_resource type="Resource" id="Resource_c2_night"]
-script = ExtResource("5_hand")
-amount = -1
-metadata/_custom_type_script = "uid://dxujxiwshetjm"
+script = ExtResource("6_shift")
+metadata/_custom_type_script = "uid://dyihai0ioujei"
 
 [sub_resource type="Resource" id="Resource_c2"]
-script = ExtResource("2_cdata")
+script = ExtResource("2_data")
 display_name = "Night Terror"
 type = 2
 rarity = 3
@@ -61,18 +55,16 @@ night_ability = SubResource("Resource_c2_night")
 
 [sub_resource type="Resource" id="Resource_c3_day"]
 script = ExtResource("3_sm")
-amount = 1
 metadata/_custom_type_script = "uid://o1fl8pvxfe76"
 
 [sub_resource type="Resource" id="Resource_c3_night"]
 script = ExtResource("3_sm")
-amount = 1
 metadata/_custom_type_script = "uid://o1fl8pvxfe76"
 
 [sub_resource type="Resource" id="Resource_c3"]
-script = ExtResource("2_cdata")
+script = ExtResource("2_data")
 display_name = "Umbral Feast"
-type = 2
+type = 1
 rarity = 1
 day_ability = SubResource("Resource_c3_day")
 night_ability = SubResource("Resource_c3_night")
@@ -80,4 +72,4 @@ night_ability = SubResource("Resource_c3_night")
 [resource]
 script = ExtResource("1_mdata")
 starting_card = SubResource("Resource_c0")
-deck = Array[ExtResource("2_cdata")]([SubResource("Resource_c1"), SubResource("Resource_c2"), SubResource("Resource_c3")])
+deck = Array[ExtResource("2_data")]([SubResource("Resource_c1"), SubResource("Resource_c2"), SubResource("Resource_c3")])

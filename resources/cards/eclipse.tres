@@ -1,14 +1,16 @@
 [gd_resource type="Resource" script_class="CardData" format=3]
 
 [ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://resources/card_data.gd" id="1_data"]
-[ext_resource type="Script" uid="uid://dyihai0ioujei" path="res://resources/abilities/shift_ability.gd" id="2_shift"]
+[ext_resource type="Script" uid="uid://o1fl8pvxfe76" path="res://resources/abilities/stat_modifier_ability.gd" id="2_sm"]
+[ext_resource type="Script" uid="uid://dyihai0ioujei" path="res://resources/abilities/shift_ability.gd" id="3_shift"]
 
 [sub_resource type="Resource" id="Resource_day"]
-script = ExtResource("2_shift")
-metadata/_custom_type_script = "uid://dyihai0ioujei"
+script = ExtResource("2_sm")
+amount = 2
+metadata/_custom_type_script = "uid://o1fl8pvxfe76"
 
 [sub_resource type="Resource" id="Resource_night"]
-script = ExtResource("2_shift")
+script = ExtResource("3_shift")
 metadata/_custom_type_script = "uid://dyihai0ioujei"
 
 [resource]

@@ -1,18 +1,17 @@
 [gd_resource type="Resource" script_class="CardData" format=3]
 
 [ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://resources/card_data.gd" id="1_data"]
-[ext_resource type="Script" uid="uid://bvafwji7hnapi" path="res://resources/abilities/adjacent_growing_stat_ability.gd" id="2_agrow"]
-[ext_resource type="Script" uid="uid://dhgn5lbjo6k4u" path="res://resources/abilities/growing_stat_ability.gd" id="3_grow"]
+[ext_resource type="Script" uid="uid://dhgn5lbjo6k4u" path="res://resources/abilities/growing_stat_ability.gd" id="2_grow"]
+[ext_resource type="Script" uid="uid://dvv8vxvcv2713" path="res://resources/abilities/player_draw_ability.gd" id="3_draw"]
 
 [sub_resource type="Resource" id="Resource_day"]
-script = ExtResource("2_agrow")
-direction = 1
-metadata/_custom_type_script = "uid://bvafwji7hnapi"
+script = ExtResource("2_grow")
+amount = 2
+metadata/_custom_type_script = "uid://dhgn5lbjo6k4u"
 
 [sub_resource type="Resource" id="Resource_night"]
-script = ExtResource("3_grow")
-stat = 0
-metadata/_custom_type_script = "uid://dhgn5lbjo6k4u"
+script = ExtResource("3_draw")
+metadata/_custom_type_script = "uid://dvv8vxvcv2713"
 
 [resource]
 script = ExtResource("1_data")
