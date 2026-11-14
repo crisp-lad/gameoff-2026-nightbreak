@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- A player card, tilted as if tossed away, with a red arrow pointing down: cards lost from the hand. -->
+  <g stroke="#1e1a14" stroke-linejoin="round" stroke-linecap="round">
+    <g transform="rotate(-14 50 60)">
+      <rect x="14" y="10" width="64" height="92" rx="8" fill="#3a1d44" stroke-width="8"/>
+      <rect x="21" y="17" width="50" height="78" rx="4" fill="none" stroke="#c9a8e0" stroke-width="4"/>
+      <path d="M46 40 A 16 16 0 0 0 46 72 Z" fill="#ffd700" stroke-width="4"/>
+      <path d="M46 40 A 16 16 0 0 1 46 72 Z" fill="#232347" stroke-width="4"/>
+    </g>
+    <path d="M100 30 L 100 82" fill="none" stroke-width="26"/>
+    <path d="M100 30 L 100 82" fill="none" stroke="#e04050" stroke-width="12"/>
+    <path d="M76 78 L 124 78 L 100 120 Z" fill="#e04050" stroke-width="8"/>
+  </g>
+</svg>

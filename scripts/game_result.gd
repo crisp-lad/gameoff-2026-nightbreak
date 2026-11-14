@@ -7,10 +7,9 @@ class_name GameResult extends RefCounted
 ## needs its text in GameOverDialog.MESSAGES.
 ## - MONSTER_DEFEATED: the monster card was killed with every monster card
 ##   revealed. The player wins.
-## - NO_CARDS_IN_HAND: the player's turn started with no card in hand to play.
-## - NO_CREATURES: the monster attacked while the player had no creature in
-##   play to hit, so it hit the player directly.
-enum Type { MONSTER_DEFEATED, NO_CARDS_IN_HAND, NO_CREATURES }
+## - OUT_OF_CARDS: the player's turn started with both their hand and deck
+##   empty (Hand.is_out_of_cards()).
+enum Type { MONSTER_DEFEATED, OUT_OF_CARDS }
 
 ## Returns the side that won a game that ended with `result`.
 static func winner(result: Type) -> Side.Type:

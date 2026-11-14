@@ -15,8 +15,11 @@
 ##   instead, which wins the game (TurnManager).
 ## A card discarded this way emits EventBus.killed for its side.
 ## If the other side has no creature to hit, each attacker lunges at its empty
-## play area instead and the side is hit directly (resolve() returns true);
-## for the player that loses the game (TurnManager).
+## play area instead and the side is hit directly. A direct hit on the player
+## discards random cards from their hand, more the rarer the attacker
+## (DIRECT_HIT_DISCARDS): the monster's only creature is its starting card,
+## whose rarity is the monster's. A floating text over the play area says how
+## many.
 ## Cards that survive are healed when the next turn starts (PlayArea).
 class_name Combat extends Node
 
@@ -27,6 +30,16 @@ const HIT_COLOR := Color(1.0, 0.3, 0.3)
 ## Horizontal offsets a hit card shakes through, ending back in place.
 const SHAKE_OFFSETS : Array[float] = [10.0, -10.0, 5.0, 0.0]
 const DAMAGE_FONT_SIZE := 40
+## Cards a direct hit on the player discards from their hand, by the
+## attacker's rarity.
+const DIRECT_HIT_DISCARDS : Dictionary[CardData.Rarity, int] = {
+	CardData.Rarity.COMMON: 1,
+	CardData.Rarity.UNCOMMON: 2,
+	CardData.Rarity.RARE: 3,
+	CardData.Rarity.LEGENDARY: 4,
+}
+## Width of the text a direct hit floats over the play area.
+const DIRECT_HIT_TEXT_WIDTH := 600.0
 ## How far the damage number floats up while it fades.
 const DAMAGE_RISE := 80.0
 
@@ -38,6 +51,9 @@ const DAMAGE_RISE := 80.0
 @export var hit_duration : float = 0.4
 ## Seconds of pause after each hit and after each revealed card.
 @export var pause : float = 0.6
+## Seconds the text of a direct hit on the player floats and fades, long
+## enough to read. It stays on into the player's turn.
+@export var direct_hit_text_duration : float = 2.0
 ## Shows each revealed card large before it triggers. Set in the scene.
 ## Without one, cards are revealed in place.
 @export var reveal_display : RevealDisplay
@@ -45,32 +61,29 @@ const DAMAGE_RISE := 80.0
 # --- Resolution ---
 
 ## Resolves `side`'s attacks on the other side's cards. A coroutine: await it
-## to continue once every hit and its consequences have played. Returns true
-## if `side` had creatures to attack with but the other side had none to hit,
-## so the other side was hit directly. Does nothing (and returns false)
+## to continue once every hit and its consequences have played. Does nothing
 ## without a shift token, since the shift decides each card's damage and life.
-func resolve(side: Side.Type) -> bool:
+func resolve(side: Side.Type) -> void:
 	var token := ShiftToken.get_shift_token()
 	var attacking := PlayArea.get_for_side(side)
 	var defending := PlayArea.get_for_side(Side.opposite(side))
 	if token == null or attacking == null or defending == null:
-		return false
+		return
 	var shift := token.shift_type
 	var attackers := attacking.get_creatures()
 	if attackers.is_empty():
-		return false
+		return
 	var defenders := defending.get_creatures()
 	if defenders.is_empty():
 		for attacker in attackers:
 			await _attack_directly(attacker, defending)
-		return true
+		return
 	for attacker in attackers:
 		for defender in defenders:
 			await _attack(attacker, defender, shift)
 	for defender in defenders:
 		if defender.is_depleted(shift):
 			await _defeat(defender, defending, shift)
-	return false
 
 func _attack(attacker: Card, target: Card, shift: Shift.Type) -> void:
 	await _lunge(attacker, target.global_position, _hit.bind(attacker, target, shift))
@@ -78,7 +91,26 @@ func _attack(attacker: Card, target: Card, shift: Shift.Type) -> void:
 # Lunges at the middle of `play_area`, which has no creature to hit.
 func _attack_directly(attacker: Card, play_area: PlayArea) -> void:
 	var target := play_area.get_global_center() - attacker.size / 2.0
-	await _lunge(attacker, target, EventBus.hit.emit.bind(play_area.side))
+	await _lunge(attacker, target, _hit_directly.bind(attacker, play_area))
+
+## How many cards a direct hit by `attacker` makes the player discard, by its
+## rarity (DIRECT_HIT_DISCARDS).
+static func get_direct_hit_discards(attacker: Card) -> int:
+	return DIRECT_HIT_DISCARDS[attacker.data.rarity]
+
+# The player discards from their hand (get_direct_hit_discards()); the
+# monster has no hand, so a direct hit on it only emits `hit`.
+func _hit_directly(attacker: Card, play_area: PlayArea) -> void:
+	EventBus.hit.emit(play_area.side)
+	var hand := Hand.get_player_hand()
+	if play_area.side != Side.Type.PLAYER or hand == null:
+		return
+	var amount := get_direct_hit_discards(attacker)
+	hand.discard_random(amount)
+	var text_position := play_area.to_local(play_area.get_global_center()) \
+			- Vector2(DIRECT_HIT_TEXT_WIDTH / 2.0, DAMAGE_FONT_SIZE)
+	_float_text(play_area, "Hit! Discard %s" % Ability.count_text(amount, "card"),
+			text_position, DIRECT_HIT_TEXT_WIDTH, direct_hit_text_duration)
 
 func _hit(attacker: Card, target: Card, shift: Shift.Type) -> void:
 	var amount := attacker.get_damage(shift)
@@ -143,17 +175,26 @@ func _play_hit_effect(target: Card, amount: int) -> void:
 	var start_x := target.position.x
 	for offset in SHAKE_OFFSETS:
 		shake.tween_property(target, "position:x", start_x + offset, hit_duration / SHAKE_OFFSETS.size())
+	_float_text(target, "-%d" % amount, Vector2(0.0, target.size.y / 3.0), target.size.x,
+			hit_duration * 2.0)
 
+# Floats `text` up from `local_position` in `parent`, centred in `width`, in
+# HIT_COLOR, while it fades over `duration` seconds. Not awaited. Skipped
+# while animations are off (Animations).
+func _float_text(parent: Node, text: String, local_position: Vector2, width: float,
+		duration: float) -> void:
+	if not Animations.enabled:
+		return
 	var label := OutlinedLabel.new(DAMAGE_FONT_SIZE)
-	label.text = "-%d" % amount
+	label.text = text
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.custom_minimum_size.x = target.size.x
-	label.position.y = target.size.y / 3.0
+	label.custom_minimum_size.x = width
+	label.position = local_position
 	label.add_theme_color_override(&"font_color", HIT_COLOR)
-	target.add_child(label)
+	parent.add_child(label)
 	var fade := label.create_tween().set_parallel()
-	fade.tween_property(label, "position:y", label.position.y - DAMAGE_RISE, hit_duration * 2.0)
-	fade.tween_property(label, "modulate:a", 0.0, hit_duration * 2.0).set_ease(Tween.EASE_IN)
+	fade.tween_property(label, "position:y", label.position.y - DAMAGE_RISE, duration)
+	fade.tween_property(label, "modulate:a", 0.0, duration).set_ease(Tween.EASE_IN)
 	fade.chain().tween_callback(label.queue_free)
 
 func _pause() -> void:

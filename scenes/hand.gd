@@ -139,6 +139,23 @@ func draw_card() -> bool:
 	_flying_cards[card] = draw_duration
 	return true
 
+## True if the hand holds no card and `deck` has none left to draw (or there
+## is no deck). Checked once the hand has drawn at the start of the player's
+## turn: having no card at all then loses the game (TurnManager).
+func is_out_of_cards() -> bool:
+	return get_cards().is_empty() and (deck == null or deck.cards.is_empty())
+
+# --- Discarding ---
+
+## Discards `amount` random cards from the hand into its side's discard pile
+## (Card.discard()). Stops early once the hand is empty.
+func discard_random(amount: int) -> void:
+	for i in amount:
+		var cards := get_cards()
+		if cards.is_empty():
+			return
+		(cards.pick_random() as Card).discard()
+
 # --- Hand size ---
 
 ## True if the hand holds get_hand_size() cards or more. It can hold more
@@ -191,13 +208,6 @@ func drop_card(card: Card, global_point: Vector2) -> bool:
 	_flying_cards[card] = return_duration
 	_queue_layout()
 	return false
-
-## True if a card in the hand can be played now (PlayArea.has_place_for()):
-## a card played on a creature can't while there is none. Without a play
-## area, any card counts.
-func has_playable_card() -> bool:
-	return get_cards().any(func(card: Card) -> bool:
-		return play_area == null or play_area.has_place_for(card))
 
 # --- Card connections ---
 
