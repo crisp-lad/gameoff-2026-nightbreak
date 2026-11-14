@@ -1,16 +1,27 @@
 ## Changes this card's own stat (or, for a card attached to a creature, the
-## creature's) by `amount` for the shift it triggered in. If this card is an
-## INSTANCE, the change is permanent instead.
+## creature's) by `amount`. `stat` picks which stat(s) change: by default the
+## stat of the shift it triggered in (both stats for an INSTANCE), or the day
+## stat, the night stat or both, whichever shift it triggers in. A persistent
+## card's (CREATURE or MODIFIER) change lasts for the shift it triggered in,
+## even if it is to the other shift's stat: a day ability's +1 night stat is
+## +1 life during the day. An INSTANCE's change is permanent.
 ## Base of every stat-changing ability. Subclasses change which cards are
 ## affected by overriding get_targets() and how long the change lasts by
 ## overriding _add_modifier(); trigger_ability() itself stays shared.
 class_name StatModifierAbility extends Ability
 
-enum Stat { DAY, NIGHT, BOTH }
+## Which stat(s) of each target change. AUTO picks per ability: see
+## _get_auto_stat(). AUTO is last so that the values saved in card files
+## before it existed keep their meaning.
+enum Stat { DAY, NIGHT, BOTH, AUTO }
 
 ## Amount added to the stat when this ability triggers. Use a negative value
 ## to reduce it.
 @export var amount : int = 1
+## Which stat(s) of each target change, whichever shift the ability triggers
+## in. AUTO: the triggering shift's stat for a CREATURE or MODIFIER, both for
+## an INSTANCE (both for the growing abilities).
+@export var stat : Stat = Stat.AUTO
 
 ## Triggered by a card attached to a creature (a MODIFIER or an INSTANCE),
 ## it acts from that creature: "its own stat" is the creature's.
@@ -20,7 +31,7 @@ func trigger_ability(card: Card, shift: Shift.Type) -> void:
 	var play_area := anchor.get_play_area()
 	if play_area != null:
 		row = play_area.get_creatures()
-	for target in get_targets(anchor, row):
+	for target in get_targets(anchor, row, shift):
 		var modifier := StatModifier.new(amount)
 		_add_modifier(card, target, modifier, shift)
 		# A card leaving play drops its own modifiers, so only modifiers on
@@ -32,13 +43,30 @@ func trigger_ability(card: Card, shift: Shift.Type) -> void:
 func get_description(card: CardData, shift: Shift.Type) -> String:
 	return "%+d %s" % [amount, get_stat_text(get_affected_stat(card, shift))]
 
+func affects_creatures() -> bool:
+	return true
+
+# --- Stats ---
+
 ## Which stat(s) of each target this ability changes when `card` triggers it
-## in `shift`: a persistent card's change counts only for that shift's stat,
-## an INSTANCE's for both. Matches _add_modifier().
+## in `shift`: `stat`, or for AUTO, _get_auto_stat(). Never AUTO.
 func get_affected_stat(card: CardData, shift: Shift.Type) -> Stat:
+	return _get_auto_stat(card, shift) if stat == Stat.AUTO else stat
+
+## What AUTO means for this ability: a persistent card's change counts only
+## for the shift it triggers in, an INSTANCE's for both. Growing abilities
+## override it.
+func _get_auto_stat(card: CardData, shift: Shift.Type) -> Stat:
 	if card.is_persistent():
 		return Stat.DAY if shift == Shift.Type.DAY else Stat.NIGHT
 	return Stat.BOTH
+
+## The shifts whose stats `affected_stat` (not AUTO) picks.
+static func get_stat_shifts(affected_stat: Stat) -> Array[Shift.Type]:
+	match affected_stat:
+		Stat.DAY: return [Shift.Type.DAY]
+		Stat.NIGHT: return [Shift.Type.NIGHT]
+	return [Shift.Type.DAY, Shift.Type.NIGHT]
 
 ## Names the stat(s) `affected_stat` picks, for descriptions.
 static func get_stat_text(affected_stat: Stat) -> String:
@@ -47,14 +75,21 @@ static func get_stat_text(affected_stat: Stat) -> String:
 		Stat.NIGHT: return "night stat"
 	return "day & night stats"
 
-func affects_creatures() -> bool:
-	return true
+# --- Modifiers ---
 
-## Adds `modifier` to `target`. By default, if the source `card` is persistent
-## (CREATURE or MODIFIER), it only counts during `shift`; if it is an
-## INSTANCE, it is permanent.
+## Adds `modifier` to `target` for the affected stat(s). By default, if the
+## source `card` is persistent (CREATURE or MODIFIER), it is removed when
+## `target` leaves `shift`; if it is an INSTANCE, it is permanent.
 func _add_modifier(card: Card, target: Card, modifier: StatModifier, shift: Shift.Type) -> void:
-	if card.data.is_persistent():
-		target.add_shift_modifier(modifier, shift)
-	else:
-		target.add_modifier(modifier)
+	var affected_stat := get_affected_stat(card.data, shift)
+	if not card.data.is_persistent():
+		add_permanent(target, modifier, affected_stat)
+		return
+	for stat_shift in get_stat_shifts(affected_stat):
+		target.add_shift_modifier(modifier, stat_shift, shift)
+
+## Adds `modifier` to `target` for the `affected_stat`(s) until it is
+## removed. Also how the growing abilities add their growth.
+static func add_permanent(target: Card, modifier: StatModifier, affected_stat: Stat) -> void:
+	for stat_shift in get_stat_shifts(affected_stat):
+		target.add_stat_modifier(modifier, stat_shift)

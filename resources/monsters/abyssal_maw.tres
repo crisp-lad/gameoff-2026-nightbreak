@@ -1,35 +1,16 @@
-[gd_resource type="Resource" script_class="MonsterData" format=3]
+[gd_resource type="Resource" script_class="MonsterData" format=3 uid="uid://ble065vmbgn0f"]
 
 [ext_resource type="Script" uid="uid://boa142oo1db3b" path="res://resources/monster_data.gd" id="1_mdata"]
 [ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://resources/card_data.gd" id="2_cdata"]
-[ext_resource type="Script" path="res://resources/abilities/player_mill_ability.gd" id="3_mill"]
+[ext_resource type="Script" uid="uid://jy7ykx27ysp" path="res://resources/abilities/player_mill_ability.gd" id="3_mill"]
 [ext_resource type="Script" uid="uid://o1fl8pvxfe76" path="res://resources/abilities/stat_modifier_ability.gd" id="4_sm"]
-
-[sub_resource type="Resource" id="Resource_c0_day"]
-script = ExtResource("4_sm")
-amount = 1
-metadata/_custom_type_script = "uid://o1fl8pvxfe76"
-
-[sub_resource type="Resource" id="Resource_c0_night"]
-script = ExtResource("3_mill")
-
-[sub_resource type="Resource" id="Resource_c0"]
-script = ExtResource("2_cdata")
-display_name = "Abyssal Maw"
-rarity = 3
-day_stat = 3
-day_ability = SubResource("Resource_c0_day")
-night_stat = 2
-night_ability = SubResource("Resource_c0_night")
 
 [sub_resource type="Resource" id="Resource_c1_day"]
 script = ExtResource("4_sm")
-amount = 1
 metadata/_custom_type_script = "uid://o1fl8pvxfe76"
 
 [sub_resource type="Resource" id="Resource_c1_night"]
 script = ExtResource("4_sm")
-amount = 1
 metadata/_custom_type_script = "uid://o1fl8pvxfe76"
 
 [sub_resource type="Resource" id="Resource_c1"]
@@ -65,12 +46,10 @@ day_ability = SubResource("Resource_c3_day")
 
 [sub_resource type="Resource" id="Resource_c4_day"]
 script = ExtResource("4_sm")
-amount = 1
 metadata/_custom_type_script = "uid://o1fl8pvxfe76"
 
 [sub_resource type="Resource" id="Resource_c4_night"]
 script = ExtResource("4_sm")
-amount = 1
 metadata/_custom_type_script = "uid://o1fl8pvxfe76"
 
 [sub_resource type="Resource" id="Resource_c4"]
@@ -80,6 +59,22 @@ type = 2
 rarity = 3
 day_ability = SubResource("Resource_c4_day")
 night_ability = SubResource("Resource_c4_night")
+
+[sub_resource type="Resource" id="Resource_c0_day"]
+script = ExtResource("4_sm")
+metadata/_custom_type_script = "uid://o1fl8pvxfe76"
+
+[sub_resource type="Resource" id="Resource_c0_night"]
+script = ExtResource("3_mill")
+
+[sub_resource type="Resource" id="Resource_c0"]
+script = ExtResource("2_cdata")
+display_name = "Abyssal Maw"
+rarity = 3
+day_stat = 3
+day_ability = SubResource("Resource_c0_day")
+night_stat = 2
+night_ability = SubResource("Resource_c0_night")
 
 [resource]
 script = ExtResource("1_mdata")

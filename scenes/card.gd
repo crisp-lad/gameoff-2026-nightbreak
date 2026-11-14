@@ -1,11 +1,11 @@
 ## The one generic card scene. Its definition is `data` (a shared CardData);
-## the node holds only per-card runtime state: stat modifiers, damage taken,
-## the active shift and whether it is face up. It stays generic: it exposes
+## the node holds only per-card runtime state: stat modifiers, protections,
+## damage taken, the active shift and whether it is face up. It stays generic: it exposes
 ## modifier primitives and signals and never knows about concrete abilities.
 ## In play it is a child of a PlayArea, or of a creature it is attached to
 ## (get_host(), get_attached_cards()); only cards in play react to shifts
 ## (apply_shift(), driven by PlayArea). Leaving play clears its modifiers,
-## damage and active shift. A card that leaves play for good goes through
+## protections, damage and active shift. A card that leaves play for good goes through
 ## discard().
 class_name Card extends Panel
 
@@ -161,20 +161,26 @@ static var _scene : PackedScene
 # DAMAGE_ICON or LIFE_ICON, left of each stat.
 @onready var _day_stat_icon : TextureRect = $DayStatIcon
 @onready var _night_stat_icon : TextureRect = $NightStatIcon
+# A shield right of each stat, shown while the card is protected in that
+# shift (is_protected()).
+@onready var _day_protected_icon : TextureRect = $DayProtectedIcon
+@onready var _night_protected_icon : TextureRect = $NightProtectedIcon
 # The card type's icon (TYPE_ICONS) or icon_override, in the middle of the
 # card, or back_icon while it is face down.
 @onready var _type_icon : Sprite2D = $Icon
 
-# Modifiers that last until removed, by the shift whose stat they count
-# towards. One that counts in both shifts is in both arrays.
-var _day_permanent_modifiers : Array[StatModifier] = []
-var _night_permanent_modifiers : Array[StatModifier] = []
-# Modifiers that only count towards one shift's stat. They are removed when
-# the card leaves that shift. Kept per shift (not one "current" array) because
-# a neighbour may add a buff for the new shift before this card has switched
-# to it; switching only clears the other shift's array, so that buff survives.
-var _day_modifiers : Array[StatModifier] = []
-var _night_modifiers : Array[StatModifier] = []
+# Effects (StatModifier, Protection) that last until removed.
+var _permanent_effects := CardEffects.new()
+# Effects removed when the card leaves a shift, by that shift (their scope).
+# A modifier may count towards the other shift's stat: a buff to the night
+# stat given in the day is the day's life and is gone at night. Kept per
+# scope (not one "current" set) because a neighbour may add a buff for the
+# new shift before this card has switched to it; switching only clears the
+# other shift's set, so that buff survives.
+var _shift_effects : Dictionary[Shift.Type, CardEffects] = {
+	Shift.Type.DAY: CardEffects.new(),
+	Shift.Type.NIGHT: CardEffects.new(),
+}
 
 # This card's own copy of the scene's panel stylebox, which every card shares,
 # so its background and border can be tinted.
@@ -203,7 +209,8 @@ static func create(p_data: CardData) -> Card:
 	return card
 
 ## Returns a new card, not yet in the tree, that looks like this one does
-## now: the same face, its current stats, damage taken and dimmed shift. It
+## now: the same face, its current stats and protections, damage taken and
+## dimmed shift. It
 ## is only for showing (CardViewer): it isn't in play, so it never triggers
 ## or reacts to shifts.
 func create_copy() -> Card:
@@ -215,6 +222,8 @@ func create_copy() -> Card:
 		var change := get_stat(shift) - get_base_stat(shift)
 		if change != 0:
 			copy.add_stat_modifier(StatModifier.new(change), shift)
+		if is_protected(shift):
+			copy.add_protection(Protection.new(), shift)
 	copy.damage_taken = damage_taken
 	copy._has_active_shift = _has_active_shift
 	copy._active_shift = _active_shift
@@ -239,15 +248,15 @@ func _process(_delta: float) -> void:
 	queue_redraw()
 
 # Runs while the card is still a child of its play area. Leaving play (e.g.
-# returning to the hand) drops every modifier on the card, permanent ones
-# included, and clears the active shift so it triggers again if played again.
+# returning to the hand) drops every modifier and protection on the card,
+# permanent ones included, and clears the active shift so it triggers again if played again.
 # Reparenting a node exits and re-enters the tree, so moving a card out of a
 # play area always passes through here.
 func _exit_tree() -> void:
 	if is_in_play():
 		# First, so the label refreshes below already see the card out of play.
 		_has_active_shift = false
-		clear_modifiers()
+		clear_effects()
 		damage_taken = 0
 
 # --- Input ---
@@ -366,8 +375,10 @@ func get_base_stat(shift: Shift.Type) -> int:
 
 func get_stat(shift: Shift.Type) -> int:
 	var total := get_base_stat(shift)
-	for modifier in _permanent_modifiers(shift) + _shift_modifiers(shift):
-		total += modifier.amount
+	for effect in _effects_for(shift):
+		var modifier := effect as StatModifier
+		if modifier != null:
+			total += modifier.amount
 	return total
 
 ## The damage this card deals in `shift`: its stat for that shift. Only
@@ -407,33 +418,60 @@ func add_modifier(modifier: StatModifier) -> void:
 ## Adds a modifier that only counts towards the given shift's stat, and,
 ## unlike add_shift_modifier(), lasts until it is removed.
 func add_stat_modifier(modifier: StatModifier, shift: Shift.Type) -> void:
-	_permanent_modifiers(shift).append(modifier)
-	_update_labels()
+	_add_effect(_permanent_effects, modifier, shift)
 
-## Adds a modifier that only counts towards the given shift's stat and is
-## removed when this card leaves that shift.
-func add_shift_modifier(modifier: StatModifier, shift: Shift.Type) -> void:
-	_shift_modifiers(shift).append(modifier)
-	_update_labels()
+## Adds a modifier that counts towards `stat`'s stat and is removed when this
+## card leaves `scope`, the shift it was given in. Call it once per stat for
+## a modifier that counts towards both.
+func add_shift_modifier(modifier: StatModifier, stat: Shift.Type, scope: Shift.Type) -> void:
+	_add_effect(_shift_effects[scope], modifier, stat)
 
 func remove_modifier(modifier: StatModifier) -> void:
-	for modifiers in _all_modifier_arrays():
-		modifiers.erase(modifier)
+	_remove_effect(modifier)
+
+## Removes every modifier and protection.
+func clear_effects() -> void:
+	_permanent_effects.clear()
+	for shift : Shift.Type in _shift_effects:
+		_shift_effects[shift].clear()
 	_update_labels()
 
-func clear_modifiers() -> void:
-	for modifiers in _all_modifier_arrays():
-		modifiers.clear()
+# Every effect that counts in `shift`, whatever its lifetime.
+func _effects_for(shift: Shift.Type) -> Array[RefCounted]:
+	var effects : Array[RefCounted] = []
+	effects.append_array(_permanent_effects.get_for(shift))
+	for scope : Shift.Type in _shift_effects:
+		effects.append_array(_shift_effects[scope].get_for(shift))
+	return effects
+
+func _add_effect(effects: CardEffects, effect: RefCounted, shift: Shift.Type) -> void:
+	effects.add(effect, shift)
 	_update_labels()
 
-func _shift_modifiers(shift: Shift.Type) -> Array[StatModifier]:
-	return _day_modifiers if shift == Shift.Type.DAY else _night_modifiers
+func _remove_effect(effect: RefCounted) -> void:
+	_permanent_effects.erase(effect)
+	for shift : Shift.Type in _shift_effects:
+		_shift_effects[shift].erase(effect)
+	_update_labels()
 
-func _permanent_modifiers(shift: Shift.Type) -> Array[StatModifier]:
-	return _day_permanent_modifiers if shift == Shift.Type.DAY else _night_permanent_modifiers
+# --- Protection ---
 
-func _all_modifier_arrays() -> Array[Array]:
-	return [_day_permanent_modifiers, _night_permanent_modifiers, _day_modifiers, _night_modifiers]
+## True if attacks on this card deal no damage in `shift` (Combat): it has a
+## Protection for that shift.
+func is_protected(shift: Shift.Type) -> bool:
+	return _effects_for(shift).any(func(effect: RefCounted) -> bool: return effect is Protection)
+
+## Protects the card in `shift` until `protection` is removed.
+func add_protection(protection: Protection, shift: Shift.Type) -> void:
+	_add_effect(_permanent_effects, protection, shift)
+
+## Protects the card in `shift` until it leaves that shift or `protection` is
+## removed.
+func add_shift_protection(protection: Protection, shift: Shift.Type) -> void:
+	_add_effect(_shift_effects[shift], protection, shift)
+
+func remove_protection(protection: Protection) -> void:
+	_remove_effect(protection)
 
 # --- Abilities ---
 
@@ -441,8 +479,8 @@ func _all_modifier_arrays() -> Array[Array]:
 func get_ability(shift: Shift.Type) -> Ability:
 	return data.get_ability(shift) if data != null else null
 
-## Switches the card to the given shift: removes the modifiers of every other
-## shift, then triggers this shift's ability. Does nothing if the card is
+## Switches the card to the given shift: removes the modifiers and
+## protections scoped to every other shift, then triggers this shift's ability. Does nothing if the card is
 ## already in this shift, so modifiers never stack, or if it is face down
 ## (see revealed). A non-persistent card (INSTANCE) in play then resolves: it
 ## is discarded. It triggers only once: while its ability runs it ignores
@@ -454,7 +492,7 @@ func apply_shift(shift: Shift.Type) -> void:
 		return
 	for other : Shift.Type in Shift.Type.values():
 		if other != shift:
-			_shift_modifiers(other).clear()
+			_shift_effects[other].clear()
 	_has_active_shift = true
 	_active_shift = shift
 	# After the active shift changes, which decides the life stat's label.
@@ -496,7 +534,8 @@ func _update_face() -> void:
 	_type_icon.visible = _type_icon.texture != null
 	_update_labels()
 
-# Shows each shift's current stat (with modifiers) and ability text. The stat
+# Shows each shift's current stat (with modifiers), the shield icon while
+# protected in that shift, and its ability text. The stat
 # is hidden on cards without stats, and everything on a face-down card.
 # While the card is damaged, the life stat shows the remaining life over the
 # full life. Each stat shows DAMAGE_ICON or LIFE_ICON, following the same
@@ -507,14 +546,17 @@ func _update_face() -> void:
 func _update_labels() -> void:
 	if not is_node_ready():
 		return
-	_update_shift_labels(Shift.Type.DAY, _day_stat_label, _day_stat_icon, _day_ability_label)
-	_update_shift_labels(Shift.Type.NIGHT, _night_stat_label, _night_stat_icon, _night_ability_label)
+	_update_shift_labels(Shift.Type.DAY, _day_stat_label, _day_stat_icon, _day_protected_icon,
+			_day_ability_label)
+	_update_shift_labels(Shift.Type.NIGHT, _night_stat_label, _night_stat_icon,
+			_night_protected_icon, _night_ability_label)
 
 func _update_shift_labels(shift: Shift.Type, stat_label: Label, stat_icon: TextureRect,
-		ability_label: Label) -> void:
+		protected_icon: TextureRect, ability_label: Label) -> void:
 	stat_label.visible = revealed and data != null and data.has_stats()
 	stat_icon.visible = stat_label.visible and _has_current_shift()
 	stat_icon.texture = LIFE_ICON if _is_inactive_shift(shift) else DAMAGE_ICON
+	protected_icon.visible = revealed and is_protected(shift)
 	ability_label.visible = revealed
 	var stat := get_stat(shift)
 	var base_stat := get_base_stat(shift)

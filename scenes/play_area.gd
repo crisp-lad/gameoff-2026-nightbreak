@@ -199,7 +199,7 @@ func get_cards_affected_by(card: Card, global_point: Vector2, shift: Shift.Type)
 	# INSTANCE that draws) isn't one of the creatures abilities look at.
 	if anchor == card and card.data.has_stats():
 		row.insert(_drop_index(row, global_point), card)
-	return ability.get_targets(anchor, row)
+	return ability.get_targets(anchor, row, shift)
 
 ## Highlights the cards that `card`'s day and night abilities would affect if
 ## it were played at `global_point`, `card` itself included

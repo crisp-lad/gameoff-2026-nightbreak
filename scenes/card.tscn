@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://bn1qeehouehf2"]
 
 [ext_resource type="Script" uid="uid://o1xodma4scn4" path="res://scenes/card.gd" id="1_d81rb"]
+[ext_resource type="Texture2D" path="res://assets/protected.svg" id="2_prot"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_k7yv6"]
 bg_color = Color(0.3019608, 0.34509805, 0.5019608, 1)
@@ -39,6 +40,16 @@ offset_right = 152.0
 offset_bottom = 28.0
 theme_override_font_sizes/font_size = 18
 text = "0"
+
+[node name="DayProtectedIcon" type="TextureRect" parent="." unique_id=1427705113]
+visible = false
+layout_mode = 0
+offset_left = 132.0
+offset_top = 6.0
+offset_right = 152.0
+offset_bottom = 26.0
+mouse_filter = 2
+texture = ExtResource("2_prot")
 
 [node name="DayAbility" type="Label" parent="." unique_id=1774920386]
 custom_maximum_size = Vector2(144, 50)
@@ -93,3 +104,13 @@ offset_bottom = 220.0
 theme_override_font_sizes/font_size = 18
 text = "0"
 vertical_alignment = 2
+
+[node name="NightProtectedIcon" type="TextureRect" parent="." unique_id=561902337]
+visible = false
+layout_mode = 0
+offset_left = 132.0
+offset_top = 198.0
+offset_right = 152.0
+offset_bottom = 218.0
+mouse_filter = 2
+texture = ExtResource("2_prot")

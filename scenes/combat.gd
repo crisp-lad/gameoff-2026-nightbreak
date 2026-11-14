@@ -4,6 +4,9 @@
 ## CREATURE on the other side for its damage in the current shift
 ## (Card.get_damage()). With one monster card, that means every player card
 ## hits the monster card, and the monster card hits every player card.
+## A defender protected in the current shift (Card.is_protected(), e.g.
+## ProtectAbility) blocks the hit: it takes no damage, "Blocked" floats up
+## from it instead of the damage number, and no EventBus.hit is emitted.
 ## Defenders are checked once every hit is done, so damage past a card's life
 ## still counts:
 ## - A player card with no life left is discarded.
@@ -38,6 +41,8 @@ const DIRECT_HIT_DISCARDS : Dictionary[CardData.Rarity, int] = {
 	CardData.Rarity.RARE: 3,
 	CardData.Rarity.LEGENDARY: 4,
 }
+## Floated up from a defender that blocks a hit.
+const BLOCKED_TEXT := "Blocked"
 ## Width of the text a direct hit floats over the play area.
 const DIRECT_HIT_TEXT_WIDTH := 600.0
 ## How far the damage number floats up while it fades.
@@ -113,6 +118,9 @@ func _hit_directly(attacker: Card, play_area: PlayArea) -> void:
 			text_position, DIRECT_HIT_TEXT_WIDTH, direct_hit_text_duration)
 
 func _hit(attacker: Card, target: Card, shift: Shift.Type) -> void:
+	if target.is_protected(shift):
+		_float_over_card(target, BLOCKED_TEXT)
+		return
 	var amount := attacker.get_damage(shift)
 	target.take_damage(amount)
 	EventBus.hit.emit((target.get_parent() as PlayArea).side)
@@ -175,8 +183,11 @@ func _play_hit_effect(target: Card, amount: int) -> void:
 	var start_x := target.position.x
 	for offset in SHAKE_OFFSETS:
 		shake.tween_property(target, "position:x", start_x + offset, hit_duration / SHAKE_OFFSETS.size())
-	_float_text(target, "-%d" % amount, Vector2(0.0, target.size.y / 3.0), target.size.x,
-			hit_duration * 2.0)
+	_float_over_card(target, "-%d" % amount)
+
+# Floats `text` up from `card` (_float_text()) over twice hit_duration.
+func _float_over_card(card: Card, text: String) -> void:
+	_float_text(card, text, Vector2(0.0, card.size.y / 3.0), card.size.x, hit_duration * 2.0)
 
 # Floats `text` up from `local_position` in `parent`, centred in `width`, in
 # HIT_COLOR, while it fades over `duration` seconds. Not awaited. Skipped

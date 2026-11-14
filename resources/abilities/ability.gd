@@ -38,9 +38,9 @@ static func count_text(count: int, noun: String) -> String:
 
 # --- Targets ---
 
-## Returns the cards in play this ability affects when it triggers from
-## `anchor` (Card.get_ability_anchor(): the card itself, or the creature it
-## is attached to), `anchor` included if it is affected. `row` is the face-up creatures of
+## Returns the cards in play this ability affects when it triggers in `shift`
+## from `anchor` (Card.get_ability_anchor(): the card itself, or the creature
+## it is attached to), `anchor` included if it is affected. `row` is the face-up creatures of
 ## `anchor`'s play area in left-to-right order (PlayArea.get_creatures()),
 ## `anchor` included if it is a creature. It is passed in, not read from the
 ## play area, so the same rules can preview where a card that is still being
@@ -48,7 +48,7 @@ static func count_text(count: int, noun: String) -> String:
 ## by default: its own stat for StatModifierAbility, and the card itself (or
 ## the creature it goes on) for abilities whose effect is outside the play
 ## area (e.g. drawing), so dragging it still shows that it does something.
-func get_targets(anchor: Card, _row: Array[Card]) -> Array[Card]:
+func get_targets(anchor: Card, _row: Array[Card], _shift: Shift.Type) -> Array[Card]:
 	return [anchor]
 
 ## True if the ability changes creatures in play (e.g. their stats). An
