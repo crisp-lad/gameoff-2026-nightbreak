@@ -8,7 +8,7 @@ class_name GameResult extends RefCounted
 ## - MONSTER_DEFEATED: the monster card was killed with every monster card
 ##   revealed. The player wins.
 ## - OUT_OF_CARDS: the player's turn started with both their hand and deck
-##   empty (Hand.is_out_of_cards()).
+##   empty (Hand.is_out_of_cards()) and no creature of theirs in play.
 enum Type { MONSTER_DEFEATED, OUT_OF_CARDS }
 
 ## Returns the side that won a game that ended with `result`.

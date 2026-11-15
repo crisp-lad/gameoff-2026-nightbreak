@@ -141,7 +141,8 @@ func draw_card() -> bool:
 
 ## True if the hand holds no card and `deck` has none left to draw (or there
 ## is no deck). Checked once the hand has drawn at the start of the player's
-## turn: having no card at all then loses the game (TurnManager).
+## turn: having no card at all then loses the game, unless the player still
+## has a creature in play (TurnManager).
 func is_out_of_cards() -> bool:
 	return get_cards().is_empty() and (deck == null or deck.cards.is_empty())
 

@@ -21,7 +21,7 @@ const BUTTON_TEXTS : Dictionary[Side.Type, String] = {
 }
 const MESSAGES : Dictionary[GameResult.Type, String] = {
 	GameResult.Type.MONSTER_DEFEATED: "Every monster card was revealed and the monster fell once more. You win!",
-	GameResult.Type.OUT_OF_CARDS: "Your hand and deck are both empty: you have no cards left. The monster wins.",
+	GameResult.Type.OUT_OF_CARDS: "Your hand and deck are both empty and no creature of yours is left in play. The monster wins.",
 }
 const DEFEATED_TEXT := "\n\nMonsters defeated this run: %d"
 const REWARD_TEXT := "\n\nChoose a card to add to your deck:"

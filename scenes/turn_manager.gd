@@ -5,7 +5,7 @@
 ##
 ## It also ends the game (end_game(), see GameResult): the player loses when
 ## their turn starts with both their hand and deck empty
-## (Hand.is_out_of_cards()), and wins when the monster card is killed (Combat
+## (Hand.is_out_of_cards()) and no creature of theirs in play, and wins when the monster card is killed (Combat
 ## discards it once every monster card is revealed). The player may end a
 ## turn without playing a card; a monster hitting them with no creature to
 ## block makes them discard instead (Combat).
@@ -80,7 +80,7 @@ func _begin_turn(side: Side.Type) -> void:
 	# The hand draws while turn_started is emitted, so it has drawn all it
 	# can by the time the loss is checked.
 	EventBus.turn_started.emit(current_side)
-	if side == Side.Type.PLAYER and _player_is_out_of_cards():
+	if side == Side.Type.PLAYER and _player_has_lost():
 		end_game(GameResult.Type.OUT_OF_CARDS)
 
 # --- Game end ---
@@ -94,11 +94,15 @@ func end_game(result: GameResult.Type) -> void:
 	_running = false
 	EventBus.game_ended.emit(result)
 
-# True if there is a player hand and it is out of cards. Without a hand
-# (e.g. in tests of turn order) the player can't run out.
-static func _player_is_out_of_cards() -> bool:
+# True if there is a player hand, it is out of cards and the player has no
+# creature in play: a creature can still fight on without cards. Without a
+# hand (e.g. in tests of turn order) the player can't run out.
+static func _player_has_lost() -> bool:
 	var hand := Hand.get_player_hand()
-	return hand != null and hand.is_out_of_cards()
+	if hand == null or not hand.is_out_of_cards():
+		return false
+	var play_area := PlayArea.get_for_side(Side.Type.PLAYER)
+	return play_area == null or play_area.get_creatures().is_empty()
 
 # The monster card is only killed (rather than healed) once every monster
 # card is revealed, so killing it wins the game.
