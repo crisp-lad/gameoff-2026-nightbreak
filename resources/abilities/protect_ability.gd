@@ -14,6 +14,8 @@
 ##   cancel.
 ## - A card with this ability in both shifts never protects. Card files must
 ##   not do that (tests/test_card_data.gd checks them).
+## The same rules tell the card whether to show a dimmed shield for the shift
+## ahead (protects(), Card.shows_protection()).
 class_name ProtectAbility extends Ability
 
 func get_description(_card: CardData, _shift: Shift.Type) -> String:
@@ -37,9 +39,12 @@ func trigger_ability(card: Card, shift: Shift.Type) -> void:
 ## `anchor`, unless protecting it in `shift` would protect it in both shifts
 ## (is_blocked()): then none, so a dragged card doesn't highlight it either.
 func get_targets(anchor: Card, _row: Array[Card], shift: Shift.Type) -> Array[Card]:
-	if is_blocked(anchor, shift):
-		return []
-	return [anchor]
+	if protects(anchor, shift):
+		return [anchor]
+	return []
+
+func protects(anchor: Card, shift: Shift.Type) -> bool:
+	return not is_blocked(anchor, shift)
 
 ## True if `target` has a protection for the other shift than `shift`, or a
 ## source of one (see the class comment).
@@ -47,9 +52,7 @@ static func is_blocked(target: Card, shift: Shift.Type) -> bool:
 	var other := Shift.opposite(shift)
 	if target.is_protected(other):
 		return true
-	var sources : Array[Card] = [target]
-	sources.append_array(target.get_attached_cards())
-	for source in sources:
-		if source.revealed and source.get_ability(other) is ProtectAbility:
+	for source in target.get_ability_sources():
+		if source.get_ability(other) is ProtectAbility:
 			return true
 	return false

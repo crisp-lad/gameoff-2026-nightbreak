@@ -39,6 +39,11 @@ var revealed := true:
 			_update_face()
 		if revealed and is_in_play():
 			apply_current_shift()
+		# Its abilities now count for its creature's shield
+		# (shows_protection()).
+		var host := get_host()
+		if host != null:
+			host._update_labels()
 		if revealed:
 			turned_face_up.emit()
 
@@ -95,9 +100,10 @@ const DEBUFFED_STAT_COLOR := Color.RED
 ## Color of the life stat label while the card is damaged. It then shows the
 ## remaining life over the life stat.
 const DAMAGED_STAT_COLOR := Color.ORANGE
-## Opacity of the ability label for the shift that won't trigger (see
-## _is_inactive_shift()), so the player sees which ability applies.
-const INACTIVE_ABILITY_ALPHA := 0.35
+## Opacity of the ability label and shield icon for the shift that won't
+## trigger (see _is_inactive_shift()), so the player sees which ability and
+## protection apply now.
+const INACTIVE_SHIFT_ALPHA := 0.35
 ## Icons next to the stats: the stat of the shift that triggers deals damage,
 ## the other one is the card's life (get_damage(), get_life()).
 const DAMAGE_ICON : Texture2D = preload("res://assets/damage.svg")
@@ -162,7 +168,8 @@ static var _scene : PackedScene
 @onready var _day_stat_icon : TextureRect = $DayStatIcon
 @onready var _night_stat_icon : TextureRect = $NightStatIcon
 # A shield right of each stat, shown while the card is protected in that
-# shift (is_protected()).
+# shift or will be (shows_protection()), dimmed like the ability for the
+# inactive shift.
 @onready var _day_protected_icon : TextureRect = $DayProtectedIcon
 @onready var _night_protected_icon : TextureRect = $NightProtectedIcon
 # The card type's icon (TYPE_ICONS) or icon_override, in the middle of the
@@ -209,8 +216,8 @@ static func create(p_data: CardData) -> Card:
 	return card
 
 ## Returns a new card, not yet in the tree, that looks like this one does
-## now: the same face, its current stats and protections, damage taken and
-## dimmed shift. It
+## now: the same face, its current stats, its shields (shows_protection()),
+## damage taken and dimmed shift. It
 ## is only for showing (CardViewer): it isn't in play, so it never triggers
 ## or reacts to shifts.
 func create_copy() -> Card:
@@ -222,7 +229,7 @@ func create_copy() -> Card:
 		var change := get_stat(shift) - get_base_stat(shift)
 		if change != 0:
 			copy.add_stat_modifier(StatModifier.new(change), shift)
-		if is_protected(shift):
+		if shows_protection(shift):
 			copy.add_protection(Protection.new(), shift)
 	copy.damage_taken = damage_taken
 	copy._has_active_shift = _has_active_shift
@@ -243,6 +250,7 @@ func _ready() -> void:
 	hover_started.connect(_show_in_front.bind(true))
 	hover_ended.connect(_show_in_front.bind(false))
 	child_order_changed.connect(_layout_attached)
+	child_order_changed.connect(_on_attached_changed)
 
 func _process(_delta: float) -> void:
 	queue_redraw()
@@ -328,6 +336,16 @@ func get_host() -> Card:
 func get_attached_cards() -> Array[Card]:
 	return get_child_cards(self)
 
+## This card and the face-up cards attached to it: the cards whose abilities
+## act from it (get_ability_anchor()). Face-down cards' abilities don't count
+## until they are revealed.
+func get_ability_sources() -> Array[Card]:
+	var sources : Array[Card] = []
+	for source : Card in [self] + get_attached_cards():
+		if source.revealed:
+			sources.append(source)
+	return sources
+
 ## Returns `node`'s Card children in child order.
 static func get_child_cards(node: Node) -> Array[Card]:
 	var cards : Array[Card] = []
@@ -336,6 +354,14 @@ static func get_child_cards(node: Node) -> Array[Card]:
 		if card != null:
 			cards.append(card)
 	return cards
+
+# Attached cards' abilities count for the shield (shows_protection()). Not
+# while the card is out of the tree: a card being freed has left it before its
+# children, its labels included, are freed, and a card out of play has no
+# attached cards.
+func _on_attached_changed() -> void:
+	if is_inside_tree():
+		_update_labels()
 
 # Stacks the attached cards behind this card, each sticking out further above
 # it, the most recently attached closest. The one under the mouse is drawn in
@@ -473,6 +499,25 @@ func add_shift_protection(protection: Protection, shift: Shift.Type) -> void:
 func remove_protection(protection: Protection) -> void:
 	_remove_effect(protection)
 
+## True if the card shows the shield for `shift`: it is protected in that
+## shift, or it is a card in play, not attached to another, and a face-up
+## ability acting from it will protect it once `shift` comes back
+## (get_ability_sources(), Ability.protects()). Without the second part, a
+## creature's own protect, which only lasts for its shift, would show no
+## shield in the other shift, while a permanent protection (from an INSTANCE)
+## would, so the player couldn't tell which creatures are safe next shift.
+## The shield for the inactive shift is dimmed either way (_update_labels()).
+func shows_protection(shift: Shift.Type) -> bool:
+	if is_protected(shift):
+		return true
+	if not is_in_play() or get_host() != null or not _is_inactive_shift(shift):
+		return false
+	for source in get_ability_sources():
+		var ability := source.get_ability(shift)
+		if ability != null and ability.protects(self, shift):
+			return true
+	return false
+
 # --- Abilities ---
 
 ## Returns the card's ability for the given shift, or null if it has none.
@@ -534,13 +579,15 @@ func _update_face() -> void:
 	_type_icon.visible = _type_icon.texture != null
 	_update_labels()
 
-# Shows each shift's current stat (with modifiers), the shield icon while
-# protected in that shift, and its ability text. The stat
-# is hidden on cards without stats, and everything on a face-down card.
+# Shows each shift's current stat (with modifiers), the shield icon
+# (shows_protection()), and its ability text, with the shield and text
+# dimmed for the inactive shift. The stat is hidden on cards without stats,
+# and everything on a face-down card.
 # While the card is damaged, the life stat shows the remaining life over the
 # full life. Each stat shows DAMAGE_ICON or LIFE_ICON, following the same
 # shift as the dimmed ability (_is_inactive_shift()), and no icon without one.
-# Called whenever a modifier, the damage or the shift changes. Does nothing
+# Called whenever a modifier, the damage, the shift or the attached cards
+# change. Does nothing
 # before the card is ready (e.g. a copy being set up, create_copy()): _ready
 # shows them.
 func _update_labels() -> void:
@@ -556,7 +603,9 @@ func _update_shift_labels(shift: Shift.Type, stat_label: Label, stat_icon: Textu
 	stat_label.visible = revealed and data != null and data.has_stats()
 	stat_icon.visible = stat_label.visible and _has_current_shift()
 	stat_icon.texture = LIFE_ICON if _is_inactive_shift(shift) else DAMAGE_ICON
-	protected_icon.visible = revealed and is_protected(shift)
+	protected_icon.visible = revealed and shows_protection(shift)
+	var alpha := INACTIVE_SHIFT_ALPHA if _is_inactive_shift(shift) else 1.0
+	protected_icon.modulate.a = alpha
 	ability_label.visible = revealed
 	var stat := get_stat(shift)
 	var base_stat := get_base_stat(shift)
@@ -573,7 +622,7 @@ func _update_shift_labels(shift: Shift.Type, stat_label: Label, stat_icon: Textu
 		stat_label.remove_theme_color_override("font_color")
 	var ability := get_ability(shift)
 	ability_label.text = ability.get_description(data, shift) if ability != null else ""
-	ability_label.modulate.a = INACTIVE_ABILITY_ALPHA if _is_inactive_shift(shift) else 1.0
+	ability_label.modulate.a = alpha
 
 func _on_shifted(_shift: Shift.Type) -> void:
 	_update_labels()

@@ -51,6 +51,12 @@ static func count_text(count: int, noun: String) -> String:
 func get_targets(anchor: Card, _row: Array[Card], _shift: Shift.Type) -> Array[Card]:
 	return [anchor]
 
+## True if this ability, triggering in `shift` from `anchor`, would protect
+## `anchor` then. Lets a card show the shield for the shift ahead
+## (Card.shows_protection()) without knowing the ability. False by default.
+func protects(_anchor: Card, _shift: Shift.Type) -> bool:
+	return false
+
 ## True if the ability changes creatures in play (e.g. their stats). An
 ## INSTANCE with such an ability must be played on a creature
 ## (CardData.is_played_on_creature()).
