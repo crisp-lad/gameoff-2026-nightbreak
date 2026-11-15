@@ -24,6 +24,15 @@
 ## whose rarity is the monster's. A floating text over the play area says how
 ## many.
 ## Cards that survive are healed when the next turn starts (PlayArea).
+##
+## Fatigue (fatigue()) keeps a player with no cards left from holding out
+## forever behind creatures nobody can kill: each player turn that starts with
+## the hand and deck empty damages every player creature, 1 the first time and
+## twice as much each time after (FATIGUE_START, doubled). It has to grow, since
+## cards heal at every turn start, and it doubles rather than grows by 1 so it
+## outpaces creatures whose life grows each round. It isn't an attack:
+## protection doesn't block it and no EventBus.hit is emitted. A creature it
+## depletes is killed as in combat. "Fatigue" floats up over the play area.
 class_name Combat extends Node
 
 ## How far an attacker lunges, as a fraction of the distance to its target.
@@ -41,6 +50,11 @@ const DIRECT_HIT_DISCARDS : Dictionary[CardData.Rarity, int] = {
 	CardData.Rarity.RARE: 3,
 	CardData.Rarity.LEGENDARY: 4,
 }
+## Damage the first fatigue deals to each player creature; it doubles on each
+## fatigue after that.
+const FATIGUE_START := 1
+## Floated up over the player's play area when fatigue strikes.
+const FATIGUE_TEXT := "Out of cards! Fatigue: -%d"
 ## Floated up from a defender that blocks a hit.
 const BLOCKED_TEXT := "Blocked"
 ## Width of the text a direct hit floats over the play area.
@@ -62,6 +76,10 @@ const DAMAGE_RISE := 80.0
 ## Shows each revealed card large before it triggers. Set in the scene.
 ## Without one, cards are revealed in place.
 @export var reveal_display : RevealDisplay
+
+# Damage the next fatigue deals. The scene is reloaded for every game, so it
+# starts over each fight.
+var _fatigue_damage := FATIGUE_START
 
 # --- Resolution ---
 
@@ -112,10 +130,8 @@ func _hit_directly(attacker: Card, play_area: PlayArea) -> void:
 		return
 	var amount := get_direct_hit_discards(attacker)
 	hand.discard_random(amount)
-	var text_position := play_area.to_local(play_area.get_global_center()) \
-			- Vector2(DIRECT_HIT_TEXT_WIDTH / 2.0, DAMAGE_FONT_SIZE)
 	_float_text(play_area, "Hit! Discard %s" % Ability.count_text(amount, "card"),
-			text_position, DIRECT_HIT_TEXT_WIDTH, direct_hit_text_duration)
+			_play_area_text_position(play_area), DIRECT_HIT_TEXT_WIDTH, direct_hit_text_duration)
 
 func _hit(attacker: Card, target: Card, shift: Shift.Type) -> void:
 	if target.is_protected(shift):
@@ -132,8 +148,7 @@ func _hit(attacker: Card, target: Card, shift: Shift.Type) -> void:
 # its card is lost like a player's.
 func _defeat(card: Card, play_area: PlayArea, shift: Shift.Type) -> void:
 	if play_area.side == Side.Type.PLAYER or not play_area.has_face_down_card():
-		card.discard()
-		EventBus.killed.emit(play_area.side)
+		_kill(card, play_area)
 		return
 	var life := card.get_max_life(shift)
 	@warning_ignore("integer_division")
@@ -147,6 +162,36 @@ func _defeat(card: Card, play_area: PlayArea, shift: Shift.Type) -> void:
 			await reveal_display.show_card(revealed)
 		revealed.revealed = true
 		await _pause()
+
+func _kill(card: Card, play_area: PlayArea) -> void:
+	card.discard()
+	EventBus.killed.emit(play_area.side)
+
+# --- Fatigue ---
+
+## Deals the next fatigue's damage to every player creature, kills those it
+## depletes, and doubles the damage for the next one (see the class comment).
+## Call it when a player turn starts with no cards left. Not a coroutine: its
+## effects play on while the turn goes on. Does nothing without a shift token
+## or a player play area.
+func fatigue() -> void:
+	var token := ShiftToken.get_shift_token()
+	var play_area := PlayArea.get_for_side(Side.Type.PLAYER)
+	if token == null or play_area == null:
+		return
+	var amount := _fatigue_damage
+	_fatigue_damage *= 2
+	var creatures := play_area.get_creatures()
+	if creatures.is_empty():
+		return
+	_float_text(play_area, FATIGUE_TEXT % amount, _play_area_text_position(play_area),
+			DIRECT_HIT_TEXT_WIDTH, direct_hit_text_duration)
+	for creature in creatures:
+		creature.take_damage(amount)
+		_play_hit_effect(creature, amount)
+	for creature in creatures:
+		if creature.is_depleted(token.shift_type):
+			_kill(creature, play_area)
 
 # --- Animation ---
 
@@ -184,6 +229,12 @@ func _play_hit_effect(target: Card, amount: int) -> void:
 	for offset in SHAKE_OFFSETS:
 		shake.tween_property(target, "position:x", start_x + offset, hit_duration / SHAKE_OFFSETS.size())
 	_float_over_card(target, "-%d" % amount)
+
+# Where text floated over `play_area` as a whole starts, in its local
+# coordinates: centred, DIRECT_HIT_TEXT_WIDTH wide.
+static func _play_area_text_position(play_area: PlayArea) -> Vector2:
+	return play_area.to_local(play_area.get_global_center()) \
+			- Vector2(DIRECT_HIT_TEXT_WIDTH / 2.0, DAMAGE_FONT_SIZE)
 
 # Floats `text` up from `card` (_float_text()) over twice hit_duration.
 func _float_over_card(card: Card, text: String) -> void:
