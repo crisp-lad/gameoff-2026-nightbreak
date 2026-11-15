@@ -3,3 +3,7 @@
 /android/
 .vscode/settings.json
 build
+
+# Promo GIF recordings (docs/promo_gifs.md); .gdignore keeps Godot from importing them
+/promo/*
+!/promo/.gdignore
