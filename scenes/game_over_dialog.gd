@@ -93,7 +93,7 @@ func _show_rewards(rewards: Array[CardData]) -> void:
 	_picked = null
 	var card_scale := MOBILE_REWARD_SCALE if MobileUi.enabled else REWARD_SCALE
 	for data in rewards:
-		var card := Card.create(data)
+		var card := Card.create_for_display(data)
 		card.pressed.connect(_pick.bind(card))
 		_rewards.add_child(CardFrame.create(card, card_scale))
 	if not rewards.is_empty():

@@ -73,11 +73,12 @@ func _build_content() -> void:
 
 # --- Showing ---
 
-## Opens the dialog showing `pile`'s cards.
+## Opens the dialog showing `pile`'s cards. The current shift dims nothing on
+## them (Card.create_for_display()): they aren't about to be played.
 func show_pile(pile: CardPile) -> void:
 	var shown : Array[Card] = []
 	for data in pile.get_view_cards():
-		shown.append(Card.create(data))
+		shown.append(Card.create_for_display(data))
 	var note := pile.get_view_note() if not shown.is_empty() else EMPTY_TEXT
 	_show(TITLE_FORMAT % [pile.view_title, pile.cards.size()], note, shown)
 

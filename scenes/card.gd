@@ -83,6 +83,13 @@ var highlight_now := false:
 			set_process(value)
 			queue_redraw()
 
+## False for a card that is only shown, not about to be played
+## (create_for_display()): unless it has an active shift, the shift token's
+## shift dims nothing on it (abilities, shields) and its stats show no damage
+## or life icon, so e.g. a discarded card doesn't look as if the current shift
+## applies to it. Set it before the card is ready.
+var shows_current_shift := true
+
 ## Damage taken since the card was last healed. It counts against the life
 ## stat (get_life()), whichever shift's stat that is, so it is a plain count
 ## rather than a StatModifier: a modifier sits on one shift's stat, and life
@@ -108,6 +115,9 @@ const INACTIVE_SHIFT_ALPHA := 0.35
 ## the other one is the card's life (get_damage(), get_life()).
 const DAMAGE_ICON : Texture2D = preload("res://assets/damage.svg")
 const LIFE_ICON : Texture2D = preload("res://assets/life.svg")
+## Space between a stat's icon and its number. Without the icon, the number
+## moves left into the icon's place.
+const STAT_ICON_GAP := 4.0
 const HIGHLIGHT_WIDTH := 4.0
 ## Draw order of a card moving across the board (dragged, attacking, flying to
 ## or from a pile): above the cards around it and the play areas, which come
@@ -213,6 +223,14 @@ static func create(p_data: CardData) -> Card:
 		_scene = load(SCENE_PATH) as PackedScene
 	var card := _scene.instantiate() as Card
 	card.data = p_data
+	return card
+
+## Returns a new card for `p_data` that is only shown, not about to be played
+## (a pile's card in the CardViewer, a reward card): the current shift dims
+## nothing on it (shows_current_shift).
+static func create_for_display(p_data: CardData) -> Card:
+	var card := create(p_data)
+	card.shows_current_shift = false
 	return card
 
 ## Returns a new card, not yet in the tree, that looks like this one does
@@ -592,7 +610,8 @@ func _update_face() -> void:
 # and everything on a face-down card.
 # While the card is damaged, the life stat shows the remaining life over the
 # full life. Each stat shows DAMAGE_ICON or LIFE_ICON, following the same
-# shift as the dimmed ability (_is_inactive_shift()), and no icon without one.
+# shift as the dimmed ability (_is_inactive_shift()), and no icon without one,
+# its number then taking the icon's place.
 # Called whenever a modifier, the damage, the shift or the attached cards
 # change. Does nothing
 # before the card is ready (e.g. a copy being set up, create_copy()): _ready
@@ -609,6 +628,9 @@ func _update_shift_labels(shift: Shift.Type, stat_label: Label, stat_icon: Textu
 		protected_icon: TextureRect, ability_label: Label) -> void:
 	stat_label.visible = revealed and data != null and data.has_stats()
 	stat_icon.visible = stat_label.visible and _has_current_shift()
+	stat_label.position.x = stat_icon.position.x
+	if stat_icon.visible:
+		stat_label.position.x += stat_icon.size.x + STAT_ICON_GAP
 	stat_icon.texture = LIFE_ICON if _is_inactive_shift(shift) else DAMAGE_ICON
 	protected_icon.visible = revealed and shows_protection(shift)
 	var alpha := INACTIVE_SHIFT_ALPHA if _is_inactive_shift(shift) else 1.0
@@ -637,14 +659,17 @@ func _on_shifted(_shift: Shift.Type) -> void:
 # True if the card has a shift its ability triggers for: its active shift in
 # play, or the shift token's current one for any other card.
 func _has_current_shift() -> bool:
-	return _has_active_shift or ShiftToken.get_shift_token() != null
+	return _has_active_shift or (shows_current_shift and ShiftToken.get_shift_token() != null)
 
 # True if this card's ability for `shift` won't trigger: a card in play
 # triggers for its active shift, any other card for the shift token's current
-# shift once it is played. Nothing is dimmed without either.
+# shift once it is played (unless shows_current_shift is off). Nothing is
+# dimmed without either.
 func _is_inactive_shift(shift: Shift.Type) -> bool:
 	if _has_active_shift:
 		return shift != _active_shift
+	if not shows_current_shift:
+		return false
 	var token := ShiftToken.get_shift_token()
 	return token != null and shift != token.shift_type
 
