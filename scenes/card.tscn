@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://o1xodma4scn4" path="res://scenes/card.gd" id="1_d81rb"]
 [ext_resource type="Texture2D" path="res://assets/protected.svg" id="2_prot"]
+[ext_resource type="Script" path="res://scripts/card_depth.gd" id="3_depth"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_k7yv6"]
 bg_color = Color(0.3019608, 0.34509805, 0.5019608, 1)
@@ -13,6 +14,9 @@ corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
+shadow_color = Color(0, 0, 0, 0.45)
+shadow_size = 8
+shadow_offset = Vector2(3, 5)
 
 [node name="Card" type="Panel" unique_id=837315095]
 offset_right = 160.0
@@ -61,7 +65,8 @@ offset_bottom = 78.0
 theme_override_font_sizes/font_size = 12
 text = "Day ability"
 autowrap_mode = 3
-clip_text = true
+text_overrun_behavior = 3
+max_lines_visible = 3
 
 [node name="Name" type="Label" parent="." unique_id=1460513822]
 layout_mode = 0
@@ -85,7 +90,8 @@ theme_override_font_sizes/font_size = 12
 text = "Night ability"
 vertical_alignment = 2
 autowrap_mode = 3
-clip_text = true
+text_overrun_behavior = 3
+max_lines_visible = 3
 
 [node name="NightStatIcon" type="TextureRect" parent="." unique_id=908698659]
 layout_mode = 0
@@ -114,3 +120,6 @@ offset_right = 152.0
 offset_bottom = 218.0
 mouse_filter = 2
 texture = ExtResource("2_prot")
+
+[node name="Depth" type="Node" parent="."]
+script = ExtResource("3_depth")

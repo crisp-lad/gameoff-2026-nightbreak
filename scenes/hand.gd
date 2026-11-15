@@ -205,7 +205,12 @@ func drop_card(card: Card, global_point: Vector2) -> bool:
 	_stop_drag()
 	if play_area != null and play_area.can_play(card, global_point):
 		play_area.play_card(card, global_point)
+		# An INSTANCE has already resolved and flies off to the discard
+		# pile, still lifted.
+		if card.is_in_play():
+			card.land()
 		return true
+	card.put_down(return_duration)
 	_flying_cards[card] = return_duration
 	_queue_layout()
 	return false
@@ -261,8 +266,9 @@ func _clear_hovered(card: Card) -> void:
 
 # --- Dragging ---
 
-# Picks the card up: it is shown straight, at normal size and above
-# everything else, and follows the mouse until released.
+# Picks the card up: it is shown straight, at normal size, lifted off the
+# table (Card.pick_up()) and above everything else, and follows the mouse until
+# released.
 # Does nothing outside this side's turn.
 func _start_drag(card: Card) -> void:
 	if not _is_turn:
@@ -272,6 +278,7 @@ func _start_drag(card: Card) -> void:
 	_hovered_card = null
 	_flying_cards.erase(card)
 	_reset_card(card, Card.MOVING_Z_INDEX)
+	card.pick_up()
 	set_process(true)
 	_queue_layout()
 

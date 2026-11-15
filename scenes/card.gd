@@ -6,7 +6,8 @@
 ## (get_host(), get_attached_cards()); only cards in play react to shifts
 ## (apply_shift(), driven by PlayArea). Leaving play clears its modifiers,
 ## protections, damage and active shift. A card that leaves play for good goes through
-## discard().
+## discard(). Its tilt and height off the table are drawn by its CardDepth
+## child.
 class_name Card extends Panel
 
 ## Emitted when the mouse starts or stops pointing at the card.
@@ -185,6 +186,8 @@ static var _scene : PackedScene
 # The card type's icon (TYPE_ICONS) or icon_override, in the middle of the
 # card, or back_icon while it is face down.
 @onready var _type_icon : Sprite2D = $Icon
+# Tilts the hovered card and lifts it off the table.
+@onready var _depth : CardDepth = $Depth
 
 # Effects (StatModifier, Protection) that last until removed.
 var _permanent_effects := CardEffects.new()
@@ -296,6 +299,21 @@ func _gui_input(event: InputEvent) -> void:
 	else:
 		released.emit()
 	accept_event()
+
+# --- Depth ---
+
+## Lifts the card off the table, e.g. while it is dragged (CardDepth).
+func pick_up() -> void:
+	_depth.pick_up()
+
+## Lowers a lifted card back onto the table gently over `seconds`, e.g. while
+## it flies back to the hand.
+func put_down(seconds: float) -> void:
+	_depth.put_down(seconds)
+
+## Drops a lifted card onto the table with a clunk, e.g. when it is played.
+func land() -> void:
+	_depth.land()
 
 # --- Play area ---
 
