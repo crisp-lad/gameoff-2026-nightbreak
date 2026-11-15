@@ -3,8 +3,8 @@
 ## changed at runtime; per-card state (modifiers, active shift) lives on Card.
 ## Only CREATURE cards have stats; MODIFIER and INSTANCE cards only have
 ## abilities. @tool so the inspector hides the stat fields for them.
-## A MODIFIER, and an INSTANCE whose abilities affect creatures, is played on
-## a creature (is_played_on_creature()).
+## A MODIFIER, and an INSTANCE whose ability for the shift it is played in
+## affects creatures, is played on a creature (is_played_on_creature()).
 @tool
 class_name CardData extends Resource
 
@@ -51,20 +51,23 @@ func get_ability(shift: Shift.Type) -> Ability:
 func is_persistent() -> bool:
 	return type != Type.INSTANCE
 
-## True if the card must be played on a creature, which it then stays attached
-## to (Card.get_host()): every MODIFIER, and an INSTANCE with an ability that
-## affects creatures (Ability.affects_creatures()). Its abilities act from that
-## creature, so it can only ever affect creatures. A MODIFIER leaves play with
-## its creature. An INSTANCE that only acts elsewhere (e.g. drawing) can be
-## played anywhere in the play area.
-func is_played_on_creature() -> bool:
+## True if the card must be played in `shift` on a creature, which it then
+## stays attached to (Card.get_host()): every MODIFIER, and an INSTANCE whose
+## ability for `shift` affects creatures (Ability.affects_creatures()). Its
+## abilities act from that creature, so it can only ever affect creatures. A
+## MODIFIER leaves play with its creature, and stays in play through both
+## shifts, so it always goes on a creature. An INSTANCE resolves right away
+## and only triggers the ability for the shift it is played in, so only that
+## one counts: one that only acts elsewhere then (e.g. drawing) can be played
+## anywhere in the play area, even if its other shift's ability affects
+## creatures.
+func is_played_on_creature(shift: Shift.Type) -> bool:
 	match type:
 		Type.MODIFIER:
 			return true
 		Type.INSTANCE:
-			for ability in [day_ability, night_ability] as Array[Ability]:
-				if ability != null and ability.affects_creatures():
-					return true
+			var ability := get_ability(shift)
+			return ability != null and ability.affects_creatures()
 	return false
 
 # --- Rarity ---

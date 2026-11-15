@@ -1,6 +1,6 @@
 ## Cards in play are child Card nodes of this play area. Their child order is
 ## their left-to-right order: index 0 is the leftmost card. A card played on a
-## creature (CardData.is_played_on_creature()) is attached to it instead: it
+## creature (Card.is_played_on_creature()) is attached to it instead: it
 ## is a child of that Card, not part of the row. Clicking a face-up card
 ## shows it large with the cards attached to it (CardZone).
 class_name PlayArea extends CardZone
@@ -64,7 +64,7 @@ func place_next_reveal() -> Card:
 	for card in get_cards():
 		if not card.revealed:
 			var creatures := get_creatures()
-			# Every non-creature, unlike is_played_on_creature(): the monster
+			# Every non-creature, unlike Card.is_played_on_creature(): the monster
 			# applies all its revealed cards to its starting card.
 			if not card.data.has_stats() and not creatures.is_empty():
 				card.reparent(creatures[0], false)
@@ -111,7 +111,7 @@ func can_play(card: Card, global_point: Vector2) -> bool:
 ## True if `card` can be played here somewhere: it isn't played on a creature,
 ## or there is a face-up creature to play it on.
 func has_place_for(card: Card) -> bool:
-	return not card.data.is_played_on_creature() or not get_creatures().is_empty()
+	return not card.is_played_on_creature() or not get_creatures().is_empty()
 
 ## Moves `card` into play, between the cards left and right of
 ## `global_point`'s x position, emits EventBus.card_played, then triggers the
@@ -166,7 +166,7 @@ func _on_played(card: Card) -> void:
 # played on a creature (null if there is none), otherwise `card` itself,
 # which goes into the row.
 func _anchor_at(card: Card, global_point: Vector2) -> Card:
-	if card.data.is_played_on_creature():
+	if card.is_played_on_creature():
 		return get_creature_at(global_point)
 	return card
 

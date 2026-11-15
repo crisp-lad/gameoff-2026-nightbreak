@@ -58,7 +58,7 @@ func protects(_anchor: Card, _shift: Shift.Type) -> bool:
 	return false
 
 ## True if the ability changes creatures in play (e.g. their stats). An
-## INSTANCE with such an ability must be played on a creature
+## INSTANCE played in this ability's shift must be played on a creature
 ## (CardData.is_played_on_creature()).
 func affects_creatures() -> bool:
 	return false

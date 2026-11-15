@@ -327,7 +327,7 @@ func discard() -> void:
 
 # --- Attached cards ---
 
-## The creature this card is attached to (CardData.is_played_on_creature()),
+## The creature this card is attached to (is_played_on_creature()),
 ## or null if it isn't attached.
 func get_host() -> Card:
 	return get_parent() as Card
@@ -558,6 +558,13 @@ func apply_current_shift() -> void:
 	var token := ShiftToken.get_shift_token()
 	if token != null:
 		apply_shift(token.shift_type)
+
+## True if the card, played now, goes on a creature: CardData.is_played_on_creature()
+## for the shift token's current shift, or for DAY (the shift a game starts
+## in) if there is no shift token.
+func is_played_on_creature() -> bool:
+	var token := ShiftToken.get_shift_token()
+	return data.is_played_on_creature(token.shift_type if token != null else Shift.Type.DAY)
 
 # --- Labels ---
 
