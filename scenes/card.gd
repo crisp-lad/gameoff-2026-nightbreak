@@ -304,7 +304,8 @@ func _gui_input(event: InputEvent) -> void:
 
 # --- Motion ---
 
-## Lifts the card off the table, e.g. while it is dragged (CardMotion).
+## Lifts the card off the table to drag it: it tilts with how it is moved
+## until it is put down or lands (CardMotion).
 func pick_up() -> void:
 	_motion.pick_up()
 

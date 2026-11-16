@@ -33,6 +33,9 @@ uniform float view_distance = 700.0;
 // (or darker) the edge closest to (or furthest from) the viewer gets.
 uniform float shine_strength = 0.35;
 uniform float shade_strength = 0.12;
+// 1 to show the light band and glare, 0 to hide them (a dragged card, set by
+// CardMotion). The shading of the edges stays.
+uniform float shine = 1.0;
 
 // Where the point is on the card, 0 to 1 inside it (the shadow and the glow
 // lie outside), and how far it moved towards the viewer, -1 to 1.
@@ -68,6 +71,6 @@ void fragment() {
 	float glare = 1.0 - smoothstep(0.0, 0.6, length(centred + tilt * 0.5));
 	float inside = step(0.0, card_uv.x) * step(card_uv.x, 1.0)
 			* step(0.0, card_uv.y) * step(card_uv.y, 1.0);
-	float light = (band * 0.8 + glare * 0.4) * shine_strength * tilted * inside;
+	float light = (band * 0.8 + glare * 0.4) * shine_strength * shine * tilted * inside;
 	COLOR.rgb = COLOR.rgb * (1.0 + depth * shade_strength * inside) + vec3(light);
 }

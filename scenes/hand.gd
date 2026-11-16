@@ -88,8 +88,7 @@ func _ready() -> void:
 # while it is over the play area, highlights the cards in play its abilities
 # would change if dropped there.
 func _process(_delta: float) -> void:
-	var point := get_global_mouse_position()
-	_dragged_card.global_position = point - _dragged_card.size / 2.0
+	var point := _follow_mouse()
 	if play_area == null:
 		return
 	if play_area.has_point(point):
@@ -274,9 +273,18 @@ func _start_drag(card: Card) -> void:
 	_hovered_card = null
 	_flying_cards.erase(card)
 	_reset_card(card, Card.MOVING_Z_INDEX)
+	# Before it is picked up, so the jump from its place to the mouse doesn't
+	# count as the card being moved (Card.pick_up()).
+	_follow_mouse()
 	card.pick_up()
 	set_process(true)
 	_queue_layout()
+
+# Centres the dragged card on the mouse, and returns the mouse position.
+func _follow_mouse() -> Vector2:
+	var point := get_global_mouse_position()
+	_dragged_card.global_position = point - _dragged_card.size / 2.0
+	return point
 
 func _on_card_released(card: Card) -> void:
 	if card == _dragged_card:

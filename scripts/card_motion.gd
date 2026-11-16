@@ -1,9 +1,10 @@
 ## How its card moves, drawn by a shader that never changes the card's real
-## position: a hovered card tilts in 3D away from the mouse (the point under it pressed in) and catches
-## the light, on desktop only; a picked-up card rises, drawn larger with its
-## shadow further away (pick_up()), and comes back down gently (put_down()); a
-## card played flies from where it was dropped to its place and lands with a
-## clunk (land_from()). Purely visual: nothing in the game reads it, and with
+## position: a hovered card tilts in 3D away from the mouse (the point under
+## it pressed in) and catches the light, on desktop only; a picked-up card
+## rises, drawn larger with its shadow further away, tilts with how it is
+## dragged (pick_up()) and comes back down gently (put_down()); a card played
+## flies from where it was dropped to its place and lands with a clunk
+## (land_from()). Purely visual: nothing in the game reads it, and with
 ## animations off nothing moves.
 ##
 ## A child of Card (card.tscn), whose material and panel shadow it changes.
@@ -20,6 +21,23 @@ const SHADER : Shader = preload("res://resources/shaders/card_motion.gdshader")
 const TILT_SPEED := 12.0
 ## Below this tilt (0 to about 1.4) an unhovered card is flat again.
 const TILT_REST := 0.01
+## A dragged card tilts with how it moves, leaning into it: the edge it moves
+## towards dips and the other rises, fully at DRAG_TILT_SPEED pixels per
+## second. The tilt follows like a spring
+## (DRAG_TILT_STIFFNESS, DRAG_TILT_DAMPING), so it leans in when the card is
+## whipped around and wobbles back flat when it stops.
+const DRAG_TILT_SPEED := 1800.0
+const DRAG_TILT_STIFFNESS := 150.0
+const DRAG_TILT_DAMPING := 12.0
+## How quickly, per second, the measured drag speed follows the card. It
+## smooths over frames where the mouse didn't move.
+const DRAG_SPEED_SMOOTHING := 15.0
+## The longest frame the spring steps through at once, so a slow frame can't
+## throw it.
+const MAX_SPRING_STEP := 0.05
+## A dragged card doesn't shimmer (the shader's `shine`); once it is put down
+## or lands, the shimmer fades back in at this rate per second.
+const SHINE_FADE_SPEED := 4.0
 ## The shadow of a picked-up card (lift 1): further away, wider and fainter
 ## than the scene's shadow of a card on the table. Lifts in between blend the
 ## two.
@@ -39,12 +57,22 @@ const LAND_SETTLE_DURATION := 0.1
 
 # The shader's material, made the first time it is needed.
 var _material : ShaderMaterial
-# Where the mouse is on the card while it tilts, -1 to 1 on each axis (the
-# shader's `tilt`), eased towards the mouse while it is hovered (_hovered) and
-# back to zero after. _tilting is true from the hover until it is flat again.
+# The point of the card pressed away from the viewer while it tilts, -1 to 1
+# on each axis (the shader's `tilt`): eased towards the mouse while it is
+# hovered where hovering tilts (_hovered), driven by its speed while it is
+# dragged (_dragged, from pick_up() until it is put down or lands), and eased
+# back to zero after. _tilting is true from then until it is flat again.
 var _tilt := Vector2.ZERO
 var _hovered := false
+var _dragged := false
 var _tilting := false
+# While dragged: where the card was last frame, how fast it moves (smoothed),
+# and how fast the spring moves the tilt.
+var _last_position := Vector2.ZERO
+var _drag_velocity := Vector2.ZERO
+var _tilt_velocity := Vector2.ZERO
+# How much the card shimmers, 0 to 1: 0 while dragged, then fading back to 1.
+var _shine := 1.0
 # How high the card is off the table: 0 resting, 1 picked up, below 0 while it
 # presses in landing (land()). Changed only by _lift_tween.
 var _lift := 0.0:
@@ -100,6 +128,7 @@ func _on_card_ready() -> void:
 func _process(delta: float) -> void:
 	if _tilting:
 		_update_tilt(delta)
+	_shine = 0.0 if _dragged else move_toward(_shine, 1.0, delta * SHINE_FADE_SPEED)
 	_update_shader_parameters()
 
 # Moving to another zone may not end the hover, and the card lands elsewhere:
@@ -110,11 +139,19 @@ func _exit_tree() -> void:
 
 # --- Lift ---
 
-## Lifts the card off the table: it rises over PICK_UP_DURATION.
+## Lifts the card off the table to drag it: it rises over PICK_UP_DURATION,
+## and tilts with how it moves until it is put down or lands.
 func pick_up() -> void:
 	var tween := _tween_lift()
-	if tween != null:
-		tween.tween_property(self, ^"_lift", 1.0, PICK_UP_DURATION).set_ease(Tween.EASE_OUT)
+	if tween == null:
+		return
+	tween.tween_property(self, ^"_lift", 1.0, PICK_UP_DURATION).set_ease(Tween.EASE_OUT)
+	_dragged = true
+	_tilting = true
+	_last_position = _card.global_position
+	_drag_velocity = Vector2.ZERO
+	_tilt_velocity = Vector2.ZERO
+	_update_shader()
 
 ## Lowers the card back onto the table gently over `seconds`.
 func put_down(seconds: float) -> void:
@@ -150,9 +187,11 @@ func get_lift() -> float:
 	return _lift
 
 # Replaces the running lift change with a new tween, or returns null with
-# animations off, when the card stays on the table. A flight cut short ends
-# where the card is, and its landing counts as done.
+# animations off, when the card stays on the table. Ends a drag (pick_up()
+# starts one again). A flight cut short ends where the card is, and its
+# landing counts as done.
 func _tween_lift() -> Tween:
+	_dragged = false
 	if _lift_tween != null:
 		_lift_tween.kill()
 	if _flight < 1.0:
@@ -181,13 +220,15 @@ func _update_shadow() -> void:
 # back flat when the hover ends. Not on a phone, where a tap is a hover, nor
 # while animations are off.
 func _start_tilt(hovered: bool) -> void:
-	_hovered = hovered
-	if not hovered or MobileUi.enabled or not Animations.enabled:
-		return
-	_tilting = true
-	_update_shader()
+	_hovered = hovered and not MobileUi.enabled and Animations.enabled
+	if _hovered:
+		_tilting = true
+		_update_shader()
 
 func _update_tilt(delta: float) -> void:
+	if _dragged:
+		_update_drag_tilt(delta)
+		return
 	var target := Vector2.ZERO
 	if _hovered:
 		target = (_card.get_local_mouse_position() / _card.size * 2.0 - Vector2.ONE).clampf(-1.0, 1.0)
@@ -195,8 +236,28 @@ func _update_tilt(delta: float) -> void:
 	if not _hovered and _tilt.length() < TILT_REST:
 		_stop_tilt()
 
+# Springs the tilt towards the card's speed: the edge it moves towards is
+# pressed in.
+func _update_drag_tilt(delta: float) -> void:
+	if delta <= 0.0:
+		return
+	var position := _card.global_position
+	_drag_velocity = _drag_velocity.lerp((position - _last_position) / delta,
+			minf(delta * DRAG_SPEED_SMOOTHING, 1.0))
+	_last_position = position
+	var target := (_drag_velocity / DRAG_TILT_SPEED).clampf(-1.0, 1.0)
+	var step := minf(delta, MAX_SPRING_STEP)
+	_tilt_velocity += ((target - _tilt) * DRAG_TILT_STIFFNESS - _tilt_velocity * DRAG_TILT_DAMPING) * step
+	_tilt += _tilt_velocity * step
+
+## Where the card is pressed away from the viewer, -1 to 1 on each axis: (1, 0)
+## is its right edge. Zero while it lies flat.
+func get_tilt() -> Vector2:
+	return _tilt
+
 func _stop_tilt() -> void:
 	_tilt = Vector2.ZERO
+	_tilt_velocity = Vector2.ZERO
 	_tilting = false
 	_update_shader()
 
@@ -224,4 +285,5 @@ func _update_shader_parameters() -> void:
 	_material.set_shader_parameter(&"card_y", xform.y)
 	_material.set_shader_parameter(&"tilt", _tilt)
 	_material.set_shader_parameter(&"lift", _lift)
+	_material.set_shader_parameter(&"shine", _shine)
 	_material.set_shader_parameter(&"offset", (_flight_from - xform.origin) * (1.0 - _flight))
