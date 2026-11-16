@@ -1,5 +1,6 @@
 ## Cards in the hand are its child Card nodes. On its side's turn_started it
-## draws from `deck` up to get_hand_size(), a hard cap (draw_card()). During
+## draws from `deck` up to get_hand_size() (draw_card()). The hand size caps
+## every draw except a draw ability's, which can exceed it. During
 ## its own turn a card can be dragged out and dropped on `play_area`
 ## (PlayArea.can_play() / play_card()); dropped anywhere else it flies back.
 ## Outside its turn cards can be hovered but not picked up. Clicking a card
@@ -39,7 +40,7 @@ signal hand_size_changed(size: int)
 
 ## The count above the hand: its font size (larger on a phone, MobileUi),
 ## and its color while the hand holds more cards than its size (after the
-## size shrank).
+## size shrank, or a draw ability exceeded it).
 const COUNT_FONT_SIZE := 28
 const MOBILE_COUNT_FONT_SIZE := 36
 const OVER_SIZE_COLOR := Color.ORANGE
@@ -122,12 +123,13 @@ func draw_to_hand_size() -> void:
 	while draw_card():
 		pass
 
-## Draws one card from `deck` into the hand. The hand size is a hard cap, so
-## this returns false without drawing if the hand is full, and also if there
-## is no deck or it is empty. Every card entering a hand must go through here
-## (or check is_full()) so the cap holds.
-func draw_card() -> bool:
-	if deck == null or is_full():
+## Draws one card from `deck` into the hand. Returns false without drawing if
+## there is no deck or it is empty, and if the hand is full, unless
+## `ignore_hand_size` is true (only a draw ability passes it: drawing from an
+## ability may exceed the hand size). Every card entering a hand must go
+## through here (or check is_full()) so the cap holds everywhere else.
+func draw_card(ignore_hand_size: bool = false) -> bool:
+	if deck == null or (is_full() and not ignore_hand_size):
 		return false
 	var data := deck.draw_card()
 	if data == null:
@@ -159,12 +161,13 @@ func discard_random(amount: int) -> void:
 # --- Hand size ---
 
 ## True if the hand holds get_hand_size() cards or more. It can hold more
-## when the hand size shrinks; no cards are discarded then.
+## when the hand size shrinks or a draw ability exceeds it; no cards are
+## discarded then, and the next refill draws nothing.
 func is_full() -> bool:
 	return get_cards().size() >= get_hand_size()
 
 ## Returns the hand size including modifiers, never below 0. It is the most
-## cards the hand can be filled to.
+## cards the hand is refilled to (only a draw ability goes past it).
 func get_hand_size() -> int:
 	var total := hand_size
 	for modifier in _size_modifiers:
@@ -182,7 +185,7 @@ func remove_size_modifier(modifier: StatModifier) -> void:
 		hand_size_changed.emit(get_hand_size())
 
 # Shows "held/size", in OVER_SIZE_COLOR while the hand holds more than its
-# size. Not while the hand is being freed, when the label may already be gone.
+# size (after it shrank, or after a draw ability exceeded it). Not while the hand is being freed, when the label may already be gone.
 func _update_count() -> void:
 	if is_queued_for_deletion():
 		return
