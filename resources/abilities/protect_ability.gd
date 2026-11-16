@@ -16,6 +16,10 @@
 ##   not do that (tests/test_card_data.gd checks them).
 ## The same rules tell the card whether to show a dimmed shield for the shift
 ## ahead (protects(), Card.shows_protection()).
+## Subclasses that only protect in some positions in the row (e.g.
+## FlankedProtectAbility) override _condition_met(). They still count as a
+## source of protection for is_blocked() wherever they are, so whether two
+## protects cancel never depends on where the creature is.
 class_name ProtectAbility extends Ability
 
 func get_description(_card: CardData, _shift: Shift.Type) -> String:
@@ -25,7 +29,8 @@ func affects_creatures() -> bool:
 	return true
 
 func trigger_ability(card: Card, shift: Shift.Type) -> void:
-	for target in get_targets(card.get_ability_anchor(), [], shift):
+	var anchor := card.get_ability_anchor()
+	for target in get_targets(anchor, get_row(anchor), shift):
 		var protection := Protection.new()
 		if not card.data.is_persistent():
 			target.add_protection(protection, shift)
@@ -37,14 +42,21 @@ func trigger_ability(card: Card, shift: Shift.Type) -> void:
 					func(current: Card) -> void: current.remove_protection(protection))
 
 ## `anchor`, unless protecting it in `shift` would protect it in both shifts
-## (is_blocked()): then none, so a dragged card doesn't highlight it either.
-func get_targets(anchor: Card, _row: Array[Card], shift: Shift.Type) -> Array[Card]:
-	if protects(anchor, shift):
-		return [anchor]
-	return []
+## (is_blocked()) or its place in `row` doesn't meet _condition_met(): then
+## none, so a dragged card doesn't highlight it either.
+func get_targets(anchor: Card, row: Array[Card], shift: Shift.Type) -> Array[Card]:
+	if is_blocked(anchor, shift) or not _condition_met(anchor, row):
+		return []
+	return [anchor]
 
+## Checks `anchor`'s row as it is now (get_row()), so the shield shown for
+## the shift ahead follows the row.
 func protects(anchor: Card, shift: Shift.Type) -> bool:
-	return not is_blocked(anchor, shift)
+	return not get_targets(anchor, get_row(anchor), shift).is_empty()
+
+## True if `anchor`'s place in `row` lets it be protected. Always, by default.
+func _condition_met(_anchor: Card, _row: Array[Card]) -> bool:
+	return true
 
 ## True if `target` has a protection for the other shift than `shift`, or a
 ## source of one (see the class comment).

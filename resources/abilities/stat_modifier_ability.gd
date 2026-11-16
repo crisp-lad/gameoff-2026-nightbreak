@@ -29,11 +29,7 @@ enum Stat { DAY, NIGHT, BOTH, AUTO }
 ## it acts from that creature: "its own stat" is the creature's.
 func trigger_ability(card: Card, shift: Shift.Type) -> void:
 	var anchor := card.get_ability_anchor()
-	var row : Array[Card] = [anchor]
-	var play_area := anchor.get_play_area()
-	if play_area != null:
-		row = play_area.get_creatures()
-	for target in get_targets(anchor, row, shift):
+	for target in get_targets(anchor, get_row(anchor), shift):
 		var modifier := _create_modifier()
 		_add_modifier(card, target, modifier, shift)
 		# A card leaving play drops its own modifiers, so only modifiers on

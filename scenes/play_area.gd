@@ -27,6 +27,7 @@ func _ready() -> void:
 	# its cards entered play.
 	if not EventBus.shifted.is_connected(_apply_shift_to_all):
 		EventBus.shifted.connect(_apply_shift_to_all)
+	child_order_changed.connect(_on_row_changed)
 
 # Every card that survived the last turn's combat is fully healed when the
 # next turn starts.
@@ -88,6 +89,17 @@ static func _apply_shift_to_all(shift: Shift.Type) -> void:
 	for card in cards:
 		if is_instance_valid(card) and card.is_in_play():
 			card.apply_shift(shift)
+
+# A card's shield for the shift ahead can depend on its neighbours
+# (FlankedProtectAbility), so every card's labels are refreshed when the row
+# changes. Not while the area is leaving the tree, when its cards' faces may
+# already be gone.
+func _on_row_changed() -> void:
+	if not is_inside_tree():
+		return
+	for card in get_cards():
+		if card.is_inside_tree():
+			card.update_labels()
 
 ## The face-up creature at `global_point`'s x position, or null if there is
 ## none. Where cards overlap, the one drawn on top (further right).

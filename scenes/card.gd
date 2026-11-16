@@ -46,7 +46,7 @@ var revealed := true:
 		# (shows_protection()).
 		var host := get_host()
 		if host != null:
-			host._update_labels()
+			host.update_labels()
 		if revealed:
 			turned_face_up.emit()
 
@@ -100,7 +100,7 @@ var shows_current_shift := true
 var damage_taken := 0:
 	set(value):
 		damage_taken = value
-		_update_labels()
+		update_labels()
 
 ## Draw order of a card moving across the board (dragged, attacking, flying to
 ## or from a pile): above the cards around it and the play areas, which come
@@ -323,7 +323,7 @@ static func get_child_cards(node: Node) -> Array[Card]:
 # attached cards.
 func _on_attached_changed() -> void:
 	if is_inside_tree():
-		_update_labels()
+		update_labels()
 
 # Stacks the attached cards behind this card, each sticking out further above
 # it, the most recently attached closest. The one under the mouse is drawn in
@@ -416,14 +416,14 @@ func add_modifier(modifier: StatModifier) -> void:
 ## unlike add_shift_modifier(), lasts until it is removed.
 func add_stat_modifier(modifier: StatModifier, shift: Shift.Type) -> void:
 	_effects.add(modifier, shift)
-	_update_labels()
+	update_labels()
 
 ## Adds a modifier that counts towards `stat`'s stat and is removed when this
 ## card leaves `scope`, the shift it was given in. Call it once per stat for
 ## a modifier that counts towards both.
 func add_shift_modifier(modifier: StatModifier, stat: Shift.Type, scope: Shift.Type) -> void:
 	_effects.add_scoped(modifier, stat, scope)
-	_update_labels()
+	update_labels()
 
 func remove_modifier(modifier: StatModifier) -> void:
 	_remove_effect(modifier)
@@ -431,11 +431,11 @@ func remove_modifier(modifier: StatModifier) -> void:
 ## Removes every modifier (armor included) and protection.
 func clear_effects() -> void:
 	_effects.clear()
-	_update_labels()
+	update_labels()
 
 func _remove_effect(effect: RefCounted) -> void:
 	_effects.erase(effect)
-	_update_labels()
+	update_labels()
 
 # --- Protection ---
 
@@ -447,13 +447,13 @@ func is_protected(shift: Shift.Type) -> bool:
 ## Protects the card in `shift` until `protection` is removed.
 func add_protection(protection: Protection, shift: Shift.Type) -> void:
 	_effects.add(protection, shift)
-	_update_labels()
+	update_labels()
 
 ## Protects the card in `shift` until it leaves that shift or `protection` is
 ## removed.
 func add_shift_protection(protection: Protection, shift: Shift.Type) -> void:
 	_effects.add_scoped(protection, shift, shift)
-	_update_labels()
+	update_labels()
 
 func remove_protection(protection: Protection) -> void:
 	_remove_effect(protection)
@@ -498,7 +498,7 @@ func apply_shift(shift: Shift.Type) -> void:
 	_has_active_shift = true
 	_active_shift = shift
 	# After the active shift changes, which decides the life stat's label.
-	_update_labels()
+	update_labels()
 
 	var resolves := data != null and not data.is_persistent()
 	var ability := get_ability(shift)
@@ -550,10 +550,11 @@ func _update_face() -> void:
 	if is_node_ready():
 		_face.update_face()
 
-# Refreshes the face's labels (CardFace.update_labels()) whenever a modifier,
-# the damage, the shift or the attached cards change. Does nothing before the
-# card is ready, like _update_face().
-func _update_labels() -> void:
+## Refreshes the face's labels (CardFace.update_labels()) whenever a modifier,
+## the damage, the shift or the attached cards change, and (PlayArea) when the
+## row changes, which a protect's shield can depend on. Does nothing before
+## the card is ready, like _update_face().
+func update_labels() -> void:
 	if is_node_ready():
 		_face.update_labels()
 

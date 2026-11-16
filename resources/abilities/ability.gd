@@ -51,6 +51,15 @@ static func count_text(count: int, noun: String) -> String:
 func get_targets(anchor: Card, _row: Array[Card], _shift: Shift.Type) -> Array[Card]:
 	return [anchor]
 
+## The row get_targets() is given when the ability triggers: the face-up
+## creatures of `anchor`'s play area, left to right (PlayArea.get_creatures()),
+## or just `anchor` if it isn't in a play area.
+static func get_row(anchor: Card) -> Array[Card]:
+	var play_area := anchor.get_play_area()
+	if play_area == null:
+		return [anchor]
+	return play_area.get_creatures()
+
 ## True if this ability, triggering in `shift` from `anchor`, would protect
 ## `anchor` then. Lets a card show the shield for the shift ahead
 ## (Card.shows_protection()) without knowing the ability. False by default.
