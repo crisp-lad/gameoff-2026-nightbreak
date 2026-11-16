@@ -113,10 +113,11 @@ func can_play(card: Card, global_point: Vector2) -> bool:
 func has_place_for(card: Card) -> bool:
 	return not card.is_played_on_creature() or not get_creatures().is_empty()
 
-## Moves `card` into play, between the cards left and right of
-## `global_point`'s x position, emits EventBus.card_played, then triggers the
-## card's ability for the current shift. The drop position matters because
-## abilities act on a card's neighbours. A card played on a creature is
+## Moves `card` into play at the right end of the row, wherever over the area
+## it was dropped, emits EventBus.card_played, then triggers the card's
+## ability for the current shift. Game rule: a new creature always goes right
+## of the creatures already in play, so the player can't slot one between
+## neighbours. A card played on a creature is
 ## attached to the creature at `global_point` instead (check can_play() first;
 ## without a creature there it is an error and nothing happens). An INSTANCE
 ## resolves right away and is discarded. The card is placed at once, but is
@@ -132,8 +133,6 @@ func play_card(card: Card, global_point: Vector2) -> void:
 		# The creature places it (Card._layout_attached()).
 		card.reparent(anchor, false)
 	else:
-		var cards := get_cards()
-		var index := _drop_index(cards, global_point)
 		# Not keeping the global transform: the old parent's scale and
 		# rotation would come along. The card stays where it was dropped until
 		# the layout places it, so an INSTANCE that resolves right away is
@@ -141,8 +140,6 @@ func play_card(card: Card, global_point: Vector2) -> void:
 		var dropped_at := card.global_position
 		card.reparent(self, false)
 		card.global_position = dropped_at
-		if index < cards.size():
-			move_child(card, cards[index].get_index())
 	# Before its ability triggers, which discards an INSTANCE.
 	card.land_from(from)
 	_on_played(card)
@@ -175,16 +172,6 @@ func _anchor_at(card: Card, global_point: Vector2) -> Card:
 		return get_creature_at(global_point)
 	return card
 
-# Returns where in `cards` (this play area's cards, left to right) a card
-# dropped at `global_point` goes: the index of the leftmost card whose centre
-# is right of the point, or cards.size() if there is none.
-func _drop_index(cards: Array[Card], global_point: Vector2) -> int:
-	var local_x := to_local(global_point).x
-	for i in cards.size():
-		if cards[i].position.x + cards[i].size.x / 2.0 > local_x:
-			return i
-	return cards.size()
-
 # --- Highlight ---
 
 ## Returns the cards that `card`'s ability for `shift` would affect if `card`
@@ -200,10 +187,11 @@ func get_cards_affected_by(card: Card, global_point: Vector2, shift: Shift.Type)
 	if anchor == null:
 		return []
 	var row := get_creatures()
-	# A creature joins the row; any other card played into the row (e.g. an
-	# INSTANCE that draws) isn't one of the creatures abilities look at.
+	# A creature joins the row at its right end (play_card()); any other card
+	# played into the row (e.g. an INSTANCE that draws) isn't one of the
+	# creatures abilities look at.
 	if anchor == card and card.data.has_stats():
-		row.insert(_drop_index(row, global_point), card)
+		row.append(card)
 	return ability.get_targets(anchor, row, shift)
 
 ## Highlights the cards that `card`'s day and night abilities would affect if
