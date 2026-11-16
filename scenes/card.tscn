@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://jiit8i2wjyd0" path="res://scripts/card_motion.gd" id="3_motion"]
 [ext_resource type="Script" uid="uid://cstfincg3rytu" path="res://scripts/card_face.gd" id="4_face"]
 [ext_resource type="Script" uid="uid://kq22gptr8r6w" path="res://scripts/card_highlight.gd" id="5_highlight"]
+[ext_resource type="Texture2D" path="res://assets/armor.svg" id="6_armor"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_k7yv6"]
 bg_color = Color(0.3019608, 0.34509805, 0.5019608, 1)
@@ -66,6 +67,27 @@ offset_right = 152.0
 offset_bottom = 28.0
 theme_override_font_sizes/font_size = 18
 text = "0"
+
+[node name="DayArmor" type="Label" parent="Face"]
+visible = false
+layout_mode = 0
+offset_left = 72.0
+offset_top = 4.0
+offset_right = 108.0
+offset_bottom = 28.0
+theme_override_font_sizes/font_size = 18
+text = "0"
+horizontal_alignment = 2
+
+[node name="DayArmorIcon" type="TextureRect" parent="Face"]
+visible = false
+layout_mode = 0
+offset_left = 110.0
+offset_top = 6.0
+offset_right = 130.0
+offset_bottom = 26.0
+mouse_filter = 2
+texture = ExtResource("6_armor")
 
 [node name="DayProtectedIcon" type="TextureRect" parent="Face" unique_id=1427705113]
 visible = false
@@ -132,6 +154,28 @@ offset_bottom = 220.0
 theme_override_font_sizes/font_size = 18
 text = "0"
 vertical_alignment = 2
+
+[node name="NightArmor" type="Label" parent="Face"]
+visible = false
+layout_mode = 0
+offset_left = 72.0
+offset_top = 196.0
+offset_right = 108.0
+offset_bottom = 220.0
+theme_override_font_sizes/font_size = 18
+text = "0"
+horizontal_alignment = 2
+vertical_alignment = 2
+
+[node name="NightArmorIcon" type="TextureRect" parent="Face"]
+visible = false
+layout_mode = 0
+offset_left = 110.0
+offset_top = 198.0
+offset_right = 130.0
+offset_bottom = 218.0
+mouse_filter = 2
+texture = ExtResource("6_armor")
 
 [node name="NightProtectedIcon" type="TextureRect" parent="Face" unique_id=561902337]
 visible = false

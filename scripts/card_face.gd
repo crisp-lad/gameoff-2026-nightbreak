@@ -1,6 +1,6 @@
 ## What its card shows. On the front: its name, its background tinted by card
 ## type, its border by rarity, its type's icon (or Card.icon_override), and
-## for each shift its stat, stat icon, shield and ability text. On the back:
+## for each shift its stat, stat icon, armor, shield and ability text. On the back:
 ## only Card.back_icon. A child of Card (card.tscn) that owns the card's labels
 ## and icons. It only reads the card's state and changes nothing on it except
 ## the colors of the card's panel stylebox. Card calls update_face() and
@@ -14,9 +14,9 @@ const DEBUFFED_STAT_COLOR := Color.RED
 ## Color of the life stat label while the card is damaged. It then shows the
 ## remaining life over the life stat.
 const DAMAGED_STAT_COLOR := Color.ORANGE
-## Opacity of the ability label and shield icon for the shift that won't
-## trigger (Card.is_inactive_shift()), so the player sees which ability and
-## protection apply now.
+## Opacity of the ability label, armor and shield icon for the shift that
+## won't trigger (Card.is_inactive_shift()), so the player sees which ability,
+## armor and protection apply now.
 const INACTIVE_SHIFT_ALPHA := 0.35
 ## Icons next to the stats: the stat of the shift that triggers deals damage,
 ## the other one is the card's life (Card.get_damage(), Card.get_life()).
@@ -52,21 +52,13 @@ const BACK_COLOR := Color(0.25, 0.12, 0.3)
 const BACK_BORDER_COLOR := Color(0.8, 0.8, 0.8)
 
 @onready var _card := get_parent() as Card
-# Text shown on the card: the day stat and ability on top, the night ones at
-# the bottom.
-@onready var _day_stat_label : Label = $DayStat
-@onready var _day_ability_label : Label = $DayAbility
 @onready var _name_label : Label = $Name
-@onready var _night_stat_label : Label = $NightStat
-@onready var _night_ability_label : Label = $NightAbility
-# DAMAGE_ICON or LIFE_ICON, left of each stat.
-@onready var _day_stat_icon : TextureRect = $DayStatIcon
-@onready var _night_stat_icon : TextureRect = $NightStatIcon
-# A shield right of each stat, shown while the card is protected in that
-# shift or will be (Card.shows_protection()), dimmed like the ability for the
-# inactive shift.
-@onready var _day_protected_icon : TextureRect = $DayProtectedIcon
-@onready var _night_protected_icon : TextureRect = $NightProtectedIcon
+# Each shift's labels and icons: the day ones on top, the night ones at the
+# bottom.
+@onready var _shift_nodes : Dictionary[Shift.Type, ShiftNodes] = {
+	Shift.Type.DAY: ShiftNodes.new(self, "Day"),
+	Shift.Type.NIGHT: ShiftNodes.new(self, "Night"),
+}
 # The card type's icon (TYPE_ICONS) or Card.icon_override, in the middle of
 # the card, or Card.back_icon while it is face down.
 @onready var _type_icon : Sprite2D = $Icon
@@ -103,22 +95,23 @@ func update_face() -> void:
 
 # --- Labels ---
 
-## Shows each shift's current stat (with modifiers), the shield icon
-## (Card.shows_protection()), and its ability text, with the shield and text
-## dimmed for the inactive shift. The stat is hidden on cards without stats,
+## Shows each shift's current stat (with modifiers), its armor
+## (Card.get_armor(), hidden at 0), the shield icon (Card.shows_protection())
+## and its ability text, with the armor, shield and text dimmed for the
+## inactive shift. The stat is hidden on cards without stats,
 ## and everything on a face-down card.
 ## While the card is damaged, the life stat shows the remaining life over the
 ## full life. Each stat shows DAMAGE_ICON or LIFE_ICON, following the same
 ## shift as the dimmed ability (Card.is_inactive_shift()). Without either, it
 ## shows no icon and its number takes the icon's place.
 func update_labels() -> void:
-	_update_shift_labels(Shift.Type.DAY, _day_stat_label, _day_stat_icon, _day_protected_icon,
-			_day_ability_label)
-	_update_shift_labels(Shift.Type.NIGHT, _night_stat_label, _night_stat_icon,
-			_night_protected_icon, _night_ability_label)
+	for shift : Shift.Type in _shift_nodes:
+		_update_shift_labels(shift, _shift_nodes[shift])
 
-func _update_shift_labels(shift: Shift.Type, stat_label: Label, stat_icon: TextureRect,
-		protected_icon: TextureRect, ability_label: Label) -> void:
+func _update_shift_labels(shift: Shift.Type, nodes: ShiftNodes) -> void:
+	var stat_label := nodes.stat
+	var stat_icon := nodes.stat_icon
+	var ability_label := nodes.ability
 	var revealed := _card.revealed
 	var data := _card.data
 	var inactive := _card.is_inactive_shift(shift)
@@ -128,9 +121,15 @@ func _update_shift_labels(shift: Shift.Type, stat_label: Label, stat_icon: Textu
 	if stat_icon.visible:
 		stat_label.position.x += stat_icon.size.x + STAT_ICON_GAP
 	stat_icon.texture = LIFE_ICON if inactive else DAMAGE_ICON
-	protected_icon.visible = revealed and _card.shows_protection(shift)
 	var alpha := INACTIVE_SHIFT_ALPHA if inactive else 1.0
-	protected_icon.modulate.a = alpha
+	nodes.protected_icon.visible = revealed and _card.shows_protection(shift)
+	nodes.protected_icon.modulate.a = alpha
+	var armor := _card.get_armor(shift)
+	nodes.armor_icon.visible = revealed and armor > 0
+	nodes.armor.visible = nodes.armor_icon.visible
+	nodes.armor.text = str(armor)
+	nodes.armor_icon.modulate.a = alpha
+	nodes.armor.modulate.a = alpha
 	ability_label.visible = revealed
 	var stat := _card.get_stat(shift)
 	var base_stat := _card.get_base_stat(shift)
@@ -154,3 +153,27 @@ func _update_shift_labels(shift: Shift.Type, stat_label: Label, stat_icon: Textu
 func _has_current_shift() -> bool:
 	return _card.has_active_shift() \
 			or (_card.shows_current_shift and ShiftToken.get_shift_token() != null)
+
+## One shift's labels and icons, found by their names in card.tscn (e.g.
+## "DayStat", "NightStat").
+class ShiftNodes extends RefCounted:
+	## The stat (with modifiers), or the remaining life over the full life
+	## while the card is damaged.
+	var stat : Label
+	## DAMAGE_ICON or LIFE_ICON, left of the stat.
+	var stat_icon : TextureRect
+	## The armor (Card.get_armor()) and its icon, left of the shield.
+	var armor : Label
+	var armor_icon : TextureRect
+	## A shield right of the stat, shown while the card is protected in this
+	## shift or will be (Card.shows_protection()).
+	var protected_icon : TextureRect
+	var ability : Label
+
+	func _init(face: Node, prefix: String) -> void:
+		stat = face.get_node(prefix + "Stat") as Label
+		stat_icon = face.get_node(prefix + "StatIcon") as TextureRect
+		armor = face.get_node(prefix + "Armor") as Label
+		armor_icon = face.get_node(prefix + "ArmorIcon") as TextureRect
+		protected_icon = face.get_node(prefix + "ProtectedIcon") as TextureRect
+		ability = face.get_node(prefix + "Ability") as Label

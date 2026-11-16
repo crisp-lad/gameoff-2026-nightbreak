@@ -7,6 +7,9 @@
 ## A defender protected in the current shift (Card.is_protected(), e.g.
 ## ProtectAbility) blocks the hit: it takes no damage, "Blocked" floats up
 ## from it instead of the damage number, and no EventBus.hit is emitted.
+## A defender's armor in the current shift (Card.get_armor(), e.g.
+## ArmorAbility) lowers the damage of each hit by that much
+## (Card.get_hit_damage()). A hit it lowers to 0 is blocked the same way.
 ## Defenders are checked once every hit is done, so damage past a card's life
 ## still counts:
 ## - A player card with no life left is discarded.
@@ -31,7 +34,7 @@
 ## twice as much each time after (FATIGUE_START, doubled). It has to grow, since
 ## cards heal at every turn start, and it doubles rather than grows by 1 so it
 ## outpaces creatures whose life grows each round. It isn't an attack:
-## protection doesn't block it and no EventBus.hit is emitted. A creature it
+## protection and armor don't block it and no EventBus.hit is emitted. A creature it
 ## depletes is killed as in combat. "Fatigue" floats up over the play area.
 class_name Combat extends Node
 
@@ -134,10 +137,11 @@ func _hit_directly(attacker: Card, play_area: PlayArea) -> void:
 			_play_area_text_position(play_area), DIRECT_HIT_TEXT_WIDTH, direct_hit_text_duration)
 
 func _hit(attacker: Card, target: Card, shift: Shift.Type) -> void:
-	if target.is_protected(shift):
+	var damage := attacker.get_damage(shift)
+	var amount := target.get_hit_damage(damage, shift)
+	if target.is_protected(shift) or (amount == 0 and damage > 0):
 		_float_over_card(target, BLOCKED_TEXT)
 		return
-	var amount := attacker.get_damage(shift)
 	target.take_damage(amount)
 	EventBus.hit.emit((target.get_parent() as PlayArea).side)
 	_play_hit_effect(target, amount)

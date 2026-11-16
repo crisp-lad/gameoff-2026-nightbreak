@@ -9,8 +9,7 @@
 class_name AdjacentGrowingStatAbility extends AdjacentStatModifierAbility
 
 func get_description(card: CardData, shift: Shift.Type) -> String:
-	return "Grow %s %+d %s" % [get_direction_text(), amount,
-			get_stat_text(get_affected_stat(card, shift))]
+	return "Grow %s %+d %s" % [get_direction_text(), amount, get_affected_text(card, shift)]
 
 func _get_auto_stat(_card: CardData, _shift: Shift.Type) -> Stat:
 	return Stat.BOTH

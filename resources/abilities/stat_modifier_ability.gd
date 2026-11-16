@@ -7,7 +7,9 @@
 ## +1 life during the day. An INSTANCE's change is permanent.
 ## Base of every stat-changing ability. Subclasses change which cards are
 ## affected by overriding get_targets() and how long the change lasts by
-## overriding _add_modifier(); trigger_ability() itself stays shared.
+## overriding _add_modifier(); trigger_ability() itself stays shared. The armor
+## abilities (ArmorAbility and its siblings) give armor instead of a stat
+## change by overriding _create_modifier() and get_affected_text().
 class_name StatModifierAbility extends Ability
 
 ## Which stat(s) of each target change. AUTO picks per ability: see
@@ -32,7 +34,7 @@ func trigger_ability(card: Card, shift: Shift.Type) -> void:
 	if play_area != null:
 		row = play_area.get_creatures()
 	for target in get_targets(anchor, row, shift):
-		var modifier := StatModifier.new(amount)
+		var modifier := _create_modifier()
 		_add_modifier(card, target, modifier, shift)
 		# A card leaving play drops its own modifiers, so only modifiers on
 		# other cards need removing when `card` leaves.
@@ -41,7 +43,7 @@ func trigger_ability(card: Card, shift: Shift.Type) -> void:
 					func(current: Card) -> void: current.remove_modifier(modifier))
 
 func get_description(card: CardData, shift: Shift.Type) -> String:
-	return "%+d %s" % [amount, get_stat_text(get_affected_stat(card, shift))]
+	return "%+d %s" % [amount, get_affected_text(card, shift)]
 
 func affects_creatures() -> bool:
 	return true
@@ -68,6 +70,12 @@ static func get_stat_shifts(affected_stat: Stat) -> Array[Shift.Type]:
 		Stat.NIGHT: return [Shift.Type.NIGHT]
 	return [Shift.Type.DAY, Shift.Type.NIGHT]
 
+## Names what this ability changes when `card` triggers it in `shift`, for
+## descriptions: the stat(s) it changes (get_stat_text()). The armor
+## abilities override it to name the armor (get_armor_text()).
+func get_affected_text(card: CardData, shift: Shift.Type) -> String:
+	return get_stat_text(get_affected_stat(card, shift))
+
 ## Names the stat(s) `affected_stat` picks, for descriptions.
 static func get_stat_text(affected_stat: Stat) -> String:
 	match affected_stat:
@@ -75,7 +83,21 @@ static func get_stat_text(affected_stat: Stat) -> String:
 		Stat.NIGHT: return "night stat"
 	return "day & night stats"
 
+## Names the armor of the shift(s) `affected_stat` picks, for descriptions.
+static func get_armor_text(affected_stat: Stat) -> String:
+	match affected_stat:
+		Stat.DAY: return "day armor"
+		Stat.NIGHT: return "night armor"
+	return "armor"
+
 # --- Modifiers ---
+
+## Creates the modifier one target gets each time the ability triggers. A new
+## one per target, so removing it can't remove the same change given by
+## another card. A StatModifier of `amount`; the armor abilities create an
+## Armor instead.
+func _create_modifier() -> StatModifier:
+	return StatModifier.new(amount)
 
 ## Adds `modifier` to `target` for the affected stat(s). By default, if the
 ## source `card` is persistent (CREATURE or MODIFIER), it is removed when

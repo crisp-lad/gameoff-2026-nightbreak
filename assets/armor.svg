@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 128 128">
+  <!-- A breastplate: the card has armor in this shift, each attack on it deals that much less damage. -->
+  <path d="M30 12 L 50 20 Q 64 30 78 20 L 98 12 L 118 34 L 102 50 L 100 104 Q 64 122 28 104 L 26 50 L 10 34 Z"
+      fill="#b9bcc6" stroke="#1e1a14" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M64 40 L 64 104" stroke="#1e1a14" stroke-width="6" stroke-linecap="round"/>
+</svg>

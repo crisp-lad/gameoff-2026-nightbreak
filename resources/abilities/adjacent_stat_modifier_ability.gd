@@ -12,8 +12,7 @@ enum Direction { LEFT, RIGHT, BOTH }
 @export var direction : Direction = Direction.BOTH
 
 func get_description(card: CardData, shift: Shift.Type) -> String:
-	return "%+d %s to %s" % [amount, get_stat_text(get_affected_stat(card, shift)),
-			get_direction_text()]
+	return "%+d %s to %s" % [amount, get_affected_text(card, shift), get_direction_text()]
 
 ## Names the neighbour(s) `direction` picks, for descriptions.
 func get_direction_text() -> String:
