@@ -77,7 +77,7 @@ func get_layer_count() -> int:
 func _draw() -> void:
 	for i in range(get_layer_count(), 0, -1):
 		var rect := Rect2(_panel.position + LAYER_OFFSET * i, _panel.size)
-		draw_rect(rect, Card.BACK_COLOR)
+		draw_rect(rect, CardFace.BACK_COLOR)
 		draw_rect(rect, LAYER_BORDER_COLOR, false, 1.0)
 
 # Shows the number of cards and redraws the backs behind the stack.

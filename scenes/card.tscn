@@ -3,6 +3,8 @@
 [ext_resource type="Script" uid="uid://o1xodma4scn4" path="res://scenes/card.gd" id="1_d81rb"]
 [ext_resource type="Texture2D" uid="uid://bvkhybx3rd7o1" path="res://assets/protected.svg" id="2_prot"]
 [ext_resource type="Script" uid="uid://jiit8i2wjyd0" path="res://scripts/card_motion.gd" id="3_motion"]
+[ext_resource type="Script" uid="uid://cstfincg3rytu" path="res://scripts/card_face.gd" id="4_face"]
+[ext_resource type="Script" uid="uid://kq22gptr8r6w" path="res://scripts/card_highlight.gd" id="5_highlight"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_k7yv6"]
 bg_color = Color(0.3019608, 0.34509805, 0.5019608, 1)
@@ -24,11 +26,31 @@ offset_bottom = 224.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_k7yv6")
 script = ExtResource("1_d81rb")
 
-[node name="Icon" type="Sprite2D" parent="." unique_id=534365394]
+[node name="Highlight" type="Control" parent="." unique_id=409126743]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("5_highlight")
+
+[node name="Face" type="Control" parent="." unique_id=2066125229]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("4_face")
+
+[node name="Icon" type="Sprite2D" parent="Face" unique_id=534365394]
 position = Vector2(80, 121)
 scale = Vector2(0.4, 0.4)
 
-[node name="DayStatIcon" type="TextureRect" parent="." unique_id=1813529665]
+[node name="DayStatIcon" type="TextureRect" parent="Face" unique_id=1813529665]
 layout_mode = 0
 offset_left = 8.0
 offset_top = 6.0
@@ -36,7 +58,7 @@ offset_right = 28.0
 offset_bottom = 26.0
 mouse_filter = 2
 
-[node name="DayStat" type="Label" parent="." unique_id=1203948571]
+[node name="DayStat" type="Label" parent="Face" unique_id=1203948571]
 layout_mode = 0
 offset_left = 32.0
 offset_top = 4.0
@@ -45,7 +67,7 @@ offset_bottom = 28.0
 theme_override_font_sizes/font_size = 18
 text = "0"
 
-[node name="DayProtectedIcon" type="TextureRect" parent="." unique_id=1427705113]
+[node name="DayProtectedIcon" type="TextureRect" parent="Face" unique_id=1427705113]
 visible = false
 layout_mode = 0
 offset_left = 132.0
@@ -55,7 +77,7 @@ offset_bottom = 26.0
 mouse_filter = 2
 texture = ExtResource("2_prot")
 
-[node name="DayAbility" type="Label" parent="." unique_id=1774920386]
+[node name="DayAbility" type="Label" parent="Face" unique_id=1774920386]
 custom_maximum_size = Vector2(144, 50)
 layout_mode = 0
 offset_left = 8.0
@@ -68,7 +90,7 @@ autowrap_mode = 3
 text_overrun_behavior = 3
 max_lines_visible = 3
 
-[node name="Name" type="Label" parent="." unique_id=1460513822]
+[node name="Name" type="Label" parent="Face" unique_id=1460513822]
 layout_mode = 0
 offset_left = 8.0
 offset_top = 78.0
@@ -79,7 +101,7 @@ text = "Name"
 horizontal_alignment = 1
 text_overrun_behavior = 3
 
-[node name="NightAbility" type="Label" parent="." unique_id=902736154]
+[node name="NightAbility" type="Label" parent="Face" unique_id=902736154]
 custom_maximum_size = Vector2(144, 50)
 layout_mode = 0
 offset_left = 8.0
@@ -93,7 +115,7 @@ autowrap_mode = 3
 text_overrun_behavior = 3
 max_lines_visible = 3
 
-[node name="NightStatIcon" type="TextureRect" parent="." unique_id=908698659]
+[node name="NightStatIcon" type="TextureRect" parent="Face" unique_id=908698659]
 layout_mode = 0
 offset_left = 8.0
 offset_top = 198.0
@@ -101,7 +123,7 @@ offset_right = 28.0
 offset_bottom = 218.0
 mouse_filter = 2
 
-[node name="NightStat" type="Label" parent="." unique_id=1588203467]
+[node name="NightStat" type="Label" parent="Face" unique_id=1588203467]
 layout_mode = 0
 offset_left = 32.0
 offset_top = 196.0
@@ -111,7 +133,7 @@ theme_override_font_sizes/font_size = 18
 text = "0"
 vertical_alignment = 2
 
-[node name="NightProtectedIcon" type="TextureRect" parent="." unique_id=561902337]
+[node name="NightProtectedIcon" type="TextureRect" parent="Face" unique_id=561902337]
 visible = false
 layout_mode = 0
 offset_left = 132.0
@@ -121,5 +143,6 @@ offset_bottom = 218.0
 mouse_filter = 2
 texture = ExtResource("2_prot")
 
-[node name="Motion" type="Node" parent="." unique_id=909282221]
+[node name="Motion" type="Node" parent="." unique_id=909282221 node_paths=PackedStringArray("highlight")]
 script = ExtResource("3_motion")
+highlight = NodePath("../Highlight")

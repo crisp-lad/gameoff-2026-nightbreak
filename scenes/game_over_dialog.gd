@@ -26,7 +26,7 @@ const MESSAGES : Dictionary[GameResult.Type, String] = {
 const DEFEATED_TEXT := "\n\nMonsters defeated this run: %d"
 const REWARD_TEXT := "\n\nChoose a card to add to your deck:"
 ## Space between the reward cards and around the row, wide enough for a
-## picked card's glow (Card.GLOW_WIDTH, scaled by the reward scale).
+## picked card's glow (CardMotion.GLOW_WIDTH, scaled by the reward scale).
 const REWARD_SPACING := 32
 ## How large the reward cards are shown, so they can be read: larger on a
 ## phone (MobileUi).

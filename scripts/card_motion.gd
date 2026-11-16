@@ -8,10 +8,13 @@
 ## animations off nothing moves.
 ##
 ## A child of Card (card.tscn), whose material and panel shadow it changes.
-## The card's labels and icons draw with the card's material
-## (use_parent_material), so they tilt and rise with it; attached cards have
-## their own CardMotion. The card is drawn with the shader only while it
-## tilts, is off the table or flies, so cards resting flat draw without it.
+## The card's face (CardFace, its labels and icons) draws with the card's
+## material (use_parent_material), so it tilts and rises with it; attached
+## cards have their own CardMotion. The card is drawn with the shader only
+## while it tilts, is off the table or flies, so cards resting flat draw
+## without it. The card's highlight (CardHighlight) has its own shader, which
+## moves with the card's (card_projection.gdshaderinc): CardMotion passes it
+## the same tilt, lift and flight.
 class_name CardMotion extends Node
 
 ## The shader that tilts and lifts the card.
@@ -68,6 +71,10 @@ const FLY_DURATION := 0.22
 const LAND_FALL_DURATION := 0.12
 const LAND_DEPTH := -0.15
 const LAND_SETTLE_DURATION := 0.1
+
+## The card's highlight, drawn by its own shader, which this moves with the
+## card.
+@export var highlight : CardHighlight
 
 # The shader's material, made the first time it is needed.
 var _material : ShaderMaterial
@@ -136,10 +143,17 @@ func _on_card_ready() -> void:
 	_rest_shadow_alpha = _style.shadow_color.a
 	_card.hover_started.connect(_start_tilt.bind(true))
 	_card.hover_ended.connect(_start_tilt.bind(false))
-	for child in _card.get_children():
+	_use_card_material(_card)
+
+# Draws every CanvasItem under `node` with the card's material, but not the
+# cards attached to it, which have their own, nor its highlight, which has
+# its own shader.
+func _use_card_material(node: Node) -> void:
+	for child in node.get_children():
 		var item := child as CanvasItem
-		if item != null and not item is Card:
+		if item != null and not item is Card and not item is CardHighlight:
 			item.use_parent_material = true
+			_use_card_material(item)
 
 # Only runs while the card is drawn with the shader.
 func _process(delta: float) -> void:
@@ -291,9 +305,9 @@ func _update_shader() -> void:
 		_material.shader = SHADER
 		_material.set_shader_parameter(&"card_size", _card.size)
 	_card.material = _material if active else null
-	if active:
-		# Before the first frame drawn with the shader.
-		_update_shader_parameters()
+	# Before the first frame drawn with the shader, and once more when it
+	# stops, so the highlight lies flat again.
+	_update_shader_parameters()
 	set_process(active)
 
 # How much the card shimmers for its rarity (RARITY_SHINE): nothing while it
@@ -303,14 +317,25 @@ func _rarity_shine() -> float:
 		return 0.0
 	return RARITY_SHINE[_card.data.rarity]
 
-# The card may move, so its transform is passed again every frame.
+# The card may move, so its transform is passed again every frame. The
+# highlight's shader gets the same tilt, lift and flight.
 func _update_shader_parameters() -> void:
 	var xform := _card.get_global_transform()
+	var offset := (_flight_from - xform.origin) * (1.0 - _flight)
+	if highlight != null:
+		_set_projection_parameters(highlight.material as ShaderMaterial, offset)
+	if _material == null:
+		return
+	_set_projection_parameters(_material, offset)
 	_material.set_shader_parameter(&"card_origin", xform.origin)
 	_material.set_shader_parameter(&"card_x", xform.x)
 	_material.set_shader_parameter(&"card_y", xform.y)
-	_material.set_shader_parameter(&"tilt", _tilt)
-	_material.set_shader_parameter(&"max_angle", _max_tilt)
-	_material.set_shader_parameter(&"lift", _lift)
 	_material.set_shader_parameter(&"shine", _shine * _rarity_shine())
-	_material.set_shader_parameter(&"offset", (_flight_from - xform.origin) * (1.0 - _flight))
+
+# Sets the uniforms of card_projection.gdshaderinc, which say how the card is
+# turned, lifted and moved, on `shader_material`.
+func _set_projection_parameters(shader_material: ShaderMaterial, offset: Vector2) -> void:
+	shader_material.set_shader_parameter(&"tilt", _tilt)
+	shader_material.set_shader_parameter(&"max_angle", _max_tilt)
+	shader_material.set_shader_parameter(&"lift", _lift)
+	shader_material.set_shader_parameter(&"offset", offset)

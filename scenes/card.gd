@@ -6,8 +6,9 @@
 ## (get_host(), get_attached_cards()); only cards in play react to shifts
 ## (apply_shift(), driven by PlayArea). Leaving play clears its modifiers,
 ## protections, damage and active shift. A card that leaves play for good goes through
-## discard(). Its tilt, height off the table and flight into play are drawn
-## by its CardMotion child.
+## discard(). What it shows (its face, stats and ability text) is drawn by its
+## CardFace child, its highlight by its CardHighlight child. Its tilt, height
+## off the table and flight into play are drawn by its CardMotion child.
 class_name Card extends Panel
 
 ## Emitted when the mouse starts or stops pointing at the card.
@@ -38,8 +39,7 @@ var revealed := true:
 		if revealed == value:
 			return
 		revealed = value
-		if is_node_ready():
-			_update_face()
+		_update_face()
 		if revealed and is_in_play():
 			apply_current_shift()
 		# Its abilities now count for its creature's shield
@@ -50,41 +50,40 @@ var revealed := true:
 		if revealed:
 			turned_face_up.emit()
 
-## Shown instead of the card type's icon (TYPE_ICONS) when set, e.g. on the
+## Shown instead of the card type's icon (CardFace.TYPE_ICONS) when set, e.g. on the
 ## monster's starting card (Monster). Hidden while the card is face down.
 var icon_override : Texture2D:
 	set(value):
 		icon_override = value
-		if is_node_ready():
-			_update_face()
+		_update_face()
 
 ## Shown in the middle of the card while it is face down, e.g. the monster's
 ## card back (Monster). No icon if null.
 var back_icon : Texture2D:
 	set(value):
 		back_icon = value
-		if is_node_ready():
-			_update_face()
+		_update_face()
 
 ## The shifts in which a dragged card's ability would change this card, in
 ## Shift.Type order. A border in each shift's color is drawn for each one,
-## nested if there are both (Shift.COLORS). Empty for no border.
+## nested if there are both (Shift.COLORS). Empty for no border. Drawn by its
+## CardHighlight child.
 var highlight_shifts : Array[Shift.Type] = []:
 	set(value):
 		if highlight_shifts != value:
 			highlight_shifts = value
-			queue_redraw()
+			if is_node_ready():
+				_highlight.update_highlight()
 
 ## True if the dragged card's ability for the current shift would change this
 ## card, so the change happens as soon as it is dropped. Drawn as a pulsing
-## glow around the card.
+## glow around the card, like highlight_shifts.
 var highlight_now := false:
 	set(value):
 		if highlight_now != value:
 			highlight_now = value
-			# Processing only redraws the pulse.
-			set_process(value)
-			queue_redraw()
+			if is_node_ready():
+				_highlight.update_highlight()
 
 ## False for a card that is only shown, not about to be played
 ## (create_for_display()): unless it has an active shift, the shift token's
@@ -101,65 +100,14 @@ var shows_current_shift := true
 var damage_taken := 0:
 	set(value):
 		damage_taken = value
-		if is_node_ready():
-			_update_labels()
+		_update_labels()
 
-## Stat label colors when modifiers raise or lower a stat from its base value.
-const BUFFED_STAT_COLOR := Color.GREEN
-const DEBUFFED_STAT_COLOR := Color.RED
-## Color of the life stat label while the card is damaged. It then shows the
-## remaining life over the life stat.
-const DAMAGED_STAT_COLOR := Color.ORANGE
-## Opacity of the ability label and shield icon for the shift that won't
-## trigger (see _is_inactive_shift()), so the player sees which ability and
-## protection apply now.
-const INACTIVE_SHIFT_ALPHA := 0.35
-## Icons next to the stats: the stat of the shift that triggers deals damage,
-## the other one is the card's life (get_damage(), get_life()).
-const DAMAGE_ICON : Texture2D = preload("res://assets/damage.svg")
-const LIFE_ICON : Texture2D = preload("res://assets/life.svg")
-## Space between a stat's icon and its number. Without the icon, the number
-## moves left into the icon's place.
-const STAT_ICON_GAP := 4.0
-const HIGHLIGHT_WIDTH := 4.0
 ## Draw order of a card moving across the board (dragged, attacking, flying to
 ## or from a pile): above the cards around it and the play areas, which come
 ## later in the scene tree.
 const MOVING_Z_INDEX := 10
-## Glow drawn outside the card while highlight_now is set: its color, how far
-## it reaches, how many fading rings it is drawn with, and the seconds one
-## pulse takes.
-const GLOW_COLOR := Color.WHITE
-const GLOW_WIDTH := 12.0
-const GLOW_STEPS := 4
-const GLOW_PERIOD := 1.0
-## Background color of the card for each card type. Dark enough that the
-## white text stays readable.
-const TYPE_COLORS : Dictionary[CardData.Type, Color] = {
-	CardData.Type.CREATURE: Color(0.2, 0.42, 0.22),
-	CardData.Type.MODIFIER: Color(0.2, 0.3, 0.55),
-	CardData.Type.INSTANCE: Color(0.55, 0.48, 0.12),
-}
-## Icon shown in the middle of the card for each card type.
-const TYPE_ICONS : Dictionary[CardData.Type, Texture2D] = {
-	CardData.Type.CREATURE: preload("res://assets/creature.svg"),
-	CardData.Type.MODIFIER: preload("res://assets/modifier.svg"),
-	CardData.Type.INSTANCE: preload("res://assets/instance.svg"),
-}
-## Border color of the card for each rarity. Kept clear of Shift.COLORS, which
-## the highlight borders use.
-const RARITY_COLORS : Dictionary[CardData.Rarity, Color] = {
-	CardData.Rarity.COMMON: Color(0.6, 0.6, 0.6),
-	CardData.Rarity.UNCOMMON: Color(0.45, 0.85, 1.0),
-	CardData.Rarity.RARE: Color(0.75, 0.4, 1.0),
-	CardData.Rarity.LEGENDARY: Color(1.0, 0.55, 0.1),
-}
 ## The card scene, which create() instances.
 const SCENE_PATH := "res://scenes/card.tscn"
-## Background color of a face-down card.
-const BACK_COLOR := Color(0.25, 0.12, 0.3)
-## Border color of a face-down card, which hides its rarity.
-const BACK_BORDER_COLOR := Color(0.8, 0.8, 0.8)
 ## How far each card attached to this one sticks out above the card in front
 ## of it, so the top of every attached card shows.
 const ATTACHED_OFFSET := 40.0
@@ -170,24 +118,10 @@ const ATTACHED_OFFSET := 40.0
 # (about five times the cost of instancing it).
 static var _scene : PackedScene
 
-# Text shown on the card: the day stat and ability on top, the night ones at
-# the bottom.
-@onready var _day_stat_label : Label = $DayStat
-@onready var _day_ability_label : Label = $DayAbility
-@onready var _name_label : Label = $Name
-@onready var _night_stat_label : Label = $NightStat
-@onready var _night_ability_label : Label = $NightAbility
-# DAMAGE_ICON or LIFE_ICON, left of each stat.
-@onready var _day_stat_icon : TextureRect = $DayStatIcon
-@onready var _night_stat_icon : TextureRect = $NightStatIcon
-# A shield right of each stat, shown while the card is protected in that
-# shift or will be (shows_protection()), dimmed like the ability for the
-# inactive shift.
-@onready var _day_protected_icon : TextureRect = $DayProtectedIcon
-@onready var _night_protected_icon : TextureRect = $NightProtectedIcon
-# The card type's icon (TYPE_ICONS) or icon_override, in the middle of the
-# card, or back_icon while it is face down.
-@onready var _type_icon : Sprite2D = $Icon
+# Shows the card's face, stats and ability text.
+@onready var _face : CardFace = $Face
+# Draws the borders and glow of highlight_shifts and highlight_now.
+@onready var _highlight : CardHighlight = $Highlight
 # Tilts the hovered card, lifts it off the table and flies it into play.
 @onready var _motion : CardMotion = $Motion
 
@@ -203,10 +137,6 @@ var _shift_effects : Dictionary[Shift.Type, CardEffects] = {
 	Shift.Type.DAY: CardEffects.new(),
 	Shift.Type.NIGHT: CardEffects.new(),
 }
-
-# This card's own copy of the scene's panel stylebox, which every card shares,
-# so its background and border can be tinted.
-var _style : StyleBoxFlat
 
 # True while this card is attached to a creature and under the mouse: it is
 # drawn in front of the creature so it can be read (_layout_attached()).
@@ -260,23 +190,16 @@ func create_copy() -> Card:
 	return copy
 
 func _ready() -> void:
-	set_process(highlight_now)
-	_style = get_theme_stylebox(&"panel").duplicate() as StyleBoxFlat
-	add_theme_stylebox_override(&"panel", _style)
+	# Its own copy of the scene's panel stylebox, which every card shares, so
+	# its background, border (CardFace) and shadow (CardMotion) can change.
+	add_theme_stylebox_override(&"panel", get_theme_stylebox(&"panel").duplicate() as StyleBoxFlat)
 	_update_face()
-	# Every card, in play or not, dims the ability of the shift that won't
-	# trigger. Cards in play also react to shifts through apply_shift, which
-	# PlayArea calls in priority order.
-	EventBus.shifted.connect(_on_shifted)
 	mouse_entered.connect(hover_started.emit)
 	mouse_exited.connect(hover_ended.emit)
 	hover_started.connect(_show_in_front.bind(true))
 	hover_ended.connect(_show_in_front.bind(false))
 	child_order_changed.connect(_layout_attached)
 	child_order_changed.connect(_on_attached_changed)
-
-func _process(_delta: float) -> void:
-	queue_redraw()
 
 # Runs while the card is still a child of its play area. Leaving play (e.g.
 # returning to the hand) drops every modifier and protection on the card,
@@ -552,11 +475,11 @@ func remove_protection(protection: Protection) -> void:
 ## creature's own protect, which only lasts for its shift, would show no
 ## shield in the other shift, while a permanent protection (from an INSTANCE)
 ## would, so the player couldn't tell which creatures are safe next shift.
-## The shield for the inactive shift is dimmed either way (_update_labels()).
+## The shield for the inactive shift is dimmed either way (CardFace).
 func shows_protection(shift: Shift.Type) -> bool:
 	if is_protected(shift):
 		return true
-	if not is_in_play() or get_host() != null or not _is_inactive_shift(shift):
+	if not is_in_play() or get_host() != null or not is_inactive_shift(shift):
 		return false
 	for source in get_ability_sources():
 		var ability := source.get_ability(shift)
@@ -605,95 +528,17 @@ func apply_current_shift() -> void:
 	if token != null:
 		apply_shift(token.shift_type)
 
-## True if the card, played now, goes on a creature: CardData.is_played_on_creature()
-## for the shift token's current shift, or for DAY (the shift a game starts
-## in) if there is no shift token.
-func is_played_on_creature() -> bool:
-	var token := ShiftToken.get_shift_token()
-	return data.is_played_on_creature(token.shift_type if token != null else Shift.Type.DAY)
+## True if the card's abilities were applied for a shift (apply_shift()) since
+## it entered play.
+func has_active_shift() -> bool:
+	return _has_active_shift
 
-# --- Labels ---
-
-# Shows the card's front, its name, its background tinted by card type, its
-# border by rarity and its icon picked by card type (unless icon_override is
-# set), or its back with no text and only back_icon.
-func _update_face() -> void:
-	_name_label.text = data.display_name if revealed and data != null else ""
-	if not revealed:
-		_style.bg_color = BACK_COLOR
-		_style.border_color = BACK_BORDER_COLOR
-		_type_icon.texture = back_icon
-	elif data != null:
-		_style.bg_color = TYPE_COLORS[data.type]
-		_style.border_color = RARITY_COLORS[data.rarity]
-		_type_icon.texture = icon_override if icon_override != null else TYPE_ICONS[data.type]
-	else:
-		_type_icon.texture = null
-	_type_icon.visible = _type_icon.texture != null
-	_update_labels()
-
-# Shows each shift's current stat (with modifiers), the shield icon
-# (shows_protection()), and its ability text, with the shield and text
-# dimmed for the inactive shift. The stat is hidden on cards without stats,
-# and everything on a face-down card.
-# While the card is damaged, the life stat shows the remaining life over the
-# full life. Each stat shows DAMAGE_ICON or LIFE_ICON, following the same
-# shift as the dimmed ability (_is_inactive_shift()), and no icon without one,
-# its number then taking the icon's place.
-# Called whenever a modifier, the damage, the shift or the attached cards
-# change. Does nothing
-# before the card is ready (e.g. a copy being set up, create_copy()): _ready
-# shows them.
-func _update_labels() -> void:
-	if not is_node_ready():
-		return
-	_update_shift_labels(Shift.Type.DAY, _day_stat_label, _day_stat_icon, _day_protected_icon,
-			_day_ability_label)
-	_update_shift_labels(Shift.Type.NIGHT, _night_stat_label, _night_stat_icon,
-			_night_protected_icon, _night_ability_label)
-
-func _update_shift_labels(shift: Shift.Type, stat_label: Label, stat_icon: TextureRect,
-		protected_icon: TextureRect, ability_label: Label) -> void:
-	stat_label.visible = revealed and data != null and data.has_stats()
-	stat_icon.visible = stat_label.visible and _has_current_shift()
-	stat_label.position.x = stat_icon.position.x
-	if stat_icon.visible:
-		stat_label.position.x += stat_icon.size.x + STAT_ICON_GAP
-	stat_icon.texture = LIFE_ICON if _is_inactive_shift(shift) else DAMAGE_ICON
-	protected_icon.visible = revealed and shows_protection(shift)
-	var alpha := INACTIVE_SHIFT_ALPHA if _is_inactive_shift(shift) else 1.0
-	protected_icon.modulate.a = alpha
-	ability_label.visible = revealed
-	var stat := get_stat(shift)
-	var base_stat := get_base_stat(shift)
-	stat_label.text = str(stat)
-	var is_life := _has_active_shift and shift != _active_shift
-	if is_life and damage_taken > 0:
-		stat_label.text = "%d/%d" % [stat - damage_taken, stat]
-		stat_label.add_theme_color_override("font_color", DAMAGED_STAT_COLOR)
-	elif stat > base_stat:
-		stat_label.add_theme_color_override("font_color", BUFFED_STAT_COLOR)
-	elif stat < base_stat:
-		stat_label.add_theme_color_override("font_color", DEBUFFED_STAT_COLOR)
-	else:
-		stat_label.remove_theme_color_override("font_color")
-	var ability := get_ability(shift)
-	ability_label.text = ability.get_description(data, shift) if ability != null else ""
-	ability_label.modulate.a = alpha
-
-func _on_shifted(_shift: Shift.Type) -> void:
-	_update_labels()
-
-# True if the card has a shift its ability triggers for: its active shift in
-# play, or the shift token's current one for any other card.
-func _has_current_shift() -> bool:
-	return _has_active_shift or (shows_current_shift and ShiftToken.get_shift_token() != null)
-
-# True if this card's ability for `shift` won't trigger: a card in play
-# triggers for its active shift, any other card for the shift token's current
-# shift once it is played (unless shows_current_shift is off). Nothing is
-# dimmed without either.
-func _is_inactive_shift(shift: Shift.Type) -> bool:
+## True if this card's ability for `shift` won't trigger: a card in play
+## triggers for its active shift, any other card for the shift token's current
+## shift once it is played (unless shows_current_shift is off). Nothing is
+## inactive without either. Its ability text and shield for that shift are
+## dimmed, and its stat for it is its life (CardFace).
+func is_inactive_shift(shift: Shift.Type) -> bool:
 	if _has_active_shift:
 		return shift != _active_shift
 	if not shows_current_shift:
@@ -701,33 +546,32 @@ func _is_inactive_shift(shift: Shift.Type) -> bool:
 	var token := ShiftToken.get_shift_token()
 	return token != null and shift != token.shift_type
 
+## True if the card, played now, goes on a creature: CardData.is_played_on_creature()
+## for the shift token's current shift, or for DAY (the shift a game starts
+## in) if there is no shift token.
+func is_played_on_creature() -> bool:
+	var token := ShiftToken.get_shift_token()
+	return data.is_played_on_creature(token.shift_type if token != null else Shift.Type.DAY)
+
+# --- Face ---
+
+# Refreshes the whole face (CardFace.update_face()) when what the card looks
+# like changes: face up or down, or its icons. Does nothing before the card is
+# ready (e.g. a copy being set up, create_copy()): _ready shows it.
+func _update_face() -> void:
+	if is_node_ready():
+		_face.update_face()
+
+# Refreshes the face's labels (CardFace.update_labels()) whenever a modifier,
+# the damage, the shift or the attached cards change. Does nothing before the
+# card is ready, like _update_face().
+func _update_labels() -> void:
+	if is_node_ready():
+		_face.update_labels()
+
 # --- Highlight ---
 
 ## Removes both the borders and the glow.
 func clear_highlight() -> void:
 	highlight_shifts = []
 	highlight_now = false
-
-# Runs after the Panel draws its background and before the child labels, so
-# the borders sit on the background without covering the text.
-func _draw() -> void:
-	if highlight_now:
-		_draw_glow()
-	for i in highlight_shifts.size():
-		# A stroke is centred on the rect's edge; inset it to stay inside,
-		# each further shift's border inside the previous one.
-		var inset := Vector2.ONE * HIGHLIGHT_WIDTH * (i + 0.5)
-		draw_rect(Rect2(inset, size - inset * 2.0),
-				Shift.COLORS[highlight_shifts[i]], false, HIGHLIGHT_WIDTH)
-
-# Rings outside the card that fade outwards, their brightness pulsing over
-# time.
-func _draw_glow() -> void:
-	var seconds := Time.get_ticks_msec() / 1000.0
-	var pulse := lerpf(0.3, 1.0, (sin(seconds * TAU / GLOW_PERIOD) + 1.0) / 2.0)
-	var ring_width := GLOW_WIDTH / GLOW_STEPS
-	for i in GLOW_STEPS:
-		var grow := Vector2.ONE * ring_width * (i + 0.5)
-		var color := GLOW_COLOR
-		color.a = pulse * (1.0 - float(i) / GLOW_STEPS)
-		draw_rect(Rect2(-grow, size + grow * 2.0), color, false, ring_width)
