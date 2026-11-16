@@ -6,7 +6,7 @@
 ## The phone theme (THEME_PATH) is merged into Godot's default theme by
 ## apply_theme(), not set as the project theme, so desktop keeps the default
 ## look. Nodes whose size isn't set by the theme (EndTurnButton, CardViewer,
-## GameOverDialog's rewards, Hand's count) check `enabled` when they are set
+## GameOverDialog's rewards and deck, Hand's count) check `enabled` when they are set
 ## up.
 class_name MobileUi extends RefCounted
 

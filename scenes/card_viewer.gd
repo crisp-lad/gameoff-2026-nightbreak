@@ -7,12 +7,11 @@
 ## get_view_note()); the draw pile hides its real order. It shows the cards
 ## as they were when opened.
 ##
-## Each card is shown in a CardFrame, as large as fits in the grid's room, up
+## The cards are shown in a CardGrid, as large as fits in the grid's room, up
 ## to the largest scale, in as many columns as fit. When even the smallest
-## scale doesn't fit them all, the grid scrolls (by dragging it on a touch
-## screen). Elsewhere cards are shown at CARD_SCALE, up to 6 columns and 2
-## rows; on a phone (MobileUi) they are enlarged further, a single card to
-## 3x.
+## scale doesn't fit them all, the grid scrolls. Elsewhere cards are shown at
+## CARD_SCALE, up to 6 columns and 2 rows; on a phone (MobileUi) they are
+## enlarged further, a single card to 3x.
 ##
 ## Not exclusive, so it never blocks the game over dialog (only one exclusive
 ## dialog can be open at a time). It closes when the game ends, and as a popup
@@ -21,7 +20,6 @@
 ## content is built in code, like GameOverDialog's.
 class_name CardViewer extends AcceptDialog
 
-const CARD_SPACING := 16
 ## Off a phone, how large every card is shown.
 const CARD_SCALE := 1.5
 ## The most room the grid of cards takes: 6 columns and 2 rows of cards at
@@ -38,8 +36,7 @@ const TITLE_FORMAT := "%s (%d)"
 const ATTACHED_NOTE := "With its attached cards, oldest first."
 
 var _note : Label
-var _scroll : ScrollContainer
-var _grid : GridContainer
+var _grid : CardGrid
 
 # --- Lifecycle ---
 
@@ -56,20 +53,14 @@ func _ready() -> void:
 func _build_content() -> void:
 	var content := VBoxContainer.new()
 	content.name = "Content"
-	content.add_theme_constant_override(&"separation", CARD_SPACING)
+	content.add_theme_constant_override(&"separation", CardGrid.CARD_SPACING)
 	add_child(content)
 	_note = Label.new()
 	_note.name = "Note"
 	content.add_child(_note)
-	_scroll = ScrollContainer.new()
-	_scroll.name = "Scroll"
-	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	content.add_child(_scroll)
-	_grid = GridContainer.new()
-	_grid.name = "Cards"
-	_grid.add_theme_constant_override(&"h_separation", CARD_SPACING)
-	_grid.add_theme_constant_override(&"v_separation", CARD_SPACING)
-	_scroll.add_child(_grid)
+	_grid = CardGrid.new()
+	_grid.name = "Scroll"
+	content.add_child(_grid)
 
 # --- Showing ---
 
@@ -92,12 +83,11 @@ func show_card(card: Card) -> void:
 
 ## The cards shown, in order.
 func get_shown_cards() -> Array[Card]:
-	return CardFrame.get_cards(_grid)
+	return _grid.get_cards()
 
 ## The scale the cards are shown at.
 func get_card_scale() -> float:
-	var cards := get_shown_cards()
-	return cards[0].scale.x if not cards.is_empty() else 1.0
+	return _grid.get_card_scale()
 
 # Replaces the shown cards with `cards` (not yet in the tree) and opens the
 # dialog. The note is hidden when empty.
@@ -105,41 +95,10 @@ func _show(p_title: String, note: String, cards: Array[Card]) -> void:
 	title = p_title
 	_note.text = note
 	_note.visible = not note.is_empty()
-	for frame in _grid.get_children():
-		_grid.remove_child(frame)
-		frame.queue_free()
-	var room := MOBILE_GRID_SIZE if MobileUi.enabled else GRID_SIZE
-	var card_scale := _fit_grid(cards, room)
-	for card in cards:
-		card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_grid.add_child(CardFrame.create(card, card_scale))
-	_scroll.custom_minimum_size.y = minf(_grid.get_combined_minimum_size().y, room.y)
+	if MobileUi.enabled:
+		_grid.show_cards(cards, MOBILE_GRID_SIZE, MOBILE_MIN_CARD_SCALE, MOBILE_MAX_CARD_SCALE)
+	else:
+		_grid.show_cards(cards, GRID_SIZE, CARD_SCALE, CARD_SCALE)
 	# Shrinks to the new content: a popup only grows to fit on its own.
 	reset_size()
 	popup_centered()
-
-# Sets the grid's columns and returns the scale that shows `cards` as large
-# as possible in `room`, trying every column count, kept between the smallest
-# and largest scale (always CARD_SCALE off a phone). The grid then gets as many columns as fit
-# at that scale: never more rows than the best fit, so they still fit, unless
-# the smallest scale was too large and the rest scroll.
-func _fit_grid(cards: Array[Card], room: Vector2) -> float:
-	if cards.is_empty():
-		return 1.0
-	var card_size := cards[0].size
-	var best := 0.0
-	for columns in range(1, cards.size() + 1):
-		var rows := ceili(cards.size() / float(columns))
-		best = maxf(best, minf(_fit_scale(columns, card_size.x, room.x),
-				_fit_scale(rows, card_size.y, room.y)))
-	var card_scale := CARD_SCALE
-	if MobileUi.enabled:
-		card_scale = clampf(best, MOBILE_MIN_CARD_SCALE, MOBILE_MAX_CARD_SCALE)
-	_grid.columns = clampi(floori((room.x + CARD_SPACING) / (card_size.x * card_scale + CARD_SPACING)),
-			1, cards.size())
-	return card_scale
-
-# The scale at which `count` cards of `length` (and CARD_SPACING between them)
-# fill `room`.
-static func _fit_scale(count: int, length: float, room: float) -> float:
-	return (room - CARD_SPACING * (count - 1)) / (length * count)

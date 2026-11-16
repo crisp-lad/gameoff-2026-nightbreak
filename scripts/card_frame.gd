@@ -1,5 +1,5 @@
 ## Holds one Card shown at a larger scale inside a Container (CardViewer,
-## GameOverDialog). A Container sizes each child to its minimum size and
+## GameOverDialog, CardGrid). A Container sizes each child to its minimum size and
 ## resets its scale, so the card can't be scaled directly: the frame takes the
 ## scaled size instead and the card is scaled inside it. The frame ignores the
 ## mouse, so clicks still reach the card and a ScrollContainer can still be

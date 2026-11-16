@@ -54,7 +54,12 @@ func take_top() -> CardData:
 ## The cards by rarity, then by name A-Z, so the viewer doesn't give away the
 ## draw order.
 func get_view_cards() -> Array[CardData]:
-	var shown : Array[CardData] = cards.duplicate()
+	return sorted_for_view(cards)
+
+## A copy of `p_cards` by rarity, then by name A-Z: how a deck is shown
+## (also the run's deck in GameOverDialog).
+static func sorted_for_view(p_cards: Array[CardData]) -> Array[CardData]:
+	var shown : Array[CardData] = p_cards.duplicate()
 	shown.sort_custom(func(a: CardData, b: CardData) -> bool:
 		if a.rarity != b.rarity:
 			return a.rarity < b.rarity

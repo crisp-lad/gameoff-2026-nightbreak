@@ -8,9 +8,12 @@
 ## (CardData.filter_closest_rarity()).
 ##
 ## Each win also earns a card: the player picks one of REWARD_CHOICES cards
-## from the card pool (pick_rewards()), which joins the deck for the rest of
-## the run (advance()). Rarer cards show up more as more monsters are
-## defeated (get_reward_weights()).
+## from the card pool (pick_rewards()), or skips it, and the card joins the
+## deck for the rest of the run (advance()). Rarer cards show up more as more
+## monsters are defeated (get_reward_weights()). Each win also lets the player
+## remove one card from the deck. The deck never holds more than
+## MAX_DECK_SIZE cards: once it is full, a reward can only be taken by
+## removing a card for it (has_room()).
 ##
 ## Plain run state, with no node or scene: RunManager keeps the game's
 ## current run across scene reloads, and the simulator plays runs with it
@@ -28,6 +31,9 @@ const MONSTERS_PER_RARITY : Dictionary[CardData.Rarity, int] = {
 const MONSTER_DIR := "res://resources/monsters"
 ## How many cards a win offers to pick from.
 const REWARD_CHOICES := 3
+## The most cards the deck may hold. A reward that would go past it can't be
+## taken (has_room()).
+const MAX_DECK_SIZE := 20
 ## The weight of each rarity when a reward card's rarity is rolled is
 ## REWARD_BASE_WEIGHTS + REWARD_WEIGHTS_PER_DEFEAT × monsters defeated
 ## (counting the one just defeated), never below 0. A negative base keeps a
@@ -47,7 +53,8 @@ const REWARD_WEIGHTS_PER_DEFEAT : Dictionary[CardData.Rarity, int] = {
 	CardData.Rarity.LEGENDARY: 3,
 }
 
-## The player's deck for the whole run, which grows by a card with each win.
+## The player's deck for the whole run, which changes with each win: it gains
+## the reward picked and loses the card removed (advance()).
 ## The CardData are shared, so they must not be changed: each game's Deck
 ## gets a copy of the array, which it shuffles.
 var deck : Array[CardData] = []
@@ -89,11 +96,20 @@ func get_rarity() -> CardData.Rarity:
 			return rarity
 	return CardData.Rarity.LEGENDARY
 
-## Records `monster` as defeated, adds the `reward` the player picked (one of
-## pick_rewards()) to the deck, and picks the next monster. Call it once the
-## player won the game against it. No reward (null) adds no card.
-func advance(reward: CardData = null) -> void:
-	if reward != null:
+## Records `monster` as defeated, removes the `removed` card the player chose
+## (one of the deck's) from the deck, adds the `reward` they picked (one of
+## pick_rewards()), and picks the next monster. Call it once the player won
+## the game against it. No reward or no removed card (null) changes nothing
+## there. A reward the deck has no room for (has_room()) is an error and is
+## left out.
+func advance(reward: CardData = null, removed: CardData = null) -> void:
+	if removed != null and not deck.has(removed):
+		push_error("Run: the removed card isn't in the deck")
+	elif removed != null:
+		deck.erase(removed)
+	if reward != null and not has_room():
+		push_error("Run: no room in the deck for the reward")
+	elif reward != null:
 		deck.append(reward)
 	defeated.append(monster)
 	monster = _pick_monster()
@@ -111,6 +127,11 @@ func _pick_monster() -> MonsterData:
 	return picked
 
 # --- Rewards ---
+
+## Whether the deck has room for a reward card (MAX_DECK_SIZE) once the
+## `removed` card, if any, is taken out of it.
+func has_room(removed: CardData = null) -> bool:
+	return deck.size() - (1 if removed != null else 0) < MAX_DECK_SIZE
 
 ## The weight of each rarity for the cards offered for defeating the current
 ## monster (REWARD_BASE_WEIGHTS), from how many monsters that makes defeated.
