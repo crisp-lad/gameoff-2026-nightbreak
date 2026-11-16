@@ -24,8 +24,9 @@ uniform float lift_growth = 0.08;
 // How far from where it is the card is drawn, in global pixels: a card
 // flying to its place is drawn behind it.
 uniform vec2 offset = vec2(0.0);
-// Radians the card turns by with the mouse on an edge.
-uniform float max_angle = 0.22;
+// Radians the card turns by at full tilt (the mouse on an edge, or a fast
+// drag), set by CardMotion.
+uniform float max_angle = 0.14;
 // How far the viewer is from the card, in card pixels: smaller is a stronger
 // perspective.
 uniform float view_distance = 700.0;
@@ -33,8 +34,9 @@ uniform float view_distance = 700.0;
 // (or darker) the edge closest to (or furthest from) the viewer gets.
 uniform float shine_strength = 0.35;
 uniform float shade_strength = 0.12;
-// 1 to show the light band and glare, 0 to hide them (a dragged card, set by
-// CardMotion). The shading of the edges stays.
+// How much of the light band and glare to show, from 0 (none: a common or
+// dragged card) to 1 (a legendary card), set by CardMotion. The shading of
+// the edges stays.
 uniform float shine = 1.0;
 
 // Where the point is on the card, 0 to 1 inside it (the shadow and the glow

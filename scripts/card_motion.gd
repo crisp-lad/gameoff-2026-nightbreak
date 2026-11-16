@@ -19,6 +19,11 @@ const SHADER : Shader = preload("res://resources/shaders/card_motion.gdshader")
 ## How fast, per second, the tilt eases towards the mouse, and back flat after
 ## the hover.
 const TILT_SPEED := 12.0
+## The most the card turns, in radians, at full tilt (the shader's
+## `max_angle`): more while it is dragged, as a flick should read clearly, and
+## less while it rests or is hovered. It eases between the two at TILT_SPEED.
+const MAX_TILT := 0.14
+const MAX_DRAG_TILT := 0.22
 ## Below this tilt (0 to about 1.4) an unhovered card is flat again.
 const TILT_REST := 0.01
 ## A dragged card tilts with how it moves, leaning into it: the edge it moves
@@ -35,8 +40,17 @@ const DRAG_SPEED_SMOOTHING := 15.0
 ## The longest frame the spring steps through at once, so a slow frame can't
 ## throw it.
 const MAX_SPRING_STEP := 0.05
-## A dragged card doesn't shimmer (the shader's `shine`); once it is put down
-## or lands, the shimmer fades back in at this rate per second.
+## How much a card shimmers for its rarity (the shader's `shine`, times its
+## shine_strength): rarer cards shine brighter, common ones not at all. A
+## face-down card doesn't shimmer, which would give its rarity away.
+const RARITY_SHINE : Dictionary[CardData.Rarity, float] = {
+	CardData.Rarity.COMMON: 0.0,
+	CardData.Rarity.UNCOMMON: 0.35,
+	CardData.Rarity.RARE: 0.65,
+	CardData.Rarity.LEGENDARY: 1.0,
+}
+## A dragged card doesn't shimmer; once it is put down or lands, the shimmer
+## fades back in at this rate per second.
 const SHINE_FADE_SPEED := 4.0
 ## The shadow of a picked-up card (lift 1): further away, wider and fainter
 ## than the scene's shadow of a card on the table. Lifts in between blend the
@@ -71,8 +85,11 @@ var _tilting := false
 var _last_position := Vector2.ZERO
 var _drag_velocity := Vector2.ZERO
 var _tilt_velocity := Vector2.ZERO
-# How much the card shimmers, 0 to 1: 0 while dragged, then fading back to 1.
+# How much of its rarity's shimmer the card shows, 0 to 1: 0 while dragged,
+# then fading back to 1.
 var _shine := 1.0
+# The most the card turns now (MAX_TILT, MAX_DRAG_TILT).
+var _max_tilt := MAX_TILT
 # How high the card is off the table: 0 resting, 1 picked up, below 0 while it
 # presses in landing (land()). Changed only by _lift_tween.
 var _lift := 0.0:
@@ -129,6 +146,8 @@ func _process(delta: float) -> void:
 	if _tilting:
 		_update_tilt(delta)
 	_shine = 0.0 if _dragged else move_toward(_shine, 1.0, delta * SHINE_FADE_SPEED)
+	_max_tilt = lerpf(_max_tilt, MAX_DRAG_TILT if _dragged else MAX_TILT,
+			minf(delta * TILT_SPEED, 1.0))
 	_update_shader_parameters()
 
 # Moving to another zone may not end the hover, and the card lands elsewhere:
@@ -277,6 +296,13 @@ func _update_shader() -> void:
 		_update_shader_parameters()
 	set_process(active)
 
+# How much the card shimmers for its rarity (RARITY_SHINE): nothing while it
+# is face down.
+func _rarity_shine() -> float:
+	if not _card.revealed or _card.data == null:
+		return 0.0
+	return RARITY_SHINE[_card.data.rarity]
+
 # The card may move, so its transform is passed again every frame.
 func _update_shader_parameters() -> void:
 	var xform := _card.get_global_transform()
@@ -284,6 +310,7 @@ func _update_shader_parameters() -> void:
 	_material.set_shader_parameter(&"card_x", xform.x)
 	_material.set_shader_parameter(&"card_y", xform.y)
 	_material.set_shader_parameter(&"tilt", _tilt)
+	_material.set_shader_parameter(&"max_angle", _max_tilt)
 	_material.set_shader_parameter(&"lift", _lift)
-	_material.set_shader_parameter(&"shine", _shine)
+	_material.set_shader_parameter(&"shine", _shine * _rarity_shine())
 	_material.set_shader_parameter(&"offset", (_flight_from - xform.origin) * (1.0 - _flight))
