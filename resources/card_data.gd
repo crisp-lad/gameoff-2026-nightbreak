@@ -10,8 +10,10 @@ class_name CardData extends Resource
 
 enum Type { CREATURE, MODIFIER, INSTANCE }
 
-## How strong the card is, judged from its stats and abilities.
-enum Rarity { COMMON, UNCOMMON, RARE, LEGENDARY }
+## How strong the card is, judged from its stats and abilities. BOSS is for
+## monsters only (docs/monster_guide.md): no player card has it, and the
+## reward weights (Run.REWARD_BASE_WEIGHTS) never roll it.
+enum Rarity { COMMON, UNCOMMON, RARE, LEGENDARY, BOSS }
 
 ## Shown at the top of the card's middle band.
 @export var display_name : String

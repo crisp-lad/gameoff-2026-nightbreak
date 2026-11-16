@@ -1,8 +1,12 @@
 ## One run: the player fights monster after monster with the same deck, one
-## game each, until they lose. Each win moves the run on to the next monster
-## (advance()). The monsters get harder as the run goes on: MONSTERS_PER_RARITY
-## COMMON monsters first, then UNCOMMON, then RARE, then LEGENDARY for the
-## rest of the run (get_rarity()). Within a rarity, a monster isn't fought
+## game each, until they lose or defeat the boss, which wins the whole game.
+## Each win moves the run on to the next monster (advance()). The monsters
+## get harder as the run goes on: MONSTERS_PER_RARITY COMMON monsters first,
+## then UNCOMMON, then RARE, then LEGENDARY (2:2:2:4) (get_rarity()). Once
+## those 10 are defeated, the player chooses after each win whether to fight
+## the boss next (can_fight_boss(), advance()) or another EXTRA_RARITY
+## monster to grow their deck first, so the boss is met with 10 rewards or
+## more. Within a rarity, a monster isn't fought
 ## twice while one of that rarity hasn't been fought yet. A rarity with no
 ## monster in the pool is filled from the closest one that has
 ## (CardData.filter_closest_rarity()).
@@ -21,12 +25,18 @@
 class_name Run extends RefCounted
 
 ## How many monsters of each rarity are fought before moving on to the next
-## rarity. After them, every monster is LEGENDARY.
+## rarity, in this order. After them, the boss can be fought.
 const MONSTERS_PER_RARITY : Dictionary[CardData.Rarity, int] = {
 	CardData.Rarity.COMMON: 2,
 	CardData.Rarity.UNCOMMON: 2,
 	CardData.Rarity.RARE: 2,
+	CardData.Rarity.LEGENDARY: 4,
 }
+## The rarity of the monsters after those of MONSTERS_PER_RARITY, until the
+## player chooses to fight the boss.
+const EXTRA_RARITY := CardData.Rarity.LEGENDARY
+## The rarity of the boss, whose defeat wins the game.
+const BOSS_RARITY := CardData.Rarity.BOSS
 ## The monsters a random run picks from.
 const MONSTER_DIR := "res://resources/monsters"
 ## How many cards a win offers to pick from.
@@ -62,6 +72,9 @@ var deck : Array[CardData] = []
 var monster : MonsterData
 ## Monsters defeated this run, oldest first.
 var defeated : Array[MonsterData] = []
+## True once the player chose to fight the boss (advance()), so the current
+## monster is the boss (is_boss_fight()).
+var fighting_boss := false
 
 var _monster_pool : Array[MonsterData] = []
 # The cards a win offers (pick_rewards()).
@@ -87,22 +100,44 @@ static func new_random() -> Run:
 
 # --- Monsters ---
 
-## The rarity of the monster to fight next, from how many were defeated.
+## The rarity of the monster to fight next, from how many were defeated and
+## whether the player chose the boss.
 func get_rarity() -> CardData.Rarity:
+	if fighting_boss:
+		return BOSS_RARITY
 	var remaining := defeated.size()
 	for rarity : CardData.Rarity in MONSTERS_PER_RARITY:
 		remaining -= MONSTERS_PER_RARITY[rarity]
 		if remaining < 0:
 			return rarity
-	return CardData.Rarity.LEGENDARY
+	return EXTRA_RARITY
+
+## Whether winning the current fight lets the player fight the boss next:
+## every monster of MONSTERS_PER_RARITY is then defeated, and this fight
+## isn't the boss's.
+func can_fight_boss() -> bool:
+	var scheduled := 0
+	for count : int in MONSTERS_PER_RARITY.values():
+		scheduled += count
+	return not is_boss_fight() and defeated.size() + 1 >= scheduled
+
+## Whether the current monster is a boss: defeating it wins the game.
+func is_boss_fight() -> bool:
+	return monster != null and monster.get_rarity() == BOSS_RARITY
 
 ## Records `monster` as defeated, removes the `removed` card the player chose
 ## (one of the deck's) from the deck, adds the `reward` they picked (one of
-## pick_rewards()), and picks the next monster. Call it once the player won
-## the game against it. No reward or no removed card (null) changes nothing
-## there. A reward the deck has no room for (has_room()) is an error and is
-## left out.
-func advance(reward: CardData = null, removed: CardData = null) -> void:
+## pick_rewards()), and picks the next monster: the boss if `fight_boss`,
+## which only can_fight_boss() allows. Call it once the player won the game
+## against a monster other than the boss; defeating the boss ends the run
+## (RunManager). No reward or no removed card (null) changes nothing there. A
+## reward the deck has no room for (has_room()) is an error and is left out,
+## and so is a `fight_boss` can_fight_boss() doesn't allow.
+func advance(reward: CardData = null, removed: CardData = null, fight_boss: bool = false) -> void:
+	if fight_boss and not can_fight_boss():
+		push_error("Run: the boss can't be fought yet")
+	elif fight_boss:
+		fighting_boss = true
 	if removed != null and not deck.has(removed):
 		push_error("Run: the removed card isn't in the deck")
 	elif removed != null:

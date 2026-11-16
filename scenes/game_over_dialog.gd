@@ -1,9 +1,16 @@
 ## Tells the player the game is over, whether they won and why, and how many
 ## monsters they have defeated this run, when EventBus.game_ended is emitted.
-## The button moves the run on (RunManager.continue_run()): after a win, on
-## to the next monster; after a loss, to a new run.
+## The button moves the run on: after a win, on to the next monster
+## (RunManager.continue_run()); after a loss, or after the boss was defeated,
+## which wins the whole game, to a new run (RunManager.end_run()).
 ##
-## After a win it also shows two tabs:
+## Once the run's scheduled monsters are defeated (Run.can_fight_boss()), a
+## win also shows a Fight Boss button and a note saying what it does: it
+## moves the run on to the boss instead, while Next Monster fights another
+## LEGENDARY monster first (Run.EXTRA_RARITY) to grow the deck. The button
+## looks menacing next to the plain Next Monster (_style_boss_button()).
+##
+## After a win against a monster other than the boss it also shows two tabs:
 ## - Reward: the reward cards (Run.pick_rewards()). The player clicks one to
 ##   pick it, which makes it glow; clicking it again picks none, which skips
 ##   the reward. While the deck has no room for another card
@@ -14,9 +21,9 @@
 ##   clicking it again, or another card, changes their mind. The card is only
 ##   removed when the run moves on.
 ##
-## After a win the Status label above the button says what pressing it will
-## do (get_status_text()): take the picked reward or skip it, and remove the
-## chosen card.
+## After such a win the Status label above the buttons says what pressing
+## either will do (get_status_text()): take the picked reward or skip it, and
+## remove the chosen card.
 ##
 ## Its content (the Message label, the Tabs and the Status label) is built in
 ## code: an AcceptDialog lays every child over its own dialog_text label, so
@@ -27,14 +34,47 @@ const TITLES : Dictionary[Side.Type, String] = {
 	Side.Type.PLAYER: "Victory",
 	Side.Type.MONSTER: "Defeat",
 }
-const BUTTON_TEXTS : Dictionary[Side.Type, String] = {
-	Side.Type.PLAYER: "Next Monster",
-	Side.Type.MONSTER: "New Run",
+## The OK button's text: whether the run goes on (GameResult.continues_run()).
+const BUTTON_TEXTS : Dictionary[bool, String] = {
+	true: "Next Monster",
+	false: "New Run",
 }
 const MESSAGES : Dictionary[GameResult.Type, String] = {
 	GameResult.Type.MONSTER_DEFEATED: "Every monster card was revealed. You win!",
 	GameResult.Type.OUT_OF_CARDS: "Your hand and deck are both empty and no creature of yours is left in play. The monster wins.",
+	GameResult.Type.BOSS_DEFEATED: "You defeated the boss and won the game!",
 }
+const FIGHT_BOSS_TEXT := "FIGHT BOSS"
+## The custom action of the Fight Boss button.
+const FIGHT_BOSS_ACTION := &"fight_boss"
+## The Fight Boss button's look: dark blood red per state, a border and a
+## pulsing glow in the BOSS rarity's border color (CardFace.RARITY_COLORS),
+## bone-white outlined letters and the red-eyed horned skull of a monster's
+## last life. It is larger than the other buttons: BOSS_FONT_SCALE times the
+## theme's font size and BOSS_EXTRA_PADDING more than the theme's padding on
+## each side (so it stays tall enough to tap on a phone).
+const BOSS_BUTTON_COLORS : Dictionary[StringName, Color] = {
+	&"normal": Color(0.32, 0.02, 0.06),
+	&"hover": Color(0.5, 0.04, 0.09),
+	&"pressed": Color(0.18, 0.0, 0.03),
+}
+const BOSS_FONT_COLOR := Color(1.0, 0.9, 0.82)
+const BOSS_FONT_OUTLINE_COLOR := Color(0.1, 0.0, 0.02)
+const BOSS_FONT_OUTLINE_SIZE := 6
+const BOSS_FONT_SCALE := 1.3
+## Added to the theme's horizontal and vertical padding.
+const BOSS_EXTRA_PADDING := Vector2(16.0, 6.0)
+const BOSS_BORDER_WIDTH := 3
+const BOSS_CORNER_RADIUS := 6
+const BOSS_ICON : Texture2D = preload("res://assets/monster_card_last_life.svg")
+## The icon's width, in multiples of the button's font size.
+const BOSS_ICON_SCALE := 1.5
+## The glow grows from BOSS_GLOW_MIN to BOSS_GLOW_MAX pixels and back every
+## BOSS_GLOW_PERIOD seconds, while animations are on (Animations).
+const BOSS_GLOW_MIN := 4
+const BOSS_GLOW_MAX := 18
+const BOSS_GLOW_PERIOD := 1.6
+const BOSS_NOTE_TEXT := "Fight the boss to win the game, or keep fighting legendary monsters to grow your deck."
 ## Follows the result's message: on the same line after a win, on its own
 ## line after a loss, whose message is too long for both to fit across a
 ## phone's viewport.
@@ -82,8 +122,10 @@ var _rewards : HBoxContainer
 var _deck_note : Label
 var _deck : CardGrid
 var _status : Label
-# Whether the player won the game shown.
-var _won := false
+var _boss_note : Label
+var _boss_button : Button
+# Whether the run goes on after the game shown (GameResult.continues_run()).
+var _continues := false
 # The reward card the player picked, null until they pick one.
 var _picked : CardData
 # The shown deck card the player chose to remove, null if none.
@@ -98,7 +140,13 @@ func _ready() -> void:
 	dialog_close_on_escape = false
 	add_theme_icon_override(&"close", ImageTexture.new())
 	EventBus.game_ended.connect(show_result)
-	confirmed.connect(func() -> void: RunManager.continue_run(_won, _picked, _get_removed_data()))
+	confirmed.connect(_move_on.bind(false))
+	_boss_button = add_button(FIGHT_BOSS_TEXT, false, FIGHT_BOSS_ACTION)
+	_boss_button.name = "FightBossButton"
+	_style_boss_button()
+	custom_action.connect(func(action: StringName) -> void:
+		if action == FIGHT_BOSS_ACTION:
+			_move_on(true))
 	_build_content()
 
 func _build_content() -> void:
@@ -126,6 +174,8 @@ func _build_content() -> void:
 	_deck.padding = DECK_PADDING
 	_deck.card_clicked.connect(_choose_removal)
 	deck_tab.add_child(_deck)
+	_boss_note = _add_label(content, "BossNote", true)
+	_boss_note.text = BOSS_NOTE_TEXT
 	_status = _add_label(content, "Status", true)
 
 # Adds a tab named `tab_name` to the Tabs and returns it.
@@ -151,20 +201,34 @@ func _add_label(parent: Node, label_name: String, centered := false) -> Label:
 ## Shows the dialog for a game that ended with `result`.
 func show_result(result: GameResult.Type) -> void:
 	var winner := GameResult.winner(result)
-	_won = winner == Side.Type.PLAYER
+	_continues = GameResult.continues_run(result)
 	title = TITLES[winner]
-	ok_button_text = BUTTON_TEXTS[winner]
+	ok_button_text = BUTTON_TEXTS[_continues]
 	# The run only records this game's win once the button is pressed.
-	var defeated := RunManager.get_run().defeated.size() + (1 if _won else 0)
+	var won := winner == Side.Type.PLAYER
+	var defeated := RunManager.get_run().defeated.size() + (1 if won else 0)
 	_message.text = MESSAGES[result] + DEFEATED_SEPARATORS[winner] + DEFEATED_TEXT % defeated
-	_tabs.visible = _won
-	_status.visible = _won
-	if _won:
+	_tabs.visible = _continues
+	_status.visible = _continues
+	var offers_boss := _continues and RunManager.get_run().can_fight_boss()
+	_boss_button.visible = offers_boss
+	_boss_note.visible = offers_boss
+	if offers_boss:
+		_pulse_boss_glow()
+	if _continues:
 		_show_rewards(RunManager.get_run().pick_rewards())
 		_show_deck(RunManager.get_run().deck)
 		_tabs.current_tab = 0
 		_update_choices()
 	popup_centered()
+
+# Moves the run on with the player's choices, to the boss if `fight_boss`,
+# or ends it if it doesn't go on.
+func _move_on(fight_boss: bool) -> void:
+	if _continues:
+		RunManager.continue_run(_picked, _get_removed_data(), fight_boss)
+	else:
+		RunManager.end_run()
 
 # Shows the notes, the faded rewards and the status for what the player has
 # chosen.
@@ -176,7 +240,7 @@ func _update_choices() -> void:
 	_deck_note.text = REMOVE_TEXT if _removed == null else REMOVING_TEXT % _removed.data.display_name
 	_status.text = get_status_text()
 
-## After a win, what the button will do: take the picked reward or skip it,
+## After a win the run goes on from, what either button will do: take the picked reward or skip it,
 ## and remove the chosen card, e.g.
 ## "Take Grove Warden and remove Dawn Sentry."
 func get_status_text() -> String:
@@ -190,6 +254,51 @@ func get_status_text() -> String:
 		parts.append(REMOVE_FORMAT % _removed.data.display_name)
 	var text := " and ".join(parts)
 	return text.left(1).to_upper() + text.substr(1) + "."
+
+# --- Boss ---
+
+## The Fight Boss button, shown once the boss can be fought.
+func get_fight_boss_button() -> Button:
+	return _boss_button
+
+# Gives the Fight Boss button its look (BOSS_BUTTON_COLORS).
+func _style_boss_button() -> void:
+	var crimson := CardFace.RARITY_COLORS[CardData.Rarity.BOSS]
+	for state : StringName in BOSS_BUTTON_COLORS:
+		var themed := _boss_button.get_theme_stylebox(state)
+		var box := StyleBoxFlat.new()
+		box.content_margin_left = themed.get_margin(SIDE_LEFT) + BOSS_EXTRA_PADDING.x
+		box.content_margin_top = themed.get_margin(SIDE_TOP) + BOSS_EXTRA_PADDING.y
+		box.content_margin_right = themed.get_margin(SIDE_RIGHT) + BOSS_EXTRA_PADDING.x
+		box.content_margin_bottom = themed.get_margin(SIDE_BOTTOM) + BOSS_EXTRA_PADDING.y
+		box.bg_color = BOSS_BUTTON_COLORS[state]
+		box.border_color = crimson
+		box.set_border_width_all(BOSS_BORDER_WIDTH)
+		box.set_corner_radius_all(BOSS_CORNER_RADIUS)
+		box.shadow_color = Color(crimson, 0.6)
+		box.shadow_size = BOSS_GLOW_MIN
+		_boss_button.add_theme_stylebox_override(state, box)
+	for color_name : StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_focus_color"]:
+		_boss_button.add_theme_color_override(color_name, BOSS_FONT_COLOR)
+	_boss_button.add_theme_color_override(&"font_outline_color", BOSS_FONT_OUTLINE_COLOR)
+	_boss_button.add_theme_constant_override(&"outline_size", BOSS_FONT_OUTLINE_SIZE)
+	_boss_button.icon = BOSS_ICON
+	var font_size := roundi(_boss_button.get_theme_font_size(&"font_size") * BOSS_FONT_SCALE)
+	_boss_button.add_theme_font_size_override(&"font_size", font_size)
+	_boss_button.add_theme_constant_override(&"icon_max_width", roundi(font_size * BOSS_ICON_SCALE))
+
+# Pulses the Fight Boss button's glow (BOSS_GLOW_PERIOD) until the dialog is
+# freed with the scene, which is reloaded when it is closed. Purely visual,
+# so it doesn't run while animations are off.
+func _pulse_boss_glow() -> void:
+	if not Animations.enabled:
+		return
+	var set_glow := func(size: int) -> void:
+		for state : StringName in BOSS_BUTTON_COLORS:
+			(_boss_button.get_theme_stylebox(state) as StyleBoxFlat).shadow_size = size
+	var tween := _boss_button.create_tween().set_loops()
+	tween.tween_method(set_glow, BOSS_GLOW_MIN, BOSS_GLOW_MAX, BOSS_GLOW_PERIOD / 2.0).set_trans(Tween.TRANS_SINE)
+	tween.tween_method(set_glow, BOSS_GLOW_MAX, BOSS_GLOW_MIN, BOSS_GLOW_PERIOD / 2.0).set_trans(Tween.TRANS_SINE)
 
 # --- Rewards ---
 

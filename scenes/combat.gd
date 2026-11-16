@@ -52,6 +52,7 @@ const DIRECT_HIT_DISCARDS : Dictionary[CardData.Rarity, int] = {
 	CardData.Rarity.UNCOMMON: 2,
 	CardData.Rarity.RARE: 3,
 	CardData.Rarity.LEGENDARY: 4,
+	CardData.Rarity.BOSS: 5,
 }
 ## Damage the first fatigue deals to each player creature; it doubles on each
 ## fatigue after that.

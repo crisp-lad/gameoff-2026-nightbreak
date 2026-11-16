@@ -45,6 +45,7 @@ const RARITY_COLORS : Dictionary[CardData.Rarity, Color] = {
 	CardData.Rarity.UNCOMMON: Color(0.45, 0.85, 1.0),
 	CardData.Rarity.RARE: Color(0.75, 0.4, 1.0),
 	CardData.Rarity.LEGENDARY: Color(1.0, 0.55, 0.1),
+	CardData.Rarity.BOSS: Color(0.9, 0.1, 0.25),
 }
 ## Background color of a face-down card.
 const BACK_COLOR := Color(0.25, 0.12, 0.3)

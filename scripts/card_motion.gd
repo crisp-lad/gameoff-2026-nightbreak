@@ -51,6 +51,7 @@ const RARITY_SHINE : Dictionary[CardData.Rarity, float] = {
 	CardData.Rarity.UNCOMMON: 0.35,
 	CardData.Rarity.RARE: 0.65,
 	CardData.Rarity.LEGENDARY: 1.0,
+	CardData.Rarity.BOSS: 1.3,
 }
 ## A dragged card doesn't shimmer; once it is put down or lands, the shimmer
 ## fades back in at this rate per second.

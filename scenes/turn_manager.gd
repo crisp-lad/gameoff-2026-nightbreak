@@ -114,7 +114,10 @@ static func _player_has_creatures() -> bool:
 	return play_area != null and not play_area.get_creatures().is_empty()
 
 # The monster card is only killed (rather than healed) once every monster
-# card is revealed, so killing it wins the game.
+# card is revealed, so killing it wins the game, and the whole game if it is
+# the run's boss. Without a run (tests of turn order) it is no boss.
 func _on_killed(side: Side.Type) -> void:
-	if side == Side.Type.MONSTER:
-		end_game(GameResult.Type.MONSTER_DEFEATED)
+	if side != Side.Type.MONSTER:
+		return
+	var is_boss := RunManager.run != null and RunManager.run.is_boss_fight()
+	end_game(GameResult.Type.BOSS_DEFEATED if is_boss else GameResult.Type.MONSTER_DEFEATED)

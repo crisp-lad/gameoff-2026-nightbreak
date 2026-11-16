@@ -3,11 +3,22 @@
 ## never be changed at runtime; Monster shuffles a copy of the deck.
 class_name MonsterData extends Resource
 
+## How many cards a monster's deck holds for its rarity (get_rarity()), one
+## more life each (docs/monster_guide.md).
+const DECK_SIZES : Dictionary[CardData.Rarity, int] = {
+	CardData.Rarity.COMMON: 1,
+	CardData.Rarity.UNCOMMON: 2,
+	CardData.Rarity.RARE: 3,
+	CardData.Rarity.LEGENDARY: 4,
+	CardData.Rarity.BOSS: 10,
+}
+
 ## Played first, revealed, at the left end of the monster's play area. Must be
 ## a CREATURE (is_valid_starting_card()).
 @export var starting_card : CardData
 ## Shuffled and played face down to the right of the starting card. Only
-## MODIFIER and INSTANCE cards (is_valid_deck_card()).
+## MODIFIER and INSTANCE cards (is_valid_deck_card()), DECK_SIZES[rarity] of
+## them.
 @export var deck : Array[CardData]
 
 ## How strong the monster is: its starting card's rarity
