@@ -1,26 +1,101 @@
-## The effects (StatModifier, Protection) held by a Card for one lifetime,
-## each by the shift it counts in: a modifier's stat, or the shift a
-## protection blocks attacks in. One that counts in both shifts is held for
-## both. Card keeps one set for effects that last until removed and one per
-## shift for those removed when the card leaves that shift.
+## Every effect (StatModifier, Protection) on one Card, by how long it lasts
+## and the shift it counts in: a modifier's stat, or the shift a protection
+## blocks attacks in. An effect lasts until it is removed (add()), or is also
+## removed when the card leaves the shift it was given in, its scope
+## (add_scoped(), clear_scopes_except()). One that counts in both shifts is
+## added for both. Card holds one and refreshes its labels after each change.
+##
+## Scoped effects are kept per scope, not in one "current shift" set, because
+## a neighbour may add a buff for the new shift before this card has switched
+## to it: switching only clears the other scopes, so that buff survives. A
+## scoped modifier may count towards the other shift's stat: a buff to the
+## night stat given in the day is the day's life and is gone at night.
 class_name CardEffects extends RefCounted
 
-var _day : Array[RefCounted] = []
-var _night : Array[RefCounted] = []
+var _permanent := EffectSet.new()
+var _scoped : Dictionary[Shift.Type, EffectSet] = {
+	Shift.Type.DAY: EffectSet.new(),
+	Shift.Type.NIGHT: EffectSet.new(),
+}
+# Every set above, built once: stats and protection are read on every label
+# refresh, so the queries loop over this without building any arrays.
+var _all_sets : Array[EffectSet] = [_permanent, _scoped[Shift.Type.DAY], _scoped[Shift.Type.NIGHT]]
 
-## The effects that count in `shift`, oldest first. The array itself, not a
-## copy.
-func get_for(shift: Shift.Type) -> Array[RefCounted]:
-	return _day if shift == Shift.Type.DAY else _night
+# --- Changes ---
 
+## Adds `effect`, counting in `shift`, until it is removed.
 func add(effect: RefCounted, shift: Shift.Type) -> void:
-	get_for(shift).append(effect)
+	_permanent.add(effect, shift)
 
-## Removes `effect` from every shift it counts in.
+## Adds `effect`, counting in `shift`, until it is removed or the card leaves
+## `scope` (clear_scopes_except()).
+func add_scoped(effect: RefCounted, shift: Shift.Type, scope: Shift.Type) -> void:
+	_scoped[scope].add(effect, shift)
+
+## Removes `effect` from every lifetime and shift it was added for.
 func erase(effect: RefCounted) -> void:
-	_day.erase(effect)
-	_night.erase(effect)
+	for effects in _all_sets:
+		effects.erase(effect)
 
+## Removes every effect.
 func clear() -> void:
-	_day.clear()
-	_night.clear()
+	for effects in _all_sets:
+		effects.clear()
+
+## Removes the effects scoped to every shift but `shift`, when the card
+## switches to it.
+func clear_scopes_except(shift: Shift.Type) -> void:
+	for scope : Shift.Type in _scoped:
+		if scope != shift:
+			_scoped[scope].clear()
+
+# --- Queries ---
+
+## The sum of the StatModifiers counting towards `shift`'s stat.
+func get_stat_change(shift: Shift.Type) -> int:
+	var total := 0
+	for effects in _all_sets:
+		total += effects.get_stat_change(shift)
+	return total
+
+## True if a Protection counts in `shift`.
+func is_protected(shift: Shift.Type) -> bool:
+	for effects in _all_sets:
+		if effects.is_protected(shift):
+			return true
+	return false
+
+## The effects of one lifetime, each by the shift it counts in.
+class EffectSet extends RefCounted:
+	var _by_shift : Dictionary[Shift.Type, Array] = {
+		Shift.Type.DAY: [],
+		Shift.Type.NIGHT: [],
+	}
+
+	## The sum of the StatModifiers counting towards `shift`'s stat.
+	func get_stat_change(shift: Shift.Type) -> int:
+		var total := 0
+		for effect : RefCounted in _by_shift[shift]:
+			var modifier := effect as StatModifier
+			if modifier != null:
+				total += modifier.amount
+		return total
+
+	## True if a Protection counts in `shift`.
+	func is_protected(shift: Shift.Type) -> bool:
+		for effect : RefCounted in _by_shift[shift]:
+			if effect is Protection:
+				return true
+		return false
+
+	func add(effect: RefCounted, shift: Shift.Type) -> void:
+		_by_shift[shift].append(effect)
+
+	## Removes `effect` from every shift it counts in.
+	func erase(effect: RefCounted) -> void:
+		for shift : Shift.Type in _by_shift:
+			_by_shift[shift].erase(effect)
+
+	func clear() -> void:
+		for shift : Shift.Type in _by_shift:
+			_by_shift[shift].clear()

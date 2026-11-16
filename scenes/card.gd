@@ -125,18 +125,8 @@ static var _scene : PackedScene
 # Tilts the hovered card, lifts it off the table and flies it into play.
 @onready var _motion : CardMotion = $Motion
 
-# Effects (StatModifier, Protection) that last until removed.
-var _permanent_effects := CardEffects.new()
-# Effects removed when the card leaves a shift, by that shift (their scope).
-# A modifier may count towards the other shift's stat: a buff to the night
-# stat given in the day is the day's life and is gone at night. Kept per
-# scope (not one "current" set) because a neighbour may add a buff for the
-# new shift before this card has switched to it; switching only clears the
-# other shift's set, so that buff survives.
-var _shift_effects : Dictionary[Shift.Type, CardEffects] = {
-	Shift.Type.DAY: CardEffects.new(),
-	Shift.Type.NIGHT: CardEffects.new(),
-}
+# Every StatModifier and Protection on the card, by lifetime and shift.
+var _effects := CardEffects.new()
 
 # True while this card is attached to a creature and under the mouse: it is
 # drawn in front of the creature so it can be read (_layout_attached()).
@@ -369,12 +359,7 @@ func get_base_stat(shift: Shift.Type) -> int:
 	return data.get_stat(shift) if data != null else 0
 
 func get_stat(shift: Shift.Type) -> int:
-	var total := get_base_stat(shift)
-	for effect in _effects_for(shift):
-		var modifier := effect as StatModifier
-		if modifier != null:
-			total += modifier.amount
-	return total
+	return get_base_stat(shift) + _effects.get_stat_change(shift)
 
 ## The damage this card deals in `shift`: its stat for that shift. Only
 ## CREATURE cards have stats, so other cards deal 0.
@@ -413,40 +398,26 @@ func add_modifier(modifier: StatModifier) -> void:
 ## Adds a modifier that only counts towards the given shift's stat, and,
 ## unlike add_shift_modifier(), lasts until it is removed.
 func add_stat_modifier(modifier: StatModifier, shift: Shift.Type) -> void:
-	_add_effect(_permanent_effects, modifier, shift)
+	_effects.add(modifier, shift)
+	_update_labels()
 
 ## Adds a modifier that counts towards `stat`'s stat and is removed when this
 ## card leaves `scope`, the shift it was given in. Call it once per stat for
 ## a modifier that counts towards both.
 func add_shift_modifier(modifier: StatModifier, stat: Shift.Type, scope: Shift.Type) -> void:
-	_add_effect(_shift_effects[scope], modifier, stat)
+	_effects.add_scoped(modifier, stat, scope)
+	_update_labels()
 
 func remove_modifier(modifier: StatModifier) -> void:
 	_remove_effect(modifier)
 
 ## Removes every modifier and protection.
 func clear_effects() -> void:
-	_permanent_effects.clear()
-	for shift : Shift.Type in _shift_effects:
-		_shift_effects[shift].clear()
-	_update_labels()
-
-# Every effect that counts in `shift`, whatever its lifetime.
-func _effects_for(shift: Shift.Type) -> Array[RefCounted]:
-	var effects : Array[RefCounted] = []
-	effects.append_array(_permanent_effects.get_for(shift))
-	for scope : Shift.Type in _shift_effects:
-		effects.append_array(_shift_effects[scope].get_for(shift))
-	return effects
-
-func _add_effect(effects: CardEffects, effect: RefCounted, shift: Shift.Type) -> void:
-	effects.add(effect, shift)
+	_effects.clear()
 	_update_labels()
 
 func _remove_effect(effect: RefCounted) -> void:
-	_permanent_effects.erase(effect)
-	for shift : Shift.Type in _shift_effects:
-		_shift_effects[shift].erase(effect)
+	_effects.erase(effect)
 	_update_labels()
 
 # --- Protection ---
@@ -454,16 +425,18 @@ func _remove_effect(effect: RefCounted) -> void:
 ## True if attacks on this card deal no damage in `shift` (Combat): it has a
 ## Protection for that shift.
 func is_protected(shift: Shift.Type) -> bool:
-	return _effects_for(shift).any(func(effect: RefCounted) -> bool: return effect is Protection)
+	return _effects.is_protected(shift)
 
 ## Protects the card in `shift` until `protection` is removed.
 func add_protection(protection: Protection, shift: Shift.Type) -> void:
-	_add_effect(_permanent_effects, protection, shift)
+	_effects.add(protection, shift)
+	_update_labels()
 
 ## Protects the card in `shift` until it leaves that shift or `protection` is
 ## removed.
 func add_shift_protection(protection: Protection, shift: Shift.Type) -> void:
-	_add_effect(_shift_effects[shift], protection, shift)
+	_effects.add_scoped(protection, shift, shift)
+	_update_labels()
 
 func remove_protection(protection: Protection) -> void:
 	_remove_effect(protection)
@@ -504,9 +477,7 @@ func get_ability(shift: Shift.Type) -> Ability:
 func apply_shift(shift: Shift.Type) -> void:
 	if not revealed or _resolving or (_has_active_shift and _active_shift == shift):
 		return
-	for other : Shift.Type in Shift.Type.values():
-		if other != shift:
-			_shift_effects[other].clear()
+	_effects.clear_scopes_except(shift)
 	_has_active_shift = true
 	_active_shift = shift
 	# After the active shift changes, which decides the life stat's label.
