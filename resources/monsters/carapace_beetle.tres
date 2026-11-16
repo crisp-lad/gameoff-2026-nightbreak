@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://resources/monster_data.gd" id="1_mdata"]
+[ext_resource type="Script" path="res://resources/card_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://resources/abilities/growing_armor_ability.gd" id="2_s"]
+[ext_resource type="Script" path="res://resources/abilities/stat_modifier_ability.gd" id="3_s"]
+[ext_resource type="Script" path="res://resources/abilities/shift_ability.gd" id="4_s"]
+[ext_resource type="Script" path="res://resources/abilities/player_mill_ability.gd" id="5_s"]
+
+[sub_resource type="Resource" id="Resource_a1"]
+script = ExtResource("2_s")
+
+[sub_resource type="Resource" id="Resource_a2"]
+script = ExtResource("2_s")
+
+[sub_resource type="Resource" id="Resource_a3"]
+script = ExtResource("3_s")
+
+[sub_resource type="Resource" id="Resource_a4"]
+script = ExtResource("3_s")
+
+[sub_resource type="Resource" id="Resource_a5"]
+script = ExtResource("4_s")
+
+[sub_resource type="Resource" id="Resource_a6"]
+script = ExtResource("4_s")
+
+[sub_resource type="Resource" id="Resource_a7"]
+script = ExtResource("5_s")
+
+[sub_resource type="Resource" id="Resource_a8"]
+script = ExtResource("5_s")
+
+[sub_resource type="Resource" id="Resource_c0"]
+script = ExtResource("1_data")
+display_name = "Carapace Beetle"
+rarity = 2
+day_stat = 2
+night_stat = 5
+day_ability = SubResource("Resource_a1")
+night_ability = SubResource("Resource_a2")
+
+[sub_resource type="Resource" id="Resource_c1"]
+script = ExtResource("1_data")
+display_name = "Chitin"
+type = 1
+rarity = 1
+day_ability = SubResource("Resource_a3")
+night_ability = SubResource("Resource_a4")
+
+[sub_resource type="Resource" id="Resource_c2"]
+script = ExtResource("1_data")
+display_name = "Burrow"
+type = 2
+day_ability = SubResource("Resource_a5")
+night_ability = SubResource("Resource_a6")
+
+[sub_resource type="Resource" id="Resource_c3"]
+script = ExtResource("1_data")
+display_name = "Acid Spit"
+type = 2
+rarity = 2
+day_ability = SubResource("Resource_a7")
+night_ability = SubResource("Resource_a8")
+
+[resource]
+script = ExtResource("1_mdata")
+starting_card = SubResource("Resource_c0")
+deck = Array[ExtResource("1_data")]([SubResource("Resource_c1"), SubResource("Resource_c2"), SubResource("Resource_c3")])

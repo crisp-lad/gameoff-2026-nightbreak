@@ -1,0 +1,89 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://resources/monster_data.gd" id="1_mdata"]
+[ext_resource type="Script" path="res://resources/card_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://resources/abilities/growing_armor_ability.gd" id="2_s"]
+[ext_resource type="Script" path="res://resources/abilities/protect_ability.gd" id="3_s"]
+[ext_resource type="Script" path="res://resources/abilities/armor_ability.gd" id="4_s"]
+[ext_resource type="Script" path="res://resources/abilities/player_discard_ability.gd" id="5_s"]
+[ext_resource type="Script" path="res://resources/abilities/player_mill_ability.gd" id="6_s"]
+[ext_resource type="Script" path="res://resources/abilities/player_hand_size_ability.gd" id="7_s"]
+
+[sub_resource type="Resource" id="Resource_a1"]
+script = ExtResource("2_s")
+
+[sub_resource type="Resource" id="Resource_a2"]
+script = ExtResource("3_s")
+
+[sub_resource type="Resource" id="Resource_a3"]
+script = ExtResource("4_s")
+
+[sub_resource type="Resource" id="Resource_a4"]
+script = ExtResource("4_s")
+
+[sub_resource type="Resource" id="Resource_a5"]
+script = ExtResource("5_s")
+amount = 2
+
+[sub_resource type="Resource" id="Resource_a6"]
+script = ExtResource("5_s")
+amount = 2
+
+[sub_resource type="Resource" id="Resource_a7"]
+script = ExtResource("6_s")
+
+[sub_resource type="Resource" id="Resource_a8"]
+script = ExtResource("6_s")
+
+[sub_resource type="Resource" id="Resource_a9"]
+script = ExtResource("7_s")
+amount = -1
+
+[sub_resource type="Resource" id="Resource_a10"]
+script = ExtResource("7_s")
+amount = -1
+
+[sub_resource type="Resource" id="Resource_c0"]
+script = ExtResource("1_data")
+display_name = "Adamant Dragon"
+rarity = 3
+day_stat = 4
+night_stat = 5
+day_ability = SubResource("Resource_a1")
+night_ability = SubResource("Resource_a2")
+
+[sub_resource type="Resource" id="Resource_c1"]
+script = ExtResource("1_data")
+display_name = "Scale Mail"
+type = 2
+rarity = 2
+day_ability = SubResource("Resource_a3")
+night_ability = SubResource("Resource_a4")
+
+[sub_resource type="Resource" id="Resource_c2"]
+script = ExtResource("1_data")
+display_name = "Fire Breath"
+type = 2
+rarity = 1
+day_ability = SubResource("Resource_a5")
+night_ability = SubResource("Resource_a6")
+
+[sub_resource type="Resource" id="Resource_c3"]
+script = ExtResource("1_data")
+display_name = "Tail Sweep"
+type = 1
+day_ability = SubResource("Resource_a7")
+night_ability = SubResource("Resource_a8")
+
+[sub_resource type="Resource" id="Resource_c4"]
+script = ExtResource("1_data")
+display_name = "Hoard"
+type = 2
+rarity = 3
+day_ability = SubResource("Resource_a9")
+night_ability = SubResource("Resource_a10")
+
+[resource]
+script = ExtResource("1_mdata")
+starting_card = SubResource("Resource_c0")
+deck = Array[ExtResource("1_data")]([SubResource("Resource_c1"), SubResource("Resource_c2"), SubResource("Resource_c3"), SubResource("Resource_c4")])
