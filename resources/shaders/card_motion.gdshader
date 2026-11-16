@@ -1,14 +1,15 @@
-// The hovered card's tilt and the lifted card's height (CardDepth): turns
-// the card in 3D, with perspective, adds the light it catches, and draws it
-// larger the higher it is off the table. The card and every one of its
-// children except attached cards use it (use_parent_material), so the points
-// are worked out in the card's own space (card_origin/card_x/card_y, its
-// global transform), not in each item's local space: a label's VERTEX is in
-// the label's space and a hand card is rotated and scaled.
+// How a card moves (CardMotion): turns the hovered card in 3D, with
+// perspective, adds the light it catches, draws it larger the higher it is
+// off the table, and behind where it is while it flies there. The card and
+// every one of its children except attached cards use it
+// (use_parent_material), so the points are worked out in the card's own space
+// (card_origin/card_x/card_y, its global transform), not in each item's local
+// space: a label's VERTEX is in the label's space and a hand card is rotated
+// and scaled.
 shader_type canvas_item;
 
 // The card's global transform: its origin and the global vectors of its x and
-// y axes. Set by CardDepth every frame it uses the shader, as the card may move.
+// y axes. Set by CardMotion every frame it uses the shader, as the card may move.
 uniform vec2 card_origin = vec2(0.0);
 uniform vec2 card_x = vec2(1.0, 0.0);
 uniform vec2 card_y = vec2(0.0, 1.0);
@@ -20,6 +21,9 @@ uniform vec2 tilt = vec2(0.0);
 // in. A picked-up card is drawn lift_growth larger (0.1 is 10%).
 uniform float lift = 0.0;
 uniform float lift_growth = 0.08;
+// How far from where it is the card is drawn, in global pixels: a card
+// flying to its place is drawn behind it.
+uniform vec2 offset = vec2(0.0);
 // Radians the card turns by with the mouse on an edge.
 uniform float max_angle = 0.22;
 // How far the viewer is from the card, in card pixels: smaller is a stronger
@@ -50,7 +54,7 @@ void vertex() {
 	vec2 projected = turned * view_distance / (view_distance - z) * (1.0 + lift * lift_growth);
 	depth = z / max(dot(half_size, abs(sin(angle))), 1.0);
 
-	vec2 moved = basis * (projected + half_size) + card_origin;
+	vec2 moved = basis * (projected + half_size) + card_origin + offset;
 	VERTEX = (inverse(MODEL_MATRIX) * vec4(moved, 0.0, 1.0)).xy;
 }
 

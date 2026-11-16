@@ -18,13 +18,17 @@ func add_card(card: CardData) -> void:
 
 ## Adds `card`'s definition to the pile (add_card()), then flies the node from
 ## `from` (its top-left corner, in global coordinates) onto the pile and frees
-## it. `card` must already be out of the tree: it has left its zone.
+## it. `card` must already be out of the tree: it has left its zone. A card
+## still flying to where it was played (an INSTANCE that resolved at once,
+## Card.is_landing()) lands there first.
 func discard(card: Card, from: Vector2) -> void:
 	add_card(card.data)
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	card.z_index = Card.MOVING_Z_INDEX
 	add_child(card)
 	card.global_position = from
+	if card.is_landing():
+		await card.landed
+	card.z_index = Card.MOVING_Z_INDEX
 	var tween := card.create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 	tween.tween_property(card, "position", _panel.position, Animations.duration(discard_duration))
 	tween.tween_callback(card.queue_free)

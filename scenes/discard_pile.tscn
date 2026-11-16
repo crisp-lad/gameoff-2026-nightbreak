@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bnlakpbt7jtx5"]
 
 [ext_resource type="Script" uid="uid://cjgfjqwff2dm2" path="res://scenes/discard_pile.gd" id="1_dpile"]
-[ext_resource type="Texture2D" path="res://assets/card_back.svg" id="2_3ocai"]
+[ext_resource type="Texture2D" uid="uid://nn2k3c5qmrmw" path="res://assets/card_back.svg" id="2_3ocai"]
 
 [node name="DiscardPile" type="Node2D" unique_id=421461799]
 script = ExtResource("1_dpile")

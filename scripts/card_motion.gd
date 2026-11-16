@@ -1,19 +1,20 @@
-## How high its card is off the table, drawn by a shader: a hovered card
-## tilts in 3D away from the mouse (the point under it pressed in) and catches
+## How its card moves, drawn by a shader that never changes the card's real
+## position: a hovered card tilts in 3D away from the mouse (the point under it pressed in) and catches
 ## the light, on desktop only; a picked-up card rises, drawn larger with its
-## shadow further away (pick_up()), and comes back down gently (put_down()) or
-## with a clunk (land()). Purely visual: nothing in the game reads it, and with
+## shadow further away (pick_up()), and comes back down gently (put_down()); a
+## card played flies from where it was dropped to its place and lands with a
+## clunk (land_from()). Purely visual: nothing in the game reads it, and with
 ## animations off nothing moves.
 ##
 ## A child of Card (card.tscn), whose material and panel shadow it changes.
 ## The card's labels and icons draw with the card's material
 ## (use_parent_material), so they tilt and rise with it; attached cards have
-## their own CardDepth. The card is drawn with the shader only while it tilts
-## or is off the table, so cards resting flat draw without it.
-class_name CardDepth extends Node
+## their own CardMotion. The card is drawn with the shader only while it
+## tilts, is off the table or flies, so cards resting flat draw without it.
+class_name CardMotion extends Node
 
 ## The shader that tilts and lifts the card.
-const SHADER : Shader = preload("res://resources/shaders/card_depth.gdshader")
+const SHADER : Shader = preload("res://resources/shaders/card_motion.gdshader")
 ## How fast, per second, the tilt eases towards the mouse, and back flat after
 ## the hover.
 const TILT_SPEED := 12.0
@@ -27,7 +28,9 @@ const LIFTED_SHADOW_SIZE := 22.0
 const LIFTED_SHADOW_ALPHA := 0.25
 ## Seconds a card takes to rise when it is picked up.
 const PICK_UP_DURATION := 0.12
-## A landing card (land()) falls for LAND_FALL_DURATION, speeding up, pressing
+## Seconds a card played takes to fly to its place (land_from()).
+const FLY_DURATION := 0.22
+## A landing card (land_from()) falls for LAND_FALL_DURATION, speeding up, pressing
 ## in to LAND_DEPTH (below the table: smaller, its shadow tight), then settles
 ## back up in LAND_SETTLE_DURATION.
 const LAND_FALL_DURATION := 0.12
@@ -50,6 +53,20 @@ var _lift := 0.0:
 		_update_shadow()
 		_update_shader()
 var _lift_tween : Tween
+# A card flying into play (land_from()) is drawn between where it was
+# (_flight_from, global) and where it is: _flight goes from 0 there to 1
+# arrived. The card's own position is already final, so layout, combat and
+# clicks use it; only the drawing lags behind, and it follows the card if it
+# is laid out again on the way. While flying it is drawn above everything
+# (Card.MOVING_Z_INDEX), then gets its z_index back (_z_before_flight).
+# _landing is true from land_from() until Card.landed.
+var _flight_from := Vector2.ZERO
+var _flight := 1.0:
+	set(value):
+		_flight = value
+		_update_shader()
+var _z_before_flight := 0
+var _landing := false
 # The card's own panel stylebox (Card copies the scene's), whose shadow
 # follows the lift, and that shadow on the table (lift 0).
 var _style : StyleBoxFlat
@@ -105,25 +122,53 @@ func put_down(seconds: float) -> void:
 	if tween != null:
 		tween.tween_property(self, ^"_lift", 0.0, seconds).set_ease(Tween.EASE_OUT)
 
-## Drops the card onto the table with a clunk (LAND_*).
-func land() -> void:
+## Flies the card from `from` (the global top-left corner it was drawn at) to
+## where it now is over FLY_DURATION, then drops it onto the table with a
+## clunk (LAND_*) and emits Card.landed.
+func land_from(from: Vector2) -> void:
 	var tween := _tween_lift()
 	if tween == null:
 		return
+	_landing = true
+	_flight_from = from
+	_z_before_flight = _card.z_index
+	_card.z_index = Card.MOVING_Z_INDEX
+	_flight = 0.0
+	tween.tween_property(self, ^"_flight", 1.0, FLY_DURATION) \
+			.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_callback(_end_flight)
 	tween.tween_property(self, ^"_lift", LAND_DEPTH, LAND_FALL_DURATION).set_ease(Tween.EASE_IN)
 	tween.tween_property(self, ^"_lift", 0.0, LAND_SETTLE_DURATION).set_ease(Tween.EASE_OUT)
+	tween.tween_callback(_end_landing)
+
+## True from land_from() until the card has landed (Card.landed).
+func is_landing() -> bool:
+	return _landing
 
 ## How high the card is off the table: 0 resting, 1 picked up.
 func get_lift() -> float:
 	return _lift
 
 # Replaces the running lift change with a new tween, or returns null with
-# animations off, when the card stays on the table.
+# animations off, when the card stays on the table. A flight cut short ends
+# where the card is, and its landing counts as done.
 func _tween_lift() -> Tween:
 	if _lift_tween != null:
 		_lift_tween.kill()
+	if _flight < 1.0:
+		_end_flight()
+	if _landing:
+		_end_landing()
 	_lift_tween = create_tween().set_trans(Tween.TRANS_QUAD) if Animations.enabled else null
 	return _lift_tween
+
+func _end_flight() -> void:
+	_flight = 1.0
+	_card.z_index = _z_before_flight
+
+func _end_landing() -> void:
+	_landing = false
+	_card.landed.emit()
 
 func _update_shadow() -> void:
 	_style.shadow_offset = _rest_shadow_offset.lerp(LIFTED_SHADOW_OFFSET, _lift)
@@ -157,10 +202,10 @@ func _stop_tilt() -> void:
 
 # --- Shader ---
 
-# Draws the card with the shader while it tilts or is off the table, and
-# without it otherwise.
+# Draws the card with the shader while it tilts, is off the table or flies,
+# and without it otherwise.
 func _update_shader() -> void:
-	var active := _tilting or _lift != 0.0
+	var active := _tilting or _lift != 0.0 or _flight < 1.0
 	if active and _material == null:
 		_material = ShaderMaterial.new()
 		_material.shader = SHADER
@@ -179,3 +224,4 @@ func _update_shader_parameters() -> void:
 	_material.set_shader_parameter(&"card_y", xform.y)
 	_material.set_shader_parameter(&"tilt", _tilt)
 	_material.set_shader_parameter(&"lift", _lift)
+	_material.set_shader_parameter(&"offset", (_flight_from - xform.origin) * (1.0 - _flight))

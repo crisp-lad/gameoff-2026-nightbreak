@@ -119,12 +119,15 @@ func has_place_for(card: Card) -> bool:
 ## abilities act on a card's neighbours. A card played on a creature is
 ## attached to the creature at `global_point` instead (check can_play() first;
 ## without a creature there it is an error and nothing happens). An INSTANCE
-## resolves right away and is discarded.
+## resolves right away and is discarded. The card is placed at once, but is
+## drawn flying there from where it was and landing (Card.land_from()); a
+## discarded INSTANCE lands before it flies to the pile.
 func play_card(card: Card, global_point: Vector2) -> void:
 	var anchor := _anchor_at(card, global_point)
 	if anchor == null:
 		push_error("PlayArea: %s must be played on a creature." % card.data.resource_path)
 		return
+	var from := card.global_position
 	if anchor != card:
 		# The creature places it (Card._layout_attached()).
 		card.reparent(anchor, false)
@@ -140,6 +143,8 @@ func play_card(card: Card, global_point: Vector2) -> void:
 		card.global_position = dropped_at
 		if index < cards.size():
 			move_child(card, cards[index].get_index())
+	# Before its ability triggers, which discards an INSTANCE.
+	card.land_from(from)
 	_on_played(card)
 
 ## Creates a card from `data` (e.g. just drawn from a deck) and plays it at the

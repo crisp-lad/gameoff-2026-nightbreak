@@ -6,8 +6,8 @@
 ## (get_host(), get_attached_cards()); only cards in play react to shifts
 ## (apply_shift(), driven by PlayArea). Leaving play clears its modifiers,
 ## protections, damage and active shift. A card that leaves play for good goes through
-## discard(). Its tilt and height off the table are drawn by its CardDepth
-## child.
+## discard(). Its tilt, height off the table and flight into play are drawn
+## by its CardMotion child.
 class_name Card extends Panel
 
 ## Emitted when the mouse starts or stops pointing at the card.
@@ -21,6 +21,8 @@ signal released
 ## Emitted when a face-down card is revealed, after its ability has triggered
 ## (see revealed).
 signal turned_face_up
+## Emitted when a card played (land_from()) has flown to its place and landed.
+signal landed
 
 ## The card's definition. Base stats and abilities are read from here; this
 ## node only holds runtime state.
@@ -186,8 +188,8 @@ static var _scene : PackedScene
 # The card type's icon (TYPE_ICONS) or icon_override, in the middle of the
 # card, or back_icon while it is face down.
 @onready var _type_icon : Sprite2D = $Icon
-# Tilts the hovered card and lifts it off the table.
-@onready var _depth : CardDepth = $Depth
+# Tilts the hovered card, lifts it off the table and flies it into play.
+@onready var _motion : CardMotion = $Motion
 
 # Effects (StatModifier, Protection) that last until removed.
 var _permanent_effects := CardEffects.new()
@@ -300,20 +302,27 @@ func _gui_input(event: InputEvent) -> void:
 		released.emit()
 	accept_event()
 
-# --- Depth ---
+# --- Motion ---
 
-## Lifts the card off the table, e.g. while it is dragged (CardDepth).
+## Lifts the card off the table, e.g. while it is dragged (CardMotion).
 func pick_up() -> void:
-	_depth.pick_up()
+	_motion.pick_up()
 
 ## Lowers a lifted card back onto the table gently over `seconds`, e.g. while
 ## it flies back to the hand.
 func put_down(seconds: float) -> void:
-	_depth.put_down(seconds)
+	_motion.put_down(seconds)
 
-## Drops a lifted card onto the table with a clunk, e.g. when it is played.
-func land() -> void:
-	_depth.land()
+## Flies the card from `from` (the global top-left corner it was drawn at) to
+## where it now is, and drops it onto the table with a clunk (landed). Its
+## position is already final: only its drawing catches up. Used when it is
+## played (PlayArea.play_card()).
+func land_from(from: Vector2) -> void:
+	_motion.land_from(from)
+
+## True while the card flies to its place and lands (land_from()).
+func is_landing() -> bool:
+	return _motion.is_landing()
 
 # --- Play area ---
 
