@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://cards/card_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://cards/abilities/player_discard_ability.gd" id="1_ab"]
+
+[sub_resource type="Resource" id="Resource_day"]
+script = ExtResource("1_ab")
+
+[resource]
+script = ExtResource("1_data")
+display_name = "Ogre"
+rarity = 1
+day_stat = 4
+night_stat = 2
+day_ability = SubResource("Resource_day")

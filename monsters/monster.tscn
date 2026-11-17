@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://lobhcn5ux51p"]
+
+[ext_resource type="Script" uid="uid://by5uknkifpnxv" path="res://monsters/monster.gd" id="1_uwnm8"]
+[ext_resource type="Texture2D" uid="uid://8nbeq0iqjdas" path="res://assets/icons/monster.svg" id="2_1cbnp"]
+
+[node name="Monster" type="Node2D" unique_id=1889755351]
+script = ExtResource("1_uwnm8")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1336019939]
+texture = ExtResource("2_1cbnp")

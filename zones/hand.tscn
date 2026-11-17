@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://cgf7788glg3k6"]
+
+[ext_resource type="Script" uid="uid://n22wka7khakv" path="res://zones/hand.gd" id="1_eyfoh"]
+
+[node name="Hand" type="Node2D" unique_id=1778114301]
+script = ExtResource("1_eyfoh")
+
+[node name="Panel" type="Panel" parent="." unique_id=699149361]
+offset_right = 1744.0
+offset_bottom = 224.0
+mouse_filter = 2
