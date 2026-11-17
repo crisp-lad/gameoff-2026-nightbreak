@@ -15,8 +15,8 @@ stat = 1
 script = ExtResource("2_data")
 display_name = "Night Wolf"
 rarity = 1
-day_stat = 5
-night_stat = 4
+day_stat = 4
+night_stat = 3
 night_ability = SubResource("Resource_c0_night")
 
 [sub_resource type="Resource" id="Resource_c1_day"]

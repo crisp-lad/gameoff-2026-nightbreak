@@ -8,7 +8,7 @@
 script = ExtResource("2_data")
 display_name = "Shell Crab"
 day_stat = 2
-night_stat = 5
+night_stat = 4
 
 [sub_resource type="Resource" id="Resource_c1_day"]
 script = ExtResource("1_ab")

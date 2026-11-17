@@ -18,8 +18,8 @@ script = ExtResource("1_ab")
 script = ExtResource("2_data")
 display_name = "Carapace Beetle"
 rarity = 2
-day_stat = 3
-night_stat = 6
+day_stat = 1
+night_stat = 3
 day_ability = SubResource("Resource_c0_day")
 night_ability = SubResource("Resource_c0_night")
 

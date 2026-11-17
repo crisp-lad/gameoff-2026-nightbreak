@@ -13,7 +13,7 @@ script = ExtResource("1_ab")
 script = ExtResource("2_data")
 display_name = "Will-o'-Wisp"
 rarity = 1
-day_stat = 3
+day_stat = 2
 night_stat = 6
 day_ability = SubResource("Resource_c0_day")
 

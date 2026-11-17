@@ -18,8 +18,8 @@ stat = 1
 script = ExtResource("2_data")
 display_name = "Eclipse Shade"
 rarity = 2
-day_stat = 4
-night_stat = 6
+day_stat = 2
+night_stat = 4
 day_ability = SubResource("Resource_c0_day")
 night_ability = SubResource("Resource_c0_night")
 

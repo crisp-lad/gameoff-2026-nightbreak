@@ -14,7 +14,7 @@ amount = 2
 script = ExtResource("2_data")
 display_name = "Iron Golem"
 rarity = 1
-day_stat = 4
+day_stat = 3
 night_stat = 4
 night_ability = SubResource("Resource_c0_night")
 

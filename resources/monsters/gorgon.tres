@@ -23,8 +23,8 @@ stat = 1
 script = ExtResource("2_data")
 display_name = "Gorgon Matriarch"
 rarity = 3
-day_stat = 6
-night_stat = 7
+day_stat = 3
+night_stat = 4
 day_ability = SubResource("Resource_c0_day")
 night_ability = SubResource("Resource_c0_night")
 
