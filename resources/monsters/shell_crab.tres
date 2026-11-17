@@ -1,32 +1,32 @@
 [gd_resource type="Resource" script_class="MonsterData" format=3]
 
 [ext_resource type="Script" path="res://resources/monster_data.gd" id="1_mdata"]
-[ext_resource type="Script" path="res://resources/card_data.gd" id="1_data"]
-[ext_resource type="Script" path="res://resources/abilities/armor_ability.gd" id="2_s"]
-
-[sub_resource type="Resource" id="Resource_a1"]
-script = ExtResource("2_s")
-stat = 0
-
-[sub_resource type="Resource" id="Resource_a2"]
-script = ExtResource("2_s")
-stat = 0
+[ext_resource type="Script" path="res://resources/card_data.gd" id="2_data"]
+[ext_resource type="Script" path="res://resources/abilities/armor_ability.gd" id="1_ab"]
 
 [sub_resource type="Resource" id="Resource_c0"]
-script = ExtResource("1_data")
+script = ExtResource("2_data")
 display_name = "Shell Crab"
 day_stat = 2
-night_stat = 3
+night_stat = 5
+
+[sub_resource type="Resource" id="Resource_c1_day"]
+script = ExtResource("1_ab")
+stat = 0
+
+[sub_resource type="Resource" id="Resource_c1_night"]
+script = ExtResource("1_ab")
+stat = 0
 
 [sub_resource type="Resource" id="Resource_c1"]
-script = ExtResource("1_data")
+script = ExtResource("2_data")
 display_name = "Hard Shell"
 type = 2
 rarity = 1
-day_ability = SubResource("Resource_a1")
-night_ability = SubResource("Resource_a2")
+day_ability = SubResource("Resource_c1_day")
+night_ability = SubResource("Resource_c1_night")
 
 [resource]
 script = ExtResource("1_mdata")
 starting_card = SubResource("Resource_c0")
-deck = Array[ExtResource("1_data")]([SubResource("Resource_c1")])
+deck = Array[ExtResource("2_data")]([SubResource("Resource_c1")])

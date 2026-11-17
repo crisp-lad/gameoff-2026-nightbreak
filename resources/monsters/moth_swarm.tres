@@ -1,30 +1,27 @@
 [gd_resource type="Resource" script_class="MonsterData" format=3]
 
-[ext_resource type="Script" uid="uid://boa142oo1db3b" path="res://resources/monster_data.gd" id="1_mdata"]
-[ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://resources/card_data.gd" id="2_data"]
-[ext_resource type="Script" uid="uid://dhgn5lbjo6k4u" path="res://resources/abilities/growing_stat_ability.gd" id="3_grow"]
-[ext_resource type="Script" uid="uid://cp1yk5rminrol" path="res://resources/abilities/player_discard_ability.gd" id="4_discard"]
+[ext_resource type="Script" path="res://resources/monster_data.gd" id="1_mdata"]
+[ext_resource type="Script" path="res://resources/card_data.gd" id="2_data"]
+[ext_resource type="Script" path="res://resources/abilities/growing_stat_ability.gd" id="1_ab"]
+[ext_resource type="Script" path="res://resources/abilities/player_discard_ability.gd" id="2_ab"]
+[ext_resource type="Script" path="res://resources/abilities/player_draw_ability.gd" id="3_ab"]
 
 [sub_resource type="Resource" id="Resource_c0_night"]
-script = ExtResource("3_grow")
-amount = 1
+script = ExtResource("1_ab")
 stat = 1
-metadata/_custom_type_script = "uid://dhgn5lbjo6k4u"
 
 [sub_resource type="Resource" id="Resource_c0"]
 script = ExtResource("2_data")
 display_name = "Moth Swarm"
 day_stat = 2
-night_stat = 4
+night_stat = 5
 night_ability = SubResource("Resource_c0_night")
 
 [sub_resource type="Resource" id="Resource_c1_day"]
-script = ExtResource("4_discard")
-metadata/_custom_type_script = "uid://cp1yk5rminrol"
+script = ExtResource("2_ab")
 
 [sub_resource type="Resource" id="Resource_c1_night"]
-script = ExtResource("4_discard")
-metadata/_custom_type_script = "uid://cp1yk5rminrol"
+script = ExtResource("3_ab")
 
 [sub_resource type="Resource" id="Resource_c1"]
 script = ExtResource("2_data")

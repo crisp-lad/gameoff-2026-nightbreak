@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://resources/monster_data.gd" id="1_mdata"]
+[ext_resource type="Script" path="res://resources/card_data.gd" id="2_data"]
+[ext_resource type="Script" path="res://resources/abilities/growing_stat_ability.gd" id="1_ab"]
+[ext_resource type="Script" path="res://resources/abilities/pierce_ability.gd" id="2_ab"]
+[ext_resource type="Script" path="res://resources/abilities/shift_ability.gd" id="3_ab"]
+[ext_resource type="Script" path="res://resources/abilities/player_discard_ability.gd" id="4_ab"]
+[ext_resource type="Script" path="res://resources/abilities/stat_modifier_ability.gd" id="5_ab"]
+[ext_resource type="Script" path="res://resources/abilities/player_hand_size_ability.gd" id="6_ab"]
+
+[sub_resource type="Resource" id="Resource_c0_day"]
+script = ExtResource("1_ab")
+stat = 0
+
+[sub_resource type="Resource" id="Resource_c0_night"]
+script = ExtResource("2_ab")
+
+[sub_resource type="Resource" id="Resource_c0"]
+script = ExtResource("2_data")
+display_name = "Sand Wyrm"
+rarity = 2
+day_stat = 6
+night_stat = 5
+day_ability = SubResource("Resource_c0_day")
+night_ability = SubResource("Resource_c0_night")
+
+[sub_resource type="Resource" id="Resource_c1_day"]
+script = ExtResource("3_ab")
+
+[sub_resource type="Resource" id="Resource_c1_night"]
+script = ExtResource("3_ab")
+
+[sub_resource type="Resource" id="Resource_c1"]
+script = ExtResource("2_data")
+display_name = "Burrow Deep"
+type = 2
+day_ability = SubResource("Resource_c1_day")
+night_ability = SubResource("Resource_c1_night")
+
+[sub_resource type="Resource" id="Resource_c2_day"]
+script = ExtResource("4_ab")
+
+[sub_resource type="Resource" id="Resource_c2_night"]
+script = ExtResource("5_ab")
+
+[sub_resource type="Resource" id="Resource_c2"]
+script = ExtResource("2_data")
+display_name = "Quicksand"
+type = 1
+rarity = 1
+day_ability = SubResource("Resource_c2_day")
+night_ability = SubResource("Resource_c2_night")
+
+[sub_resource type="Resource" id="Resource_c3_day"]
+script = ExtResource("6_ab")
+
+[sub_resource type="Resource" id="Resource_c3_night"]
+script = ExtResource("6_ab")
+
+[sub_resource type="Resource" id="Resource_c3"]
+script = ExtResource("2_data")
+display_name = "Sun Bleached"
+type = 2
+rarity = 2
+day_ability = SubResource("Resource_c3_day")
+night_ability = SubResource("Resource_c3_night")
+
+[resource]
+script = ExtResource("1_mdata")
+starting_card = SubResource("Resource_c0")
+deck = Array[ExtResource("2_data")]([SubResource("Resource_c1"), SubResource("Resource_c2"), SubResource("Resource_c3")])

@@ -1,18 +1,21 @@
 [gd_resource type="Resource" script_class="CardData" format=3]
 
-[ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://resources/card_data.gd" id="1_data"]
-[ext_resource type="Script" uid="uid://bvafwji7hnapi" path="res://resources/abilities/adjacent_growing_stat_ability.gd" id="2_agrow"]
+[ext_resource type="Script" path="res://resources/card_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://resources/abilities/adjacent_growing_stat_ability.gd" id="1_ab"]
+[ext_resource type="Script" path="res://resources/abilities/player_discard_ability.gd" id="2_ab"]
 
 [sub_resource type="Resource" id="Resource_day"]
-script = ExtResource("2_agrow")
-amount = 1
+script = ExtResource("1_ab")
 stat = 0
-metadata/_custom_type_script = "uid://bvafwji7hnapi"
+
+[sub_resource type="Resource" id="Resource_night"]
+script = ExtResource("2_ab")
 
 [resource]
 script = ExtResource("1_data")
 display_name = "Grove Warden"
 rarity = 1
-day_stat = 1
+day_stat = 2
+night_stat = 3
 day_ability = SubResource("Resource_day")
-night_stat = 2
+night_ability = SubResource("Resource_night")
