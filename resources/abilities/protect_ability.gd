@@ -1,7 +1,8 @@
 ## Protects this card (or, for a card attached to a creature, the creature)
 ## in the shift it triggers in: every attack on it deals no damage then
-## (Combat). A persistent card's (CREATURE or MODIFIER) protection lasts for
-## that shift and while the card stays in play. An INSTANCE's protects its
+## (Combat), except a big enough hit from a piercing attacker (PierceAbility).
+## A persistent card's (CREATURE or MODIFIER) protection lasts for that shift
+## and while the card stays in play. An INSTANCE's protects its
 ## creature in that shift for good, in every later shift of that kind too.
 ## A card is never protected in both shifts, which would make it unkillable.
 ## A protect does nothing while its creature has a protection for the other
@@ -31,15 +32,7 @@ func affects_creatures() -> bool:
 func trigger_ability(card: Card, shift: Shift.Type) -> void:
 	var anchor := card.get_ability_anchor()
 	for target in get_targets(anchor, get_row(anchor), shift):
-		var protection := Protection.new()
-		if not card.data.is_persistent():
-			target.add_protection(protection, shift)
-			continue
-		target.add_shift_protection(protection, shift)
-		# A card leaving play drops its own protections.
-		if target != card:
-			_on_card_leaves(card, target,
-					func(current: Card) -> void: current.remove_protection(protection))
+		_give_effect(card, target, Protection.new(), shift)
 
 ## `anchor`, unless protecting it in `shift` would protect it in both shifts
 ## (is_blocked()) or its place in `row` doesn't meet _condition_met(): then

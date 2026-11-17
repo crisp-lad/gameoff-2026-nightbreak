@@ -26,6 +26,18 @@ static func _on_card_leaves(card: Card, target: Object, action: Callable) -> Cal
 	card.tree_exiting.connect(run, CONNECT_ONE_SHOT)
 	return run
 
+## Gives `target` a new `effect` (a Protection or a Piercing) for `shift`,
+## for as long as `card`'s type lasts (CardData.is_persistent()): for good
+## from an INSTANCE, otherwise for that shift and while `card` stays in play.
+static func _give_effect(card: Card, target: Card, effect: RefCounted, shift: Shift.Type) -> void:
+	if not card.data.is_persistent():
+		target.add_effect(effect, shift)
+		return
+	target.add_shift_effect(effect, shift)
+	# A card leaving play drops its own effects.
+	if target != card:
+		_on_card_leaves(card, target, func(current: Card) -> void: current.remove_effect(effect))
+
 # --- Description ---
 
 ## Returns the short rules text shown on the card, e.g. "Draw 1 card", for

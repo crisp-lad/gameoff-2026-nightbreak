@@ -1,6 +1,6 @@
 ## The one generic card scene. Its definition is `data` (a shared CardData);
 ## the node holds only per-card runtime state: stat modifiers, armor,
-## protections, damage taken, the active shift and whether it is face up. It stays generic: it exposes
+## protections, piercings, damage taken, the active shift and whether it is face up. It stays generic: it exposes
 ## modifier primitives and signals and never knows about concrete abilities.
 ## In play it is a child of a PlayArea, or of a creature it is attached to
 ## (get_host(), get_attached_cards()); only cards in play react to shifts
@@ -125,7 +125,7 @@ static var _scene : PackedScene
 # Tilts the hovered card, lifts it off the table and flies it into play.
 @onready var _motion : CardMotion = $Motion
 
-# Every StatModifier, Armor and Protection on the card, by lifetime and shift.
+# Every StatModifier, Armor, Protection and Piercing on the card, by lifetime and shift.
 var _effects := CardEffects.new()
 
 # True while this card is attached to a creature and under the mouse: it is
@@ -176,7 +176,7 @@ func create_copy() -> Card:
 		if armor > 0:
 			copy.add_stat_modifier(Armor.new(armor), shift)
 		if shows_protection(shift):
-			copy.add_protection(Protection.new(), shift)
+			copy.add_effect(Protection.new(), shift)
 	copy.damage_taken = damage_taken
 	copy._has_active_shift = _has_active_shift
 	copy._active_shift = _active_shift
@@ -426,37 +426,41 @@ func add_shift_modifier(modifier: StatModifier, stat: Shift.Type, scope: Shift.T
 	update_labels()
 
 func remove_modifier(modifier: StatModifier) -> void:
-	_remove_effect(modifier)
+	remove_effect(modifier)
 
-## Removes every modifier (armor included) and protection.
-func clear_effects() -> void:
-	_effects.clear()
+## Adds `effect`, a Protection or a Piercing, counting in `shift` until it is
+## removed.
+func add_effect(effect: RefCounted, shift: Shift.Type) -> void:
+	_effects.add(effect, shift)
 	update_labels()
 
-func _remove_effect(effect: RefCounted) -> void:
+## Adds `effect`, a Protection or a Piercing, counting in `shift` until the
+## card leaves that shift or `effect` is removed.
+func add_shift_effect(effect: RefCounted, shift: Shift.Type) -> void:
+	_effects.add_scoped(effect, shift, shift)
+	update_labels()
+
+## Removes `effect` (any modifier, Protection or Piercing).
+func remove_effect(effect: RefCounted) -> void:
 	_effects.erase(effect)
+	update_labels()
+
+## Removes every modifier (armor included), protection and piercing.
+func clear_effects() -> void:
+	_effects.clear()
 	update_labels()
 
 # --- Protection ---
 
 ## True if attacks on this card deal no damage in `shift` (Combat): it has a
-## Protection for that shift.
+## Protection for that shift (add_effect(), add_shift_effect()).
 func is_protected(shift: Shift.Type) -> bool:
-	return _effects.is_protected(shift)
+	return _effects.has(Protection, shift)
 
-## Protects the card in `shift` until `protection` is removed.
-func add_protection(protection: Protection, shift: Shift.Type) -> void:
-	_effects.add(protection, shift)
-	update_labels()
-
-## Protects the card in `shift` until it leaves that shift or `protection` is
-## removed.
-func add_shift_protection(protection: Protection, shift: Shift.Type) -> void:
-	_effects.add_scoped(protection, shift, shift)
-	update_labels()
-
-func remove_protection(protection: Protection) -> void:
-	_remove_effect(protection)
+## True if this card's attacks in `shift` can hit a protected defender
+## (Combat): it has a Piercing for that shift.
+func pierces_protection(shift: Shift.Type) -> bool:
+	return _effects.has(Piercing, shift)
 
 ## True if the card shows the shield for `shift`: it is protected in that
 ## shift, or it is a card in play, not attached to another, and a face-up

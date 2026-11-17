@@ -1,6 +1,7 @@
-## Every effect (StatModifier, Armor, Protection) on one Card, by how long it
+## Every effect (StatModifier, Armor, Protection, Piercing) on one Card, by how long it
 ## lasts and the shift it counts in: a modifier's stat, or the shift an armor
-## or a protection blocks attacks in. An effect lasts until it is removed (add()), or is also
+## or a protection blocks attacks in, or a piercing lets the card's attacks
+## through protection in. An effect lasts until it is removed (add()), or is also
 ## removed when the card leaves the shift it was given in, its scope
 ## (add_scoped(), clear_scopes_except()). One that counts in both shifts is
 ## added for both. Card holds one and refreshes its labels after each change.
@@ -65,10 +66,10 @@ func get_armor(shift: Shift.Type) -> int:
 		total += effects.get_armor(shift)
 	return total
 
-## True if a Protection counts in `shift`.
-func is_protected(shift: Shift.Type) -> bool:
+## True if an effect of class `type` (e.g. Protection) counts in `shift`.
+func has(type: Script, shift: Shift.Type) -> bool:
 	for effects in _all_sets:
-		if effects.is_protected(shift):
+		if effects.has(type, shift):
 			return true
 	return false
 
@@ -97,10 +98,10 @@ class EffectSet extends RefCounted:
 				total += armor.amount
 		return total
 
-	## True if a Protection counts in `shift`.
-	func is_protected(shift: Shift.Type) -> bool:
+	## True if an effect of class `type` counts in `shift`.
+	func has(type: Script, shift: Shift.Type) -> bool:
 		for effect : RefCounted in _by_shift[shift]:
-			if effect is Protection:
+			if is_instance_of(effect, type):
 				return true
 		return false
 

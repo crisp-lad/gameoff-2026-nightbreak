@@ -6,7 +6,9 @@
 ## hits the monster card, and the monster card hits every player card.
 ## A defender protected in the current shift (Card.is_protected(), e.g.
 ## ProtectAbility) blocks the hit: it takes no damage, "Blocked" floats up
-## from it instead of the damage number, and no EventBus.hit is emitted.
+## from it instead of the damage number, and no EventBus.hit is emitted,
+## unless the attacker pierces protection (PierceAbility) and the hit, after
+## armor, deals more than the defender's life stat (is_blocked()).
 ## A defender's armor in the current shift (Card.get_armor(), e.g.
 ## ArmorAbility) lowers the damage of each hit by that much
 ## (Card.get_hit_damage()). A hit it lowers to 0 is blocked the same way.
@@ -137,10 +139,19 @@ func _hit_directly(attacker: Card, play_area: PlayArea) -> void:
 	_float_text(play_area, "Hit! Discard %s" % Ability.count_text(amount, "card"),
 			_play_area_text_position(play_area), DIRECT_HIT_TEXT_WIDTH, direct_hit_text_duration)
 
+## True if `target`'s protection in `shift` blocks a hit by `attacker` that
+## deals `amount` (after armor): it is protected, unless `attacker` pierces
+## protection then (Card.pierces_protection()) and `amount` is more than
+## `target`'s life stat (Card.get_max_life()).
+static func is_blocked(attacker: Card, target: Card, amount: int, shift: Shift.Type) -> bool:
+	if not target.is_protected(shift):
+		return false
+	return not (attacker.pierces_protection(shift) and amount > target.get_max_life(shift))
+
 func _hit(attacker: Card, target: Card, shift: Shift.Type) -> void:
 	var damage := attacker.get_damage(shift)
 	var amount := target.get_hit_damage(damage, shift)
-	if target.is_protected(shift) or (amount == 0 and damage > 0):
+	if is_blocked(attacker, target, amount, shift) or (amount == 0 and damage > 0):
 		_float_over_card(target, BLOCKED_TEXT)
 		return
 	target.take_damage(amount)
