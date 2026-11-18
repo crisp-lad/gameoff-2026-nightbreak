@@ -196,6 +196,26 @@ func _update_shift_labels(shift: Shift.Type, nodes: ShiftNodes) -> void:
 	ability_label.modulate.a = alpha
 	_layout_shift_rows(nodes)
 
+## What the card's row for `shift` shows, for the card viewer to explain
+## (AbilityText.get_face_text()), left to right: its stat as damage or life,
+## or as the day or night stat when it shows no stat icon, then its shield
+## and its armor. None for a face-down card or one without stats, shield and
+## armor.
+func get_shown_icons(shift: Shift.Type) -> Array[AbilityText.FaceIcon]:
+	var nodes := _shift_nodes[shift]
+	var shown : Array[AbilityText.FaceIcon] = []
+	if nodes.stat_icon.visible:
+		shown.append(AbilityText.FaceIcon.LIFE if nodes.stat_icon.texture == LIFE_ICON
+				else AbilityText.FaceIcon.DAMAGE)
+	elif nodes.stat.visible:
+		shown.append(AbilityText.FaceIcon.DAY_STAT if shift == Shift.Type.DAY
+				else AbilityText.FaceIcon.NIGHT_STAT)
+	if nodes.protected_icon.visible:
+		shown.append(AbilityText.FaceIcon.PROTECT)
+	if nodes.armor_icon.visible:
+		shown.append(AbilityText.FaceIcon.ARMOR)
+	return shown
+
 # True if the card has a shift its ability triggers for: its active shift in
 # play, or the shift token's current one for any other card.
 func _has_current_shift() -> bool:

@@ -73,12 +73,12 @@ func get_affected_text(card: CardData, shift: Shift.Type) -> String:
 	return get_stat_text(get_affected_stat(card, shift))
 
 ## Names the stat(s) `affected_stat` picks, for descriptions: the {day} or
-## {night} icon (AbilityText), or "stats" for both.
+## {night} icon (AbilityText), or both icons for both stats.
 static func get_stat_text(affected_stat: Stat) -> String:
 	match affected_stat:
 		Stat.DAY: return "{day}"
 		Stat.NIGHT: return "{night}"
-	return "stats"
+	return "{day}{night}"
 
 ## Names the armor of the shift(s) `affected_stat` picks, for descriptions.
 static func get_armor_text(affected_stat: Stat) -> String:

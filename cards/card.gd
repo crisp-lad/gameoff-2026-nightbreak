@@ -563,6 +563,11 @@ func update_labels() -> void:
 	if is_node_ready():
 		_face.update_labels()
 
+## What the face's row for `shift` shows (CardFace.get_shown_icons()), for
+## the card viewer to explain.
+func get_shown_icons(shift: Shift.Type) -> Array[AbilityText.FaceIcon]:
+	return _face.get_shown_icons(shift)
+
 # --- Highlight ---
 
 ## Removes both the borders and the glow.

@@ -14,24 +14,30 @@
 ## CARD_SCALE, up to 6 columns and 2 rows; on a phone (MobileUi) they are
 ## enlarged further, a single card to 3x.
 ##
-## A single card comes with a column of panels explaining the keywords and
-## icons its abilities use (AbilityText.get_keywords()), one panel each, so a
-## player can look them up, on a phone too. The column is outside the dialog,
-## right of it, so the dialog stays centered. Like the card, its day
-## ability's keywords are at the top, from the top of the dialog's frame
-## (with its title bar) down, and its night ability's at the bottom, up to the
-## frame's bottom (get_frame_rect()); a keyword both use is in both. When
-## they don't fit beside the dialog the column grows down to the screen's
-## edge, then scrolls (by dragging on a phone). It is hidden with more cards
-## (a whole pile would list nearly every keyword) and when the card has none.
-## Mirroring it, a panel left of the dialog, top aligned with its frame,
-## explains the single card's type (AbilityText.get_type_text()).
+## A single card comes with two columns of panels outside the dialog, one
+## on each side, so the dialog stays centered. They explain, one panel each,
+## what the card shows, so a player can look it up, on a phone too:
+## - Right: the keywords and icons its abilities use
+##   (AbilityText.get_keywords()); a keyword both abilities use is in both.
+## - Left: its type (AbilityText.get_type_text()) at the top, then the icons
+##   and stats on its face (Card.get_shown_icons(),
+##   AbilityText.get_face_text()): damage, life, armor, the shield. Each is
+##   explained once, on the first row showing it.
+## Like the card, each column has what its day row (the top) shows at the top,
+## from the top of the dialog's frame (with its title bar) down, and what its
+## night row shows at the bottom, up to the frame's bottom (get_frame_rect()).
+## When they don't fit beside the dialog a column grows down to the screen's
+## edge, then scrolls (by dragging on a phone). Both are hidden with more
+## cards (a whole pile would list nearly every keyword), and a column is
+## hidden when it has nothing to explain.
 ##
-## The column and the type panel live in an overlay (CardViewerOverlay, a CanvasLayer above the
+## The columns live in an overlay (CardViewerOverlay, a CanvasLayer above the
 ## game's layers, created on first use next to the dialog) over a transparent
-## backdrop that covers the screen: a click on the backdrop, outside the
-## dialog and the panels, closes the dialog. That is done by hand instead of
-## as a popup window, which would close on a click in the column too and so
+## backdrop that covers the screen: any click outside the dialog closes it,
+## on the backdrop or on a column (its panels and the space between them). On
+## a column only a click does, a press and release less than CLICK_SLOP apart,
+## so dragging it to scroll on a phone doesn't. That is done by hand instead
+## of as a popup window, which would close on any press in a column and so
 ## never let it scroll. The overlay shows and hides with the dialog.
 ##
 ## Not exclusive, so it never blocks the game over dialog (only one exclusive
@@ -54,13 +60,12 @@ const EMPTY_TEXT := "No cards."
 const TITLE_FORMAT := "%s (%d)"
 ## The note under a card shown with show_card() that has cards attached.
 const ATTACHED_NOTE := "With its attached cards, oldest first."
-## Width of the keyword column, right of the dialog, and of the type panel,
-## left of it. Wider on a phone, where the text is larger. Either fits beside
-## a single card's dialog.
+## Width of each column of panels beside the dialog. Wider on a phone, where
+## the text is larger. Either fits beside a single card's dialog.
 const KEYWORDS_WIDTH := 380.0
 const MOBILE_KEYWORDS_WIDTH := 600.0
-## Space between the dialog and the keyword column or type panel, between them and
-## the screen's edges, and between two keyword panels.
+## Space between the dialog and a column, between a column and the screen's
+## edges, and between two panels.
 const KEYWORDS_GAP := 16.0
 const KEYWORD_SPACING := 8
 ## Each keyword panel: its background, border and the space inside it.
@@ -72,18 +77,20 @@ const MOBILE_KEYWORD_PANEL_PADDING := 16.0
 ## reveal display is 4), so its backdrop takes every click outside the dialog.
 ## The dialog, an embedded window, draws above every layer anyway.
 const OVERLAY_LAYER := 5
+## How far apart, in pixels, a press and release on a column can be and still
+## count as a click that closes the dialog, not a drag that scrolls it.
+const CLICK_SLOP := 12.0
 
 var _note : Label
 var _grid : CardGrid
-# The overlay (see the class comment) and its keyword column, with the
-# column's list and its groups of panels for each shift's ability. Null until
-# the dialog is first shown.
+# The overlay (see the class comment) with its columns: the keywords, right
+# of the dialog, and the card's type and face, left of it. Null until the
+# dialog is first shown.
 var _overlay : CanvasLayer
-var _keywords : ScrollContainer
-var _keyword_list : VBoxContainer
-var _keyword_groups : Dictionary[Shift.Type, VBoxContainer] = {}
-# Holds the panel explaining the single card's type, left of the dialog.
-var _card_type : Control
+var _keywords : PanelColumn
+var _card_info : PanelColumn
+# Where the last press on a column was, for telling a click from a drag.
+var _column_press := Vector2.INF
 
 # --- Lifecycle ---
 
@@ -160,7 +167,7 @@ func _show(p_title: String, note: String, cards: Array[Card]) -> void:
 	# Shrinks to the new content: a popup only grows to fit on its own.
 	reset_size()
 	popup_centered()
-	_show_overlay(cards[0].data if cards.size() == 1 else null)
+	_show_overlay(cards[0] if cards.size() == 1 else null)
 
 # One of several shown cards clicked: shows it alone, as it looks here, with
 # its keywords. A single card shown is already alone.
@@ -168,82 +175,96 @@ func _on_card_clicked(card: Card) -> void:
 	if get_shown_cards().size() > 1:
 		_show(card.data.display_name, "", [card.create_copy()] as Array[Card])
 
-# --- Keywords ---
+# --- Explanations ---
 
 ## The keywords explained for the ability of `shift`, as BBCode
 ## (AbilityText.get_keywords()), in order, or none while the column is hidden.
 func get_shown_keywords(shift: Shift.Type) -> PackedStringArray:
-	var shown := PackedStringArray()
-	if _keywords != null and _keywords.visible:
-		for panel in _keyword_groups[shift].get_children():
-			shown.append((panel.get_child(0) as RichTextLabel).text)
-	return shown
+	return _keywords.get_texts(_keywords.groups[shift]) if _keywords != null else PackedStringArray()
 
-## The keyword column, outside the dialog (see the class comment), or null
+## The keyword column, right of the dialog (see the class comment), or null
 ## before the dialog was first shown.
 func get_keyword_column() -> Control:
-	return _keywords
+	return _keywords.scroll if _keywords != null else null
 
 ## The single card's type explained, as BBCode (AbilityText.get_type_text()),
 ## or "" while more cards are shown.
 func get_shown_type_text() -> String:
-	if _card_type == null or not _card_type.visible:
+	if _card_info == null:
 		return ""
-	return (_card_type.get_child(0).get_child(0) as RichTextLabel).text
+	var texts := _card_info.get_texts(_card_info.head)
+	return texts[0] if not texts.is_empty() else ""
 
-## The panel explaining the single card's type, left of the dialog, or null
-## before the dialog was first shown.
-func get_type_panel() -> Control:
-	return _card_type
+## What the card's face shows on the row of `shift` explained, as BBCode
+## (AbilityText.get_face_text()), in order, or none while more cards are shown.
+func get_shown_face_texts(shift: Shift.Type) -> PackedStringArray:
+	return _card_info.get_texts(_card_info.groups[shift]) if _card_info != null else PackedStringArray()
 
-# Shows the overlay with the dialog, and in it, for `data` (a single card;
-# null with more cards), the panel explaining its type left of the dialog
-# and the keyword column right of it (_show_keywords()).
-func _show_overlay(data: CardData) -> void:
+## The column explaining the single card's type and face, left of the dialog,
+## or null before the dialog was first shown.
+func get_card_info_column() -> Control:
+	return _card_info.scroll if _card_info != null else null
+
+# Shows the overlay with the dialog, and in it, for `card` (a single card;
+# null with more cards), the columns explaining it on both sides.
+func _show_overlay(card: Card) -> void:
 	if _overlay == null:
 		_create_overlay()
 	_overlay.visible = true
-	var screen := _keywords.get_viewport_rect().size
+	var screen := _keywords.scroll.get_viewport_rect().size
 	var frame := get_frame_rect()
 	var font_size := get_theme_font_size(&"normal_font_size", &"RichTextLabel")
 	var max_width := MOBILE_KEYWORDS_WIDTH if MobileUi.enabled else KEYWORDS_WIDTH
-	_clear(_card_type)
-	_card_type.visible = data != null
-	if data != null:
-		# Never past the screen's edge, should the dialog be wider than planned.
-		var width := minf(max_width, frame.position.x - KEYWORDS_GAP * 2)
-		_card_type.add_child(_create_keyword_panel(
-				AbilityText.get_type_text(data.type, font_size), width))
-		_card_type.position = Vector2(frame.position.x - KEYWORDS_GAP - width, frame.position.y)
-		_card_type.size = Vector2(width, 0)
+	var head := PackedStringArray()
+	var keywords : Dictionary[Shift.Type, PackedStringArray] = {}
+	var face : Dictionary[Shift.Type, PackedStringArray] = {}
+	if card != null:
+		head.append(AbilityText.get_type_text(card.data.type, font_size))
+		# Face icons explained so far: a repeat on the night row is skipped.
+		var shown_icons : Array[AbilityText.FaceIcon] = []
+		for shift : Shift.Type in Shift.Type.values():
+			keywords[shift] = AbilityText.get_keywords(card.data, shift, font_size)
+			var texts := PackedStringArray()
+			for icon in card.get_shown_icons(shift):
+				if icon in shown_icons:
+					continue
+				shown_icons.append(icon)
+				texts.append(AbilityText.get_face_text(icon, font_size))
+			face[shift] = texts
+	# Never past the screen's edge, should the dialog be wider than planned.
+	var left_width := minf(max_width, frame.position.x - KEYWORDS_GAP * 2)
+	_fill_column(_card_info, head, face, Rect2(frame.position.x - KEYWORDS_GAP - left_width,
+			frame.position.y, left_width, frame.size.y))
 	var left := frame.end.x + KEYWORDS_GAP
-	_show_keywords(data, Rect2(left, frame.position.y,
-			minf(max_width, screen.x - left - KEYWORDS_GAP), frame.size.y), font_size)
+	_fill_column(_keywords, PackedStringArray(), keywords, Rect2(left, frame.position.y,
+			minf(max_width, screen.x - left - KEYWORDS_GAP), frame.size.y))
 
-# Fills the keyword column with `data`'s keywords, in `rect` (grown down when
-# they need more room): its day ability's at the top, its night ability's at
-# the bottom. No column without `data` or keywords.
-func _show_keywords(data: CardData, rect: Rect2, font_size: int) -> void:
-	var screen := _keywords.get_viewport_rect().size
-	var width := rect.size.x
+# Fills `column` with a panel for each text: `head` above the rest, then
+# `groups`' day texts at the top and night texts at the bottom of `rect`. The
+# column grows down past `rect` when they need more room, to the screen's
+# edge, scrolling past that. Hidden without any text.
+func _fill_column(column: PanelColumn, head: PackedStringArray,
+		groups: Dictionary[Shift.Type, PackedStringArray], rect: Rect2) -> void:
 	var any := false
-	for shift : Shift.Type in _keyword_groups:
-		var group := _keyword_groups[shift]
-		_clear(group)
-		if data != null:
-			for keyword in AbilityText.get_keywords(data, shift, font_size):
-				group.add_child(_create_keyword_panel(keyword, width))
-				any = true
-	_keywords.visible = any
+	var holders : Dictionary[VBoxContainer, PackedStringArray] = {column.head: head}
+	for shift : Shift.Type in column.groups:
+		holders[column.groups[shift]] = groups.get(shift, PackedStringArray())
+	for holder in holders:
+		_clear(holder)
+		for text in holders[holder]:
+			holder.add_child(_create_keyword_panel(text, rect.size.x))
+		# Hidden when empty, so it leaves no gap.
+		holder.visible = not holders[holder].is_empty()
+		any = any or holder.visible
+	column.scroll.visible = any
 	if not any:
 		return
-	# As tall as the frame, so the night keywords end at its bottom, unless
-	# they need more; then down to the screen's edge, scrolling past that.
-	var height := clampf(_keyword_list.get_combined_minimum_size().y, rect.size.y,
+	var screen := column.scroll.get_viewport_rect().size
+	var height := clampf(column.list.get_combined_minimum_size().y, rect.size.y,
 			screen.y - rect.position.y - KEYWORDS_GAP)
-	_keywords.position = rect.position
-	_keywords.size = Vector2(width, height)
-	_keywords.scroll_vertical = 0
+	column.scroll.position = rect.position
+	column.scroll.size = Vector2(rect.size.x, height)
+	column.scroll.scroll_vertical = 0
 
 # Frees every panel in `holder`.
 func _clear(holder: Control) -> void:
@@ -268,8 +289,7 @@ func get_frame_rect() -> Rect2:
 	return rect
 
 # Creates the overlay next to the dialog: a backdrop over the whole screen
-# that closes the dialog when clicked, and the type panel and keyword column
-# over it.
+# that closes the dialog when clicked, and the columns over it.
 func _create_overlay() -> void:
 	_overlay = CanvasLayer.new()
 	_overlay.name = "CardViewerOverlay"
@@ -282,34 +302,24 @@ func _create_overlay() -> void:
 		if button != null and button.pressed:
 			hide())
 	_overlay.add_child(backdrop)
-	_card_type = VBoxContainer.new()
-	_card_type.name = "CardType"
-	_overlay.add_child(_card_type)
-	_keywords = ScrollContainer.new()
-	_keywords.name = "Keywords"
-	_keywords.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_overlay.add_child(_keywords)
-	# The list fills the column; a spacer between the groups pushes the night
-	# group to its bottom.
-	_keyword_list = VBoxContainer.new()
-	_keyword_list.name = "List"
-	_keyword_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_keyword_list.add_theme_constant_override(&"separation", KEYWORD_SPACING)
-	_keywords.add_child(_keyword_list)
-	var group_names : Dictionary[Shift.Type, String] = {Shift.Type.DAY: "Day", Shift.Type.NIGHT: "Night"}
-	for shift in group_names:
-		var group := VBoxContainer.new()
-		group.name = group_names[shift]
-		group.add_theme_constant_override(&"separation", KEYWORD_SPACING)
-		_keyword_list.add_child(group)
-		_keyword_groups[shift] = group
-		if shift == Shift.Type.DAY:
-			var spacer := Control.new()
-			spacer.name = "Spacer"
-			spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
-			spacer.mouse_filter = Control.MOUSE_FILTER_PASS
-			_keyword_list.add_child(spacer)
+	_card_info = PanelColumn.new("CardInfo")
+	_keywords = PanelColumn.new("Keywords")
+	for column : PanelColumn in [_card_info, _keywords]:
+		_overlay.add_child(column.scroll)
+		column.scroll.gui_input.connect(_on_column_input)
 	get_parent().add_child(_overlay)
+
+# Closes the dialog on a click on a column, anywhere in it (its panels pass
+# their input on to it), but not on a drag that scrolls it.
+func _on_column_input(event: InputEvent) -> void:
+	var button := event as InputEventMouseButton
+	if button == null or button.button_index != MOUSE_BUTTON_LEFT:
+		return
+	if button.pressed:
+		_column_press = button.global_position
+	elif _column_press.distance_to(button.global_position) < CLICK_SLOP:
+		_column_press = Vector2.INF
+		hide()
 
 # A panel `width` wide explaining one keyword or the card's type (`text`,
 # BBCode).
@@ -335,3 +345,47 @@ func _create_keyword_panel(text: String, width: float) -> PanelContainer:
 	label.text = text
 	panel.add_child(label)
 	return panel
+
+## A column of panels beside the dialog: a scroll container holding a list
+## (List) of a head (Head), the day group (Day), a spacer that pushes the
+## night group (Night) to the column's bottom, and that group.
+class PanelColumn extends RefCounted:
+	var scroll : ScrollContainer
+	var list : VBoxContainer
+	var head : VBoxContainer
+	var groups : Dictionary[Shift.Type, VBoxContainer] = {}
+
+	func _init(column_name: String) -> void:
+		scroll = ScrollContainer.new()
+		scroll.name = column_name
+		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		# The list fills the column, so the spacer can push the night group down.
+		list = VBoxContainer.new()
+		list.name = "List"
+		list.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		list.add_theme_constant_override(&"separation", KEYWORD_SPACING)
+		scroll.add_child(list)
+		head = _add_group("Head")
+		groups[Shift.Type.DAY] = _add_group("Day")
+		var spacer := Control.new()
+		spacer.name = "Spacer"
+		spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		spacer.mouse_filter = Control.MOUSE_FILTER_PASS
+		list.add_child(spacer)
+		groups[Shift.Type.NIGHT] = _add_group("Night")
+
+	## The texts of the panels in `holder` (head or a group), while the column
+	## shows.
+	func get_texts(holder: VBoxContainer) -> PackedStringArray:
+		var texts := PackedStringArray()
+		if scroll.visible:
+			for panel in holder.get_children():
+				texts.append((panel.get_child(0) as RichTextLabel).text)
+		return texts
+
+	func _add_group(group_name: String) -> VBoxContainer:
+		var group := VBoxContainer.new()
+		group.name = group_name
+		group.add_theme_constant_override(&"separation", KEYWORD_SPACING)
+		list.add_child(group)
+		return group

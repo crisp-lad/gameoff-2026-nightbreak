@@ -3,37 +3,65 @@
 ##
 ## A description is short enough for one line next to a stat (about 103px of
 ## 12px text, test_ability_text.gd checks every card). To fit, it marks some
-## words with tokens drawn as icons: {day} and {night} for the day and night
-## stat, {left}, {right} and {sides} for the neighbour(s) it affects. The card
-## face draws them as icons (to_bbcode()); tools and tests read them as words
-## (to_plain()). The card viewer lists the keywords of each ability of the
-## card it shows (get_keywords()), so a player can look up what they mean, on
-## a phone too, and explains the card's type the same way (get_type_text()).
+## words with tokens drawn as icons (TOKEN_ICONS). The card face draws them
+## as icons (to_bbcode()); tools and tests read them as words (to_plain()).
+## The card viewer lists the keywords of each ability of the card it shows
+## (get_keywords()), so a player can look up what they mean, on a phone too,
+## and explains the card's type (get_type_text()) and the icons on its face
+## (get_face_text()) the same way.
+##
+## Guidelines for icons and tokens:
+## - Every icon in text is a token: a description, a keyword's name and a
+##   face icon's name all write "{name}", never an image path or BBCode, so
+##   tools can print it as a word and one icon is never drawn two ways.
+## - A new icon gets its file in assets/icons and its token in TOKEN_ICONS.
+##   An icon the card face also shows (damage, life, armor, the shield) uses
+##   the face's file, so the explanation shows what the player sees.
+## - A description uses a token only for what reads clearly as an icon in a
+##   short line: the day and night stat ({day}, {night}, "{day}{night}" for
+##   both) and the neighbours ({left}, {right}, {sides}). Everything else is
+##   a word or a keyword: "+2 day armor", "Protect". The armor and shield
+##   tokens are for explanation names; in a description they would look
+##   like the card's own armor and shield.
+## - An explanation's name starts with the token of the icon it explains, if
+##   any ("{armor} Armor"), and the same thing is explained with the same
+##   name and text wherever it shows: a keyword and a face icon share their
+##   text constant (ARMOR_TEXT...).
 class_name AbilityText extends RefCounted
 
 ## Height of an icon in a description: the height of its 12px text, which
 ## also keeps "{sides} +1 night armor" on one line.
 const ICON_SIZE := 12
+## What the day and the night stat are, for the keywords and the face icons.
+const DAY_STAT_TEXT := "Deals damage in the day, and is the card's life at night."
+const NIGHT_STAT_TEXT := "Deals damage at night, and is the card's life in the day."
+## What armor and protection do, for the keywords and the face icons.
+const ARMOR_TEXT := "Attacks on it deal that much less damage."
+const PROTECT_TEXT := "Attacks on it deal no damage, except a Pierce hit."
 ## Color of a keyword's name in the keyword list. A color, not bold: the
 ## default font has no bold face, and its faked bold smears the letters.
 const KEYWORD_COLOR := Color(0.95, 0.82, 0.5)
 ## The icon each token is drawn as. Tools print the token's name instead.
+## Damage, life, armor and protect are the card face's own icons
+## (CardFace.DAMAGE_ICON, LIFE_ICON, card.tscn).
 const TOKEN_ICONS : Dictionary[String, String] = {
 	"day": "res://assets/icons/sun.svg",
 	"night": "res://assets/icons/moon.svg",
 	"left": "res://assets/icons/arrow_left.svg",
 	"right": "res://assets/icons/arrow_right.svg",
 	"sides": "res://assets/icons/arrow_sides.svg",
+	"damage": "res://assets/icons/damage.svg",
+	"life": "res://assets/icons/life.svg",
+	"armor": "res://assets/icons/armor.svg",
+	"protect": "res://assets/icons/protected.svg",
 }
 ## Each keyword the card viewer explains: the pattern that finds it in a
 ## description (a token, or a whole word), its name as shown (tokens drawn
-## as icons) and what it means. In the order they are listed.
+## as icons) and what it means. Listed in the order they appear in the
+## description.
 const KEYWORDS : Array[Dictionary] = [
-	{"pattern": "\\{day\\}", "name": "{day} Day stat",
-		"text": "Deals damage in the day, and is the card's life at night."},
-	{"pattern": "\\{night\\}", "name": "{night} Night stat",
-		"text": "Deals damage at night, and is the card's life in the day."},
-	{"pattern": "\\bstats\\b", "name": "Stats", "text": "Both the day and the night stat."},
+	{"pattern": "\\{day\\}", "name": "{day} Day stat", "text": DAY_STAT_TEXT},
+	{"pattern": "\\{night\\}", "name": "{night} Night stat", "text": NIGHT_STAT_TEXT},
 	{"pattern": "\\{left\\}", "name": "{left} Left", "text": "The creature to its left."},
 	{"pattern": "\\{right\\}", "name": "{right} Right", "text": "The creature to its right."},
 	{"pattern": "\\{sides\\}", "name": "{sides} Sides", "text": "The creatures on both sides of it."},
@@ -41,11 +69,8 @@ const KEYWORDS : Array[Dictionary] = [
 		"text": "Adds the amount again every time it triggers, on top of what it added before."},
 	{"pattern": "\\bRally\\b", "name": "Rally",
 		"text": "The creatures on both sides of it Grow (or the one an arrow points at)."},
-	{"pattern": "\\barmor\\b", "name": "Armor",
-		"text": "Every attack on the creature deals that much less damage."},
-	{"pattern": "\\bProtect\\b", "name": "Protect",
-		"text": "Attacks on the creature deal no damage, except a Pierce hit."
-				+ " Protects for day and night on one creature cancel out."},
+	{"pattern": "\\barmor\\b", "name": "{armor} Armor", "text": ARMOR_TEXT},
+	{"pattern": "\\bProtect\\b", "name": "{protect} Protect", "text": PROTECT_TEXT},
 	{"pattern": "\\bflanked\\b", "name": "Flanked",
 		"text": "With a creature on both sides of it."},
 	{"pattern": "\\bPierce\\b", "name": "Pierce",
@@ -78,6 +103,22 @@ const TYPE_NAMES : Dictionary[CardData.Type, String] = {
 	CardData.Type.INSTANCE: "Instance",
 }
 
+## What a card's face can show on a shift's row (CardFace.get_shown_icons()):
+## its stat as damage or life (with their icons), or as the day or night
+## stat (without an icon, on a card no shift triggers for yet), its armor and
+## its shield.
+enum FaceIcon { DAMAGE, LIFE, DAY_STAT, NIGHT_STAT, ARMOR, PROTECT }
+## Each face icon's name as shown (with its icon's token, as the card face
+## shows it) and what it means. Named like the keyword explaining the same.
+const FACE_ICONS : Dictionary[FaceIcon, Dictionary] = {
+	FaceIcon.DAMAGE: {"name": "{damage} Damage", "text": "The damage it deals when it attacks."},
+	FaceIcon.LIFE: {"name": "{life} Life", "text": "The damage it can take before it dies."},
+	FaceIcon.DAY_STAT: {"name": "{day} Day stat", "text": DAY_STAT_TEXT},
+	FaceIcon.NIGHT_STAT: {"name": "{night} Night stat", "text": NIGHT_STAT_TEXT},
+	FaceIcon.ARMOR: {"name": "{armor} Armor", "text": ARMOR_TEXT},
+	FaceIcon.PROTECT: {"name": "{protect} Protect", "text": PROTECT_TEXT},
+}
+
 static var _token_pattern := RegEx.create_from_string("\\{(\\w+)\\}")
 
 ## `description` with its tokens drawn as icons `icon_size` tall, as BBCode
@@ -86,24 +127,35 @@ static func to_bbcode(description: String, icon_size := ICON_SIZE) -> String:
 	return _replace_tokens(description, func(token: String) -> String:
 		return _icon(TOKEN_ICONS[token], icon_size))
 
-## `description` with its tokens written as words, e.g. "{left} +1 {night}"
-## becomes "left +1 night".
+## `description` with its tokens written as words, each apart from the words
+## around it, e.g. "Rally{left} +1 {day}{night}" becomes
+## "Rally left +1 day night".
 static func to_plain(description: String) -> String:
-	return _replace_tokens(description, func(token: String) -> String: return token)
+	var spaced := _replace_tokens(description, func(token: String) -> String:
+		return " %s " % token)
+	return " ".join(spaced.split(" ", false))
 
 ## Explains the keywords `data`'s ability in `shift` uses, one BBCode text
 ## each: the name (icons `icon_size` tall) on its own line, then what it
-## means. In KEYWORDS order; none without an ability.
+## means. In the order they first appear in the description, as it is read
+## left to right; none without an ability.
 static func get_keywords(data: CardData, shift: Shift.Type, icon_size := ICON_SIZE) -> PackedStringArray:
 	var lines := PackedStringArray()
 	var ability := data.get_ability(shift)
 	if ability == null:
 		return lines
 	var description := ability.get_description(data, shift)
+	# Each keyword found, with where it starts.
+	var found : Array[Array] = []
 	for keyword in KEYWORDS:
-		if RegEx.create_from_string(keyword["pattern"] as String).search(description) != null:
-			lines.append(_explain(to_bbcode(keyword["name"] as String, icon_size),
-					keyword["text"] as String))
+		var hit := RegEx.create_from_string(keyword["pattern"] as String).search(description)
+		if hit != null:
+			found.append([hit.get_start(), keyword])
+	found.sort_custom(func(a: Array, b: Array) -> bool: return (a[0] as int) < (b[0] as int))
+	for entry in found:
+		var keyword := entry[1] as Dictionary
+		lines.append(_explain(to_bbcode(keyword["name"] as String, icon_size),
+				keyword["text"] as String))
 	return lines
 
 ## Explains card type `type` as BBCode, like a keyword (get_keywords()): its
@@ -111,6 +163,12 @@ static func get_keywords(data: CardData, shift: Shift.Type, icon_size := ICON_SI
 static func get_type_text(type: CardData.Type, icon_size := ICON_SIZE) -> String:
 	return _explain("%s %s" % [_icon(CardFace.TYPE_ICONS[type].resource_path, icon_size), TYPE_NAMES[type]],
 			TYPE_TEXTS[type])
+
+## Explains face icon `icon` as BBCode, like a keyword (get_keywords()): its
+## name (icons `icon_size` tall) on its own line, then what it means.
+static func get_face_text(icon: FaceIcon, icon_size := ICON_SIZE) -> String:
+	var entry := FACE_ICONS[icon]
+	return _explain(to_bbcode(entry["name"] as String, icon_size), entry["text"] as String)
 
 # `name` (BBCode) in the keyword color on its own line, then `text`.
 static func _explain(name: String, text: String) -> String:
