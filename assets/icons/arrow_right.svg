@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 128 128">
+  <!-- Points at the card to the right: an ability that affects that neighbour. -->
+  <path d="M118 64 L 70 18 L 70 44 L 10 44 L 10 84 L 70 84 L 70 110 Z"
+      fill="#e8e4d8" stroke="#1e1a14" stroke-width="8" stroke-linejoin="round"/>
+</svg>

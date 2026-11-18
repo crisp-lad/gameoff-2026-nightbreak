@@ -8,8 +8,12 @@
 ## growth is permanent.
 class_name AdjacentGrowingStatAbility extends AdjacentStatModifierAbility
 
+## "Rally" for both neighbours, then an arrow for one ("Rally {left}"), e.g.
+## "Rally +1 stats": "{sides} Grow ..." doesn't fit on one line next to a
+## stat (AbilityText).
 func get_description(card: CardData, shift: Shift.Type) -> String:
-	return "Grow %s %+d %s" % [get_direction_text(), amount, get_affected_text(card, shift)]
+	var target := "" if direction == Direction.BOTH else " " + get_direction_text()
+	return "Rally%s %+d %s" % [target, amount, get_affected_text(card, shift)]
 
 func _get_auto_stat(_card: CardData, _shift: Shift.Type) -> Stat:
 	return Stat.BOTH

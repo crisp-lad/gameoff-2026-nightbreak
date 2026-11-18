@@ -12,14 +12,15 @@ enum Direction { LEFT, RIGHT, BOTH }
 @export var direction : Direction = Direction.BOTH
 
 func get_description(card: CardData, shift: Shift.Type) -> String:
-	return "%+d %s to %s" % [amount, get_affected_text(card, shift), get_direction_text()]
+	return "%s %+d %s" % [get_direction_text(), amount, get_affected_text(card, shift)]
 
-## Names the neighbour(s) `direction` picks, for descriptions.
+## Names the neighbour(s) `direction` picks, for descriptions: an arrow
+## icon (AbilityText), e.g. "{left} +1 {day}".
 func get_direction_text() -> String:
 	match direction:
-		Direction.LEFT: return "left card"
-		Direction.RIGHT: return "right card"
-	return "adjacent cards"
+		Direction.LEFT: return "{left}"
+		Direction.RIGHT: return "{right}"
+	return "{sides}"
 
 func get_targets(anchor: Card, row: Array[Card], _shift: Shift.Type) -> Array[Card]:
 	var targets : Array[Card] = []

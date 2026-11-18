@@ -87,71 +87,71 @@ text = "0"
 [node name="DayArmor" type="Label" parent="Face" unique_id=1679360135]
 visible = false
 layout_mode = 0
-offset_left = 72.0
-offset_top = 4.0
-offset_right = 108.0
-offset_bottom = 28.0
+offset_left = 56.0
+offset_top = 28.0
+offset_right = 68.0
+offset_bottom = 52.0
 theme_override_font_sizes/font_size = 18
 text = "0"
-horizontal_alignment = 2
 
 [node name="DayArmorIcon" type="TextureRect" parent="Face" unique_id=656145215]
 visible = false
 layout_mode = 0
-offset_left = 110.0
-offset_top = 6.0
-offset_right = 130.0
-offset_bottom = 26.0
+offset_left = 32.0
+offset_top = 30.0
+offset_right = 52.0
+offset_bottom = 50.0
 mouse_filter = 2
 texture = ExtResource("6_armor")
 
 [node name="DayProtectedIcon" type="TextureRect" parent="Face" unique_id=1427705113]
 visible = false
 layout_mode = 0
-offset_left = 132.0
-offset_top = 6.0
-offset_right = 152.0
-offset_bottom = 26.0
+offset_left = 8.0
+offset_top = 30.0
+offset_right = 28.0
+offset_bottom = 50.0
 mouse_filter = 2
 texture = ExtResource("2_prot")
 
-[node name="DayAbility" type="Label" parent="Face" unique_id=1774920386]
-custom_maximum_size = Vector2(144, 50)
+[node name="DayAbility" type="RichTextLabel" parent="Face" unique_id=1774920386]
 layout_mode = 0
-offset_left = 8.0
-offset_top = 28.0
+offset_left = 50.0
+offset_top = 4.0
 offset_right = 152.0
-offset_bottom = 78.0
-theme_override_font_sizes/font_size = 12
+offset_bottom = 28.0
+mouse_filter = 2
+theme_override_font_sizes/normal_font_size = 12
+bbcode_enabled = true
 text = "Day ability"
-autowrap_mode = 3
-text_overrun_behavior = 3
-max_lines_visible = 3
+scroll_active = false
+horizontal_alignment = 2
+vertical_alignment = 1
 
 [node name="Name" type="Label" parent="Face" unique_id=1460513822]
 layout_mode = 0
 offset_left = 8.0
-offset_top = 78.0
+offset_top = 159.0
 offset_right = 152.0
-offset_bottom = 96.0
+offset_bottom = 177.0
 theme_override_font_sizes/font_size = 13
 text = "Name"
 horizontal_alignment = 1
 text_overrun_behavior = 3
 
-[node name="NightAbility" type="Label" parent="Face" unique_id=902736154]
-custom_maximum_size = Vector2(144, 50)
+[node name="NightAbility" type="RichTextLabel" parent="Face" unique_id=902736154]
 layout_mode = 0
-offset_left = 8.0
-offset_top = 146.0
+offset_left = 50.0
+offset_top = 196.0
 offset_right = 152.0
-offset_bottom = 196.0
-theme_override_font_sizes/font_size = 12
+offset_bottom = 220.0
+mouse_filter = 2
+theme_override_font_sizes/normal_font_size = 12
+bbcode_enabled = true
 text = "Night ability"
-vertical_alignment = 2
-autowrap_mode = 3
-text_overrun_behavior = 3
-max_lines_visible = 3
+scroll_active = false
+horizontal_alignment = 2
+vertical_alignment = 1
 
 [node name="NightStatIcon" type="TextureRect" parent="Face" unique_id=908698659]
 layout_mode = 0
@@ -174,32 +174,31 @@ vertical_alignment = 2
 [node name="NightArmor" type="Label" parent="Face" unique_id=1450133627]
 visible = false
 layout_mode = 0
-offset_left = 72.0
-offset_top = 196.0
-offset_right = 108.0
-offset_bottom = 220.0
+offset_left = 56.0
+offset_top = 172.0
+offset_right = 68.0
+offset_bottom = 196.0
 theme_override_font_sizes/font_size = 18
 text = "0"
-horizontal_alignment = 2
 vertical_alignment = 2
 
 [node name="NightArmorIcon" type="TextureRect" parent="Face" unique_id=462045444]
 visible = false
 layout_mode = 0
-offset_left = 110.0
-offset_top = 198.0
-offset_right = 130.0
-offset_bottom = 218.0
+offset_left = 32.0
+offset_top = 174.0
+offset_right = 52.0
+offset_bottom = 194.0
 mouse_filter = 2
 texture = ExtResource("6_armor")
 
 [node name="NightProtectedIcon" type="TextureRect" parent="Face" unique_id=561902337]
 visible = false
 layout_mode = 0
-offset_left = 132.0
-offset_top = 198.0
-offset_right = 152.0
-offset_bottom = 218.0
+offset_left = 8.0
+offset_top = 174.0
+offset_right = 28.0
+offset_bottom = 194.0
 mouse_filter = 2
 texture = ExtResource("2_prot")
 

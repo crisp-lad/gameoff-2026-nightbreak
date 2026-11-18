@@ -10,8 +10,10 @@
 ## token.
 class_name ShiftAbility extends Ability
 
-func get_description(_card: CardData, _shift: Shift.Type) -> String:
-	return "Shift day and night"
+## "Bring night" in the day slot, "Bring day" in the night slot: it only
+## shifts from the shift it triggers in to the other one.
+func get_description(_card: CardData, shift: Shift.Type) -> String:
+	return "Bring night" if shift == Shift.Type.DAY else "Bring day"
 
 func trigger_ability(_card: Card, shift: Shift.Type) -> void:
 	var token := ShiftToken.get_shift_token()

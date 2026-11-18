@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 128 128">
+  <!-- Points at both neighbours: an ability that affects the cards on either side. -->
+  <path d="M6 64 L 42 26 L 42 48 L 86 48 L 86 26 L 122 64 L 86 102 L 86 80 L 42 80 L 42 102 Z"
+      fill="#e8e4d8" stroke="#1e1a14" stroke-width="8" stroke-linejoin="round"/>
+</svg>

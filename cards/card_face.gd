@@ -1,8 +1,13 @@
 ## What its card shows. On the front: its name, its background tinted by card
 ## type, or CardData.art over it, its border by rarity, its type's icon
 ## (hidden by art, but Card.icon_override always shows), and for each shift
-## its stat, stat icon, armor, shield and ability text. Over art, the text
-## gets a dark outline so it stays readable on light art. On the back: only
+## its stat, stat icon, armor, shield and ability text. Each shift has a row
+## at its edge of the card (day at the top, night at the bottom): the stat
+## and, on the same row right of it, the ability, right-aligned on one line
+## with its icons (AbilityText.to_bbcode()); the armor and shield go on
+## a row next to it, towards the middle (_layout_shift_rows()). The name sits
+## a quarter of the way up from the bottom. Over art, the top text is dark
+## and the bottom text light (_art_top_theme). On the back: only
 ## Card.back_icon. A child of Card (card.tscn) that owns the card's labels
 ## and icons, and sets its sibling Art (first in the card, so the highlight
 ## borders draw over it). It only reads the card's state and changes nothing on it except
@@ -25,8 +30,9 @@ const INACTIVE_SHIFT_ALPHA := 0.35
 ## the other one is the card's life (Card.get_damage(), Card.get_life()).
 const DAMAGE_ICON : Texture2D = preload("res://assets/icons/damage.svg")
 const LIFE_ICON : Texture2D = preload("res://assets/icons/life.svg")
-## Space between a stat's icon and its number. Without the icon, the number
-## moves left into the icon's place.
+## Space between the items of a row: a stat's icon and its number, and the
+## shield, armor icon and armor. A hidden item leaves no gap: without the
+## stat icon, the number moves left into its place.
 const STAT_ICON_GAP := 4.0
 ## Background color of the card for each card type. Dark enough that the
 ## white text stays readable.
@@ -54,9 +60,19 @@ const RARITY_COLORS : Dictionary[CardData.Rarity, Color] = {
 const BACK_COLOR := Color(0.25, 0.12, 0.3)
 ## Border color of a face-down card, which hides its rarity.
 const BACK_BORDER_COLOR := Color(0.8, 0.8, 0.8)
-## Outline of the text on a card with art.
-const ART_OUTLINE_SIZE := 4
-const ART_OUTLINE_COLOR := Color.BLACK
+## Space between the ability and the wider of its shift's two rows (stat,
+## and armor and shield).
+const ABILITY_GAP := 6.0
+## Space left free at the card's right edge, as at its left (the stat icon's x).
+const TEXT_MARGIN := 8.0
+
+## Text colors on a card with art: card art is light at the top and dark at
+## the bottom, so the day text (the top rows) is dark, and the name and the
+## night text (the bottom rows) light. A Theme on the label, not a color
+## override, so the stat's own overrides (BUFFED_STAT_COLOR...) still win and
+## removing them falls back to these.
+static var _art_top_theme := _text_theme(Color.BLACK)
+static var _art_bottom_theme := _text_theme(Color.WHITE)
 
 @onready var _card := get_parent() as Card
 @onready var _art : TextureRect = _card.get_node(^"Art")
@@ -105,21 +121,26 @@ func update_face() -> void:
 	else:
 		_type_icon.texture = null
 	_type_icon.visible = _type_icon.texture != null
-	_set_text_outline(_art.visible)
+	_set_text_style(_art.visible)
 	update_labels()
 
-# Outlines every label of the face, or removes the outline.
-func _set_text_outline(outlined: bool) -> void:
-	for child in get_children():
-		var label := child as Label
-		if label == null:
-			continue
-		if outlined:
-			label.add_theme_constant_override(&"outline_size", ART_OUTLINE_SIZE)
-			label.add_theme_color_override(&"font_outline_color", ART_OUTLINE_COLOR)
-		else:
-			label.remove_theme_constant_override(&"outline_size")
-			label.remove_theme_color_override(&"font_outline_color")
+# Gives every label the art text colors (_art_top_theme, _art_bottom_theme),
+# or the plain style without art.
+func _set_text_style(on_art: bool) -> void:
+	for shift : Shift.Type in _shift_nodes:
+		var nodes := _shift_nodes[shift]
+		var text_theme := _art_top_theme if shift == Shift.Type.DAY else _art_bottom_theme
+		for label : Control in [nodes.stat, nodes.armor, nodes.ability]:
+			label.theme = text_theme if on_art else null
+	_name_label.theme = _art_bottom_theme if on_art else null
+
+# The ability labels are RichTextLabels (for icons), whose text color is
+# default_color.
+static func _text_theme(color: Color) -> Theme:
+	var text_theme := Theme.new()
+	text_theme.set_color(&"font_color", &"Label", color)
+	text_theme.set_color(&"default_color", &"RichTextLabel", color)
+	return text_theme
 
 # --- Labels ---
 
@@ -145,9 +166,6 @@ func _update_shift_labels(shift: Shift.Type, nodes: ShiftNodes) -> void:
 	var inactive := _card.is_inactive_shift(shift)
 	stat_label.visible = revealed and data != null and data.has_stats()
 	stat_icon.visible = stat_label.visible and _has_current_shift()
-	stat_label.position.x = stat_icon.position.x
-	if stat_icon.visible:
-		stat_label.position.x += stat_icon.size.x + STAT_ICON_GAP
 	stat_icon.texture = LIFE_ICON if inactive else DAMAGE_ICON
 	var alpha := INACTIVE_SHIFT_ALPHA if inactive else 1.0
 	nodes.protected_icon.visible = revealed and _card.shows_protection(shift)
@@ -173,14 +191,44 @@ func _update_shift_labels(shift: Shift.Type, nodes: ShiftNodes) -> void:
 	else:
 		stat_label.remove_theme_color_override("font_color")
 	var ability := _card.get_ability(shift)
-	ability_label.text = ability.get_description(data, shift) if ability != null else ""
+	ability_label.text = AbilityText.to_bbcode(ability.get_description(data, shift)) \
+			if ability != null else ""
 	ability_label.modulate.a = alpha
+	_layout_shift_rows(nodes)
 
 # True if the card has a shift its ability triggers for: its active shift in
 # play, or the shift token's current one for any other card.
 func _has_current_shift() -> bool:
 	return _card.has_active_shift() \
 			or (_card.shows_current_shift and ShiftToken.get_shift_token() != null)
+
+# --- Layout ---
+
+# Lays out one shift's two rows from the card's left edge (the stat icon's x),
+# each item after the visible ones before it: the stat row (icon, number) and,
+# below the day stat or above the night one (card.tscn), the defense row
+# (shield, armor icon, armor). The ability sits on the stat's row, right of
+# the wider of the two, and wraps away from the card's edge.
+func _layout_shift_rows(nodes: ShiftNodes) -> void:
+	var left := nodes.stat_icon.position.x
+	var rows_end := maxf(_layout_row([nodes.stat_icon, nodes.stat], left),
+			_layout_row([nodes.protected_icon, nodes.armor_icon, nodes.armor], left))
+	nodes.ability.position.x = rows_end + ABILITY_GAP if rows_end > left else left
+	nodes.ability.size.x = size.x - TEXT_MARGIN - nodes.ability.position.x
+
+# Places the visible `items` left to right from `left`, STAT_ICON_GAP apart,
+# each label as wide as its text. Returns where the last one ends, or `left`
+# if none is visible.
+func _layout_row(items: Array[Control], left: float) -> float:
+	var x := left
+	for item in items:
+		if not item.visible:
+			continue
+		item.position.x = x
+		if item is Label:
+			item.size.x = item.get_minimum_size().x
+		x += item.size.x + STAT_ICON_GAP
+	return x - STAT_ICON_GAP if x > left else left
 
 ## One shift's labels and icons, found by their names in card.tscn (e.g.
 ## "DayStat", "NightStat").
@@ -196,7 +244,8 @@ class ShiftNodes extends RefCounted:
 	## A shield right of the stat, shown while the card is protected in this
 	## shift or will be (Card.shows_protection()).
 	var protected_icon : TextureRect
-	var ability : Label
+	## The ability's description, with its icons (AbilityText.to_bbcode()).
+	var ability : RichTextLabel
 
 	func _init(face: Node, prefix: String) -> void:
 		stat = face.get_node(prefix + "Stat") as Label
@@ -204,4 +253,4 @@ class ShiftNodes extends RefCounted:
 		armor = face.get_node(prefix + "Armor") as Label
 		armor_icon = face.get_node(prefix + "ArmorIcon") as TextureRect
 		protected_icon = face.get_node(prefix + "ProtectedIcon") as TextureRect
-		ability = face.get_node(prefix + "Ability") as Label
+		ability = face.get_node(prefix + "Ability") as RichTextLabel

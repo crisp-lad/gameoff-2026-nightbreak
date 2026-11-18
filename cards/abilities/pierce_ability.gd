@@ -9,7 +9,7 @@
 class_name PierceAbility extends Ability
 
 func get_description(_card: CardData, _shift: Shift.Type) -> String:
-	return "Hit through Block if damage exceeds life"
+	return "Pierce"
 
 func affects_creatures() -> bool:
 	return true

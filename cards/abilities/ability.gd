@@ -42,6 +42,9 @@ static func _give_effect(card: Card, target: Card, effect: RefCounted, shift: Sh
 
 ## Returns the short rules text shown on the card, e.g. "Draw 1 card", for
 ## this ability on `card` in its `shift` slot (some effects depend on both).
+## It must fit on one line next to a stat, so it may use AbilityText's icon
+## tokens (e.g. "{left} +1 {day}") and keywords; a new keyword also needs its
+## entry in AbilityText.KEYWORDS.
 @abstract func get_description(card: CardData, shift: Shift.Type) -> String
 
 ## Returns e.g. "1 card" or "2 cards", for descriptions.

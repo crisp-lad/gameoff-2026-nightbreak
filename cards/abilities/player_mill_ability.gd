@@ -12,9 +12,7 @@ class_name PlayerMillAbility extends Ability
 @export var amount : int = 1
 
 func get_description(_card: CardData, _shift: Shift.Type) -> String:
-	if amount == 1:
-		return "Discard your deck's top card"
-	return "Discard your deck's top %d cards" % amount
+	return "Mill %d" % amount
 
 func trigger_ability(_card: Card, _shift: Shift.Type) -> void:
 	var deck := Deck.get_for_side(Side.Type.PLAYER)

@@ -10,7 +10,7 @@ class_name PlayerDiscardAbility extends Ability
 @export var amount : int = 1
 
 func get_description(_card: CardData, _shift: Shift.Type) -> String:
-	return "Discard %s at random" % count_text(amount, "card")
+	return "Discard %d random" % amount
 
 func trigger_ability(_card: Card, _shift: Shift.Type) -> void:
 	var hand := Hand.get_player_hand()
