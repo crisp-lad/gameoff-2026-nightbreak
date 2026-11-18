@@ -7,6 +7,13 @@ class_name Ability extends Resource
 ## effects that only last for that shift can be scoped to it.
 @abstract func trigger_ability(card: Card, shift: Shift.Type) -> void
 
+## Called on `card`'s ability for its active shift `shift` when the row of
+## its play area changes (a creature enters or leaves), between triggers
+## (Card.on_row_changed()). Does nothing by default; an ability whose effect
+## depends on the row can act on the new row here (ProtectAbility).
+func on_row_changed(_card: Card, _shift: Shift.Type) -> void:
+	pass
+
 ## Calls `action` with `target` when `card` leaves play, unless `target` has
 ## been freed by then. Returns the callable that does it, so it can also be
 ## connected to other signals (e.g. EventBus.shifted). Running it twice calls

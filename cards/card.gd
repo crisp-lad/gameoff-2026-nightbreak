@@ -535,6 +535,21 @@ func apply_current_shift() -> void:
 	if token != null:
 		apply_shift(token.shift_type)
 
+## Lets this card's ability for its active shift react to a change in its
+## play area's row (Ability.on_row_changed(); PlayArea calls it). Does nothing
+## before an ability was applied for a shift, while it resolves, or while a
+## shift is being applied and this card hasn't switched to the shift token's
+## new shift yet.
+func on_row_changed() -> void:
+	if not _has_active_shift or _resolving:
+		return
+	var token := ShiftToken.get_shift_token()
+	if token != null and token.shift_type != _active_shift:
+		return
+	var ability := get_ability(_active_shift)
+	if ability != null:
+		ability.on_row_changed(self, _active_shift)
+
 ## True if the card's abilities were applied for a shift (apply_shift()) since
 ## it entered play.
 func has_active_shift() -> bool:

@@ -18,7 +18,9 @@
 ## The same rules tell the card whether to show a dimmed shield for the shift
 ## ahead (protects(), Card.shows_protection()).
 ## Subclasses that only protect in some positions in the row (e.g.
-## FlankedProtectAbility) override _condition_met(). They still count as a
+## FlankedProtectAbility) override _condition_met(). Besides on triggering,
+## they protect as soon as a row change meets it (on_row_changed()). They
+## still count as a
 ## source of protection for is_blocked() wherever they are, so whether two
 ## protects cancel never depends on where the creature is.
 class_name ProtectAbility extends Ability
@@ -33,6 +35,19 @@ func trigger_ability(card: Card, shift: Shift.Type) -> void:
 	var anchor := card.get_ability_anchor()
 	for target in get_targets(anchor, get_row(anchor), shift):
 		_give_effect(card, target, Protection.new(), shift)
+
+## Protects at once when the row changes so that the anchor's place now meets
+## _condition_met() (e.g. a creature played to the right of a
+## FlankedProtectAbility), instead of waiting for the shift to come back.
+## Only adds: a protection already given stays for the rest of the shift
+## even if the row changes back, so a neighbour killed in combat can't take
+## it away before the next hit, whatever order the hits resolve in. Skipped
+## while the anchor is already protected in `shift`, so row changes don't
+## stack protections. (If that other protection's source then leaves play,
+## this one only protects again at the next row change or trigger.)
+func on_row_changed(card: Card, shift: Shift.Type) -> void:
+	if not card.get_ability_anchor().is_protected(shift):
+		trigger_ability(card, shift)
 
 ## `anchor`, unless protecting it in `shift` would protect it in both shifts
 ## (is_blocked()) or its place in `row` doesn't meet _condition_met(): then
