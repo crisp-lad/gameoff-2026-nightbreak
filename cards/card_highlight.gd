@@ -6,8 +6,8 @@
 ## card (card_projection.gdshaderinc). It shows with animations off too,
 ## since it tells the player which cards a dragged card would change.
 ##
-## A child of Card (card.tscn) covering it, first among its children so it
-## draws over the card's background and under its face.
+## A child of Card (card.tscn) covering it, right after its Art so it draws
+## over the card's background and art and under its face.
 class_name CardHighlight extends Control
 
 ## The shader that draws the borders and the glow.

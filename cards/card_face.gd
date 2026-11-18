@@ -1,8 +1,11 @@
 ## What its card shows. On the front: its name, its background tinted by card
-## type, its border by rarity, its type's icon (or Card.icon_override), and
-## for each shift its stat, stat icon, armor, shield and ability text. On the back:
-## only Card.back_icon. A child of Card (card.tscn) that owns the card's labels
-## and icons. It only reads the card's state and changes nothing on it except
+## type, or CardData.art over it, its border by rarity, its type's icon
+## (hidden by art, but Card.icon_override always shows), and for each shift
+## its stat, stat icon, armor, shield and ability text. Over art, the text
+## gets a dark outline so it stays readable on light art. On the back: only
+## Card.back_icon. A child of Card (card.tscn) that owns the card's labels
+## and icons, and sets its sibling Art (first in the card, so the highlight
+## borders draw over it). It only reads the card's state and changes nothing on it except
 ## the colors of the card's panel stylebox. Card calls update_face() and
 ## update_labels() whenever something shown changes. The face refreshes itself
 ## on shifts, which change what is dimmed.
@@ -51,8 +54,12 @@ const RARITY_COLORS : Dictionary[CardData.Rarity, Color] = {
 const BACK_COLOR := Color(0.25, 0.12, 0.3)
 ## Border color of a face-down card, which hides its rarity.
 const BACK_BORDER_COLOR := Color(0.8, 0.8, 0.8)
+## Outline of the text on a card with art.
+const ART_OUTLINE_SIZE := 4
+const ART_OUTLINE_COLOR := Color.BLACK
 
 @onready var _card := get_parent() as Card
+@onready var _art : TextureRect = _card.get_node(^"Art")
 @onready var _name_label : Label = $Name
 # Each shift's labels and icons: the day ones on top, the night ones at the
 # bottom.
@@ -74,13 +81,16 @@ func _ready() -> void:
 # --- Face ---
 
 ## Shows the card's front: its name, its background tinted by card type, its
-## border by rarity and its icon picked by card type (unless
-## Card.icon_override is set). Or, while it is face down, its back with no text
-## and only Card.back_icon. Then updates the labels (update_labels()).
+## art (CardData.art) if it has any, its border by rarity and its icon picked
+## by card type (unless it has art, or Card.icon_override is set, which shows
+## either way). Or, while it is face down, its back with no text or art and
+## only Card.back_icon. Then updates the labels (update_labels()).
 func update_face() -> void:
 	var data := _card.data
 	var style := _card.get_theme_stylebox(&"panel") as StyleBoxFlat
 	_name_label.text = data.display_name if _card.revealed and data != null else ""
+	_art.texture = data.art if _card.revealed and data != null else null
+	_art.visible = _art.texture != null
 	if not _card.revealed:
 		style.bg_color = BACK_COLOR
 		style.border_color = BACK_BORDER_COLOR
@@ -88,11 +98,28 @@ func update_face() -> void:
 	elif data != null:
 		style.bg_color = TYPE_COLORS[data.type]
 		style.border_color = RARITY_COLORS[data.rarity]
-		_type_icon.texture = _card.icon_override if _card.icon_override != null else TYPE_ICONS[data.type]
+		if _card.icon_override != null:
+			_type_icon.texture = _card.icon_override
+		else:
+			_type_icon.texture = null if _art.visible else TYPE_ICONS[data.type]
 	else:
 		_type_icon.texture = null
 	_type_icon.visible = _type_icon.texture != null
+	_set_text_outline(_art.visible)
 	update_labels()
+
+# Outlines every label of the face, or removes the outline.
+func _set_text_outline(outlined: bool) -> void:
+	for child in get_children():
+		var label := child as Label
+		if label == null:
+			continue
+		if outlined:
+			label.add_theme_constant_override(&"outline_size", ART_OUTLINE_SIZE)
+			label.add_theme_color_override(&"font_outline_color", ART_OUTLINE_COLOR)
+		else:
+			label.remove_theme_constant_override(&"outline_size")
+			label.remove_theme_color_override(&"font_outline_color")
 
 # --- Labels ---
 

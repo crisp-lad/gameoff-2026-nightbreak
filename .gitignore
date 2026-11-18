@@ -7,3 +7,6 @@ build
 # Promo GIF recordings (docs/promo_gifs.md); .gdignore keeps Godot from importing them
 /promo/*
 !/promo/.gdignore
+
+/assets/needs_processed/*
+!/assets/needs_processed/.gdignore

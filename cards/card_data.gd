@@ -22,6 +22,10 @@ enum Rarity { COMMON, UNCOMMON, RARE, LEGENDARY, BOSS }
 		type = value
 		notify_property_list_changed()
 @export var rarity : Rarity = Rarity.COMMON
+## Picture filling the card's front behind its text, in the card's 5:7
+## ratio (tools/crop_cards.gd makes it). The card's type icon then hides.
+## Optional: without it, the card shows its type color and icon.
+@export var art : Texture2D
 @export var day_stat : int = 0
 @export var day_ability : Ability
 @export var night_stat : int = 0
