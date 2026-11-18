@@ -175,10 +175,13 @@ func _update_shift_labels(shift: Shift.Type, nodes: ShiftNodes) -> void:
 	ability_label.visible = revealed
 	var stat := _card.get_stat(shift)
 	var base_stat := _card.get_base_stat(shift)
-	stat_label.text = str(stat)
 	var is_life := _card.has_active_shift() and inactive
+	# As life, the stat shows Card.get_max_life() (never below 1); the color
+	# still compares the stat itself, so a lowered life shows as debuffed.
+	var shown := _card.get_max_life(Shift.opposite(shift)) if is_life else stat
+	stat_label.text = str(shown)
 	if is_life and _card.damage_taken > 0:
-		stat_label.text = "%d/%d" % [stat - _card.damage_taken, stat]
+		stat_label.text = "%d/%d" % [shown - _card.damage_taken, shown]
 		stat_label.add_theme_color_override("font_color", DAMAGED_STAT_COLOR)
 	elif stat > base_stat:
 		stat_label.add_theme_color_override("font_color", BUFFED_STAT_COLOR)

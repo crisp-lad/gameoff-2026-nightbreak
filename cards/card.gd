@@ -382,10 +382,12 @@ func get_stat(shift: Shift.Type) -> int:
 func get_damage(shift: Shift.Type) -> int:
 	return get_stat(shift)
 
-## The card's full life in `shift`: the other shift's stat. Damage taken
-## doesn't lower it; see get_life().
+## The card's full life in `shift`: the other shift's stat, but never below 1,
+## so a lowered stat (e.g. a drawback) weakens a card without killing it on
+## its own: only damage does (is_depleted()). Damage taken doesn't lower it;
+## see get_life().
 func get_max_life(shift: Shift.Type) -> int:
-	return get_stat(Shift.opposite(shift))
+	return maxi(1, get_stat(Shift.opposite(shift)))
 
 ## The card's remaining life in `shift`: get_max_life() minus damage_taken.
 ## Can be negative once more damage was taken than the card has life.

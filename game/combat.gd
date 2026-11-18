@@ -168,7 +168,7 @@ func _defeat(card: Card, play_area: PlayArea, shift: Shift.Type) -> void:
 		return
 	var life := card.get_max_life(shift)
 	@warning_ignore("integer_division")
-	var reveals := card.damage_taken / life if life > 0 else 1
+	var reveals := card.damage_taken / life
 	card.heal()
 	for i in reveals:
 		var revealed := play_area.place_next_reveal()
