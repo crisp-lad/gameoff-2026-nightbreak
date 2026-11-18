@@ -2,20 +2,20 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cginhsccbgu1s"
-path="res://.godot/imported/monster_card_back.svg-5e895f830d0af421590e885b7957303c.ctex"
+uid="uid://dbhdlk8vdjh85"
+path="res://.godot/imported/monster_card_back_dark.jpg-59742a7cae8dcb179cf82f3220192953.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/cards/monster_card_back.svg"
-dest_files=["res://.godot/imported/monster_card_back.svg-5e895f830d0af421590e885b7957303c.ctex"]
+source_file="res://assets/cards/art/monster_card_back_dark.jpg"
+dest_files=["res://.godot/imported/monster_card_back_dark.jpg-59742a7cae8dcb179cf82f3220192953.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

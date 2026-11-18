@@ -2,20 +2,20 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://nn2k3c5qmrmw"
-path="res://.godot/imported/card_back.svg-32bfe298a1f433e72c26b35bbc3381cb.ctex"
+uid="uid://cct6bqljpad3y"
+path="res://.godot/imported/tree.jpg-009033216f58e957dac28a690aff7a35.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/cards/card_back.svg"
-dest_files=["res://.godot/imported/card_back.svg-32bfe298a1f433e72c26b35bbc3381cb.ctex"]
+source_file="res://assets/cards/art/tree.jpg"
+dest_files=["res://.godot/imported/tree.jpg-009033216f58e957dac28a690aff7a35.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

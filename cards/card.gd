@@ -50,18 +50,18 @@ var revealed := true:
 		if revealed:
 			turned_face_up.emit()
 
-## Shown instead of the card type's icon (CardFace.TYPE_ICONS) when set, e.g. on the
-## monster's starting card (Monster). Hidden while the card is face down.
-var icon_override : Texture2D:
+## Fills the card while it is face down, like CardData.art on its front, e.g.
+## the monster's card back (Monster). A plain back if null.
+var back_art : Texture2D:
 	set(value):
-		icon_override = value
+		back_art = value
 		_update_face()
-
-## Shown in the middle of the card while it is face down, e.g. the monster's
-## card back (Monster). No icon if null.
-var back_icon : Texture2D:
+## Shown face up in place of CardData.art when the card has none, e.g. the
+## generic art on the monster's starting card (Monster). Set by whoever creates the card,
+## since CardData is shared and doesn't know whose card it is.
+var default_art : Texture2D:
 	set(value):
-		back_icon = value
+		default_art = value
 		_update_face()
 
 ## The shifts in which a dragged card's ability would change this card, in
@@ -82,6 +82,16 @@ var highlight_now := false:
 	set(value):
 		if highlight_now != value:
 			highlight_now = value
+			if is_node_ready():
+				_highlight.update_highlight()
+## A pulsing glow around the card in this color, e.g. red on the monster's
+## starting card while it is on its last life (Monster). None while
+## transparent. highlight_now's glow shows instead while it is set. Not
+## cleared by clear_highlight().
+var glow_color := Color.TRANSPARENT:
+	set(value):
+		if glow_color != value:
+			glow_color = value
 			if is_node_ready():
 				_highlight.update_highlight()
 
@@ -120,7 +130,8 @@ static var _scene : PackedScene
 
 # Shows the card's face, stats and ability text.
 @onready var _face : CardFace = $Face
-# Draws the borders and glow of highlight_shifts and highlight_now.
+# Draws the borders and glow of highlight_shifts, highlight_now and
+# glow_color.
 @onready var _highlight : CardHighlight = $Highlight
 # Tilts the hovered card, lifts it off the table and flies it into play.
 @onready var _motion : CardMotion = $Motion
@@ -166,8 +177,9 @@ static func create_for_display(p_data: CardData) -> Card:
 func create_copy() -> Card:
 	var copy := create(data)
 	copy.revealed = revealed
-	copy.icon_override = icon_override
-	copy.back_icon = back_icon
+	copy.glow_color = glow_color
+	copy.back_art = back_art
+	copy.default_art = default_art
 	for shift : Shift.Type in Shift.Type.values():
 		var change := get_stat(shift) - get_base_stat(shift)
 		if change != 0:

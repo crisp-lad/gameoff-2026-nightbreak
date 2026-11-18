@@ -2,20 +2,20 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bq6t105d65dci"
-path="res://.godot/imported/Screenshot_20261116-202637~2.jpg-290e64280b4ece3999a271cb0ad60761.ctex"
+uid="uid://cwjr6wddmj2sg"
+path="res://.godot/imported/card_back_4.jpg-379d56d80ea3a74ddceabfd106ca248e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/cards/art/Screenshot_20261116-202637~2.jpg"
-dest_files=["res://.godot/imported/Screenshot_20261116-202637~2.jpg-290e64280b4ece3999a271cb0ad60761.ctex"]
+source_file="res://assets/cards/art/card_back_4.jpg"
+dest_files=["res://.godot/imported/card_back_4.jpg-379d56d80ea3a74ddceabfd106ca248e.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

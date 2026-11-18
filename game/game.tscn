@@ -7,7 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://cc5boi68aoaj4" path="res://zones/play_area.tscn" id="5_vtaks"]
 [ext_resource type="PackedScene" uid="uid://y0j10nsc311u" path="res://shift/shift_token.tscn" id="6_kvpfn"]
 [ext_resource type="PackedScene" uid="uid://bnlakpbt7jtx5" path="res://zones/discard_pile.tscn" id="7_dpile"]
-[ext_resource type="Texture2D" uid="uid://cginhsccbgu1s" path="res://assets/cards/monster_card_back.svg" id="9_5newe"]
+[ext_resource type="Texture2D" uid="uid://cl2yujxpp187u" path="res://assets/cards/art/monster_card_back.jpg" id="9_5newe"]
 [ext_resource type="Script" uid="uid://drafjwi8xf1rg" path="res://game/turn_manager.gd" id="14_turnm"]
 [ext_resource type="Script" uid="uid://bva8v6alqg8r" path="res://ui/end_turn_button.gd" id="15_endtb"]
 [ext_resource type="Script" uid="uid://pabw5kjjccgm" path="res://game/combat.gd" id="16_combt"]
@@ -46,7 +46,7 @@ side = 1
 
 [node name="MonsterDiscardPile" parent="MonsterSide" unique_id=558317105 node_paths=PackedStringArray("viewer") instance=ExtResource("7_dpile")]
 position = Vector2(1730, 265)
-icon = ExtResource("9_5newe")
+back_art = ExtResource("9_5newe")
 viewer = NodePath("../../HUD/CardViewer")
 view_title = "Monster's Discard Pile"
 side = 1

@@ -1,6 +1,6 @@
 ## Base class for side nodes that hold card definitions instead of Card nodes
 ## (Deck, DiscardPile), shown as one face-down stack: their Panel child, which
-## every pile scene must have, with an Icon sprite in it showing `icon`. Cards drawn from a pile fly out of the stack,
+## every pile scene must have, filled with `back_art`. Cards drawn from a pile fly out of the stack,
 ## and discarded cards fly onto it. How many cards the pile holds is shown by
 ## a count on the stack and by card backs behind it, more of them the more
 ## cards there are; an empty pile is faded. Clicking the stack shows every
@@ -14,13 +14,14 @@ class_name CardPile extends SideNode
 	set(value):
 		cards = value
 		_update_count()
-## Shown in the middle of the stack: a card back, or e.g. the monster's icon
-## on its discard pile. Set in the scene.
-@export var icon : Texture2D:
+## Fills the stack like a face-down card's Card.back_art: the player's card
+## back, or the monster's on its discard pile. Set in the scene; a plain stack
+## if null.
+@export var back_art : Texture2D:
 	set(value):
-		icon = value
+		back_art = value
 		if is_node_ready():
-			_icon.texture = icon
+			_back_art.texture = back_art
 ## Shows the pile's cards when it is clicked. A fixed pairing set in the game
 ## scene; without one, clicking does nothing.
 @export var viewer : CardViewer
@@ -37,12 +38,15 @@ const COUNT_FONT_SIZE := 36
 const EMPTY_ALPHA := 0.35
 ## The viewer's note for a pile shown top card first (get_view_note()).
 const TOP_FIRST_NOTE := "Top card first."
+## Space between the stack's edge and back_art, leaving its border visible,
+## as on a card (card.tscn's Art).
+const ART_MARGIN := 3.0
 
 # The stack, the size of one card.
 @onready var _panel : Control = $Panel
-@onready var _icon : Sprite2D = $Panel/Icon
 
 var _count_label : Label
+var _back_art : TextureRect
 
 # --- Lifecycle ---
 
@@ -58,7 +62,15 @@ func _on_ready() -> void:
 	_count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_count_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	_panel.add_child(_count_label)
-	_icon.texture = icon
+	_back_art = TextureRect.new()
+	_back_art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, int(ART_MARGIN))
+	_back_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_back_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_back_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_back_art.texture = back_art
+	# Under the count.
+	_panel.add_child(_back_art)
+	_panel.move_child(_back_art, 0)
 	_panel.gui_input.connect(_on_panel_input)
 	_update_count()
 

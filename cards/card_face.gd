@@ -1,14 +1,13 @@
 ## What its card shows. On the front: its name, its background tinted by card
-## type, or CardData.art over it, its border by rarity, its type's icon
-## (hidden by art, but Card.icon_override always shows), and for each shift
-## its stat, stat icon, armor, shield and ability text. Each shift has a row
+## type, or CardData.art (or Card.default_art) over it, its border by rarity,
+## its type's icon (hidden by art), and for each shift its stat, stat icon, armor, shield and ability text. Each shift has a row
 ## at its edge of the card (day at the top, night at the bottom): the stat
 ## and, on the same row right of it, the ability, right-aligned on one line
 ## with its icons (AbilityText.to_bbcode()); the armor and shield go on
 ## a row next to it, towards the middle (_layout_shift_rows()). The name sits
 ## a quarter of the way up from the bottom. Over art, the top text is dark
 ## and the bottom text light (_art_top_theme). On the back: only
-## Card.back_icon. A child of Card (card.tscn) that owns the card's labels
+## Card.back_art, in Art. A child of Card (card.tscn) that owns the card's labels
 ## and icons, and sets its sibling Art (first in the card, so the highlight
 ## borders draw over it). It only reads the card's state and changes nothing on it except
 ## the colors of the card's panel stylebox. Card calls update_face() and
@@ -83,8 +82,7 @@ static var _art_bottom_theme := _text_theme(Color.WHITE)
 	Shift.Type.DAY: ShiftNodes.new(self, "Day"),
 	Shift.Type.NIGHT: ShiftNodes.new(self, "Night"),
 }
-# The card type's icon (TYPE_ICONS) or Card.icon_override, in the middle of
-# the card, or Card.back_icon while it is face down.
+# The card type's icon (TYPE_ICONS), in the middle of the card.
 @onready var _type_icon : Sprite2D = $Icon
 
 # --- Lifecycle ---
@@ -97,29 +95,27 @@ func _ready() -> void:
 # --- Face ---
 
 ## Shows the card's front: its name, its background tinted by card type, its
-## art (CardData.art) if it has any, its border by rarity and its icon picked
-## by card type (unless it has art, or Card.icon_override is set, which shows
-## either way). Or, while it is face down, its back with no text or art and
-## only Card.back_icon. Then updates the labels (update_labels()).
+## art (CardData.art, or else Card.default_art) if it has any, its border by
+## rarity and its icon picked by card type (unless it has art). Or, while it
+## is face down, its back with no text or icon and only Card.back_art in place
+## of the art. Then updates the labels (update_labels()).
 func update_face() -> void:
 	var data := _card.data
 	var style := _card.get_theme_stylebox(&"panel") as StyleBoxFlat
 	_name_label.text = data.display_name if _card.revealed and data != null else ""
-	_art.texture = data.art if _card.revealed and data != null else null
-	_art.visible = _art.texture != null
+	_art.texture = null
+	_type_icon.texture = null
 	if not _card.revealed:
+		_art.texture = _card.back_art
 		style.bg_color = BACK_COLOR
 		style.border_color = BACK_BORDER_COLOR
-		_type_icon.texture = _card.back_icon
 	elif data != null:
+		_art.texture = data.art if data.art != null else _card.default_art
 		style.bg_color = TYPE_COLORS[data.type]
 		style.border_color = RARITY_COLORS[data.rarity]
-		if _card.icon_override != null:
-			_type_icon.texture = _card.icon_override
-		else:
-			_type_icon.texture = null if _art.visible else TYPE_ICONS[data.type]
-	else:
-		_type_icon.texture = null
+		if _art.texture == null:
+			_type_icon.texture = TYPE_ICONS[data.type]
+	_art.visible = _art.texture != null
 	_type_icon.visible = _type_icon.texture != null
 	_set_text_style(_art.visible)
 	update_labels()

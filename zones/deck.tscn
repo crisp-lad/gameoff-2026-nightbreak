@@ -1,16 +1,13 @@
 [gd_scene format=3 uid="uid://b3e6il6cit23q"]
 
 [ext_resource type="Script" uid="uid://myvjs83kodwi" path="res://zones/deck.gd" id="1_sdhao"]
-[ext_resource type="Texture2D" uid="uid://nn2k3c5qmrmw" path="res://assets/cards/card_back.svg" id="2_6rnap"]
+[ext_resource type="Texture2D" uid="uid://vvhlc7enu64i" path="res://assets/cards/art/card_back.jpg" id="2_6rnap"]
 
 [node name="Deck" type="Node2D" unique_id=1678109123]
 script = ExtResource("1_sdhao")
-icon = ExtResource("2_6rnap")
+back_art = ExtResource("2_6rnap")
 view_title = "Draw Pile"
 
 [node name="Panel" type="Panel" parent="." unique_id=2002568777]
 offset_right = 160.0
 offset_bottom = 224.0
-
-[node name="Icon" type="Sprite2D" parent="Panel" unique_id=1735628591]
-position = Vector2(79, 99)

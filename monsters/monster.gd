@@ -13,15 +13,15 @@ class_name Monster extends Node2D
 ## ends its turn.
 @export var turn_manager : TurnManager
 
-## Icon shown on the monster's starting card instead of the CREATURE icon, so
-## it stands out as the monster itself (Card.icon_override).
-const STARTING_CARD_ICON : Texture2D = preload("res://assets/cards/monster_card.svg")
-## Shown on the starting card instead once none of the monster's cards is face
-## down: the next time it runs out of life, it is killed and the player wins
-## (Combat).
-const LAST_LIFE_ICON : Texture2D = preload("res://assets/cards/monster_card_last_life.svg")
-## Shown on the monster's face-down cards (Card.back_icon).
-const CARD_BACK_ICON : Texture2D = preload("res://assets/cards/monster_card_back.svg")
+## The glow around the starting card (Card.glow_color) once none of the
+## monster's cards is face down: the next time it runs out of life, it is
+## killed and the player wins (Combat).
+const LAST_LIFE_GLOW := Color(1.0, 0.1, 0.1)
+## Shown on the monster's starting card when it has no art of its own
+## (Card.default_art).
+const STARTING_CARD_ART : Texture2D = preload("res://assets/cards/art/generic_monster.jpg")
+## Shown on the monster's face-down cards (Card.back_art).
+const CARD_BACK_ART : Texture2D = preload("res://assets/cards/art/monster_card_back.jpg")
 ## The discard count shown next to the sprite: its icon (a card tossed away
 ## with a red arrow down), font size (larger on a phone, MobileUi) and where
 ## its top-left corner sits, right of the sprite.
@@ -44,7 +44,7 @@ func _ready() -> void:
 # --- Starting cards ---
 
 ## Plays `data`'s starting card face up, then every card of its deck in a
-## random order, face down (showing CARD_BACK_ICON), to its right. Face-down
+## random order, face down (showing CARD_BACK_ART), to its right. Face-down
 ## cards don't trigger their abilities until they are revealed
 ## (Card.revealed); a revealed card is attached to the starting card, so its
 ## effects always go on it (PlayArea.place_next_reveal()). Runs on
@@ -55,7 +55,7 @@ func play_starting_cards() -> void:
 	if data == null or play_area == null:
 		return
 	if MonsterData.is_valid_starting_card(data.starting_card):
-		play_area.play_new_card(data.starting_card, true)
+		play_area.play_new_card(data.starting_card, true).default_art = STARTING_CARD_ART
 	else:
 		push_error("Monster: the starting card must be a CREATURE, not played: %s" % _describe(data.starting_card))
 	# A copy, because MonsterData is shared and must not change.
@@ -65,22 +65,21 @@ func play_starting_cards() -> void:
 	for card in cards:
 		if MonsterData.is_valid_deck_card(card):
 			var face_down := play_area.play_new_card(card, false)
-			face_down.back_icon = CARD_BACK_ICON
-			face_down.turned_face_up.connect(_update_starting_card_icon)
+			face_down.back_art = CARD_BACK_ART
+			face_down.turned_face_up.connect(_update_last_life_glow)
 		else:
 			push_error("Monster: deck cards must be MODIFIER or INSTANCE, not played: %s" % _describe(card))
-	_update_starting_card_icon()
+	_update_last_life_glow()
 	_update_discards()
 
-# Shows STARTING_CARD_ICON on the starting card while any card is face down,
-# and LAST_LIFE_ICON once none is. Runs once the cards are played and every
-# time one is revealed. The starting card is found as the monster's only
+# Gives the starting card LAST_LIFE_GLOW once no card is face down. Runs once
+# the cards are played and every time one is revealed. The starting card is found as the monster's only
 # creature (its deck holds none, see MonsterData), not kept.
-func _update_starting_card_icon() -> void:
+func _update_last_life_glow() -> void:
 	var creatures := play_area.get_creatures()
 	if creatures.is_empty():
 		return
-	creatures[0].icon_override = STARTING_CARD_ICON if play_area.has_face_down_card() else LAST_LIFE_ICON
+	creatures[0].glow_color = Color.TRANSPARENT if play_area.has_face_down_card() else LAST_LIFE_GLOW
 
 # Names `card` in an error message: its file, or its type if it has none.
 static func _describe(card: CardData) -> String:

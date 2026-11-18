@@ -1,30 +1,14 @@
-[gd_resource type="Resource" script_class="MonsterData" format=3]
+[gd_resource type="Resource" script_class="MonsterData" format=3 uid="uid://dwsm117pfvdx0"]
 
-[ext_resource type="Script" path="res://monsters/monster_data.gd" id="1_mdata"]
-[ext_resource type="Script" path="res://cards/card_data.gd" id="2_data"]
-[ext_resource type="Script" path="res://cards/abilities/player_hand_size_ability.gd" id="1_ab"]
-[ext_resource type="Script" path="res://cards/abilities/growing_stat_ability.gd" id="2_ab"]
-[ext_resource type="Script" path="res://cards/abilities/player_discard_ability.gd" id="3_ab"]
-[ext_resource type="Script" path="res://cards/abilities/stat_modifier_ability.gd" id="4_ab"]
-[ext_resource type="Script" path="res://cards/abilities/protect_ability.gd" id="5_ab"]
-[ext_resource type="Script" path="res://cards/abilities/player_draw_ability.gd" id="6_ab"]
-
-[sub_resource type="Resource" id="Resource_c0_day"]
-script = ExtResource("1_ab")
-amount = -1
-
-[sub_resource type="Resource" id="Resource_c0_night"]
-script = ExtResource("2_ab")
-stat = 1
-
-[sub_resource type="Resource" id="Resource_c0"]
-script = ExtResource("2_data")
-display_name = "Mind Flayer"
-rarity = 2
-day_stat = 2
-night_stat = 4
-day_ability = SubResource("Resource_c0_day")
-night_ability = SubResource("Resource_c0_night")
+[ext_resource type="Script" uid="uid://dxujxiwshetjm" path="res://cards/abilities/player_hand_size_ability.gd" id="1_ab"]
+[ext_resource type="Script" uid="uid://boa142oo1db3b" path="res://monsters/monster_data.gd" id="1_mdata"]
+[ext_resource type="Script" uid="uid://dhgn5lbjo6k4u" path="res://cards/abilities/growing_stat_ability.gd" id="2_ab"]
+[ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://cards/card_data.gd" id="2_data"]
+[ext_resource type="Script" uid="uid://cp1yk5rminrol" path="res://cards/abilities/player_discard_ability.gd" id="3_ab"]
+[ext_resource type="Script" uid="uid://o1fl8pvxfe76" path="res://cards/abilities/stat_modifier_ability.gd" id="4_ab"]
+[ext_resource type="Script" uid="uid://bb4eevri2gxoo" path="res://cards/abilities/protect_ability.gd" id="5_ab"]
+[ext_resource type="Script" uid="uid://dvv8vxvcv2713" path="res://cards/abilities/player_draw_ability.gd" id="6_ab"]
+[ext_resource type="Texture2D" uid="uid://chr7268s4pvjo" path="res://assets/cards/art/mindflayer.jpg" id="7_oqrae"]
 
 [sub_resource type="Resource" id="Resource_c1_day"]
 script = ExtResource("3_ab")
@@ -58,6 +42,24 @@ display_name = "Lucid Dream"
 type = 1
 rarity = 2
 day_ability = SubResource("Resource_c3_day")
+
+[sub_resource type="Resource" id="Resource_c0_day"]
+script = ExtResource("1_ab")
+amount = -1
+
+[sub_resource type="Resource" id="Resource_c0_night"]
+script = ExtResource("2_ab")
+stat = 1
+
+[sub_resource type="Resource" id="Resource_c0"]
+script = ExtResource("2_data")
+display_name = "Mind Flayer"
+rarity = 2
+art = ExtResource("7_oqrae")
+day_stat = 2
+day_ability = SubResource("Resource_c0_day")
+night_stat = 4
+night_ability = SubResource("Resource_c0_night")
 
 [resource]
 script = ExtResource("1_mdata")
