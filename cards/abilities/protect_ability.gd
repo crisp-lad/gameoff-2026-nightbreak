@@ -24,7 +24,7 @@
 class_name ProtectAbility extends Ability
 
 func get_description(_card: CardData, _shift: Shift.Type) -> String:
-	return "Block all attacks"
+	return "Protect"
 
 func affects_creatures() -> bool:
 	return true

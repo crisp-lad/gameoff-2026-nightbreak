@@ -180,6 +180,7 @@ func create_copy() -> Card:
 	copy.damage_taken = damage_taken
 	copy._has_active_shift = _has_active_shift
 	copy._active_shift = _active_shift
+	copy.shows_current_shift = shows_current_shift
 	return copy
 
 func _ready() -> void:

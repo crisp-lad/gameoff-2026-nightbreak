@@ -9,7 +9,7 @@
 class_name FlankedProtectAbility extends ProtectAbility
 
 func get_description(_card: CardData, _shift: Shift.Type) -> String:
-	return "Block if flanked"
+	return "Protect if flanked"
 
 func _condition_met(anchor: Card, row: Array[Card]) -> bool:
 	var index := row.find(anchor)

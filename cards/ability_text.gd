@@ -6,8 +6,9 @@
 ## words with tokens drawn as icons: {day} and {night} for the day and night
 ## stat, {left}, {right} and {sides} for the neighbour(s) it affects. The card
 ## face draws them as icons (to_bbcode()); tools and tests read them as words
-## (to_plain()). The card viewer lists the keywords of the cards it shows
-## (get_keywords()), so a player can look up what they mean, on a phone too.
+## (to_plain()). The card viewer lists the keywords of each ability of the
+## card it shows (get_keywords()), so a player can look up what they mean, on
+## a phone too, and explains the card's type the same way (get_type_text()).
 class_name AbilityText extends RefCounted
 
 ## Height of an icon in a description: the height of its 12px text, which
@@ -42,17 +43,40 @@ const KEYWORDS : Array[Dictionary] = [
 		"text": "The creatures on both sides of it Grow (or the one an arrow points at)."},
 	{"pattern": "\\barmor\\b", "name": "Armor",
 		"text": "Every attack on the creature deals that much less damage."},
-	{"pattern": "\\bBlock\\b", "name": "Block", "text": "Attacks on the creature deal no damage."},
+	{"pattern": "\\bProtect\\b", "name": "Protect",
+		"text": "Attacks on the creature deal no damage, except a Pierce hit."
+				+ " Protects for day and night on one creature cancel out."},
 	{"pattern": "\\bflanked\\b", "name": "Flanked",
 		"text": "With a creature on both sides of it."},
 	{"pattern": "\\bPierce\\b", "name": "Pierce",
-		"text": "Its attacks go through Block when they deal more damage than the target's life."},
+		"text": "Its attacks go through Protect when they deal more damage than the target's life."},
 	{"pattern": "\\bMill\\b", "name": "Mill",
 		"text": "Discards that many cards from the top of your deck."},
 	{"pattern": "\\bDiscard\\b", "name": "Discard",
 		"text": "Discards that many cards from your hand, picked at random."},
-	{"pattern": "\\bBring\\b", "name": "Bring", "text": "Turns the shift to day or to night."},
+	{"pattern": "\\bDraw\\b", "name": "Draw",
+		"text": "Puts that many cards from your deck into your hand, even past your hand size."},
+	{"pattern": "\\bBring\\b", "name": "Bring", "text": "Immediately turns day or night."},
+	{"pattern": "\\bhand size\\b", "name": "Hand size",
+		"text": "Your hand draws up to it each turn."},
 ]
+
+## What each card type means, shown below its icon (the card face's,
+## CardFace.TYPE_ICONS) and name (TYPE_NAMES). The card's play rules are CardData's (is_persistent(),
+## is_played_on_creature()); keep these in step with them.
+const TYPE_TEXTS : Dictionary[CardData.Type, String] = {
+	CardData.Type.CREATURE: "Stays in your row and fights with its stats. Its abilities trigger"
+			+ " each shift. Their effects last for that shift while it's in play.",
+	CardData.Type.MODIFIER: "Played on a creature, and leaves play with it. Its abilities trigger"
+			+ " each shift from that creature. Their effects last for that shift while it's in play.",
+	CardData.Type.INSTANCE: "Triggers the ability of the shift it's played in, then goes to the"
+			+ " discard pile. Its effects are permanent across shifts.",
+}
+const TYPE_NAMES : Dictionary[CardData.Type, String] = {
+	CardData.Type.CREATURE: "Creature",
+	CardData.Type.MODIFIER: "Modifier",
+	CardData.Type.INSTANCE: "Instance",
+}
 
 static var _token_pattern := RegEx.create_from_string("\\{(\\w+)\\}")
 
@@ -60,29 +84,41 @@ static var _token_pattern := RegEx.create_from_string("\\{(\\w+)\\}")
 ## for a RichTextLabel.
 static func to_bbcode(description: String, icon_size := ICON_SIZE) -> String:
 	return _replace_tokens(description, func(token: String) -> String:
-		return "[img=%dx%d]%s[/img]" % [icon_size, icon_size, TOKEN_ICONS[token]])
+		return _icon(TOKEN_ICONS[token], icon_size))
 
 ## `description` with its tokens written as words, e.g. "{left} +1 {night}"
 ## becomes "left +1 night".
 static func to_plain(description: String) -> String:
 	return _replace_tokens(description, func(token: String) -> String: return token)
 
-## Explains the keywords the abilities of `cards` use, one BBCode text each:
-## the name (icons `icon_size` tall) on its own line, then what it means. In
-## KEYWORDS order.
-static func get_keywords(cards: Array[CardData], icon_size := ICON_SIZE) -> PackedStringArray:
-	var descriptions := ""
-	for data in cards:
-		for shift : Shift.Type in Shift.Type.values():
-			var ability := data.get_ability(shift)
-			if ability != null:
-				descriptions += ability.get_description(data, shift) + "\n"
+## Explains the keywords `data`'s ability in `shift` uses, one BBCode text
+## each: the name (icons `icon_size` tall) on its own line, then what it
+## means. In KEYWORDS order; none without an ability.
+static func get_keywords(data: CardData, shift: Shift.Type, icon_size := ICON_SIZE) -> PackedStringArray:
 	var lines := PackedStringArray()
+	var ability := data.get_ability(shift)
+	if ability == null:
+		return lines
+	var description := ability.get_description(data, shift)
 	for keyword in KEYWORDS:
-		if RegEx.create_from_string(keyword["pattern"] as String).search(descriptions) != null:
-			lines.append("[color=#%s]%s[/color]\n%s" % [KEYWORD_COLOR.to_html(false),
-					to_bbcode(keyword["name"] as String, icon_size), keyword["text"]])
+		if RegEx.create_from_string(keyword["pattern"] as String).search(description) != null:
+			lines.append(_explain(to_bbcode(keyword["name"] as String, icon_size),
+					keyword["text"] as String))
 	return lines
+
+## Explains card type `type` as BBCode, like a keyword (get_keywords()): its
+## icon (`icon_size` tall) and name on their own line, then what it means.
+static func get_type_text(type: CardData.Type, icon_size := ICON_SIZE) -> String:
+	return _explain("%s %s" % [_icon(CardFace.TYPE_ICONS[type].resource_path, icon_size), TYPE_NAMES[type]],
+			TYPE_TEXTS[type])
+
+# `name` (BBCode) in the keyword color on its own line, then `text`.
+static func _explain(name: String, text: String) -> String:
+	return "[color=#%s]%s[/color]\n%s" % [KEYWORD_COLOR.to_html(false), name, text]
+
+# The icon at `path`, `size` tall, as BBCode.
+static func _icon(path: String, size: int) -> String:
+	return "[img=%dx%d]%s[/img]" % [size, size, path]
 
 # `text` with each known token replaced by `replacement(token)`.
 static func _replace_tokens(text: String, replacement: Callable) -> String:
