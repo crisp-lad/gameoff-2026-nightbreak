@@ -79,10 +79,10 @@ func place_next_reveal() -> Card:
 static func _apply_shift_to_all(shift: Shift.Type) -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	var cards : Array[Card] = []
-	for side in SHIFT_ORDER:
+	for _side in SHIFT_ORDER:
 		for node in tree.get_nodes_in_group(SideNode.GROUP):
 			var area := node as PlayArea
-			if area != null and area.side == side:
+			if area != null and area.side == _side:
 				for card in area.get_cards():
 					cards.append(card)
 					cards.append_array(card.get_attached_cards())

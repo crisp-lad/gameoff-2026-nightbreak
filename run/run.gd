@@ -188,7 +188,7 @@ func pick_rewards() -> Array[CardData]:
 	var picked : Array[CardData] = []
 	while picked.size() < REWARD_CHOICES and not pool.is_empty():
 		var options := CardData.filter_closest_rarity(pool, _roll_rarity(weights),
-				func(card: CardData) -> int: return card.rarity)
+				func(_card: CardData) -> int: return _card.rarity)
 		var card : CardData = options.pick_random()
 		picked.append(card)
 		pool.erase(card)

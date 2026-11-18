@@ -293,9 +293,9 @@ func _style_boss_button() -> void:
 func _pulse_boss_glow() -> void:
 	if not Animations.enabled:
 		return
-	var set_glow := func(size: int) -> void:
+	var set_glow := func(_size: int) -> void:
 		for state : StringName in BOSS_BUTTON_COLORS:
-			(_boss_button.get_theme_stylebox(state) as StyleBoxFlat).shadow_size = size
+			(_boss_button.get_theme_stylebox(state) as StyleBoxFlat).shadow_size = _size
 	var tween := _boss_button.create_tween().set_loops()
 	tween.tween_method(set_glow, BOSS_GLOW_MIN, BOSS_GLOW_MAX, BOSS_GLOW_PERIOD / 2.0).set_trans(Tween.TRANS_SINE)
 	tween.tween_method(set_glow, BOSS_GLOW_MAX, BOSS_GLOW_MIN, BOSS_GLOW_PERIOD / 2.0).set_trans(Tween.TRANS_SINE)

@@ -6,6 +6,7 @@
 [ext_resource type="Script" uid="uid://cstfincg3rytu" path="res://cards/card_face.gd" id="4_face"]
 [ext_resource type="Script" uid="uid://kq22gptr8r6w" path="res://cards/card_highlight.gd" id="5_highlight"]
 [ext_resource type="Texture2D" uid="uid://cdipxjd58qxfw" path="res://assets/icons/armor.svg" id="6_armor"]
+[ext_resource type="FontFile" uid="uid://0hbb8u8nqhum" path="res://assets/fonts/title/PirataOne-Regular.ttf" id="7_title"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_k7yv6"]
 bg_color = Color(0.3019608, 0.34509805, 0.5019608, 1)
@@ -134,6 +135,7 @@ offset_left = 8.0
 offset_top = 159.0
 offset_right = 152.0
 offset_bottom = 177.0
+theme_override_fonts/font = ExtResource("7_title")
 theme_override_font_sizes/font_size = 13
 text = "Name"
 horizontal_alignment = 1

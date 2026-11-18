@@ -10,7 +10,7 @@
 ## up.
 class_name MobileUi extends RefCounted
 
-const THEME_PATH := "res://ui/ui_theme.tres"
+const THEME_PATH := "res://ui/mobile_ui_theme.tres"
 
 ## True on a phone's web browser. Tests and the game driver may set it before
 ## building nodes; GameTest puts it back after each test.

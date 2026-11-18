@@ -14,7 +14,7 @@ config/name="Nightbreak"
 config/version="0.0.1"
 run/main_scene="uid://dpxexfcc3n6kr"
 config/features=PackedStringArray("4.7", "GL Compatibility")
-config/icon="uid://nn2k3c5qmrmw"
+config/icon="uid://bu1xyliymd7vt"
 
 [autoload]
 
@@ -38,6 +38,7 @@ window/stretch/mode="canvas_items"
 [gui]
 
 theme/default_font_multichannel_signed_distance_field=true
+theme/custom_font="res://assets/fonts/body/Alegreya-VariableFont_wght.ttf"
 
 [importer_defaults]
 

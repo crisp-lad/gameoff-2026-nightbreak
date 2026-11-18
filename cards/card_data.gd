@@ -83,8 +83,8 @@ func is_played_on_creature(shift: Shift.Type) -> bool:
 ## rarity below it that has any, else of the closest above. Empty only if
 ## `items` is. Shared by everything that picks by rarity from a pool that
 ## may lack one (RandomDeckBuilder, Run).
-static func filter_closest_rarity(items: Array, rarity: Rarity, rarity_of: Callable) -> Array:
-	var order : Array = range(rarity, -1, -1) + range(rarity + 1, Rarity.size())
+static func filter_closest_rarity(items: Array, _rarity: Rarity, rarity_of: Callable) -> Array:
+	var order : Array = range(_rarity, -1, -1) + range(_rarity + 1, Rarity.size())
 	for r : int in order:
 		var matching := items.filter(func(item: Variant) -> bool: return rarity_of.call(item) == r)
 		if not matching.is_empty():
