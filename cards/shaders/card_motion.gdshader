@@ -26,20 +26,32 @@ uniform float shade_strength = 0.12;
 // the edges stays.
 uniform float shine = 1.0;
 
-// Where the point is on the card, 0 to 1 inside it (the shadow lies
-// outside), and how far it moved towards the viewer, -1 to 1.
-varying vec2 card_uv;
+// How far the point moved towards the viewer, -1 to 1.
 varying float depth;
+// The point's card_uv (where it is on the card, 0 to 1 inside it; the
+// shadow lies outside) in xy and its texture UV in zw, divided by its distance from
+// the viewer, and 1 over that distance: interpolated across a triangle this
+// way, dividing by it again in fragment() is right in perspective. Plain UV
+// is interpolated linearly on screen, which bends a tilted image (the art)
+// where its quad's two triangles meet. card_highlight.gdshader does the same.
+varying vec4 uvs_over_distance;
+varying float one_over_distance;
+// The vertex color (modulate), as fragment() samples the texture again at
+// the corrected UV.
+varying vec4 vertex_color;
 
 void vertex() {
 	vec2 world = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
 	mat2 basis = mat2(card_x, card_y);
 	vec2 half_size = card_size * 0.5;
 	vec2 p = inverse(basis) * (world - card_origin) - half_size;
-	card_uv = (p + half_size) / card_size;
+	vec2 card_uv = (p + half_size) / card_size;
 
 	float z;
 	vec2 projected = project_card_point(p, z);
+	one_over_distance = 1.0 / (view_distance - z);
+	uvs_over_distance = vec4(card_uv, UV) * one_over_distance;
+	vertex_color = COLOR;
 	depth = z / max(dot(half_size, abs(sin(tilt * max_angle))), 1.0);
 
 	vec2 moved = basis * (projected + half_size) + card_origin + offset;
@@ -47,6 +59,9 @@ void vertex() {
 }
 
 void fragment() {
+	vec4 uvs = uvs_over_distance / one_over_distance;
+	vec2 card_uv = uvs.xy;
+	COLOR = texture(TEXTURE, uvs.zw) * vertex_color;
 	float tilted = clamp(length(tilt), 0.0, 1.0);
 	// A light above the viewer: a diagonal band of reflected light that slides
 	// against the tilt, and a soft glare on the lifted side.
