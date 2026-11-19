@@ -1,7 +1,8 @@
 ## Shows cards enlarged in a dialog, so they can be read, on a phone too: every
 ## card in a pile (CardPile) when the player clicks it (show_pile()), or a
 ## card in the hand or in play with the cards attached to it when the player
-## clicks that card (show_card(), CardZone). It shows a title, a note on how
+## clicks that card (show_card(), CardZone); clicking an attached card shows
+## it alone. It shows a title, a note on how
 ## the cards are ordered and a grid of the cards. A pile's cards are listed in
 ## the order and with the note the pile gives (CardPile.get_view_cards(),
 ## get_view_note()); the draw pile hides its real order. It shows the cards
@@ -138,7 +139,8 @@ func show_pile(pile: CardPile) -> void:
 	_show(TITLE_FORMAT % [pile.view_title, pile.cards.size()], note, shown)
 
 ## Opens the dialog showing `card` as it is now (Card.create_copy()), followed
-## by the cards attached to it, oldest first.
+## by the cards attached to it, oldest first. A card attached to a creature
+## has none, so it is shown alone, with its keywords.
 func show_card(card: Card) -> void:
 	var shown : Array[Card] = [card.create_copy()]
 	for attached in card.get_attached_cards():

@@ -2,9 +2,8 @@
 ## PlayArea). Clicking one of its face-up cards (a press and release close
 ## together) shows it large in `viewer`, with the cards attached to it
 ## (CardViewer.show_card()): on a phone nothing can be hovered and cards are
-## small, so this is how cards are read there. Cards attached to a creature
-## aren't children of the zone, so clicking one shows nothing; clicking its
-## creature shows it.
+## small, so this is how cards are read there. Clicking a card attached to
+## one of its cards shows that card alone: it has no cards attached itself.
 class_name CardZone extends SideNode
 
 ## Shows a clicked card. A fixed pairing set in the game scene; without one,
@@ -41,14 +40,32 @@ func get_cards() -> Array[Card]:
 # --- Card connections ---
 
 # A subclass that connects its own card signals overrides these two and calls
-# super().
+# super(). The cards attached to a card are connected for viewing as they
+# enter it: a card's children enter the tree after it and leave before it, so
+# a card moving in or out with cards attached connects or disconnects them
+# too.
 func _on_child_entered(node: Node) -> void:
+	var card := node as Card
+	if card != null:
+		_connect_view(card)
+		card.child_entered_tree.connect(_connect_view)
+		card.child_exiting_tree.connect(_disconnect_view)
+
+func _on_child_exiting(node: Node) -> void:
+	var card := node as Card
+	if card != null:
+		_disconnect_view(card)
+		card.child_entered_tree.disconnect(_connect_view)
+		card.child_exiting_tree.disconnect(_disconnect_view)
+
+# Lets `node`, if it is a card, be clicked to view it (_view_if_clicked()).
+func _connect_view(node: Node) -> void:
 	var card := node as Card
 	if card != null:
 		card.pressed.connect(_remember_press)
 		card.released.connect(_view_if_clicked.bind(card))
 
-func _on_child_exiting(node: Node) -> void:
+func _disconnect_view(node: Node) -> void:
 	var card := node as Card
 	if card != null:
 		card.pressed.disconnect(_remember_press)
