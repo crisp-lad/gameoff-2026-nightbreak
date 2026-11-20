@@ -21,6 +21,9 @@
 ## A defender's armor in the current shift (Card.get_armor(), e.g.
 ## ArmorAbility) lowers the damage of each hit by that much
 ## (Card.get_hit_damage()). A hit it lowers to 0 is blocked the same way.
+## Negative armor (brittleness, e.g. a negative ArmorAbility) instead raises each
+## hit that deals damage by that much, a spilled hit included, which can
+## make it spill further.
 ## A defender's thorns in the current shift (Card.get_thorns(), e.g.
 ## ThornsAbility) deal that much damage back to the attacker for every hit
 ## that damages it, a spilled hit included (each creature it reaches hits

@@ -195,7 +195,7 @@ static func create_for_display(p_data: CardData) -> Card:
 	return card
 
 ## Returns a new card, not yet in the tree, that looks like this one does
-## now: the same face, its current stats, armor, thorns and poison, its shields
+## now: the same face, its current stats, armor (or brittleness), thorns and poison, its shields
 ## (shows_protection()) and piercing, damage taken and dimmed shift. It
 ## is only for showing (CardViewer): it isn't in play, so it never triggers
 ## or reacts to shifts.
@@ -210,7 +210,7 @@ func create_copy() -> Card:
 		if change != 0:
 			copy.add_stat_modifier(StatModifier.new(change), shift)
 		var armor := get_armor(shift)
-		if armor > 0:
+		if armor != 0:
 			copy.add_stat_modifier(Armor.new(armor), shift)
 		var thorns := get_thorns(shift)
 		if thorns > 0:
@@ -480,10 +480,12 @@ func get_life(shift: Shift.Type) -> int:
 func is_depleted(shift: Shift.Type) -> bool:
 	return get_life(shift) < 1
 
-## The card's armor in `shift`: the sum of its Armors for that shift, never
-## below 0. Each attack on it then deals that much less (get_hit_damage()).
+## The card's armor in `shift`: the sum of its Armors for that shift. Each
+## attack on it then deals that much less (get_hit_damage()). Below 0 the
+## card is brittle: each attack that damages it deals that much more. Armor
+## and brittleness add up, so they cancel each other out.
 func get_armor(shift: Shift.Type) -> int:
-	return maxi(0, _effects.get_sum(Armor, shift))
+	return _effects.get_sum(Armor, shift)
 
 ## The card's thorns in `shift`: the sum of its Thorns for that shift, never
 ## below 0. Each attack that damages it then deals that much back to the
@@ -498,9 +500,13 @@ func get_poison(shift: Shift.Type) -> int:
 	return maxi(0, _effects.get_sum(Poison, shift))
 
 ## The damage an attack dealing `amount` does to this card in `shift`:
-## `amount` minus its armor (get_armor()), never below 0. Only attacks are
-## reduced (Combat): take_damage() itself ignores armor.
+## `amount` minus its armor (get_armor()), never below 0; plus its brittleness
+## when the armor is negative. An attack dealing 0 deals 0: brittleness only adds
+## to an attack that damages. Only attacks are changed (Combat):
+## take_damage() itself ignores armor and brittleness.
 func get_hit_damage(amount: int, shift: Shift.Type) -> int:
+	if amount <= 0:
+		return 0
 	return maxi(0, amount - get_armor(shift))
 
 ## Adds `amount` to damage_taken.

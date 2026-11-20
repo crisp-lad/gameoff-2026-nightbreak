@@ -11,8 +11,9 @@
 ## every ability that changes creatures, it also affects creatures that come
 ## into reach later in the shift (Ability._affect_targets()). The armor and
 ## thorns abilities (ArmorAbility, ThornsAbility and their siblings) give
-## armor or thorns instead of a stat change by overriding _create_modifier()
-## and get_affected_text().
+## armor or thorns instead of a stat change by overriding only
+## _create_modifier(): their descriptions name what the modifier changes
+## (get_amount_text()). A negative armor amount makes a card brittle (Armor).
 class_name StatModifierAbility extends Ability
 
 ## Which stat(s) of each target change. AUTO picks per ability: see
@@ -34,7 +35,7 @@ func trigger_ability(card: Card, shift: Shift.Type) -> void:
 	_affect_targets(card, shift)
 
 func get_description(card: CardData, shift: Shift.Type) -> String:
-	return "%+d %s" % [amount, get_affected_text(card, shift)]
+	return get_amount_text(card, shift)
 
 func affects_creatures() -> bool:
 	return true
@@ -66,12 +67,19 @@ static func get_stat_shifts(affected_stat: Stat) -> Array[Shift.Type]:
 		Stat.NIGHT: return [Shift.Type.NIGHT]
 	return [Shift.Type.DAY, Shift.Type.NIGHT]
 
-## Names what this ability changes when `card` triggers it in `shift`, for
-## descriptions: the stat(s) it changes (get_stat_text()). The armor and
-## thorns abilities override it to name the armor or thorns
+## The amount and what it changes when `card` triggers it in `shift`, for
+## descriptions: "+1 {day}", "+2 day armor", "+2 brittle". Named by the
+## modifier this ability gives (_create_modifier(),
+## StatModifier.get_effect_name()): a stat change by its stat's icon(s)
+## (get_stat_text()), anything else by name in its shift(s)
 ## (get_shift_effect_text()).
-func get_affected_text(card: CardData, shift: Shift.Type) -> String:
-	return get_stat_text(get_affected_stat(card, shift))
+func get_amount_text(card: CardData, shift: Shift.Type) -> String:
+	var modifier := _create_modifier()
+	var affected_stat := get_affected_stat(card, shift)
+	var effect := modifier.get_effect_name()
+	var target := get_stat_text(affected_stat) if effect.is_empty() \
+			else get_shift_effect_text(affected_stat, effect)
+	return "%+d %s" % [modifier.get_shown_amount(), target]
 
 ## Names the stat(s) `affected_stat` picks, for descriptions: the {day} or
 ## {night} icon (AbilityText), or both icons for both stats.
@@ -81,7 +89,7 @@ static func get_stat_text(affected_stat: Stat) -> String:
 		Stat.NIGHT: return "{night}"
 	return "{day}{night}"
 
-## Names `effect` (e.g. "armor", "thorns") in the shift(s) `affected_stat`
+## Names `effect` (e.g. "armor", "thorns", "brittle") in the shift(s) `affected_stat`
 ## picks, for descriptions: "day armor", "night armor", or "armor" for both.
 static func get_shift_effect_text(affected_stat: Stat, effect: String) -> String:
 	match affected_stat:
@@ -103,8 +111,9 @@ func _affect(card: Card, target: Card, shift: Shift.Type) -> void:
 
 ## Creates the modifier one target gets each time the ability triggers. A new
 ## one per target, so removing it can't remove the same change given by
-## another card. A StatModifier of `amount`; the armor abilities create an
-## Armor instead.
+## another card. A StatModifier of `amount`; the armor, thorns and poison
+## abilities create an Armor, a Thorns or a Poison instead, which also names
+## what they change in descriptions (get_amount_text()).
 func _create_modifier() -> StatModifier:
 	return StatModifier.new(amount)
 

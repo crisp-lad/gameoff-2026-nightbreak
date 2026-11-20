@@ -13,7 +13,7 @@ class_name AdjacentStatModifierAbility extends StatModifierAbility
 @export var direction : Adjacency.Direction = Adjacency.Direction.BOTH
 
 func get_description(card: CardData, shift: Shift.Type) -> String:
-	return "%s %+d %s" % [Adjacency.get_text(direction), amount, get_affected_text(card, shift)]
+	return "%s %s" % [Adjacency.get_text(direction), get_amount_text(card, shift)]
 
 ## The anchor's neighbours, or every creature in `row`, the anchor included.
 func get_targets(anchor: Card, row: Array[Card], _shift: Shift.Type) -> Array[Card]:

@@ -31,6 +31,10 @@ const INACTIVE_SHIFT_ALPHA := 0.35
 ## the other one is the card's life (Card.get_damage(), Card.get_life()).
 const DAMAGE_ICON : Texture2D = preload("res://assets/icons/damage.svg")
 const LIFE_ICON : Texture2D = preload("res://assets/icons/life.svg")
+## The armor icon (card.tscn's), and the icon it turns into while the armor
+## is negative, showing the brittleness instead (Card.get_armor()).
+const ARMOR_ICON : Texture2D = preload("res://assets/icons/armor.svg")
+const BRITTLE_ICON : Texture2D = preload("res://assets/icons/brittle.svg")
 ## Space between the items of a row: a stat's icon and its number, and the
 ## shield, armor icon and armor, thorns icon and thorns, poison icon and
 ## poison, pierce icon. A hidden item leaves no gap: without the
@@ -145,7 +149,7 @@ static func _text_theme(color: Color) -> Theme:
 
 ## Shows each shift's current stat (with modifiers), its armor, thorns and
 ## poison (Card.get_armor(), Card.get_thorns(), Card.get_poison(), each
-## hidden at 0), the shield icon (Card.shows_protection()), the pierce icon
+## hidden at 0; negative armor as brittleness, with BRITTLE_ICON), the shield icon (Card.shows_protection()), the pierce icon
 ## (Card.pierces_protection()) and its ability text, with the armor, thorns,
 ## poison, shield, pierce and text
 ## dimmed for the
@@ -174,7 +178,9 @@ func _update_shift_labels(shift: Shift.Type, nodes: ShiftNodes) -> void:
 	nodes.protected_icon.modulate.a = alpha
 	nodes.pierce_icon.visible = revealed and _card.pierces_protection(shift)
 	nodes.pierce_icon.modulate.a = alpha
-	_show_amount(nodes.armor_icon, nodes.armor, _card.get_armor(shift) if revealed else 0, alpha)
+	var armor := _card.get_armor(shift) if revealed else 0
+	nodes.armor_icon.texture = BRITTLE_ICON if armor < 0 else ARMOR_ICON
+	_show_amount(nodes.armor_icon, nodes.armor, absi(armor), alpha)
 	_show_amount(nodes.thorns_icon, nodes.thorns, _card.get_thorns(shift) if revealed else 0, alpha)
 	_show_amount(nodes.poison_icon, nodes.poison, _card.get_poison(shift) if revealed else 0, alpha)
 	ability_label.visible = revealed
@@ -226,7 +232,8 @@ func get_shown_icons(shift: Shift.Type) -> Array[AbilityText.FaceIcon]:
 	if nodes.protected_icon.visible:
 		shown.append(AbilityText.FaceIcon.PROTECT)
 	if nodes.armor_icon.visible:
-		shown.append(AbilityText.FaceIcon.ARMOR)
+		shown.append(AbilityText.FaceIcon.BRITTLE if nodes.armor_icon.texture == BRITTLE_ICON
+				else AbilityText.FaceIcon.ARMOR)
 	if nodes.thorns_icon.visible:
 		shown.append(AbilityText.FaceIcon.THORNS)
 	if nodes.poison_icon.visible:
@@ -288,7 +295,8 @@ class ShiftNodes extends RefCounted:
 	var stat : Label
 	## DAMAGE_ICON or LIFE_ICON, left of the stat.
 	var stat_icon : TextureRect
-	## The armor (Card.get_armor()) and its icon, left of the shield.
+	## The armor (Card.get_armor()) and its icon, left of the shield. While
+	## the armor is negative, the brittleness and BRITTLE_ICON.
 	var armor : Label
 	var armor_icon : TextureRect
 	## The thorns (Card.get_thorns()) and their icon, right of the armor.

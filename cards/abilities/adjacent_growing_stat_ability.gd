@@ -15,7 +15,7 @@ class_name AdjacentGrowingStatAbility extends AdjacentStatModifierAbility
 ## to a stat (AbilityText).
 func get_description(card: CardData, shift: Shift.Type) -> String:
 	var target := "" if direction == Adjacency.Direction.BOTH else " " + Adjacency.get_text(direction)
-	return "Rally%s %+d %s" % [target, amount, get_affected_text(card, shift)]
+	return "Rally%s %s" % [target, get_amount_text(card, shift)]
 
 func _get_auto_stat(_card: CardData, _shift: Shift.Type) -> Stat:
 	return Stat.BOTH

@@ -4,3 +4,6 @@
 ## so that thorns abilities can add and remove it exactly like stat changes
 ## (StatModifierAbility), but it never counts towards a stat (CardEffects).
 class_name Thorns extends StatModifier
+
+func get_effect_name() -> String:
+	return "thorns"

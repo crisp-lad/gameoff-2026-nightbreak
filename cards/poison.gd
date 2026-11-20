@@ -5,3 +5,6 @@
 ## remove it exactly like stat changes (StatModifierAbility), but it never
 ## counts towards a stat (CardEffects).
 class_name Poison extends StatModifier
+
+func get_effect_name() -> String:
+	return "poison"

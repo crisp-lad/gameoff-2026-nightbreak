@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 128 128">
+  <!-- A cracked breastplate: the card is brittle in this shift (negative armor), each attack that damages it deals that much more damage. -->
+  <path d="M30 12 L 50 20 Q 64 30 78 20 L 98 12 L 118 34 L 102 50 L 100 104 Q 64 122 28 104 L 26 50 L 10 34 Z"
+      fill="#b03a3a" stroke="#1e1a14" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M60 26 L 72 46 L 52 62 L 74 80 L 58 96 L 66 112" fill="none"
+      stroke="#1e1a14" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

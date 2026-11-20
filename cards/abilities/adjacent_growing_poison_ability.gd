@@ -7,9 +7,6 @@
 ## leaves play (the damage stays). If it is an INSTANCE, it is permanent.
 class_name AdjacentGrowingPoisonAbility extends AdjacentGrowingStatAbility
 
-func get_affected_text(card: CardData, shift: Shift.Type) -> String:
-	return get_shift_effect_text(get_affected_stat(card, shift), "poison")
-
 func is_drawback_for(_side: Side.Type) -> bool:
 	return true
 
