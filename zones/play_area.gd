@@ -96,8 +96,8 @@ static func _apply_shift_to_all(shift: Shift.Type) -> void:
 		if is_instance_valid(card) and card.is_in_play():
 			card.apply_shift(shift)
 
-# Abilities that depend on the row (FlankedProtectAbility) react to the new
-# row (Card.on_row_changed()), every card left to right and each creature
+# Abilities that affect creatures react to the new row (Card.on_row_changed(),
+# Ability._affect_targets()), every card left to right and each creature
 # before its attached cards, and every card's labels are refreshed: its
 # shield for the shift ahead can depend on its neighbours. One pass is
 # enough: an effect a later card gives an earlier one refreshes that card's

@@ -7,11 +7,33 @@ class_name Ability extends Resource
 ## effects that only last for that shift can be scoped to it.
 @abstract func trigger_ability(card: Card, shift: Shift.Type) -> void
 
-## Called on `card`'s ability for its active shift `shift` when the row of
-## its play area changes (a creature enters or leaves), between triggers
-## (Card.on_row_changed()). Does nothing by default; an ability whose effect
-## depends on the row can act on the new row here (ProtectAbility).
-func on_row_changed(_card: Card, _shift: Shift.Type) -> void:
+## Gives each of get_targets() this ability's effect (_affect()). An ability
+## that changes creatures in play calls it from trigger_ability(), so that
+## every such ability treats the row alike: from a persistent card (CREATURE
+## or MODIFIER) it keeps acting for the rest of the shift, and each time the
+## row changes it affects the creatures that have come into reach, e.g. a
+## creature played next to a neighbour buff (Card.react_to_row()). Each
+## creature is affected once per trigger, however often the row changes, and
+## keeps the effect for the rest of the shift even if it leaves reach. An
+## INSTANCE resolves at once, so only the row it is played into counts.
+## The affected cards are kept by instance id in the callable, not in the
+## ability, which is shared between cards (see _on_card_leaves()).
+func _affect_targets(card: Card, shift: Shift.Type) -> void:
+	var affected : Array[int] = []
+	var affect_new := func() -> void:
+		var anchor := card.get_ability_anchor()
+		for target in get_targets(anchor, get_row(anchor), shift):
+			if not affected.has(target.get_instance_id()):
+				affected.append(target.get_instance_id())
+				_affect(card, target, shift)
+	affect_new.call()
+	if card.data.is_persistent():
+		card.react_to_row(affect_new)
+
+## Gives `target` this ability's effect from `card`, triggered in `shift`, for
+## _affect_targets(). Abilities that use it override this; does nothing by
+## default.
+func _affect(_card: Card, _target: Card, _shift: Shift.Type) -> void:
 	pass
 
 ## Calls `action` with `target` when `card` leaves play, unless `target` has
@@ -83,9 +105,9 @@ static func get_row(anchor: Card) -> Array[Card]:
 	return play_area.get_creatures()
 
 ## True if this ability, triggering in `shift` from `anchor`, would protect
-## `anchor` then. Lets a card show the shield for the shift ahead
+## `target` then. Lets a card show the shield for the shift ahead
 ## (Card.shows_protection()) without knowing the ability. False by default.
-func protects(_anchor: Card, _shift: Shift.Type) -> bool:
+func protects(_anchor: Card, _target: Card, _shift: Shift.Type) -> bool:
 	return false
 
 ## True if the ability changes creatures in play (e.g. their stats). An

@@ -69,8 +69,6 @@ const KEYWORDS : Array[Dictionary] = [
 		"text": "The creatures on both sides of it Grow (with All, every creature in its row, itself included)."},
 	{"pattern": "\\barmor\\b", "name": "{armor} Armor", "text": ARMOR_TEXT},
 	{"pattern": "\\bProtect\\b", "name": "{protect} Protect", "text": PROTECT_TEXT},
-	{"pattern": "\\bflanked\\b", "name": "Flanked",
-		"text": "With a creature on both sides of it."},
 	{"pattern": "\\bPierce\\b", "name": "Pierce",
 		"text": "Its attacks go through Protect when they deal more damage than the target's life."},
 	{"pattern": "\\bMill\\b", "name": "Mill",

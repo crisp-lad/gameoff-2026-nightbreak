@@ -170,6 +170,10 @@ var _active_shift : Shift.Type = Shift.Type.DAY
 # True while a non-persistent card (INSTANCE) is triggering its ability, before
 # it resolves (apply_shift()).
 var _resolving := false
+# What the ability triggered for the active shift does when the row changes
+# (react_to_row(), on_row_changed()). Cleared when the next shift is applied
+# and when the card leaves play.
+var _row_reactions : Array[Callable] = []
 
 # --- Lifecycle ---
 
@@ -240,6 +244,7 @@ func _exit_tree() -> void:
 	if is_in_play():
 		# First, so the label refreshes below already see the card out of play.
 		_has_active_shift = false
+		_row_reactions.clear()
 		clear_effects()
 		damage_taken = 0
 
@@ -538,8 +543,9 @@ func pierces_protection(shift: Shift.Type) -> bool:
 
 ## True if the card shows the shield for `shift`: it is protected in that
 ## shift, or it is a card in play, not attached to another, and a face-up
-## ability acting from it will protect it once `shift` comes back
-## (get_ability_sources(), Ability.protects()). Without the second part, a
+## ability acting from it or from a creature of its row (a neighbour protect)
+## will protect it once `shift` comes back (Ability.get_row(),
+## get_ability_sources(), Ability.protects()). Without the second part, a
 ## creature's own protect, which only lasts for its shift, would show no
 ## shield in the other shift, while a permanent protection (from an INSTANCE)
 ## would, so the player couldn't tell which creatures are safe next shift.
@@ -549,10 +555,11 @@ func shows_protection(shift: Shift.Type) -> bool:
 		return true
 	if not is_in_play() or get_host() != null or not is_inactive_shift(shift):
 		return false
-	for source in get_ability_sources():
-		var ability := source.get_ability(shift)
-		if ability != null and ability.protects(self, shift):
-			return true
+	for creature in Ability.get_row(self):
+		for source in creature.get_ability_sources():
+			var ability := source.get_ability(shift)
+			if ability != null and ability.protects(creature, self, shift):
+				return true
 	return false
 
 # --- Abilities ---
@@ -573,6 +580,7 @@ func apply_shift(shift: Shift.Type) -> void:
 	if not revealed or _resolving or (_has_active_shift and _active_shift == shift):
 		return
 	_effects.clear_scopes_except(shift)
+	_row_reactions.clear()
 	_has_active_shift = true
 	_active_shift = shift
 	# After the active shift changes, which decides the life stat's label.
@@ -594,9 +602,17 @@ func apply_current_shift() -> void:
 	if token != null:
 		apply_shift(token.shift_type)
 
-## Lets this card's ability for its active shift react to a change in its
-## play area's row (Ability.on_row_changed(); PlayArea calls it). Does nothing
-## before an ability was applied for a shift, while it resolves, or while a
+## Calls `reaction` each time this card's play area's row changes
+## (on_row_changed()), until the next shift is applied to the card or it
+## leaves play. An ability calls it while it triggers, with a callable that
+## holds what this trigger has done (Ability._affect_targets()); the card
+## doesn't know what it does.
+func react_to_row(reaction: Callable) -> void:
+	_row_reactions.append(reaction)
+
+## Runs the reactions of the ability triggered for the active shift
+## (react_to_row()) after a change in this card's play area's row; PlayArea
+## calls it. Does nothing while a non-persistent card resolves, or while a
 ## shift is being applied and this card hasn't switched to the shift token's
 ## new shift yet.
 func on_row_changed() -> void:
@@ -605,9 +621,8 @@ func on_row_changed() -> void:
 	var token := ShiftToken.get_shift_token()
 	if token != null and token.shift_type != _active_shift:
 		return
-	var ability := get_ability(_active_shift)
-	if ability != null:
-		ability.on_row_changed(self, _active_shift)
+	for reaction in _row_reactions.duplicate():
+		reaction.call()
 
 ## True if the card's abilities were applied for a shift (apply_shift()) since
 ## it entered play.

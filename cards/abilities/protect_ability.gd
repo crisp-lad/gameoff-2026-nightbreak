@@ -5,24 +5,28 @@
 ## and while the card stays in play. An INSTANCE's protects its
 ## creature in that shift for good, in every later shift of that kind too.
 ## A card is never protected in both shifts, which would make it unkillable.
-## A protect does nothing while its creature has a protection for the other
+## A protect does nothing for a creature that has a protection for the other
 ## shift, or a source of one: a face-up protect ability for the other shift
-## on the creature itself or on a card attached to it. So:
-## - Protects for opposite shifts on one creature cancel each other out,
-##   because each one re-triggers every shift and finds the other's source.
+## that reaches it (get_reach()), on the creature itself, on a card attached
+## to it, or, for a neighbour protect (AdjacentProtectAbility), on a creature
+## of its row or a card attached to one (is_blocked()). So:
+## - Protects for opposite shifts that reach one creature cancel each other
+##   out, because each one re-triggers every shift and finds the other's
+##   source.
 ## - A permanent protection (from an INSTANCE) already given for one shift
 ##   blocks every protect for the other: it has no source left in play to
 ##   cancel.
-## - A card with this ability in both shifts never protects. Card files must
-##   not do that (tests/test_card_data.gd checks them).
-## The same rules tell the card whether to show a dimmed shield for the shift
+## - A card with this ability in both shifts never protects itself. Card
+##   files must not do that (tests/test_card_data.gd checks them).
+## The same rules tell a card whether to show a dimmed shield for the shift
 ## ahead (protects(), Card.shows_protection()).
-## Subclasses that only protect in some positions in the row (e.g.
-## FlankedProtectAbility) override _condition_met(). Besides on triggering,
-## they protect as soon as a row change meets it (on_row_changed()). They
-## still count as a
-## source of protection for is_blocked() wherever they are, so whether two
-## protects cancel never depends on where the creature is.
+## Subclasses that protect other creatures (AdjacentProtectAbility) override
+## get_reach(). Like every ability that changes creatures, a protect also
+## protects a creature as soon as a row change brings it into reach or
+## unblocks it (Ability._affect_targets()). A protection given stays for the
+## rest of the shift even if the row changes back, so a neighbour killed in
+## combat can't take it away before the next hit, whatever order the hits
+## resolve in.
 class_name ProtectAbility extends Ability
 
 func get_description(_card: CardData, _shift: Shift.Type) -> String:
@@ -32,47 +36,45 @@ func affects_creatures() -> bool:
 	return true
 
 func trigger_ability(card: Card, shift: Shift.Type) -> void:
-	var anchor := card.get_ability_anchor()
-	for target in get_targets(anchor, get_row(anchor), shift):
-		_give_effect(card, target, Protection.new(), shift)
+	_affect_targets(card, shift)
 
-## Protects at once when the row changes so that the anchor's place now meets
-## _condition_met() (e.g. a creature played to the right of a
-## FlankedProtectAbility), instead of waiting for the shift to come back.
-## Only adds: a protection already given stays for the rest of the shift
-## even if the row changes back, so a neighbour killed in combat can't take
-## it away before the next hit, whatever order the hits resolve in. Skipped
-## while the anchor is already protected in `shift`, so row changes don't
-## stack protections. (If that other protection's source then leaves play,
-## this one only protects again at the next row change or trigger.)
-func on_row_changed(card: Card, shift: Shift.Type) -> void:
-	if not card.get_ability_anchor().is_protected(shift):
-		trigger_ability(card, shift)
+func _affect(card: Card, target: Card, shift: Shift.Type) -> void:
+	_give_effect(card, target, Protection.new(), shift)
 
-## `anchor`, unless protecting it in `shift` would protect it in both shifts
-## (is_blocked()) or its place in `row` doesn't meet _condition_met(): then
-## none, so a dragged card doesn't highlight it either.
+## The creatures of get_reach() that protecting in `shift` wouldn't protect in
+## both shifts (is_blocked()), so a dragged card doesn't highlight the others
+## either.
 func get_targets(anchor: Card, row: Array[Card], shift: Shift.Type) -> Array[Card]:
-	if is_blocked(anchor, shift) or not _condition_met(anchor, row):
-		return []
+	var targets : Array[Card] = []
+	for target in get_reach(anchor, row):
+		if not is_blocked(target, row, shift):
+			targets.append(target)
+	return targets
+
+## The creatures this ability protects from `anchor` in `row`, whichever
+## shift and before is_blocked() rules any out: `anchor` itself by default.
+## is_blocked() calls it too, so it must not depend on protections.
+func get_reach(anchor: Card, _row: Array[Card]) -> Array[Card]:
 	return [anchor]
 
 ## Checks `anchor`'s row as it is now (get_row()), so the shield shown for
 ## the shift ahead follows the row.
-func protects(anchor: Card, shift: Shift.Type) -> bool:
-	return not get_targets(anchor, get_row(anchor), shift).is_empty()
-
-## True if `anchor`'s place in `row` lets it be protected. Always, by default.
-func _condition_met(_anchor: Card, _row: Array[Card]) -> bool:
-	return true
+func protects(anchor: Card, target: Card, shift: Shift.Type) -> bool:
+	return get_targets(anchor, get_row(anchor), shift).has(target)
 
 ## True if `target` has a protection for the other shift than `shift`, or a
-## source of one (see the class comment).
-static func is_blocked(target: Card, shift: Shift.Type) -> bool:
+## source of one that reaches it in `row` (see the class comment). `row` is
+## the face-up creatures of `target`'s play area, as get_targets() gets it.
+static func is_blocked(target: Card, row: Array[Card], shift: Shift.Type) -> bool:
 	var other := Shift.opposite(shift)
 	if target.is_protected(other):
 		return true
-	for source in target.get_ability_sources():
-		if source.get_ability(other) is ProtectAbility:
-			return true
+	var creatures : Array[Card] = row.duplicate()
+	if not creatures.has(target):
+		creatures.append(target)
+	for creature in creatures:
+		for source in creature.get_ability_sources():
+			var protect := source.get_ability(other) as ProtectAbility
+			if protect != null and protect.get_reach(creature, creatures).has(target):
+				return true
 	return false

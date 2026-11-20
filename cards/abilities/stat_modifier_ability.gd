@@ -7,7 +7,9 @@
 ## +1 life during the day. An INSTANCE's change is permanent.
 ## Base of every stat-changing ability. Subclasses change which cards are
 ## affected by overriding get_targets() and how long the change lasts by
-## overriding _add_modifier(); trigger_ability() itself stays shared. The armor
+## overriding _add_modifier(); trigger_ability() itself stays shared. Like
+## every ability that changes creatures, it also affects creatures that come
+## into reach later in the shift (Ability._affect_targets()). The armor
 ## abilities (ArmorAbility and its siblings) give armor instead of a stat
 ## change by overriding _create_modifier() and get_affected_text().
 class_name StatModifierAbility extends Ability
@@ -28,15 +30,7 @@ enum Stat { DAY, NIGHT, BOTH, AUTO }
 ## Triggered by a card attached to a creature (a MODIFIER or an INSTANCE),
 ## it acts from that creature: "its own stat" is the creature's.
 func trigger_ability(card: Card, shift: Shift.Type) -> void:
-	var anchor := card.get_ability_anchor()
-	for target in get_targets(anchor, get_row(anchor), shift):
-		var modifier := _create_modifier()
-		_add_modifier(card, target, modifier, shift)
-		# A card leaving play drops its own modifiers, so only modifiers on
-		# other cards need removing when `card` leaves.
-		if target != card and card.data.is_persistent():
-			_on_card_leaves(card, target,
-					func(current: Card) -> void: current.remove_modifier(modifier))
+	_affect_targets(card, shift)
 
 func get_description(card: CardData, shift: Shift.Type) -> String:
 	return "%+d %s" % [amount, get_affected_text(card, shift)]
@@ -88,6 +82,16 @@ static func get_armor_text(affected_stat: Stat) -> String:
 	return "armor"
 
 # --- Modifiers ---
+
+## Gives `target` a new modifier (_create_modifier(), _add_modifier()).
+func _affect(card: Card, target: Card, shift: Shift.Type) -> void:
+	var modifier := _create_modifier()
+	_add_modifier(card, target, modifier, shift)
+	# A card leaving play drops its own modifiers, so only modifiers on
+	# other cards need removing when `card` leaves.
+	if target != card and card.data.is_persistent():
+		_on_card_leaves(card, target,
+				func(current: Card) -> void: current.remove_modifier(modifier))
 
 ## Creates the modifier one target gets each time the ability triggers. A new
 ## one per target, so removing it can't remove the same change given by

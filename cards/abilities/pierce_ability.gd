@@ -15,5 +15,7 @@ func affects_creatures() -> bool:
 	return true
 
 func trigger_ability(card: Card, shift: Shift.Type) -> void:
-	var anchor := card.get_ability_anchor()
-	_give_effect(card, anchor, Piercing.new(), shift)
+	_affect_targets(card, shift)
+
+func _affect(card: Card, target: Card, shift: Shift.Type) -> void:
+	_give_effect(card, target, Piercing.new(), shift)
