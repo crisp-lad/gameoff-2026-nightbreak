@@ -19,7 +19,7 @@
 ##   the face's file, so the explanation shows what the player sees.
 ## - A description uses a token only for what reads clearly as an icon in a
 ##   short line: the day and night stat ({day}, {night}, "{day}{night}" for
-##   both) and the neighbours ({left}, {right}, {sides}). Everything else is
+##   both) and the creatures it affects ({sides}, {all}). Everything else is
 ##   a word or a keyword: "+2 day armor", "Protect". The armor and shield
 ##   tokens are for explanation names; in a description they would look
 ##   like the card's own armor and shield.
@@ -47,9 +47,8 @@ const KEYWORD_COLOR := Color(0.95, 0.82, 0.5)
 const TOKEN_ICONS : Dictionary[String, String] = {
 	"day": "res://assets/icons/sun.svg",
 	"night": "res://assets/icons/moon.svg",
-	"left": "res://assets/icons/arrow_left.svg",
-	"right": "res://assets/icons/arrow_right.svg",
 	"sides": "res://assets/icons/arrow_sides.svg",
+	"all": "res://assets/icons/arrow_all.svg",
 	"damage": "res://assets/icons/damage.svg",
 	"life": "res://assets/icons/life.svg",
 	"armor": "res://assets/icons/armor.svg",
@@ -62,13 +61,12 @@ const TOKEN_ICONS : Dictionary[String, String] = {
 const KEYWORDS : Array[Dictionary] = [
 	{"pattern": "\\{day\\}", "name": "{day} Day stat", "text": DAY_STAT_TEXT},
 	{"pattern": "\\{night\\}", "name": "{night} Night stat", "text": NIGHT_STAT_TEXT},
-	{"pattern": "\\{left\\}", "name": "{left} Left", "text": "The creature to its left."},
-	{"pattern": "\\{right\\}", "name": "{right} Right", "text": "The creature to its right."},
 	{"pattern": "\\{sides\\}", "name": "{sides} Sides", "text": "The creatures on both sides of it."},
+	{"pattern": "\\{all\\}", "name": "{all} All", "text": "Every creature in its row, itself included."},
 	{"pattern": "\\bGrow\\b", "name": "Grow",
 		"text": "Adds the amount again every time it triggers, on top of what it added before."},
 	{"pattern": "\\bRally\\b", "name": "Rally",
-		"text": "The creatures on both sides of it Grow (or the one an arrow points at)."},
+		"text": "The creatures on both sides of it Grow (with All, every creature in its row, itself included)."},
 	{"pattern": "\\barmor\\b", "name": "{armor} Armor", "text": ARMOR_TEXT},
 	{"pattern": "\\bProtect\\b", "name": "{protect} Protect", "text": PROTECT_TEXT},
 	{"pattern": "\\bflanked\\b", "name": "Flanked",
@@ -128,8 +126,8 @@ static func to_bbcode(description: String, icon_size := ICON_SIZE) -> String:
 		return _icon(TOKEN_ICONS[token], icon_size))
 
 ## `description` with its tokens written as words, each apart from the words
-## around it, e.g. "Rally{left} +1 {day}{night}" becomes
-## "Rally left +1 day night".
+## around it, e.g. "Rally{all} +1 {day}{night}" becomes
+## "Rally all +1 day night".
 static func to_plain(description: String) -> String:
 	var spaced := _replace_tokens(description, func(token: String) -> String:
 		return " %s " % token)

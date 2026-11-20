@@ -7,7 +7,6 @@
 script = ExtResource("1_ab")
 amount = -1
 stat = 0
-direction = 0
 
 [resource]
 script = ExtResource("1_data")

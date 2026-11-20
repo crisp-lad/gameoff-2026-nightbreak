@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 128 128">
+  <!-- Points both ways up to the ends of the row: an ability that affects every other creature in it. -->
+  <path d="M4 16 L 18 16 L 18 112 L 4 112 Z M110 16 L 124 16 L 124 112 L 110 112 Z"
+      fill="#e8e4d8" stroke="#1e1a14" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M26 64 L 52 32 L 52 52 L 76 52 L 76 32 L 102 64 L 76 96 L 76 76 L 52 76 L 52 96 Z"
+      fill="#e8e4d8" stroke="#1e1a14" stroke-width="8" stroke-linejoin="round"/>
+</svg>
