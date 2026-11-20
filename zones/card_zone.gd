@@ -15,6 +15,9 @@ class_name CardZone extends SideNode
 const CLICK_DISTANCE := 16.0
 
 var _layout_queued := false
+# The running move of each card (_start_tween()), killed before starting a
+# new one so two tweens never fight over the same card.
+var _tweens : Dictionary[Card, Tween] = {}
 # Where the mouse was last pressed on one of the zone's cards.
 var _press_position := Vector2.ZERO
 
@@ -54,6 +57,8 @@ func _on_child_entered(node: Node) -> void:
 func _on_child_exiting(node: Node) -> void:
 	var card := node as Card
 	if card != null:
+		# So the move doesn't carry on wherever the card goes next.
+		_kill_tween(card)
 		_disconnect_view(card)
 		card.child_entered_tree.disconnect(_connect_view)
 		card.child_exiting_tree.disconnect(_disconnect_view)
@@ -102,6 +107,21 @@ func _run_layout() -> void:
 # calling this directly.
 func _layout_cards() -> void:
 	pass
+
+# Stops `card`'s running move, if any, and returns a new tween for its next
+# one, easing out so it slows down as it reaches its place.
+func _start_tween(card: Card) -> Tween:
+	_kill_tween(card)
+	var tween := card.create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_tweens[card] = tween
+	return tween
+
+# Stops the card's running move, if any, leaving it where it is.
+func _kill_tween(card: Card) -> void:
+	var tween : Tween = _tweens.get(card)
+	if tween != null:
+		tween.kill()
+	_tweens.erase(card)
 
 # Returns the distance between neighbouring card positions: `preferred`, or
 # less if `count` cards that far apart would be wider than the Panel, so they

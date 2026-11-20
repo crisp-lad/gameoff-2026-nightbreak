@@ -2,7 +2,8 @@
 ## draws from `deck` up to get_hand_size() (draw_card()). The hand size caps
 ## every draw except a draw ability's, which can exceed it. During
 ## its own turn a card can be dragged out and dropped on `play_area`
-## (PlayArea.can_play() / play_card()); dropped anywhere else it flies back.
+## (PlayArea.can_play() / play_card()), a creature anywhere in the row;
+## dropped anywhere else it flies back.
 ## Outside its turn cards can be hovered but not picked up. Clicking a card
 ## without dragging it away shows it large (CardZone). Only the player
 ## has a hand (get_player_hand()).
@@ -51,9 +52,6 @@ var _size_modifiers : Array[StatModifier] = []
 
 # The card under the mouse, shown straight, enlarged and on top. Null if none.
 var _hovered_card : Card = null
-# The running move of each card, killed before starting a new one so two
-# tweens never fight over the same card.
-var _tweens : Dictionary[Card, Tween] = {}
 # The card following the mouse, or null if none. It is left out of the layout
 # until it is dropped.
 var _dragged_card : Card = null
@@ -87,13 +85,15 @@ func _ready() -> void:
 
 # Only runs while a card is dragged. Keeps the card centred on the mouse and,
 # while it is over the play area, highlights the cards in play its abilities
-# would change if dropped there.
+# would change if dropped there and, for a creature, opens a gap in the row
+# where it would go.
 func _process(_delta: float) -> void:
 	var point := _follow_mouse()
 	if play_area == null:
 		return
 	if play_area.has_point(point):
 		play_area.highlight_targets_of(_dragged_card, point)
+		play_area.show_drop_gap(_dragged_card, point)
 	else:
 		_clear_highlights()
 
@@ -237,7 +237,6 @@ func _on_child_exiting(node: Node) -> void:
 	card.hover_ended.disconnect(_clear_hovered)
 	card.pressed.disconnect(_start_drag)
 	card.released.disconnect(_on_card_released)
-	_kill_tween(card)
 	_reset_card(card, 0)
 	if card == _hovered_card:
 		_hovered_card = null
@@ -349,25 +348,14 @@ func _layout_cards() -> void:
 		if _flying_cards.has(card):
 			tween.finished.connect(_on_flight_finished.bind(card))
 
-# Eases out, so a card slows down as it reaches its place.
 func _move_card(card: Card, target: Vector2, angle: float, card_scale: float,
 		duration: float) -> Tween:
-	_kill_tween(card)
-	var tween := card.create_tween().set_parallel() \
-			.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	var tween := _start_tween(card).set_parallel()
 	duration = Animations.duration(duration)
 	tween.tween_property(card, "position", target, duration)
 	tween.tween_property(card, "rotation", angle, duration)
 	tween.tween_property(card, "scale", Vector2.ONE * card_scale, duration)
-	_tweens[card] = tween
 	return tween
-
-# Stops the card's running move, if any, leaving it where it is.
-func _kill_tween(card: Card) -> void:
-	var tween : Tween = _tweens.get(card)
-	if tween != null:
-		tween.kill()
-	_tweens.erase(card)
 
 # Shows the card straight and at normal size, drawn at `z`.
 func _reset_card(card: Card, z: int) -> void:

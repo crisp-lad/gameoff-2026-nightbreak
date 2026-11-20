@@ -2,10 +2,10 @@
 ## attached to a creature, the creature) has a face-up creature on both its
 ## left and its right in its play area. It checks when it triggers (on
 ## entering play and each time its shift starts) and, in its active shift,
-## each time the row changes (ProtectAbility.on_row_changed()). A creature
-## played into the row goes at its right end, so a creature with this ability
-## is never flanked as it is played, but is protected as soon as a creature is
-## played to its right. A protection given stays for the rest of that shift
+## each time the row changes (ProtectAbility.on_row_changed()). The player
+## places a creature anywhere in the row (PlayArea.play_card()), so a creature
+## with this ability is protected as it is played between two creatures, or as
+## soon as creatures are played on both its sides. A protection given stays for the rest of that shift
 ## (for good, from an INSTANCE) even if a neighbour leaves play.
 class_name FlankedProtectAbility extends ProtectAbility
 

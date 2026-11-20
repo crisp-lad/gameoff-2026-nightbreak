@@ -1,5 +1,8 @@
 ## Cards in play are child Card nodes of this play area. Their child order is
-## their left-to-right order: index 0 is the leftmost card. A card played on a
+## their left-to-right order: index 0 is the leftmost card. The player plays a
+## creature into any slot of the row (play_card()); while one is dragged over
+## the area the row opens a gap where it would go (show_drop_gap()). A card
+## played on a
 ## creature (Card.is_played_on_creature()) is attached to it instead: it
 ## is a child of that Card, not part of the row. Clicking a face-up card
 ## shows it large with the cards attached to it (CardZone).
@@ -8,6 +11,9 @@ class_name PlayArea extends CardZone
 ## Horizontal gap between neighbouring cards while the row fits in the Panel.
 ## Cards overlap once the row is wider than the Panel.
 @export var card_gap : float = 20.0
+## Seconds the row takes to slide open where a dragged creature would go, or
+## to close again (show_drop_gap()).
+@export var gap_slide_duration : float = 0.15
 
 ## The order in which the sides' cards in play react to a shift. It has to be
 ## fixed because both sides' abilities change the player's hand: with the
@@ -16,6 +22,13 @@ class_name PlayArea extends CardZone
 ## discarded straight away. It doesn't decide which side's ShiftAbility
 ## shifts: two shift cards reacting to the same shift shift the same way.
 const SHIFT_ORDER : Array[Side.Type] = [Side.Type.MONSTER, Side.Type.PLAYER]
+
+# The row index a dragged creature would be played at, which the layout
+# leaves a free slot for, or -1 for none (show_drop_gap()).
+var _gap_index := -1
+# True while the next layout is for the gap opening, moving or closing: it
+# slides the cards there instead of placing them at once.
+var _slide_next_layout := false
 
 # --- Lifecycle ---
 
@@ -125,16 +138,16 @@ func can_play(card: Card, global_point: Vector2) -> bool:
 func has_place_for(card: Card) -> bool:
 	return not card.is_played_on_creature() or not get_creatures().is_empty()
 
-## Moves `card` into play at the right end of the row, wherever over the area
-## it was dropped, emits EventBus.card_played, then triggers the card's
-## ability for the current shift. Game rule: a new creature always goes right
-## of the creatures already in play, so the player can't slot one between
-## neighbours. A card played on a creature is
-## attached to the creature at `global_point` instead (check can_play() first;
-## without a creature there it is an error and nothing happens). An INSTANCE
-## resolves right away and is discarded. The card is placed at once, but is
-## drawn flying there from where it was and landing (Card.land_from()); a
-## discarded INSTANCE lands before it flies to the pile.
+## Moves `card` into the row at the slot under `global_point`
+## (get_insert_index()): the player places a creature anywhere in the row,
+## left of, between or right of the cards already in play. Then emits
+## EventBus.card_played and triggers the card's ability for the current
+## shift. A card played on a creature is attached to the creature at
+## `global_point` instead (check can_play() first; without a creature there it
+## is an error and nothing happens). An INSTANCE resolves right away and is
+## discarded. The card is placed at once, but is drawn flying there from where
+## it was and landing (Card.land_from()); a discarded INSTANCE lands before it
+## flies to the pile.
 func play_card(card: Card, global_point: Vector2) -> void:
 	var anchor := _anchor_at(card, global_point)
 	if anchor == null:
@@ -150,13 +163,19 @@ func play_card(card: Card, global_point: Vector2) -> void:
 		# the layout places it, so an INSTANCE that resolves right away is
 		# discarded from there.
 		var dropped_at := card.global_position
+		# Before it joins, so it doesn't count itself. A child index, not a
+		# row index: the Panel is a child too.
+		var row := get_cards()
+		var index := get_insert_index(global_point)
 		card.reparent(self, false)
+		if index < row.size():
+			move_child(card, row[index].get_index())
 		card.global_position = dropped_at
 	# Before its ability triggers, which discards an INSTANCE.
 	card.land_from(from)
 	_on_played(card)
 
-## Creates a card from `data` (e.g. just drawn from a deck) and plays it at the
+## Creates a card from `data` (e.g. the monster's deck) and plays it at the
 ## right end of the row, like play_card(), and returns it. A card played face
 ## down (`revealed` false) doesn't trigger until it is revealed
 ## (Card.revealed). A revealed INSTANCE has already resolved and been
@@ -171,6 +190,10 @@ func play_new_card(data: CardData, revealed: bool) -> Card:
 # Emits EventBus.card_played for `card`, which was just put in play, then
 # triggers its ability for the current shift.
 func _on_played(card: Card) -> void:
+	# The drop closed the gap (clear_highlights()), but the row isn't slid
+	# shut: the card fills it, and its flight (Card.land_from()) already
+	# draws it moving into place.
+	_slide_next_layout = false
 	EventBus.card_played.emit(side, card.data)
 	# Last, because an INSTANCE is freed once it resolves.
 	card.apply_current_shift()
@@ -183,6 +206,42 @@ func _anchor_at(card: Card, global_point: Vector2) -> Card:
 	if card.is_played_on_creature():
 		return get_creature_at(global_point)
 	return card
+
+## The row index a card played into the row at `global_point` goes to: the
+## number of cards in the row whose middle is left of the point. So dropping a
+## card over the left half of a card in play puts it left of that card, and
+## over its right half right of it.
+func get_insert_index(global_point: Vector2) -> int:
+	return _count_left_of(get_cards(), global_point)
+
+## A point over this area where a card played into the row goes to row index
+## `index` (get_insert_index()), clamped to the row: between the middles of the
+## cards either side of that slot, or half way to the outer edge of the end
+## card at either end. The middle of the area if the row is empty. Used by the
+## simulation and the game driver to pick a slot.
+func get_drop_point(index: int) -> Vector2:
+	var cards := get_cards()
+	var y := get_global_center().y
+	if cards.is_empty():
+		return get_global_center()
+	index = clampi(index, 0, cards.size())
+	if index == 0:
+		var first := cards[0].get_global_rect()
+		return Vector2((first.position.x + first.get_center().x) / 2.0, y)
+	var before := cards[index - 1].get_global_rect()
+	if index == cards.size():
+		return Vector2((before.get_center().x + before.end.x) / 2.0, y)
+	var after := cards[index].get_global_rect()
+	return Vector2((before.get_center().x + after.get_center().x) / 2.0, y)
+
+# How many of `cards` (left to right) have their middle left of
+# `global_point`: the index a card dropped there takes among them.
+static func _count_left_of(cards: Array[Card], global_point: Vector2) -> int:
+	var count := 0
+	for card in cards:
+		if card.get_global_rect().get_center().x < global_point.x:
+			count += 1
+	return count
 
 # --- Highlight ---
 
@@ -199,11 +258,11 @@ func get_cards_affected_by(card: Card, global_point: Vector2, shift: Shift.Type)
 	if anchor == null:
 		return []
 	var row := get_creatures()
-	# A creature joins the row at its right end (play_card()); any other card
-	# played into the row (e.g. an INSTANCE that draws) isn't one of the
-	# creatures abilities look at.
+	# A creature joins the row at the slot under the point (play_card()); any
+	# other card played into the row (e.g. an INSTANCE that draws) isn't one
+	# of the creatures abilities look at.
 	if anchor == card and card.data.has_stats():
-		row.append(card)
+		row.insert(_count_left_of(row, global_point), card)
 	return ability.get_targets(anchor, row, shift)
 
 ## Highlights the cards that `card`'s day and night abilities would affect if
@@ -226,10 +285,12 @@ func highlight_targets_of(card: Card, global_point: Vector2) -> void:
 		highlighted.highlight_shifts = shifts
 		highlighted.highlight_now = token != null and shifts.has(token.shift_type)
 
-## Clears the highlight of every card in play here.
+## Clears the highlight of every card in play here, and closes the gap left
+## for a dragged creature (show_drop_gap()).
 func clear_highlights() -> void:
 	for card in get_cards():
 		card.clear_highlight()
+	_set_gap_index(-1)
 
 # --- Layout ---
 
@@ -241,15 +302,51 @@ func get_global_center() -> Vector2:
 func has_point(global_point: Vector2) -> bool:
 	return _panel.get_global_rect().has_point(global_point)
 
-# Places the cards in one row centred in the Panel, in child order.
+## Opens a free slot in the row where `card` would go if dropped at
+## `global_point` (get_insert_index()), sliding the cards either side apart,
+## so the player sees where it lands. Only for a creature, the only card that
+## stays in the row; any other card closes the gap. clear_highlights() closes
+## it too. Used while `card` is dragged over this play area.
+func show_drop_gap(card: Card, global_point: Vector2) -> void:
+	var goes_in_row := card.data.has_stats() and not card.is_played_on_creature()
+	_set_gap_index(get_insert_index(global_point) if goes_in_row else -1)
+
+# Lays the row out again with the free slot at `index` (-1 for none), sliding
+# the cards there, if it moved.
+func _set_gap_index(index: int) -> void:
+	if index == _gap_index:
+		return
+	_gap_index = index
+	_slide_next_layout = true
+	_queue_layout()
+
+# Places the cards in one row centred in the Panel, in child order, with a
+# free slot at _gap_index if there is one (a dragged creature's place, laid
+# out as if it were already in the row). Slides them there when the gap
+# changed (_set_gap_index()), else places them at once: the simulation and
+# the tests read the positions right after a layout.
 func _layout_cards() -> void:
+	var slide := _slide_next_layout and Animations.enabled
+	_slide_next_layout = false
 	var cards := get_cards()
 	if cards.is_empty():
 		return
+	var gap := clampi(_gap_index, -1, cards.size())
+	var slots := cards.size() + (1 if gap >= 0 else 0)
 	var area := _panel.size
 	var card_size := cards[0].size
-	var spacing := _fit_spacing(card_size.x + card_gap, card_size.x, cards.size())
-	var row_width := card_size.x + spacing * (cards.size() - 1)
+	var spacing := _fit_spacing(card_size.x + card_gap, card_size.x, slots)
+	var row_width := card_size.x + spacing * (slots - 1)
 	var left := (area.x - row_width) / 2.0
 	for i in cards.size():
-		cards[i].position = Vector2(left + i * spacing, (area.y - card_size.y) / 2.0)
+		var slot := i + 1 if gap >= 0 and i >= gap else i
+		_move_card(cards[i], Vector2(left + slot * spacing, (area.y - card_size.y) / 2.0), slide)
+
+# Moves `card` to `target`, sliding it there over gap_slide_duration if
+# `slide`, else at once. Either way stops the slide it was already in.
+func _move_card(card: Card, target: Vector2, slide: bool) -> void:
+	if not slide:
+		_kill_tween(card)
+		card.position = target
+		return
+	_start_tween(card).tween_property(card, "position", target, gap_slide_duration)
