@@ -46,7 +46,9 @@
 ## many.
 ## Damage stays on a card that survives (Card.damage_taken) until it leaves
 ## play: cards don't heal between turns. Only the monster card heals, fully,
-## when it runs out of life and reveals a card.
+## when it runs out of life and reveals a card. Poison damage
+## (PoisonAbility) counts the same: a monster card poisoned past its life is
+## defeated here once the next attacks on it are done.
 ##
 ## Fatigue (fatigue()) keeps a player with no cards left from holding out
 ## forever behind creatures nobody can kill: each player turn that starts with
@@ -209,7 +211,7 @@ func _defeat_depleted(cards: Array[Card], play_area: PlayArea, shift: Shift.Type
 # damage is read before healing. Once the monster has no face-down card left,
 # its card is lost like a player's.
 func _defeat(card: Card, play_area: PlayArea, shift: Shift.Type) -> void:
-	if play_area.side == Side.Type.PLAYER or not play_area.has_face_down_card():
+	if is_lost_when_depleted(play_area):
 		card.kill()
 		return
 	var life := card.get_max_life(shift)
@@ -224,6 +226,13 @@ func _defeat(card: Card, play_area: PlayArea, shift: Shift.Type) -> void:
 			await reveal_display.show_card(revealed)
 		revealed.revealed = true
 		await _pause()
+
+## True if a card in `play_area` with no life left is lost (killed): every
+## player card, and the monster card once the monster has no face-down card
+## left. Otherwise the monster card heals and reveals cards (_defeat()).
+## Damage dealt outside combat (PoisonAbility.poison()) asks it too.
+static func is_lost_when_depleted(play_area: PlayArea) -> bool:
+	return play_area.side == Side.Type.PLAYER or not play_area.has_face_down_card()
 
 # --- Fatigue ---
 

@@ -1,9 +1,9 @@
 ## What its card shows. On the front: its name, its background tinted by card
 ## type, or CardData.art (or Card.default_art) over it, its border by rarity,
-## its type's icon (hidden by art), and for each shift its stat, stat icon, armor, thorns, shield, pierce and ability text. Each shift has a row
+## its type's icon (hidden by art), and for each shift its stat, stat icon, armor, thorns, poison, shield, pierce and ability text. Each shift has a row
 ## at its edge of the card (day at the top, night at the bottom): the stat
 ## and, on the same row right of it, the ability, right-aligned on one line
-## with its icons (AbilityText.to_bbcode()); the shield, armor, thorns and pierce go on
+## with its icons (AbilityText.to_bbcode()); the shield, armor, thorns, poison and pierce go on
 ## a row next to it, towards the middle, which the ability only makes room
 ## for if it wraps (_layout_shift_rows()). The name sits
 ## a quarter of the way up from the bottom. Over art, the top text is dark
@@ -22,16 +22,18 @@ const DEBUFFED_STAT_COLOR := Color.RED
 ## Color of the life stat label while the card is damaged. It then shows the
 ## remaining life over the life stat.
 const DAMAGED_STAT_COLOR := Color.ORANGE
-## Opacity of the ability label, armor, thorns, shield and pierce icon for the
-## shift that won't trigger (Card.is_inactive_shift()), so the player sees
-## which ability, armor, thorns, protection and piercing apply now.
+## Opacity of the ability label, armor, thorns, poison, shield and pierce icon
+## for the shift that won't trigger (Card.is_inactive_shift()), so the player
+## sees which ability, armor, thorns, poison, protection and piercing apply
+## now.
 const INACTIVE_SHIFT_ALPHA := 0.35
 ## Icons next to the stats: the stat of the shift that triggers deals damage,
 ## the other one is the card's life (Card.get_damage(), Card.get_life()).
 const DAMAGE_ICON : Texture2D = preload("res://assets/icons/damage.svg")
 const LIFE_ICON : Texture2D = preload("res://assets/icons/life.svg")
 ## Space between the items of a row: a stat's icon and its number, and the
-## shield, armor icon and armor, thorns icon and thorns, pierce icon. A hidden item leaves no gap: without the
+## shield, armor icon and armor, thorns icon and thorns, poison icon and
+## poison, pierce icon. A hidden item leaves no gap: without the
 ## stat icon, the number moves left into its place.
 const STAT_ICON_GAP := 4.0
 ## Background color of the card for each card type. Dark enough that the
@@ -61,7 +63,7 @@ const BACK_COLOR := Color(0.25, 0.12, 0.3)
 ## Border color of a face-down card, which hides its rarity.
 const BACK_BORDER_COLOR := Color(0.8, 0.8, 0.8)
 ## Space between the ability and the row it sits right of (the stat, or the
-## shield, armor, thorns and pierce when it wraps).
+## shield, armor, thorns, poison and pierce when it wraps).
 const ABILITY_GAP := 6.0
 ## Space left free at the card's right edge, as at its left (the stat icon's x).
 const TEXT_MARGIN := 8.0
@@ -127,7 +129,7 @@ func _set_text_style(on_art: bool) -> void:
 	for shift : Shift.Type in _shift_nodes:
 		var nodes := _shift_nodes[shift]
 		var text_theme := _art_top_theme if shift == Shift.Type.DAY else _art_bottom_theme
-		for label : Control in [nodes.stat, nodes.armor, nodes.thorns, nodes.ability]:
+		for label : Control in [nodes.stat, nodes.armor, nodes.thorns, nodes.poison, nodes.ability]:
 			label.theme = text_theme if on_art else null
 	_name_label.theme = _art_bottom_theme if on_art else null
 
@@ -141,10 +143,11 @@ static func _text_theme(color: Color) -> Theme:
 
 # --- Labels ---
 
-## Shows each shift's current stat (with modifiers), its armor and thorns
-## (Card.get_armor(), Card.get_thorns(), each hidden at 0), the shield icon
-## (Card.shows_protection()), the pierce icon (Card.pierces_protection())
-## and its ability text, with the armor, thorns, shield, pierce and text
+## Shows each shift's current stat (with modifiers), its armor, thorns and
+## poison (Card.get_armor(), Card.get_thorns(), Card.get_poison(), each
+## hidden at 0), the shield icon (Card.shows_protection()), the pierce icon
+## (Card.pierces_protection()) and its ability text, with the armor, thorns,
+## poison, shield, pierce and text
 ## dimmed for the
 ## inactive shift. The stat is hidden on cards without stats,
 ## and everything on a face-down card.
@@ -173,6 +176,7 @@ func _update_shift_labels(shift: Shift.Type, nodes: ShiftNodes) -> void:
 	nodes.pierce_icon.modulate.a = alpha
 	_show_amount(nodes.armor_icon, nodes.armor, _card.get_armor(shift) if revealed else 0, alpha)
 	_show_amount(nodes.thorns_icon, nodes.thorns, _card.get_thorns(shift) if revealed else 0, alpha)
+	_show_amount(nodes.poison_icon, nodes.poison, _card.get_poison(shift) if revealed else 0, alpha)
 	ability_label.visible = revealed
 	var stat := _card.get_stat(shift)
 	var base_stat := _card.get_base_stat(shift)
@@ -196,7 +200,7 @@ func _update_shift_labels(shift: Shift.Type, nodes: ShiftNodes) -> void:
 	ability_label.modulate.a = alpha
 	_layout_shift_rows(nodes)
 
-# Shows `amount` (armor or thorns) in `label` next to `icon`, both at `alpha`
+# Shows `amount` (armor, thorns or poison) in `label` next to `icon`, both at `alpha`
 # opacity, or hides both at 0.
 static func _show_amount(icon: TextureRect, label: Label, amount: int, alpha: float) -> void:
 	icon.visible = amount > 0
@@ -208,8 +212,8 @@ static func _show_amount(icon: TextureRect, label: Label, amount: int, alpha: fl
 ## What the card's row for `shift` shows, for the card viewer to explain
 ## (AbilityText.get_face_text()), left to right: its stat as damage or life,
 ## or as the day or night stat when it shows no stat icon, then its shield,
-## its armor, its thorns and its pierce. None for a face-down card or one
-## without stats, shield, armor, thorns and pierce.
+## its armor, its thorns, its poison and its pierce. None for a face-down
+## card or one without stats, shield, armor, thorns, poison and pierce.
 func get_shown_icons(shift: Shift.Type) -> Array[AbilityText.FaceIcon]:
 	var nodes := _shift_nodes[shift]
 	var shown : Array[AbilityText.FaceIcon] = []
@@ -225,6 +229,8 @@ func get_shown_icons(shift: Shift.Type) -> Array[AbilityText.FaceIcon]:
 		shown.append(AbilityText.FaceIcon.ARMOR)
 	if nodes.thorns_icon.visible:
 		shown.append(AbilityText.FaceIcon.THORNS)
+	if nodes.poison_icon.visible:
+		shown.append(AbilityText.FaceIcon.POISON)
 	if nodes.pierce_icon.visible:
 		shown.append(AbilityText.FaceIcon.PIERCE)
 	return shown
@@ -240,16 +246,16 @@ func _has_current_shift() -> bool:
 # Lays out one shift's two rows from the card's left edge (the stat icon's x),
 # each item after the visible ones before it: the stat row (icon, number) and,
 # below the day stat or above the night one (card.tscn), the defense row
-# (shield, armor icon, armor, thorns icon, thorns, pierce icon). The ability sits on the
+# (shield, armor icon, armor, thorns icon, thorns, poison icon, poison, pierce icon). The ability sits on the
 # stat's row, right of the stat, and wraps away from the card's edge. Only if
 # it wraps does it reach the defense row's line, so only then does it move
-# right of the defense row too: a full defense row (shield, armor, thorns, pierce)
+# right of the defense row too: a full defense row (shield, armor, thorns, poison, pierce)
 # would otherwise squeeze a one-line ability until it wraps.
 func _layout_shift_rows(nodes: ShiftNodes) -> void:
 	var left := nodes.stat_icon.position.x
 	var stat_end := _layout_row([nodes.stat_icon, nodes.stat], left)
 	var defense_end := _layout_row([nodes.protected_icon, nodes.armor_icon, nodes.armor,
-			nodes.thorns_icon, nodes.thorns, nodes.pierce_icon], left)
+			nodes.thorns_icon, nodes.thorns, nodes.poison_icon, nodes.poison, nodes.pierce_icon], left)
 	_place_ability(nodes.ability, stat_end, left)
 	if defense_end > stat_end and nodes.ability.get_line_count() > 1:
 		_place_ability(nodes.ability, defense_end, left)
@@ -288,7 +294,10 @@ class ShiftNodes extends RefCounted:
 	## The thorns (Card.get_thorns()) and their icon, right of the armor.
 	var thorns : Label
 	var thorns_icon : TextureRect
-	## An arrow through a shield, right of the thorns, shown while the card
+	## The poison (Card.get_poison()) and its icon, right of the thorns.
+	var poison : Label
+	var poison_icon : TextureRect
+	## An arrow through a shield, right of the poison, shown while the card
 	## pierces protection in this shift (Card.pierces_protection()).
 	var pierce_icon : TextureRect
 	## A shield right of the stat, shown while the card is protected in this
@@ -304,6 +313,8 @@ class ShiftNodes extends RefCounted:
 		armor_icon = face.get_node(prefix + "ArmorIcon") as TextureRect
 		thorns = face.get_node(prefix + "Thorns") as Label
 		thorns_icon = face.get_node(prefix + "ThornsIcon") as TextureRect
+		poison = face.get_node(prefix + "Poison") as Label
+		poison_icon = face.get_node(prefix + "PoisonIcon") as TextureRect
 		pierce_icon = face.get_node(prefix + "PierceIcon") as TextureRect
 		protected_icon = face.get_node(prefix + "ProtectedIcon") as TextureRect
 		ability = face.get_node(prefix + "Ability") as RichTextLabel

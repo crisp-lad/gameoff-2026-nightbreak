@@ -117,8 +117,26 @@ func protects(_anchor: Card, _target: Card, _shift: Shift.Type) -> bool:
 func is_for_monsters() -> bool:
 	return true
 
+## True if this ability works against `side`, the side whose card has it: a
+## drawback (the Drawback family, docs/balancing.md), e.g. a negative stat,
+## poison, or for the player mill, discard and kill, for the monster draw
+## and a bigger hand. The simulator's players read it to play around
+## drawbacks (tools/simulator/sim_player.gd), so a new drawback ability
+## overrides it. False by default.
+func is_drawback_for(_side: Side.Type) -> bool:
+	return false
+
 ## True if the ability changes creatures in play (e.g. their stats). An
 ## INSTANCE played in this ability's shift must be played on a creature
 ## (CardData.is_played_on_creature()).
 func affects_creatures() -> bool:
 	return false
+
+## True if the cards get_targets() returns are the creatures the ability acts
+## on, rather than just its own card, shown to say it does something (e.g.
+## drawing). Lets the simulator weigh where a drawback lands
+## (tools/simulator/sim_player.gd). affects_creatures() by default; an
+## ability that acts on creatures without needing to be played on one (e.g.
+## killing) overrides it.
+func acts_on_creatures() -> bool:
+	return affects_creatures()

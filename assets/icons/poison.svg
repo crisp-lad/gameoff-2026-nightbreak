@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 128 128">
+  <!-- A drop of poison: the card has poison in this shift, each growing poison that triggers on it deals all of it as damage. -->
+  <path d="M64 6 Q 72 34 96 62 Q 116 88 100 108 Q 86 124 64 124 Q 42 124 28 108 Q 12 88 32 62 Q 56 34 64 6 Z"
+      fill="#7cc04a" stroke="#1e1a14" stroke-width="8" stroke-linejoin="round"/>
+  <circle cx="64" cy="90" r="17" fill="#1e1a14"/>
+  <circle cx="57" cy="88" r="4.5" fill="#7cc04a"/>
+  <circle cx="71" cy="88" r="4.5" fill="#7cc04a"/>
+  <path d="M56 108 L 72 108" stroke="#1e1a14" stroke-width="7" stroke-linecap="round"/>
+  <ellipse cx="46" cy="64" rx="5" ry="10" fill="#d8f0b0" transform="rotate(30 46 64)"/>
+</svg>

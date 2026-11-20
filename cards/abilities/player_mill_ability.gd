@@ -14,6 +14,10 @@ class_name PlayerMillAbility extends Ability
 func get_description(_card: CardData, _shift: Shift.Type) -> String:
 	return "Mill %d" % amount
 
+## It always hurts the player, so it is a drawback on a player card.
+func is_drawback_for(side: Side.Type) -> bool:
+	return side == Side.Type.PLAYER
+
 func trigger_ability(_card: Card, _shift: Shift.Type) -> void:
 	var deck := Deck.get_for_side(Side.Type.PLAYER)
 	if deck == null:

@@ -39,6 +39,11 @@ func get_description(card: CardData, shift: Shift.Type) -> String:
 func affects_creatures() -> bool:
 	return true
 
+## A negative amount lowers what it changes, on whichever side. Poison
+## abilities are drawbacks with a positive amount and override this.
+func is_drawback_for(_side: Side.Type) -> bool:
+	return amount < 0
+
 # --- Stats ---
 
 ## Which stat(s) of each target this ability changes when `card` triggers it

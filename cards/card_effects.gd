@@ -1,6 +1,6 @@
-## Every effect (StatModifier, Armor, Thorns, Protection, Piercing) on one Card, by how long it
+## Every effect (StatModifier, Armor, Thorns, Poison, Protection, Piercing) on one Card, by how long it
 ## lasts and the shift it counts in: a modifier's stat, or the shift an armor
-## or a protection blocks attacks in, thorns hit back in, or a piercing lets
+## or a protection blocks attacks in, thorns hit back in, poison hurts in, or a piercing lets
 ## the card's attacks through protection in. An effect lasts until it is removed (add()), or is also
 ## removed when the card leaves the shift it was given in, its scope
 ## (add_scoped(), clear_scopes_except()). One that counts in both shifts is
@@ -53,10 +53,10 @@ func clear_scopes_except(shift: Shift.Type) -> void:
 # --- Queries ---
 
 ## The sum of the amounts of the effects of exactly class `type` counting in
-## `shift`: StatModifier for the change to `shift`'s stat, Armor or Thorns
-## for the card's armor or thorns then. Can be negative. Armor and Thorns
-## are StatModifiers too, but only the exact class counts, so they never
-## count towards a stat.
+## `shift`: StatModifier for the change to `shift`'s stat, Armor, Thorns or
+## Poison for the card's armor, thorns or poison then. Can be negative.
+## Armor, Thorns and Poison are StatModifiers too, but only the exact class
+## counts, so they never count towards a stat.
 func get_sum(type: Script, shift: Shift.Type) -> int:
 	var total := 0
 	for effects in _all_sets:

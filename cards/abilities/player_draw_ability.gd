@@ -14,6 +14,10 @@ class_name PlayerDrawAbility extends Ability
 func get_description(_card: CardData, _shift: Shift.Type) -> String:
 	return "Draw " + count_text(amount, "card")
 
+## It always helps the player, so it is a drawback on a monster card.
+func is_drawback_for(side: Side.Type) -> bool:
+	return side == Side.Type.MONSTER and amount > 0
+
 func trigger_ability(_card: Card, _shift: Shift.Type) -> void:
 	var hand := Hand.get_player_hand()
 	if hand == null:

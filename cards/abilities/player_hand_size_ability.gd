@@ -11,6 +11,12 @@ class_name PlayerHandSizeAbility extends Ability
 func get_description(_card: CardData, _shift: Shift.Type) -> String:
 	return "%+d hand size" % amount
 
+## A bigger hand helps the player, so it is a drawback on a monster card. A
+## smaller one is not one on a player card: it costs nothing measurable, since
+## the deck then lasts longer (docs/balancing.md, Pool targets).
+func is_drawback_for(side: Side.Type) -> bool:
+	return side == Side.Type.MONSTER and amount > 0
+
 func trigger_ability(card: Card, _shift: Shift.Type) -> void:
 	var hand := Hand.get_player_hand()
 	if hand == null:

@@ -15,14 +15,14 @@
 ##   face icon's name all write "{name}", never an image path or BBCode, so
 ##   tools can print it as a word and one icon is never drawn two ways.
 ## - A new icon gets its file in assets/icons and its token in TOKEN_ICONS.
-##   An icon the card face also shows (damage, life, armor, thorns, the
-##   shield, pierce) uses
+##   An icon the card face also shows (damage, life, armor, thorns, poison,
+##   the shield, pierce) uses
 ##   the face's file, so the explanation shows what the player sees.
 ## - A description uses a token only for what reads clearly as an icon in a
 ##   short line: the day and night stat ({day}, {night}, "{day}{night}" for
 ##   both) and the creatures it affects ({sides}, {all}). Everything else is
 ##   a word or a keyword: "+2 day armor", "Protect". The armor, thorns,
-##   shield and pierce tokens are for explanation names; in a description they would look
+##   poison, shield and pierce tokens are for explanation names; in a description they would look
 ##   like the card's own armor and shield.
 ## - An explanation's name starts with the token of the icon it explains, if
 ##   any ("{armor} Armor"), and the same thing is explained with the same
@@ -43,11 +43,15 @@ const PROTECT_TEXT := "Attacks on it deal no damage, except a Pierce hit."
 const PIERCE_TEXT := "Its attacks go through Protect when they deal more damage than the target's life."
 ## What thorns do, for the keyword and the face icon.
 const THORNS_TEXT := "Each attack that damages it deals that much damage back to the attacker."
+## What poison does, for the keyword and the face icon (the poison that
+## grown poison has built up on the card).
+const POISON_TEXT := "Deals that much damage to the creature each time it triggers. Armor and" \
+		+ " Protect don't stop it."
 ## Color of a keyword's name in the keyword list. A color, not bold: the
 ## default font has no bold face, and its faked bold smears the letters.
 const KEYWORD_COLOR := Color(0.95, 0.82, 0.5)
 ## The icon each token is drawn as. Tools print the token's name instead.
-## Damage, life, armor, thorns, protect and pierce are the card face's own icons
+## Damage, life, armor, thorns, poison, protect and pierce are the card face's own icons
 ## (CardFace.DAMAGE_ICON, LIFE_ICON, card.tscn).
 const TOKEN_ICONS : Dictionary[String, String] = {
 	"day": "res://assets/icons/sun.svg",
@@ -58,6 +62,7 @@ const TOKEN_ICONS : Dictionary[String, String] = {
 	"life": "res://assets/icons/life.svg",
 	"armor": "res://assets/icons/armor.svg",
 	"thorns": "res://assets/icons/thorns.svg",
+	"poison": "res://assets/icons/poison.svg",
 	"protect": "res://assets/icons/protected.svg",
 	"pierce": "res://assets/icons/pierce.svg",
 }
@@ -76,6 +81,7 @@ const KEYWORDS : Array[Dictionary] = [
 		"text": "The creatures on both sides of it Grow (with All, every creature in its row, itself included)."},
 	{"pattern": "\\barmor\\b", "name": "{armor} Armor", "text": ARMOR_TEXT},
 	{"pattern": "\\bthorns\\b", "name": "{thorns} Thorns", "text": THORNS_TEXT},
+	{"pattern": "\\b[Pp]oison\\b", "name": "{poison} Poison", "text": POISON_TEXT},
 	{"pattern": "\\bProtect\\b", "name": "{protect} Protect", "text": PROTECT_TEXT},
 	{"pattern": "\\bPierce\\b", "name": "{pierce} Pierce", "text": PIERCE_TEXT},
 	{"pattern": "\\bMill\\b", "name": "Mill",
@@ -111,8 +117,8 @@ const TYPE_NAMES : Dictionary[CardData.Type, String] = {
 ## What a card's face can show on a shift's row (CardFace.get_shown_icons()):
 ## its stat as damage or life (with their icons), or as the day or night
 ## stat (without an icon, on a card no shift triggers for yet), its armor,
-## its thorns, its shield and its pierce.
-enum FaceIcon { DAMAGE, LIFE, DAY_STAT, NIGHT_STAT, ARMOR, PROTECT, THORNS, PIERCE }
+## its thorns, its poison, its shield and its pierce.
+enum FaceIcon { DAMAGE, LIFE, DAY_STAT, NIGHT_STAT, ARMOR, PROTECT, THORNS, PIERCE, POISON }
 ## Each face icon's name as shown (with its icon's token, as the card face
 ## shows it) and what it means. Named like the keyword explaining the same.
 const FACE_ICONS : Dictionary[FaceIcon, Dictionary] = {
@@ -124,6 +130,7 @@ const FACE_ICONS : Dictionary[FaceIcon, Dictionary] = {
 	FaceIcon.PROTECT: {"name": "{protect} Protect", "text": PROTECT_TEXT},
 	FaceIcon.THORNS: {"name": "{thorns} Thorns", "text": THORNS_TEXT},
 	FaceIcon.PIERCE: {"name": "{pierce} Pierce", "text": PIERCE_TEXT},
+	FaceIcon.POISON: {"name": "{poison} Poison", "text": POISON_TEXT},
 }
 
 static var _token_pattern := RegEx.create_from_string("\\{(\\w+)\\}")

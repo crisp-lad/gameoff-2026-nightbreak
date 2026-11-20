@@ -17,6 +17,13 @@ func get_description(_card: CardData, _shift: Shift.Type) -> String:
 func is_for_monsters() -> bool:
 	return false
 
+func is_drawback_for(side: Side.Type) -> bool:
+	return side == Side.Type.PLAYER
+
+## Kills one of get_targets(), so they are the creatures it acts on.
+func acts_on_creatures() -> bool:
+	return true
+
 func trigger_ability(card: Card, shift: Shift.Type) -> void:
 	var anchor := card.get_ability_anchor()
 	var targets := get_targets(anchor, get_row(anchor), shift)

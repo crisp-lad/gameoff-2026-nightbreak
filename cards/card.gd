@@ -1,5 +1,5 @@
 ## The one generic card scene. Its definition is `data` (a shared CardData);
-## the node holds only per-card runtime state: stat modifiers, armor, thorns,
+## the node holds only per-card runtime state: stat modifiers, armor, thorns, poison,
 ## protections, piercings, damage taken, the active shift and whether it is face up. It stays generic: it exposes
 ## modifier primitives and signals and never knows about concrete abilities.
 ## In play it is a child of a PlayArea, or of a creature it is attached to
@@ -195,7 +195,7 @@ static func create_for_display(p_data: CardData) -> Card:
 	return card
 
 ## Returns a new card, not yet in the tree, that looks like this one does
-## now: the same face, its current stats, armor and thorns, its shields
+## now: the same face, its current stats, armor, thorns and poison, its shields
 ## (shows_protection()) and piercing, damage taken and dimmed shift. It
 ## is only for showing (CardViewer): it isn't in play, so it never triggers
 ## or reacts to shifts.
@@ -215,6 +215,9 @@ func create_copy() -> Card:
 		var thorns := get_thorns(shift)
 		if thorns > 0:
 			copy.add_stat_modifier(Thorns.new(thorns), shift)
+		var poison := get_poison(shift)
+		if poison > 0:
+			copy.add_stat_modifier(Poison.new(poison), shift)
 		if shows_protection(shift):
 			copy.add_effect(Protection.new(), shift)
 		if pierces_protection(shift):
@@ -488,6 +491,12 @@ func get_armor(shift: Shift.Type) -> int:
 func get_thorns(shift: Shift.Type) -> int:
 	return maxi(0, _effects.get_sum(Thorns, shift))
 
+## The card's poison in `shift`: the sum of its Poisons for that shift, never
+## below 0. Each time a growing poison ability triggers on it, it takes that
+## much damage (GrowingPoisonAbility).
+func get_poison(shift: Shift.Type) -> int:
+	return maxi(0, _effects.get_sum(Poison, shift))
+
 ## The damage an attack dealing `amount` does to this card in `shift`:
 ## `amount` minus its armor (get_armor()), never below 0. Only attacks are
 ## reduced (Combat): take_damage() itself ignores armor.
@@ -504,9 +513,9 @@ func heal() -> void:
 
 # --- Modifiers ---
 
-# Every modifier primitive below also takes an Armor or a Thorns: it changes
-# the card's armor (get_armor()) or thorns (get_thorns()) for the given shift
-# instead of its stat.
+# Every modifier primitive below also takes an Armor, a Thorns or a Poison: it
+# changes the card's armor (get_armor()), thorns (get_thorns()) or poison
+# (get_poison()) for the given shift instead of its stat.
 
 ## Adds a modifier that applies in both shifts until it is removed.
 func add_modifier(modifier: StatModifier) -> void:
@@ -546,7 +555,7 @@ func remove_effect(effect: RefCounted) -> void:
 	_effects.erase(effect)
 	update_labels()
 
-## Removes every modifier (armor and thorns included), protection and piercing.
+## Removes every modifier (armor, thorns and poison included), protection and piercing.
 func clear_effects() -> void:
 	_effects.clear()
 	update_labels()
