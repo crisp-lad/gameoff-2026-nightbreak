@@ -20,7 +20,6 @@ const SHIFT_ORDER : Array[Side.Type] = [Side.Type.MONSTER, Side.Type.PLAYER]
 # --- Lifecycle ---
 
 func _ready() -> void:
-	EventBus.turn_started.connect(_on_turn_started.unbind(1))
 	# One static connection for every play area, not one per area or per
 	# card: the order signal listeners are called in is the order they
 	# connected, which would make the side that reacts first depend on when
@@ -28,12 +27,6 @@ func _ready() -> void:
 	if not EventBus.shifted.is_connected(_apply_shift_to_all):
 		EventBus.shifted.connect(_apply_shift_to_all)
 	child_order_changed.connect(_on_row_changed)
-
-# Every card that survived the last turn's combat is fully healed when the
-# next turn starts.
-func _on_turn_started() -> void:
-	for card in get_cards():
-		card.heal()
 
 # --- Lookup ---
 

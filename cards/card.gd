@@ -105,8 +105,9 @@ var shows_current_shift := true
 ## Damage taken since the card was last healed. It counts against the life
 ## stat (get_life()), whichever shift's stat that is, so it is a plain count
 ## rather than a StatModifier: a modifier sits on one shift's stat, and life
-## moves to the other stat when the shift changes. Every card in play is
-## healed when a turn starts (PlayArea), and leaving play heals too.
+## moves to the other stat when the shift changes. It stays from turn to
+## turn: only leaving play heals, and the monster card heals when it reveals
+## a card (Combat).
 var damage_taken := 0:
 	set(value):
 		damage_taken = value

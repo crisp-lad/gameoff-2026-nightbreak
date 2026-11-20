@@ -1,9 +1,11 @@
 ## Resolves the attacks at the end of a turn (TurnManager.end_turn()), one hit
 ## at a time with an animation and a pause after each, so the player can follow
-## them. Every face-up CREATURE on the side whose turn ends hits every face-up
-## CREATURE on the other side for its damage in the current shift
+## them. Every face-up CREATURE on the side whose turn ends hits the leftmost
+## face-up CREATURE on the other side for its damage in the current shift
 ## (Card.get_damage()). With one monster card, that means every player card
-## hits the monster card, and the monster card hits every player card.
+## hits the monster card, and the monster card hits only the player's leftmost
+## creature, so the player picks which creature takes the hits by the order
+## they play them in.
 ## A defender protected in the current shift (Card.is_protected(), e.g.
 ## ProtectAbility) blocks the hit: it takes no damage, "Blocked" floats up
 ## from it instead of the damage number, and no EventBus.hit is emitted,
@@ -12,8 +14,8 @@
 ## A defender's armor in the current shift (Card.get_armor(), e.g.
 ## ArmorAbility) lowers the damage of each hit by that much
 ## (Card.get_hit_damage()). A hit it lowers to 0 is blocked the same way.
-## Defenders are checked once every hit is done, so damage past a card's life
-## still counts:
+## The defender is checked once every hit is done, so damage past a card's
+## life still counts:
 ## - A player card with no life left is discarded.
 ## - A monster card with no life left is fully healed, and the monster reveals
 ##   one face-down card for each full life's worth of damage it took (twice its
@@ -28,14 +30,16 @@
 ## (DIRECT_HIT_DISCARDS): the monster's only creature is its starting card,
 ## whose rarity is the monster's. A floating text over the play area says how
 ## many.
-## Cards that survive are healed when the next turn starts (PlayArea).
+## Damage stays on a card that survives (Card.damage_taken) until it leaves
+## play: cards don't heal between turns. Only the monster card heals, fully,
+## when it runs out of life and reveals a card.
 ##
 ## Fatigue (fatigue()) keeps a player with no cards left from holding out
 ## forever behind creatures nobody can kill: each player turn that starts with
 ## the hand and deck empty damages every player creature, 1 the first time and
-## twice as much each time after (FATIGUE_START, doubled). It has to grow, since
-## cards heal at every turn start, and it doubles rather than grows by 1 so it
-## outpaces creatures whose life grows each round. It isn't an attack:
+## 1 more each time after (FATIGUE_START, then +1). Its damage adds up like
+## any other, and it grows rather than staying the same so it keeps up with
+## creatures whose life grows each round. It isn't an attack:
 ## protection and armor don't block it and no EventBus.hit is emitted. A creature it
 ## depletes is killed as in combat. "Fatigue" floats up over the play area.
 class_name Combat extends Node
@@ -56,8 +60,8 @@ const DIRECT_HIT_DISCARDS : Dictionary[CardData.Rarity, int] = {
 	CardData.Rarity.LEGENDARY: 4,
 	CardData.Rarity.BOSS: 5,
 }
-## Damage the first fatigue deals to each player creature; it doubles on each
-## fatigue after that.
+## Damage the first fatigue deals to each player creature; it grows by 1 on
+## each fatigue after that.
 const FATIGUE_START := 1
 ## Floated up over the player's play area when fatigue strikes.
 const FATIGUE_TEXT := "Out of cards! Fatigue: -%d"
@@ -107,12 +111,11 @@ func resolve(side: Side.Type) -> void:
 		for attacker in attackers:
 			await _attack_directly(attacker, defending)
 		return
+	var defender := defenders[0]
 	for attacker in attackers:
-		for defender in defenders:
-			await _attack(attacker, defender, shift)
-	for defender in defenders:
-		if defender.is_depleted(shift):
-			await _defeat(defender, defending, shift)
+		await _attack(attacker, defender, shift)
+	if defender.is_depleted(shift):
+		await _defeat(defender, defending, shift)
 
 func _attack(attacker: Card, target: Card, shift: Shift.Type) -> void:
 	await _lunge(attacker, target.global_position, _hit.bind(attacker, target, shift))
@@ -186,7 +189,7 @@ func _kill(card: Card, play_area: PlayArea) -> void:
 # --- Fatigue ---
 
 ## Deals the next fatigue's damage to every player creature, kills those it
-## depletes, and doubles the damage for the next one (see the class comment).
+## depletes, and adds 1 to the damage of the next one (see the class comment).
 ## Call it when a player turn starts with no cards left. Not a coroutine: its
 ## effects play on while the turn goes on. Does nothing without a shift token
 ## or a player play area.
@@ -196,7 +199,7 @@ func fatigue() -> void:
 	if token == null or play_area == null:
 		return
 	var amount := _fatigue_damage
-	_fatigue_damage *= 2
+	_fatigue_damage += 1
 	var creatures := play_area.get_creatures()
 	if creatures.is_empty():
 		return
