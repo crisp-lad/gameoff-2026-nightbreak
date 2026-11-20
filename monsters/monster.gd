@@ -50,14 +50,15 @@ func _ready() -> void:
 ## effects always go on it (PlayArea.place_next_reveal()). Runs on
 ## EventBus.game_started, so every card is in play before the first turn
 ## starts. The monster has no Deck node: it plays its whole deck at once.
-## A card of the wrong type (see MonsterData) is an error and isn't played.
+## A card of the wrong type, or with a player-only ability (see MonsterData),
+## is an error and isn't played.
 func play_starting_cards() -> void:
 	if data == null or play_area == null:
 		return
 	if MonsterData.is_valid_starting_card(data.starting_card):
 		play_area.play_new_card(data.starting_card, true).default_art = STARTING_CARD_ART
 	else:
-		push_error("Monster: the starting card must be a CREATURE, not played: %s" % _describe(data.starting_card))
+		push_error("Monster: the starting card must be a CREATURE with no player-only ability, not played: %s" % _describe(data.starting_card))
 	# A copy, because MonsterData is shared and must not change.
 	var cards : Array[CardData] = []
 	cards.assign(data.deck)
@@ -68,7 +69,7 @@ func play_starting_cards() -> void:
 			face_down.back_art = CARD_BACK_ART
 			face_down.turned_face_up.connect(_update_last_life_glow)
 		else:
-			push_error("Monster: deck cards must be MODIFIER or INSTANCE, not played: %s" % _describe(card))
+			push_error("Monster: deck cards must be MODIFIER or INSTANCE with no player-only ability, not played: %s" % _describe(card))
 	_update_last_life_glow()
 	_update_discards()
 

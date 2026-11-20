@@ -110,6 +110,13 @@ static func get_row(anchor: Card) -> Array[Card]:
 func protects(_anchor: Card, _target: Card, _shift: Shift.Type) -> bool:
 	return false
 
+## False if a monster's card must never have this ability
+## (MonsterData.is_valid_starting_card() and is_valid_deck_card() reject it),
+## e.g. a player drawback that makes no sense on the monster's side. True by
+## default.
+func is_for_monsters() -> bool:
+	return true
+
 ## True if the ability changes creatures in play (e.g. their stats). An
 ## INSTANCE played in this ability's shift must be played on a creature
 ## (CardData.is_played_on_creature()).

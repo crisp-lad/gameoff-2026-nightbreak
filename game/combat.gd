@@ -36,7 +36,8 @@
 ##   of the screen (RevealDisplay), then triggers its ability.
 ##   If every card was already revealed, the monster card is discarded
 ##   instead, which wins the game (TurnManager).
-## A card discarded this way emits EventBus.killed for its side.
+## A card discarded this way is killed (Card.kill()), which emits
+## EventBus.killed for its side.
 ## If the other side has no creature to hit, each attacker lunges at its empty
 ## play area instead and the side is hit directly. A direct hit on the player
 ## discards random cards from their hand, more the rarer the attacker
@@ -209,7 +210,7 @@ func _defeat_depleted(cards: Array[Card], play_area: PlayArea, shift: Shift.Type
 # its card is lost like a player's.
 func _defeat(card: Card, play_area: PlayArea, shift: Shift.Type) -> void:
 	if play_area.side == Side.Type.PLAYER or not play_area.has_face_down_card():
-		_kill(card, play_area)
+		card.kill()
 		return
 	var life := card.get_max_life(shift)
 	@warning_ignore("integer_division")
@@ -223,10 +224,6 @@ func _defeat(card: Card, play_area: PlayArea, shift: Shift.Type) -> void:
 			await reveal_display.show_card(revealed)
 		revealed.revealed = true
 		await _pause()
-
-func _kill(card: Card, play_area: PlayArea) -> void:
-	card.discard()
-	EventBus.killed.emit(play_area.side)
 
 # --- Fatigue ---
 
@@ -252,7 +249,7 @@ func fatigue() -> void:
 		_play_hit_effect(creature, amount)
 	for creature in creatures:
 		if creature.is_depleted(token.shift_type):
-			_kill(creature, play_area)
+			creature.kill()
 
 # --- Animation ---
 

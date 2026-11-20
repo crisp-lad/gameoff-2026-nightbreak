@@ -334,6 +334,16 @@ func discard() -> void:
 	else:
 		queue_free()
 
+## Kills the card: discards it (discard()) and emits EventBus.killed for the
+## side of the play area it was in. Combat and abilities that kill go through
+## it, so every kill counts the same (TurnManager wins the game on the
+## monster's). A card that isn't in play is only discarded.
+func kill() -> void:
+	var play_area := get_play_area()
+	discard()
+	if play_area != null:
+		EventBus.killed.emit(play_area.side)
+
 # --- Attached cards ---
 
 ## The creature this card is attached to (is_played_on_creature()),

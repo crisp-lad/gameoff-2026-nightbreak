@@ -80,6 +80,8 @@ const KEYWORDS : Array[Dictionary] = [
 	{"pattern": "\\bPierce\\b", "name": "{pierce} Pierce", "text": PIERCE_TEXT},
 	{"pattern": "\\bMill\\b", "name": "Mill",
 		"text": "Discards that many cards from the top of your deck."},
+	{"pattern": "\\bKill\\b", "name": "Kill",
+		"text": "Kills a random creature in your row, never itself or the creature it's on."},
 	{"pattern": "\\bDiscard\\b", "name": "Discard",
 		"text": "Discards that many cards from your hand, picked at random."},
 	{"pattern": "\\bDraw\\b", "name": "Draw",

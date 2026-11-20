@@ -14,11 +14,11 @@ const DECK_SIZES : Dictionary[CardData.Rarity, int] = {
 }
 
 ## Played first, revealed, at the left end of the monster's play area. Must be
-## a CREATURE (is_valid_starting_card()).
+## a CREATURE with no player-only ability (is_valid_starting_card()).
 @export var starting_card : CardData
 ## Shuffled and played face down to the right of the starting card. Only
-## MODIFIER and INSTANCE cards (is_valid_deck_card()), DECK_SIZES[rarity] of
-## them.
+## MODIFIER and INSTANCE cards with no player-only ability
+## (is_valid_deck_card()), DECK_SIZES[rarity] of them.
 @export var deck : Array[CardData]
 
 ## How strong the monster is: its starting card's rarity
@@ -33,10 +33,21 @@ static func load_all(dir: String) -> Array[MonsterData]:
 			func(resource: Resource) -> bool: return resource is MonsterData))
 	return monsters
 
-## True if `card` can be a monster's starting card: a CREATURE.
+## True if `card` can be a monster's starting card: a CREATURE with no
+## player-only ability (_is_for_monsters()).
 static func is_valid_starting_card(card: CardData) -> bool:
-	return card != null and card.has_stats()
+	return card != null and card.has_stats() and _is_for_monsters(card)
 
-## True if `card` can be in a monster's deck: a MODIFIER or an INSTANCE.
+## True if `card` can be in a monster's deck: a MODIFIER or an INSTANCE with
+## no player-only ability (_is_for_monsters()).
 static func is_valid_deck_card(card: CardData) -> bool:
-	return card != null and not card.has_stats()
+	return card != null and not card.has_stats() and _is_for_monsters(card)
+
+# True if neither of `card`'s abilities is player-only
+# (Ability.is_for_monsters()), e.g. PlayerKillAbility.
+static func _is_for_monsters(card: CardData) -> bool:
+	for shift : Shift.Type in Shift.Type.values():
+		var ability := card.get_ability(shift)
+		if ability != null and not ability.is_for_monsters():
+			return false
+	return true
