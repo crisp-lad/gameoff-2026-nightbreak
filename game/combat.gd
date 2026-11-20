@@ -6,6 +6,13 @@
 ## hits the monster card, and the monster card hits only the player's leftmost
 ## creature, so the player picks which creature takes the hits by the order
 ## they play them in.
+## A hit on a player creature that deals more than its remaining life spills
+## over: the creature takes only its remaining life, and the rest carries on
+## as the same hit to the next creature to its right, whose own protection
+## and armor apply to it, and so on down the row. Past the last creature the
+## rest is lost. A later attacker hits the leftmost player creature still
+## alive. The monster card takes all the damage of a hit, since its reveals
+## count every full life's worth (below).
 ## A defender protected in the current shift (Card.is_protected(), e.g.
 ## ProtectAbility) blocks the hit: it takes no damage, "Blocked" floats up
 ## from it instead of the damage number, and no EventBus.hit is emitted,
@@ -14,7 +21,7 @@
 ## A defender's armor in the current shift (Card.get_armor(), e.g.
 ## ArmorAbility) lowers the damage of each hit by that much
 ## (Card.get_hit_damage()). A hit it lowers to 0 is blocked the same way.
-## The defender is checked once every hit is done, so damage past a card's
+## Defenders are checked once every hit is done, so damage past a card's
 ## life still counts:
 ## - A player card with no life left is discarded.
 ## - A monster card with no life left is fully healed, and the monster reveals
@@ -111,14 +118,26 @@ func resolve(side: Side.Type) -> void:
 		for attacker in attackers:
 			await _attack_directly(attacker, defending)
 		return
-	var defender := defenders[0]
+	# The creatures a hit can reach: down the row for the player, only the
+	# monster card for the monster.
+	var targets : Array[Card] = defenders if defending.side == Side.Type.PLAYER else defenders.slice(0, 1)
 	for attacker in attackers:
-		await _attack(attacker, defender, shift)
-	if defender.is_depleted(shift):
-		await _defeat(defender, defending, shift)
+		await _attack(attacker, targets, _first_alive(targets, shift), shift)
+	for defender in targets:
+		if defender.is_depleted(shift):
+			await _defeat(defender, defending, shift)
 
-func _attack(attacker: Card, target: Card, shift: Shift.Type) -> void:
-	await _lunge(attacker, target.global_position, _hit.bind(attacker, target, shift))
+func _attack(attacker: Card, targets: Array[Card], index: int, shift: Shift.Type) -> void:
+	await _lunge(attacker, targets[index].global_position,
+			_hit.bind(attacker, targets, index, attacker.get_damage(shift), shift))
+
+# The index of the first of `targets` with life left in `shift`, or of the
+# last one if none has: a hit on it is lost past its life.
+static func _first_alive(targets: Array[Card], shift: Shift.Type) -> int:
+	for i in targets.size():
+		if not targets[i].is_depleted(shift):
+			return i
+	return targets.size() - 1
 
 # Lunges at the middle of `play_area`, which has no creature to hit.
 func _attack_directly(attacker: Card, play_area: PlayArea) -> void:
@@ -151,15 +170,23 @@ static func is_blocked(attacker: Card, target: Card, amount: int, shift: Shift.T
 		return false
 	return not (attacker.pierces_protection(shift) and amount > target.get_max_life(shift))
 
-func _hit(attacker: Card, target: Card, shift: Shift.Type) -> void:
-	var damage := attacker.get_damage(shift)
+# Hits targets[index] with `damage` from `attacker`. Unless it is the last
+# target, damage past its remaining life spills over to the next one (see
+# the class comment), each one a hit of its own (EventBus.hit, effect).
+func _hit(attacker: Card, targets: Array[Card], index: int, damage: int, shift: Shift.Type) -> void:
+	var target := targets[index]
 	var amount := target.get_hit_damage(damage, shift)
 	if is_blocked(attacker, target, amount, shift) or (amount == 0 and damage > 0):
 		_float_over_card(target, BLOCKED_TEXT)
 		return
-	target.take_damage(amount)
+	var spill := 0
+	if index + 1 < targets.size():
+		spill = maxi(0, amount - maxi(0, target.get_life(shift)))
+	target.take_damage(amount - spill)
 	EventBus.hit.emit((target.get_parent() as PlayArea).side)
-	_play_hit_effect(target, amount)
+	_play_hit_effect(target, amount - spill)
+	if spill > 0:
+		_hit(attacker, targets, index + 1, spill, shift)
 
 # The player loses a defeated card. The monster card instead heals and the
 # monster reveals cards: one per full life's worth of damage taken, so the
