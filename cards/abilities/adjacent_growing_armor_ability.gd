@@ -9,7 +9,7 @@
 class_name AdjacentGrowingArmorAbility extends AdjacentGrowingStatAbility
 
 func get_affected_text(card: CardData, shift: Shift.Type) -> String:
-	return get_armor_text(get_affected_stat(card, shift))
+	return get_shift_effect_text(get_affected_stat(card, shift), "armor")
 
 func _create_modifier() -> StatModifier:
 	return Armor.new(amount)

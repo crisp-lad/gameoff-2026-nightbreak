@@ -9,9 +9,10 @@
 ## affected by overriding get_targets() and how long the change lasts by
 ## overriding _add_modifier(); trigger_ability() itself stays shared. Like
 ## every ability that changes creatures, it also affects creatures that come
-## into reach later in the shift (Ability._affect_targets()). The armor
-## abilities (ArmorAbility and its siblings) give armor instead of a stat
-## change by overriding _create_modifier() and get_affected_text().
+## into reach later in the shift (Ability._affect_targets()). The armor and
+## thorns abilities (ArmorAbility, ThornsAbility and their siblings) give
+## armor or thorns instead of a stat change by overriding _create_modifier()
+## and get_affected_text().
 class_name StatModifierAbility extends Ability
 
 ## Which stat(s) of each target change. AUTO picks per ability: see
@@ -61,8 +62,9 @@ static func get_stat_shifts(affected_stat: Stat) -> Array[Shift.Type]:
 	return [Shift.Type.DAY, Shift.Type.NIGHT]
 
 ## Names what this ability changes when `card` triggers it in `shift`, for
-## descriptions: the stat(s) it changes (get_stat_text()). The armor
-## abilities override it to name the armor (get_armor_text()).
+## descriptions: the stat(s) it changes (get_stat_text()). The armor and
+## thorns abilities override it to name the armor or thorns
+## (get_shift_effect_text()).
 func get_affected_text(card: CardData, shift: Shift.Type) -> String:
 	return get_stat_text(get_affected_stat(card, shift))
 
@@ -74,12 +76,13 @@ static func get_stat_text(affected_stat: Stat) -> String:
 		Stat.NIGHT: return "{night}"
 	return "{day}{night}"
 
-## Names the armor of the shift(s) `affected_stat` picks, for descriptions.
-static func get_armor_text(affected_stat: Stat) -> String:
+## Names `effect` (e.g. "armor", "thorns") in the shift(s) `affected_stat`
+## picks, for descriptions: "day armor", "night armor", or "armor" for both.
+static func get_shift_effect_text(affected_stat: Stat, effect: String) -> String:
 	match affected_stat:
-		Stat.DAY: return "day armor"
-		Stat.NIGHT: return "night armor"
-	return "armor"
+		Stat.DAY: return "day " + effect
+		Stat.NIGHT: return "night " + effect
+	return effect
 
 # --- Modifiers ---
 

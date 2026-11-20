@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 128 128">
+  <!-- An arrow through a shield: the card pierces protection in this shift, its big hits go through Protect. -->
+  <path d="M60 22 L 98 36 Q 100 82 60 112 Q 20 82 22 36 Z"
+      fill="#7fb0e0" stroke="#1e1a14" stroke-width="8" stroke-linejoin="round"/>
+  <g stroke="#1e1a14" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M12 116 L 98 30" fill="none" stroke-width="22"/>
+    <path d="M12 116 L 98 30" fill="none" stroke="#e0b030" stroke-width="9"/>
+    <path d="M122 6 L 112 50 L 78 16 Z" fill="#e8e8f0" stroke-width="8"/>
+  </g>
+</svg>

@@ -22,8 +22,8 @@
 ##   (AbilityText.get_keywords()); a keyword both abilities use is in both.
 ## - Left: its type (AbilityText.get_type_text()) at the top, then the icons
 ##   and stats on its face (Card.get_shown_icons(),
-##   AbilityText.get_face_text()): damage, life, armor, the shield. Each is
-##   explained once, on the first row showing it.
+##   AbilityText.get_face_text()): damage, life, armor, thorns, the shield,
+##   pierce. Each is explained once, on the first row showing it.
 ## Like the card, each column has what its day row (the top) shows at the top,
 ## from the top of the dialog's frame (with its title bar) down, and what its
 ## night row shows at the bottom, up to the frame's bottom (get_frame_rect()).

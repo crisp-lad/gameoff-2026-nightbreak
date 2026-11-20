@@ -1,7 +1,7 @@
-## Every effect (StatModifier, Armor, Protection, Piercing) on one Card, by how long it
+## Every effect (StatModifier, Armor, Thorns, Protection, Piercing) on one Card, by how long it
 ## lasts and the shift it counts in: a modifier's stat, or the shift an armor
-## or a protection blocks attacks in, or a piercing lets the card's attacks
-## through protection in. An effect lasts until it is removed (add()), or is also
+## or a protection blocks attacks in, thorns hit back in, or a piercing lets
+## the card's attacks through protection in. An effect lasts until it is removed (add()), or is also
 ## removed when the card leaves the shift it was given in, its scope
 ## (add_scoped(), clear_scopes_except()). One that counts in both shifts is
 ## added for both. Card holds one and refreshes its labels after each change.
@@ -52,18 +52,15 @@ func clear_scopes_except(shift: Shift.Type) -> void:
 
 # --- Queries ---
 
-## The sum of the StatModifiers counting towards `shift`'s stat.
-func get_stat_change(shift: Shift.Type) -> int:
+## The sum of the amounts of the effects of exactly class `type` counting in
+## `shift`: StatModifier for the change to `shift`'s stat, Armor or Thorns
+## for the card's armor or thorns then. Can be negative. Armor and Thorns
+## are StatModifiers too, but only the exact class counts, so they never
+## count towards a stat.
+func get_sum(type: Script, shift: Shift.Type) -> int:
 	var total := 0
 	for effects in _all_sets:
-		total += effects.get_stat_change(shift)
-	return total
-
-## The sum of the Armors counting in `shift`. Can be negative.
-func get_armor(shift: Shift.Type) -> int:
-	var total := 0
-	for effects in _all_sets:
-		total += effects.get_armor(shift)
+		total += effects.get_sum(type, shift)
 	return total
 
 ## True if an effect of class `type` (e.g. Protection) counts in `shift`.
@@ -80,22 +77,13 @@ class EffectSet extends RefCounted:
 		Shift.Type.NIGHT: [],
 	}
 
-	## The sum of the StatModifiers counting towards `shift`'s stat. An Armor
-	## is a StatModifier but never counts towards a stat.
-	func get_stat_change(shift: Shift.Type) -> int:
+	## The sum of the amounts of the StatModifiers of exactly class `type`
+	## counting in `shift`.
+	func get_sum(type: Script, shift: Shift.Type) -> int:
 		var total := 0
 		for effect : RefCounted in _by_shift[shift]:
-			if effect is StatModifier and effect is not Armor:
+			if effect.get_script() == type:
 				total += (effect as StatModifier).amount
-		return total
-
-	## The sum of the Armors counting in `shift`.
-	func get_armor(shift: Shift.Type) -> int:
-		var total := 0
-		for effect : RefCounted in _by_shift[shift]:
-			var armor := effect as Armor
-			if armor != null:
-				total += armor.amount
 		return total
 
 	## True if an effect of class `type` counts in `shift`.

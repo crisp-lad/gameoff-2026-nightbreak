@@ -21,8 +21,14 @@
 ## A defender's armor in the current shift (Card.get_armor(), e.g.
 ## ArmorAbility) lowers the damage of each hit by that much
 ## (Card.get_hit_damage()). A hit it lowers to 0 is blocked the same way.
-## Defenders are checked once every hit is done, so damage past a card's
-## life still counts:
+## A defender's thorns in the current shift (Card.get_thorns(), e.g.
+## ThornsAbility) deal that much damage back to the attacker for every hit
+## that damages it, a spilled hit included (each creature it reaches hits
+## back with its own thorns). A blocked hit, or one that deals 0, sets off no
+## thorns. Thorns aren't an attack: the attacker's protection and armor don't
+## block them and no EventBus.hit is emitted.
+## Defenders, then attackers (which thorns may have depleted), are checked
+## once every hit is done, so damage past a card's life still counts:
 ## - A player card with no life left is discarded.
 ## - A monster card with no life left is fully healed, and the monster reveals
 ##   one face-down card for each full life's worth of damage it took (twice its
@@ -123,9 +129,8 @@ func resolve(side: Side.Type) -> void:
 	var targets : Array[Card] = defenders if defending.side == Side.Type.PLAYER else defenders.slice(0, 1)
 	for attacker in attackers:
 		await _attack(attacker, targets, _first_alive(targets, shift), shift)
-	for defender in targets:
-		if defender.is_depleted(shift):
-			await _defeat(defender, defending, shift)
+	await _defeat_depleted(targets, defending, shift)
+	await _defeat_depleted(attackers, attacking, shift)
 
 func _attack(attacker: Card, targets: Array[Card], index: int, shift: Shift.Type) -> void:
 	await _lunge(attacker, targets[index].global_position,
@@ -185,8 +190,18 @@ func _hit(attacker: Card, targets: Array[Card], index: int, damage: int, shift: 
 	target.take_damage(amount - spill)
 	EventBus.hit.emit((target.get_parent() as PlayArea).side)
 	_play_hit_effect(target, amount - spill)
+	var thorns := target.get_thorns(shift)
+	if thorns > 0 and amount > 0:
+		attacker.take_damage(thorns)
+		_play_hit_effect(attacker, thorns)
 	if spill > 0:
 		_hit(attacker, targets, index + 1, spill, shift)
+
+# Defeats each of `cards` (in `play_area`) with no life left in `shift`.
+func _defeat_depleted(cards: Array[Card], play_area: PlayArea, shift: Shift.Type) -> void:
+	for card in cards:
+		if card.is_depleted(shift):
+			await _defeat(card, play_area, shift)
 
 # The player loses a defeated card. The monster card instead heals and the
 # monster reveals cards: one per full life's worth of damage taken, so the

@@ -6,6 +6,8 @@
 [ext_resource type="Script" uid="uid://cstfincg3rytu" path="res://cards/card_face.gd" id="4_face"]
 [ext_resource type="Script" uid="uid://kq22gptr8r6w" path="res://cards/card_highlight.gd" id="5_highlight"]
 [ext_resource type="Texture2D" uid="uid://cdipxjd58qxfw" path="res://assets/icons/armor.svg" id="6_armor"]
+[ext_resource type="Texture2D" path="res://assets/icons/thorns.svg" id="8_thorns"]
+[ext_resource type="Texture2D" path="res://assets/icons/pierce.svg" id="9_pierce"]
 [ext_resource type="FontFile" uid="uid://0hbb8u8nqhum" path="res://assets/fonts/title/PirataOne-Regular.ttf" id="7_title"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_k7yv6"]
@@ -105,6 +107,36 @@ offset_bottom = 50.0
 mouse_filter = 2
 texture = ExtResource("6_armor")
 
+[node name="DayThorns" type="Label" parent="Face"]
+visible = false
+layout_mode = 0
+offset_left = 96.0
+offset_top = 28.0
+offset_right = 108.0
+offset_bottom = 52.0
+theme_override_font_sizes/font_size = 18
+text = "0"
+
+[node name="DayThornsIcon" type="TextureRect" parent="Face"]
+visible = false
+layout_mode = 0
+offset_left = 72.0
+offset_top = 30.0
+offset_right = 92.0
+offset_bottom = 50.0
+mouse_filter = 2
+texture = ExtResource("8_thorns")
+
+[node name="DayPierceIcon" type="TextureRect" parent="Face"]
+visible = false
+layout_mode = 0
+offset_left = 112.0
+offset_top = 30.0
+offset_right = 132.0
+offset_bottom = 50.0
+mouse_filter = 2
+texture = ExtResource("9_pierce")
+
 [node name="DayProtectedIcon" type="TextureRect" parent="Face" unique_id=1427705113]
 visible = false
 layout_mode = 0
@@ -193,6 +225,37 @@ offset_right = 52.0
 offset_bottom = 194.0
 mouse_filter = 2
 texture = ExtResource("6_armor")
+
+[node name="NightThorns" type="Label" parent="Face"]
+visible = false
+layout_mode = 0
+offset_left = 96.0
+offset_top = 172.0
+offset_right = 108.0
+offset_bottom = 196.0
+theme_override_font_sizes/font_size = 18
+text = "0"
+vertical_alignment = 2
+
+[node name="NightThornsIcon" type="TextureRect" parent="Face"]
+visible = false
+layout_mode = 0
+offset_left = 72.0
+offset_top = 174.0
+offset_right = 92.0
+offset_bottom = 194.0
+mouse_filter = 2
+texture = ExtResource("8_thorns")
+
+[node name="NightPierceIcon" type="TextureRect" parent="Face"]
+visible = false
+layout_mode = 0
+offset_left = 112.0
+offset_top = 174.0
+offset_right = 132.0
+offset_bottom = 194.0
+mouse_filter = 2
+texture = ExtResource("9_pierce")
 
 [node name="NightProtectedIcon" type="TextureRect" parent="Face" unique_id=561902337]
 visible = false
