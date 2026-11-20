@@ -12,7 +12,9 @@ class_name AdjacentGrowingStatAbility extends AdjacentStatModifierAbility
 
 ## "Rally" for both neighbours, then the {all} icon for the whole row
 ## ("Rally {all} +1 {day}"): "{sides} Grow ..." doesn't fit on one line next
-## to a stat (AbilityText).
+## to a stat (AbilityText). With Stash (StatModifierAbility.count), a
+## whole-row Rally fits only for one stat: "Rally {all} Stash +3 {day}{night}"
+## doesn't.
 func get_description(card: CardData, shift: Shift.Type) -> String:
 	var target := "" if direction == Adjacency.Direction.BOTH else " " + Adjacency.get_text(direction)
 	return "Rally%s %s" % [target, get_amount_text(card, shift)]
