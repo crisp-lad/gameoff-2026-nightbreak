@@ -29,6 +29,9 @@ var _gap_index := -1
 # True while the next layout is for the gap opening, moving or closing: it
 # slides the cards there instead of placing them at once.
 var _slide_next_layout := false
+# True while a change to the row waits for its cards to react to it
+# (_on_child_order_changed(), react_to_row_change()).
+var _row_changed := false
 
 # --- Lifecycle ---
 
@@ -39,7 +42,7 @@ func _ready() -> void:
 	# its cards entered play.
 	if not EventBus.shifted.is_connected(_apply_shift_to_all):
 		EventBus.shifted.connect(_apply_shift_to_all)
-	child_order_changed.connect(_on_row_changed)
+	child_order_changed.connect(_on_child_order_changed)
 
 # --- Lookup ---
 
@@ -75,6 +78,7 @@ func place_next_reveal() -> Card:
 			# applies all its revealed cards to its starting card.
 			if not card.data.has_stats() and not creatures.is_empty():
 				card.reparent(creatures[0], false)
+				react_to_row_change()
 			return card
 	return null
 
@@ -96,14 +100,33 @@ static func _apply_shift_to_all(shift: Shift.Type) -> void:
 		if is_instance_valid(card) and card.is_in_play():
 			card.apply_shift(shift)
 
-# Abilities that affect creatures react to the new row (Card.on_row_changed(),
-# Ability._affect_targets()), every card left to right and each creature
-# before its attached cards, and every card's labels are refreshed: its
-# shield for the shift ahead can depend on its neighbours. One pass is
-# enough: an effect a later card gives an earlier one refreshes that card's
-# labels itself (Card.add_effect() etc.). Not while the area is leaving the
-# tree, when its cards' faces may already be gone.
-func _on_row_changed() -> void:
+# Godot emits child_order_changed while it is still adding, moving or
+# removing the child, when no child of this area may be added or removed. A
+# reaction can kill a card (e.g. a neighbour poison), which removes it, so the
+# reactions wait until the change is done: the code that changed the row runs
+# them right after (react_to_row_change()), and any other change, such as a
+# card added directly, gets them at the end of the frame.
+func _on_child_order_changed() -> void:
+	if _row_changed:
+		return
+	_row_changed = true
+	react_to_row_change.call_deferred()
+
+## Abilities that affect creatures react to a row change that is waiting
+## (_on_child_order_changed(); Card.on_row_changed(),
+## Ability._affect_targets()), every card left to right and each creature
+## before its attached cards, and every card's labels are refreshed: its
+## shield for the shift ahead can depend on its neighbours. One pass is
+## enough: an effect a later card gives an earlier one refreshes that card's
+## labels itself (Card.add_effect() etc.). Call it right after a change to
+## the row; it does nothing if no change is waiting. A reaction that kills a
+## card runs the reactions to that removal first (Card.discard()), which the
+## rest of this pass then skips the removed card for. Not while the area is
+## leaving the tree, when its cards' faces may already be gone.
+func react_to_row_change() -> void:
+	if not _row_changed:
+		return
+	_row_changed = false
 	if not is_inside_tree():
 		return
 	for card in get_cards():
@@ -171,6 +194,7 @@ func play_card(card: Card, global_point: Vector2) -> void:
 		if index < row.size():
 			move_child(card, row[index].get_index())
 		card.global_position = dropped_at
+		react_to_row_change()
 	# Before its ability triggers, which discards an INSTANCE.
 	card.land_from(from)
 	_on_played(card)
@@ -184,6 +208,7 @@ func play_new_card(data: CardData, revealed: bool) -> Card:
 	var card := Card.create(data)
 	card.revealed = revealed
 	add_child(card)
+	react_to_row_change()
 	_on_played(card)
 	return card
 

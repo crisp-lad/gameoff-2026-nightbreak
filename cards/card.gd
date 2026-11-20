@@ -319,8 +319,9 @@ func get_ability_anchor() -> Card:
 ## play with it. The card is removed from its zone right away, not when it
 ## lands: other cards may trigger later in the same shift and must not see it
 ## as a neighbour. Leaving the tree first also lets abilities clean up
-## (tree_exiting) before card_discarded is emitted. If the zone has no side or
-## its side has no pile, the card is only freed.
+## (tree_exiting) before card_discarded is emitted. The cards left in its row
+## react to the change once it is out (PlayArea.react_to_row_change()). If the
+## zone has no side or its side has no pile, the card is only freed.
 func discard() -> void:
 	for attached in get_attached_cards():
 		attached.discard()
@@ -330,6 +331,9 @@ func discard() -> void:
 		return
 	var from := global_position
 	get_parent().remove_child(self)
+	var play_area := zone as PlayArea
+	if play_area != null:
+		play_area.react_to_row_change()
 	show_behind_parent = false
 	var pile := DiscardPile.get_for_side(zone.side)
 	if pile != null:

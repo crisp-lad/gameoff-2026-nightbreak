@@ -3,19 +3,20 @@
 [ext_resource type="Script" path="res://monsters/monster_data.gd" id="1_mdata"]
 [ext_resource type="Script" path="res://cards/card_data.gd" id="2_data"]
 [ext_resource type="Script" path="res://cards/abilities/pierce_ability.gd" id="1_ab"]
-[ext_resource type="Script" path="res://cards/abilities/stat_modifier_ability.gd" id="2_ab"]
+[ext_resource type="Script" path="res://cards/abilities/thorns_ability.gd" id="2_ab"]
 [ext_resource type="Script" path="res://cards/abilities/player_hand_size_ability.gd" id="3_ab"]
 [ext_resource type="Script" path="res://cards/abilities/shift_ability.gd" id="4_ab"]
 [ext_resource type="Script" path="res://cards/abilities/player_discard_ability.gd" id="5_ab"]
 [ext_resource type="Script" path="res://cards/abilities/armor_ability.gd" id="6_ab"]
-[ext_resource type="Script" path="res://cards/abilities/protect_ability.gd" id="7_ab"]
-[ext_resource type="Script" path="res://cards/abilities/player_draw_ability.gd" id="8_ab"]
+[ext_resource type="Script" path="res://cards/abilities/growing_thorns_ability.gd" id="7_ab"]
+[ext_resource type="Script" path="res://cards/abilities/protect_ability.gd" id="8_ab"]
 
 [sub_resource type="Resource" id="Resource_c0_day"]
 script = ExtResource("1_ab")
 
 [sub_resource type="Resource" id="Resource_c0_night"]
 script = ExtResource("2_ab")
+amount = 1
 
 [sub_resource type="Resource" id="Resource_c0"]
 script = ExtResource("2_data")
@@ -37,11 +38,17 @@ script = ExtResource("4_ab")
 script = ExtResource("2_data")
 display_name = "Petrify"
 type = 2
+rarity = 1
 day_ability = SubResource("Resource_c1_day")
 night_ability = SubResource("Resource_c1_night")
 
 [sub_resource type="Resource" id="Resource_c2_day"]
+script = ExtResource("3_ab")
+amount = -1
+
+[sub_resource type="Resource" id="Resource_c2_night"]
 script = ExtResource("5_ab")
+amount = 1
 
 [sub_resource type="Resource" id="Resource_c2"]
 script = ExtResource("2_data")
@@ -49,12 +56,15 @@ display_name = "Stone Gaze"
 type = 1
 rarity = 1
 day_ability = SubResource("Resource_c2_day")
+night_ability = SubResource("Resource_c2_night")
 
 [sub_resource type="Resource" id="Resource_c3_day"]
 script = ExtResource("6_ab")
+amount = 1
 
 [sub_resource type="Resource" id="Resource_c3_night"]
 script = ExtResource("7_ab")
+amount = 1
 
 [sub_resource type="Resource" id="Resource_c3"]
 script = ExtResource("2_data")
@@ -65,7 +75,8 @@ day_ability = SubResource("Resource_c3_day")
 night_ability = SubResource("Resource_c3_night")
 
 [sub_resource type="Resource" id="Resource_c4_day"]
-script = ExtResource("8_ab")
+script = ExtResource("6_ab")
+amount = -1
 
 [sub_resource type="Resource" id="Resource_c4_night"]
 script = ExtResource("8_ab")

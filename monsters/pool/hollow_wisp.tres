@@ -3,24 +3,37 @@
 [ext_resource type="Script" path="res://monsters/monster_data.gd" id="1_mdata"]
 [ext_resource type="Script" path="res://cards/card_data.gd" id="2_data"]
 [ext_resource type="Script" path="res://cards/abilities/shift_ability.gd" id="1_ab"]
-[ext_resource type="Script" path="res://cards/abilities/player_draw_ability.gd" id="2_ab"]
+[ext_resource type="Script" path="res://cards/abilities/player_hand_size_ability.gd" id="2_ab"]
+[ext_resource type="Script" path="res://cards/abilities/player_discard_ability.gd" id="3_ab"]
+[ext_resource type="Script" path="res://cards/abilities/stat_modifier_ability.gd" id="4_ab"]
+
+[sub_resource type="Resource" id="Resource_c0_day"]
+script = ExtResource("1_ab")
+
+[sub_resource type="Resource" id="Resource_c0_night"]
+script = ExtResource("2_ab")
+amount = -1
 
 [sub_resource type="Resource" id="Resource_c0"]
 script = ExtResource("2_data")
 display_name = "Hollow Wisp"
 day_stat = 2
 night_stat = 4
+day_ability = SubResource("Resource_c0_day")
+night_ability = SubResource("Resource_c0_night")
 
 [sub_resource type="Resource" id="Resource_c1_day"]
-script = ExtResource("1_ab")
+script = ExtResource("3_ab")
+amount = 1
 
 [sub_resource type="Resource" id="Resource_c1_night"]
-script = ExtResource("2_ab")
+script = ExtResource("4_ab")
+amount = -1
 
 [sub_resource type="Resource" id="Resource_c1"]
 script = ExtResource("2_data")
 display_name = "Flicker"
-type = 2
+type = 1
 rarity = 1
 day_ability = SubResource("Resource_c1_day")
 night_ability = SubResource("Resource_c1_night")

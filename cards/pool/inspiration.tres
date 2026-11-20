@@ -1,16 +1,17 @@
 [gd_resource type="Resource" script_class="CardData" format=3 uid="uid://bkys0odg1xmaq"]
 
 [ext_resource type="Script" path="res://cards/card_data.gd" id="1_data"]
-[ext_resource type="Script" path="res://cards/abilities/stat_modifier_ability.gd" id="1_ab"]
-[ext_resource type="Script" path="res://cards/abilities/player_hand_size_ability.gd" id="2_ab"]
+[ext_resource type="Script" path="res://cards/abilities/stat_modifier_ability.gd" id="2_ab"]
+[ext_resource type="Script" path="res://cards/abilities/player_hand_size_ability.gd" id="3_ab"]
 
 [sub_resource type="Resource" id="Resource_day"]
-script = ExtResource("1_ab")
-amount = 2
-stat = 1
+script = ExtResource("2_ab")
+amount = 1
+count = 1
 
 [sub_resource type="Resource" id="Resource_night"]
-script = ExtResource("2_ab")
+script = ExtResource("3_ab")
+amount = 1
 
 [resource]
 script = ExtResource("1_data")

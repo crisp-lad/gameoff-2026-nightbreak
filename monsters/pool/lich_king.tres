@@ -2,45 +2,57 @@
 
 [ext_resource type="Script" path="res://monsters/monster_data.gd" id="1_mdata"]
 [ext_resource type="Script" path="res://cards/card_data.gd" id="2_data"]
-[ext_resource type="Script" path="res://cards/abilities/growing_stat_ability.gd" id="1_ab"]
-[ext_resource type="Script" path="res://cards/abilities/player_mill_ability.gd" id="2_ab"]
-[ext_resource type="Script" path="res://cards/abilities/stat_modifier_ability.gd" id="3_ab"]
-[ext_resource type="Script" path="res://cards/abilities/player_hand_size_ability.gd" id="4_ab"]
-[ext_resource type="Script" path="res://cards/abilities/pierce_ability.gd" id="5_ab"]
-[ext_resource type="Script" path="res://cards/abilities/protect_ability.gd" id="6_ab"]
-[ext_resource type="Script" path="res://cards/abilities/player_draw_ability.gd" id="7_ab"]
+[ext_resource type="Script" path="res://cards/abilities/thorns_ability.gd" id="1_ab"]
+[ext_resource type="Script" path="res://cards/abilities/growing_stat_ability.gd" id="2_ab"]
+[ext_resource type="Script" path="res://cards/abilities/player_mill_ability.gd" id="3_ab"]
+[ext_resource type="Script" path="res://cards/abilities/growing_armor_ability.gd" id="4_ab"]
+[ext_resource type="Script" path="res://cards/abilities/player_hand_size_ability.gd" id="5_ab"]
+[ext_resource type="Script" path="res://cards/abilities/pierce_ability.gd" id="6_ab"]
+[ext_resource type="Script" path="res://cards/abilities/player_discard_ability.gd" id="7_ab"]
+[ext_resource type="Script" path="res://cards/abilities/protect_ability.gd" id="8_ab"]
+[ext_resource type="Script" path="res://cards/abilities/stat_modifier_ability.gd" id="9_ab"]
+[ext_resource type="Script" path="res://cards/abilities/shift_ability.gd" id="10_ab"]
+
+[sub_resource type="Resource" id="Resource_c0_day"]
+script = ExtResource("1_ab")
+amount = 1
 
 [sub_resource type="Resource" id="Resource_c0_night"]
-script = ExtResource("1_ab")
+script = ExtResource("2_ab")
+amount = 1
 stat = 1
 
 [sub_resource type="Resource" id="Resource_c0"]
 script = ExtResource("2_data")
 display_name = "Lich King"
 rarity = 3
-day_stat = 3
+day_stat = 1
 night_stat = 5
+day_ability = SubResource("Resource_c0_day")
 night_ability = SubResource("Resource_c0_night")
 
 [sub_resource type="Resource" id="Resource_c1_day"]
-script = ExtResource("2_ab")
+script = ExtResource("3_ab")
+amount = 1
 
 [sub_resource type="Resource" id="Resource_c1_night"]
-script = ExtResource("3_ab")
+script = ExtResource("4_ab")
+amount = 1
 
 [sub_resource type="Resource" id="Resource_c1"]
 script = ExtResource("2_data")
 display_name = "Soul Cage"
 type = 1
+rarity = 1
 day_ability = SubResource("Resource_c1_day")
 night_ability = SubResource("Resource_c1_night")
 
 [sub_resource type="Resource" id="Resource_c2_day"]
-script = ExtResource("4_ab")
+script = ExtResource("5_ab")
 amount = -1
 
 [sub_resource type="Resource" id="Resource_c2_night"]
-script = ExtResource("5_ab")
+script = ExtResource("6_ab")
 
 [sub_resource type="Resource" id="Resource_c2"]
 script = ExtResource("2_data")
@@ -50,23 +62,29 @@ rarity = 1
 day_ability = SubResource("Resource_c2_day")
 night_ability = SubResource("Resource_c2_night")
 
+[sub_resource type="Resource" id="Resource_c3_day"]
+script = ExtResource("7_ab")
+amount = 1
+
 [sub_resource type="Resource" id="Resource_c3_night"]
-script = ExtResource("6_ab")
+script = ExtResource("8_ab")
 
 [sub_resource type="Resource" id="Resource_c3"]
 script = ExtResource("2_data")
 display_name = "Bone Throne"
 type = 1
 rarity = 2
+day_ability = SubResource("Resource_c3_day")
 night_ability = SubResource("Resource_c3_night")
 
 [sub_resource type="Resource" id="Resource_c4_day"]
-script = ExtResource("7_ab")
-amount = 2
+script = ExtResource("9_ab")
+amount = -1
+stat = 0
+count = 1
 
 [sub_resource type="Resource" id="Resource_c4_night"]
-script = ExtResource("7_ab")
-amount = 2
+script = ExtResource("10_ab")
 
 [sub_resource type="Resource" id="Resource_c4"]
 script = ExtResource("2_data")
