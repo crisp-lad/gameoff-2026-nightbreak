@@ -1,5 +1,6 @@
 ## What its card shows. On the front: its name, its background tinted by card
-## type, or CardData.art (or Card.default_art) over it, its border by rarity,
+## type, or CardData.art (or Card.default_art) over it, tinted in the same
+## color (_type_color()), its border by rarity,
 ## its type's icon (hidden by art), and for each shift its stat, stat icon, armor, thorns, poison, shield, pierce and ability text. Each shift has a row
 ## at its edge of the card (day at the top, night at the bottom): the stat
 ## and, on the same row right of it, the ability, right-aligned on one line
@@ -10,7 +11,9 @@
 ## and the bottom text light (_art_top_theme). On the back: only
 ## Card.back_art, in Art. A child of Card (card.tscn) that owns the card's labels
 ## and icons, and sets its sibling Art (first in the card, so the highlight
-## borders draw over it). It only reads the card's state and changes nothing on it except
+## borders draw over it). The art draws with its own copy of the card's shader
+## (CardMotion.SHADER), which tints it (art_tint.gdshaderinc) and moves it
+## with the card. It only reads the card's state and changes nothing on it except
 ## the colors of the card's panel stylebox. Card calls update_face() and
 ## update_labels() whenever something shown changes. The face refreshes itself
 ## on shifts, which change what is dimmed.
@@ -40,13 +43,17 @@ const BRITTLE_ICON : Texture2D = preload("res://assets/icons/brittle.svg")
 ## poison, pierce icon. A hidden item leaves no gap: without the
 ## stat icon, the number moves left into its place.
 const STAT_ICON_GAP := 4.0
-## Background color of the card for each card type. Dark enough that the
-## white text stays readable.
+## Background color of the card for each card type, and the tint of its art.
+## Dark enough that the white text stays readable. The tint only takes the
+## color's hue and saturation, not its lightness (art_tint.gdshaderinc).
 const TYPE_COLORS : Dictionary[CardData.Type, Color] = {
 	CardData.Type.CREATURE: Color(0.2, 0.42, 0.22),
 	CardData.Type.MODIFIER: Color(0.2, 0.3, 0.55),
 	CardData.Type.INSTANCE: Color(0.55, 0.48, 0.12),
 }
+## Used in place of TYPE_COLORS on the monster's starting card
+## (Card.type_color_override, set by Monster).
+const MONSTER_STARTING_COLOR := Color(1.0, 1.0, 1.0, 1.0)
 ## Icon shown in the middle of the card for each card type.
 const TYPE_ICONS : Dictionary[CardData.Type, Texture2D] = {
 	CardData.Type.CREATURE: preload("res://assets/icons/creature.svg"),
@@ -74,8 +81,8 @@ const TEXT_MARGIN := 8.0
 
 ## Text colors on a card with art: card art is light at the top and dark at
 ## the bottom, so the day text (the top rows) is dark, and the name and the
-## night text (the bottom rows) light. A Theme on the label, not a color
-## override, so the stat's own overrides (BUFFED_STAT_COLOR...) still win and
+## night text (the bottom rows) light; on art swapped by Card.invert_art,
+## the other way round. A Theme on the label, not a color override, so the stat's own overrides (BUFFED_STAT_COLOR...) still win and
 ## removing them falls back to these.
 static var _art_top_theme := _text_theme(Color.BLACK)
 static var _art_bottom_theme := _text_theme(Color.WHITE)
@@ -98,44 +105,68 @@ func _ready() -> void:
 	# Every card, in play or not, dims the ability of the shift that won't
 	# trigger.
 	EventBus.shifted.connect(func(_shift: Shift.Type) -> void: update_labels())
+	# Before the card's _ready, which shows the face, and before CardMotion
+	# looks for the items with their own copy of its shader.
+	var art_material := ShaderMaterial.new()
+	art_material.shader = CardMotion.SHADER
+	_art.material = art_material
 
 # --- Face ---
 
 ## Shows the card's front: its name, its background tinted by card type, its
-## art (CardData.art, or else Card.default_art) if it has any, its border by
-## rarity and its icon picked by card type (unless it has art). Or, while it
-## is face down, its back with no text or icon and only Card.back_art in place
-## of the art. Then updates the labels (update_labels()).
+## art (CardData.art, or else Card.default_art) if it has any, tinted in the
+## same color, its border by rarity and its icon picked by card type (unless
+## it has art), the art's light and dark swapped if Card.invert_art. Or,
+## while it is face down, its back with no text or icon and only
+## Card.back_art, untinted and unswapped, in place of the art. Then updates the labels
+## (update_labels()).
 func update_face() -> void:
 	var data := _card.data
 	var style := _card.get_theme_stylebox(&"panel") as StyleBoxFlat
 	_name_label.text = data.display_name if _card.revealed and data != null else ""
 	_art.texture = null
 	_type_icon.texture = null
+	var tint := Color.TRANSPARENT
 	if not _card.revealed:
 		_art.texture = _card.back_art
 		style.bg_color = BACK_COLOR
 		style.border_color = BACK_BORDER_COLOR
 	elif data != null:
 		_art.texture = data.art if data.art != null else _card.default_art
-		style.bg_color = TYPE_COLORS[data.type]
+		tint = _type_color()
+		style.bg_color = tint
 		style.border_color = RARITY_COLORS[data.rarity]
 		if _art.texture == null:
 			_type_icon.texture = TYPE_ICONS[data.type]
+	var art_material := _art.material as ShaderMaterial
+	art_material.set_shader_parameter(&"tint_color", tint)
+	art_material.set_shader_parameter(&"invert", _card.revealed and _card.invert_art)
 	_art.visible = _art.texture != null
 	_type_icon.visible = _type_icon.texture != null
 	_set_text_style(_art.visible)
 	update_labels()
 
+# The face-up card's background and art tint: its type's color
+# (TYPE_COLORS), or Card.type_color_override if it has one.
+func _type_color() -> Color:
+	if _card.type_color_override.a > 0.0:
+		return _card.type_color_override
+	return TYPE_COLORS[_card.data.type]
+
 # Gives every label the art text colors (_art_top_theme, _art_bottom_theme),
-# or the plain style without art.
+# swapped on swapped art (Card.invert_art), or the plain style without art.
 func _set_text_style(on_art: bool) -> void:
+	var top_theme := _art_top_theme
+	var bottom_theme := _art_bottom_theme
+	if _card.invert_art:
+		top_theme = _art_bottom_theme
+		bottom_theme = _art_top_theme
 	for shift : Shift.Type in _shift_nodes:
 		var nodes := _shift_nodes[shift]
-		var text_theme := _art_top_theme if shift == Shift.Type.DAY else _art_bottom_theme
+		var text_theme := top_theme if shift == Shift.Type.DAY else bottom_theme
 		for label : Control in [nodes.stat, nodes.armor, nodes.thorns, nodes.poison, nodes.ability]:
 			label.theme = text_theme if on_art else null
-	_name_label.theme = _art_bottom_theme if on_art else null
+	_name_label.theme = bottom_theme if on_art else null
 
 # The ability labels are RichTextLabels (for icons), whose text color is
 # default_color.

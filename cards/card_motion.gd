@@ -12,9 +12,12 @@
 ## material (use_parent_material), so it tilts and rises with it; attached
 ## cards have their own CardMotion. The card is drawn with the shader only
 ## while it tilts, is off the table or flies, so cards resting flat draw
-## without it. The card's highlight (CardHighlight) has its own shader, which
-## moves with the card's (card_projection.gdshaderinc): CardMotion passes it
-## the same tilt, lift and flight.
+## without it. Its art has its own copy of the shader, which also tints it
+## (CardFace), so it draws with it at rest too: CardMotion passes it every
+## parameter it gives the card's, and with the card flat they move nothing.
+## The card's highlight (CardHighlight) has its own shader, which moves with
+## the card's (card_projection.gdshaderinc): CardMotion passes it the same
+## tilt, lift and flight.
 class_name CardMotion extends Node
 
 ## The shader that tilts and lifts the card.
@@ -79,6 +82,9 @@ const LAND_SETTLE_DURATION := 0.1
 
 # The shader's material, made the first time it is needed.
 var _material : ShaderMaterial
+# The materials of the card's items drawn with their own copy of the shader
+# (the art, CardFace), which get the same parameters as _material.
+var _item_materials : Array[ShaderMaterial] = []
 # The point of the card pressed away from the viewer while it tilts, -1 to 1
 # on each axis (the shader's `tilt`): eased towards the mouse while it is
 # hovered where hovering tilts (_hovered), driven by its speed while it is
@@ -147,14 +153,21 @@ func _on_card_ready() -> void:
 	_use_card_material(_card)
 
 # Draws every CanvasItem under `node` with the card's material, but not the
-# cards attached to it, which have their own, nor its highlight, which has
-# its own shader.
+# cards attached to it, which have their own, nor items with a material of
+# their own: the highlight's shader, and the art's copy of the card's
+# (_item_materials).
 func _use_card_material(node: Node) -> void:
 	for child in node.get_children():
 		var item := child as CanvasItem
-		if item != null and not item is Card and not item is CardHighlight:
+		if item == null or item is Card:
+			continue
+		var own_material := item.material as ShaderMaterial
+		if own_material == null:
 			item.use_parent_material = true
 			_use_card_material(item)
+		elif own_material.shader == SHADER:
+			own_material.set_shader_parameter(&"card_size", _card.size)
+			_item_materials.append(own_material)
 
 # Only runs while the card is drawn with the shader.
 func _process(delta: float) -> void:
@@ -318,20 +331,23 @@ func _rarity_shine() -> float:
 		return 0.0
 	return RARITY_SHINE[_card.data.rarity]
 
-# The card may move, so its transform is passed again every frame. The
-# highlight's shader gets the same tilt, lift and flight.
+# The card may move, so its transform is passed again every frame, to the
+# card's material and the items' copies of it. The highlight's shader gets the
+# same tilt, lift and flight.
 func _update_shader_parameters() -> void:
 	var xform := _card.get_global_transform()
 	var offset := (_flight_from - xform.origin) * (1.0 - _flight)
 	if highlight != null:
 		_set_projection_parameters(highlight.material as ShaderMaterial, offset)
-	if _material == null:
-		return
-	_set_projection_parameters(_material, offset)
-	_material.set_shader_parameter(&"card_origin", xform.origin)
-	_material.set_shader_parameter(&"card_x", xform.x)
-	_material.set_shader_parameter(&"card_y", xform.y)
-	_material.set_shader_parameter(&"shine", _shine * _rarity_shine())
+	var materials := _item_materials.duplicate()
+	if _material != null:
+		materials.append(_material)
+	for shader_material : ShaderMaterial in materials:
+		_set_projection_parameters(shader_material, offset)
+		shader_material.set_shader_parameter(&"card_origin", xform.origin)
+		shader_material.set_shader_parameter(&"card_x", xform.x)
+		shader_material.set_shader_parameter(&"card_y", xform.y)
+		shader_material.set_shader_parameter(&"shine", _shine * _rarity_shine())
 
 # Sets the uniforms of card_projection.gdshaderinc, which say how the card is
 # turned, lifted and moved, on `shader_material`.

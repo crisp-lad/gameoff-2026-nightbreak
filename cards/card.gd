@@ -63,6 +63,21 @@ var default_art : Texture2D:
 	set(value):
 		default_art = value
 		_update_face()
+## Used face up in place of its type's color (CardFace.TYPE_COLORS) for its
+## background and art tint, e.g. CardFace.MONSTER_STARTING_COLOR on the
+## monster's starting card (Monster). None while transparent. Set by whoever
+## creates the card, like default_art.
+var type_color_override := Color.TRANSPARENT:
+	set(value):
+		type_color_override = value
+		_update_face()
+## Face up, swaps the light and dark parts of its art before tinting it
+## (art_tint.gdshaderinc's `invert`), e.g. on the monster's starting card
+## (Monster). Set by whoever creates the card, like default_art.
+var invert_art := false:
+	set(value):
+		invert_art = value
+		_update_face()
 
 ## The shifts in which a dragged card's ability would change this card, in
 ## Shift.Type order. A border in each shift's color is drawn for each one,
@@ -205,6 +220,8 @@ func create_copy() -> Card:
 	copy.glow_color = glow_color
 	copy.back_art = back_art
 	copy.default_art = default_art
+	copy.type_color_override = type_color_override
+	copy.invert_art = invert_art
 	for shift : Shift.Type in Shift.Type.values():
 		var change := get_stat(shift) - get_base_stat(shift)
 		if change != 0:

@@ -43,7 +43,9 @@ func _ready() -> void:
 
 # --- Starting cards ---
 
-## Plays `data`'s starting card face up, then every card of its deck in a
+## Plays `data`'s starting card face up, in CardFace.MONSTER_STARTING_COLOR
+## (Card.type_color_override) with its art's light and dark swapped
+## (Card.invert_art), then every card of its deck in a
 ## random order, face down (showing CARD_BACK_ART), to its right. Face-down
 ## cards don't trigger their abilities until they are revealed
 ## (Card.revealed); a revealed card is attached to the starting card, so its
@@ -56,7 +58,10 @@ func play_starting_cards() -> void:
 	if data == null or play_area == null:
 		return
 	if MonsterData.is_valid_starting_card(data.starting_card):
-		play_area.play_new_card(data.starting_card, true).default_art = STARTING_CARD_ART
+		var starting := play_area.play_new_card(data.starting_card, true)
+		starting.default_art = STARTING_CARD_ART
+		starting.type_color_override = CardFace.MONSTER_STARTING_COLOR
+		starting.invert_art = true
 	else:
 		push_error("Monster: the starting card must be a CREATURE with no player-only ability, not played: %s" % _describe(data.starting_card))
 	# A copy, because MonsterData is shared and must not change.

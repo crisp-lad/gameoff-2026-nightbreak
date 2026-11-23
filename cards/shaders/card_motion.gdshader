@@ -7,10 +7,13 @@
 // (use_parent_material), so the points are worked out in the card's own space
 // (card_origin/card_x/card_y, its global transform), not in each item's local
 // space: a label's VERTEX is in the label's space and a hand card is rotated
-// and scaled.
+// and scaled. The card's art draws with its own copy of this shader, which
+// also tints it (art_tint.gdshaderinc, CardFace), and moves with the card as
+// CardMotion gives it the same parameters.
 shader_type canvas_item;
 
 #include "res://cards/shaders/card_projection.gdshaderinc"
+#include "res://cards/shaders/art_tint.gdshaderinc"
 
 // The card's global transform: its origin and the global vectors of its x and
 // y axes. Set by CardMotion every frame it uses the shader, as the card may move.
@@ -39,6 +42,8 @@ varying float one_over_distance;
 // The vertex color (modulate), as fragment() samples the texture again at
 // the corrected UV.
 varying vec4 vertex_color;
+// The art's tint colour (art_tint_ab()), the same everywhere.
+varying vec2 tint_ab;
 
 void vertex() {
 	vec2 world = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
@@ -52,6 +57,7 @@ void vertex() {
 	one_over_distance = 1.0 / (view_distance - z);
 	uvs_over_distance = vec4(card_uv, UV) * one_over_distance;
 	vertex_color = COLOR;
+	tint_ab = art_tint_ab();
 	depth = z / max(dot(half_size, abs(sin(tilt * max_angle))), 1.0);
 
 	vec2 moved = basis * (projected + half_size) + card_origin + offset;
@@ -62,6 +68,10 @@ void fragment() {
 	vec4 uvs = uvs_over_distance / one_over_distance;
 	vec2 card_uv = uvs.xy;
 	COLOR = texture(TEXTURE, uvs.zw) * vertex_color;
+	// Before the light, which stays white.
+	if (tint_color.a > 0.0) {
+		COLOR.rgb = apply_art_tint(COLOR.rgb, tint_ab);
+	}
 	float tilted = clamp(length(tilt), 0.0, 1.0);
 	// A light above the viewer: a diagonal band of reflected light that slides
 	// against the tilt, and a soft glare on the lifted side.
