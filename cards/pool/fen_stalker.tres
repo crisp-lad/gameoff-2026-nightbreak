@@ -15,6 +15,7 @@ amount = -1
 [resource]
 script = ExtResource("1_data")
 display_name = "Fen Stalker"
+life = 3
 day_stat = 3
 night_stat = 3
 day_ability = SubResource("Resource_day")

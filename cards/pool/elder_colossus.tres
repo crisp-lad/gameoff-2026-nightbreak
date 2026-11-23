@@ -17,6 +17,7 @@ amount = 1
 script = ExtResource("1_data")
 display_name = "Elder Colossus"
 rarity = 3
+life = 5
 day_stat = 5
 night_stat = 5
 day_ability = SubResource("Resource_day")

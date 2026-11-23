@@ -112,16 +112,15 @@ var glow_color := Color.TRANSPARENT:
 ## False for a card that is only shown, not about to be played
 ## (create_for_display()): unless it has an active shift, the shift token's
 ## shift dims nothing on it (abilities, defense icons) and its stats show no damage
-## or life icon, so e.g. a discarded card doesn't look as if the current shift
+## or armor icon, so e.g. a discarded card doesn't look as if the current shift
 ## applies to it. Set it before the card is ready.
 var shows_current_shift := true
 
-## Damage taken since the card was last healed. It counts against the life
-## stat (get_life()), whichever shift's stat that is, so it is a plain count
-## rather than a StatModifier: a modifier sits on one shift's stat, and life
-## moves to the other stat when the shift changes. It stays from turn to
-## turn: only leaving play heals, and the monster card heals when it reveals
-## a card (Combat).
+## Damage taken since the card was last healed. It counts against the card's
+## life (get_life()), which is the same in both shifts, so it is a plain
+## count rather than a StatModifier: a modifier sits on one shift's stat, and
+## nothing changes life. It stays from turn to turn: only leaving play heals,
+## and the monster card heals when it reveals a card (Combat).
 var damage_taken := 0:
 	set(value):
 		damage_taken = value
@@ -484,27 +483,29 @@ func get_damage(shift: Shift.Type) -> int:
 	var stat := get_stat(shift)
 	return stat - clampi(get_frail(shift), 0, maxi(stat, 0))
 
-## The card's full life in `shift`: the other shift's stat, but never below 1,
-## so a lowered stat (e.g. a drawback) weakens a card without killing it on
-## its own: only damage does (is_depleted()). Damage taken doesn't lower it;
-## see get_life().
-func get_max_life(shift: Shift.Type) -> int:
-	return maxi(1, get_stat(Shift.opposite(shift)))
+## The card's full life: CardData.life, the same in both shifts, never below
+## 1. Only damage kills a card (is_depleted()). Damage taken doesn't lower
+## it; see get_life().
+func get_max_life() -> int:
+	return maxi(1, data.get_life()) if data != null else 1
 
-## The card's remaining life in `shift`: get_max_life() minus damage_taken.
-## Can be negative once more damage was taken than the card has life.
-func get_life(shift: Shift.Type) -> int:
-	return get_max_life(shift) - damage_taken
+## The card's remaining life: get_max_life() minus damage_taken. Can be
+## negative once more damage was taken than the card has life.
+func get_life() -> int:
+	return get_max_life() - damage_taken
 
-## True if the card has no life left in `shift` (below 1).
-func is_depleted(shift: Shift.Type) -> bool:
-	return get_life(shift) < 1
+## True if the card has no life left (below 1).
+func is_depleted() -> bool:
+	return get_life() < 1
 
-## The card's armor in `shift`: the sum of its Armors for that shift, less
-## its brittleness then (get_brittle()), never below 0. Each attack on it
-## then deals that much less (get_hit_damage()).
+## The card's armor in `shift`: its other shift's stat (with modifiers), plus
+## the sum of its Armors for `shift`, less its brittleness then
+## (get_brittle()), never below 0. So damage and armor swap every shift: the
+## day stat deals damage by day and is armor at night, and the night stat the
+## other way round. A lowered stat (e.g. a drawback) lowers it too. Each
+## attack on the card then deals that much less (get_hit_damage()).
 func get_armor(shift: Shift.Type) -> int:
-	return maxi(0, _effects.get_sum(Armor, shift) - get_brittle(shift))
+	return maxi(0, get_stat(Shift.opposite(shift)) + _effects.get_sum(Armor, shift) - get_brittle(shift))
 
 ## The card's thorns in `shift`: the sum of its Thorns for that shift, never
 ## below 0. Each attack that damages it then deals that much back to the
@@ -523,7 +524,7 @@ func get_brittle(shift: Shift.Type) -> int:
 	return _effects.get_sum(Brittle, shift)
 
 ## The card's frail stacks (Frail) in `shift`: each lowers its damage then by
-## 1 (get_damage()), not its life.
+## 1 (get_damage()), not its armor.
 func get_frail(shift: Shift.Type) -> int:
 	return _effects.get_sum(Frail, shift)
 
@@ -641,7 +642,7 @@ func apply_shift(shift: Shift.Type) -> void:
 		trigger_ended.emit()
 	_has_active_shift = true
 	_active_shift = shift
-	# After the active shift changes, which decides the life stat's label.
+	# After the active shift changes, which decides which stat shows as armor.
 	update_labels()
 
 	var resolves := data != null and not data.is_persistent()
@@ -691,7 +692,7 @@ func has_active_shift() -> bool:
 ## triggers for its active shift, any other card for the shift token's current
 ## shift once it is played (unless shows_current_shift is off). Nothing is
 ## inactive without either. Its ability text and defense icons for that shift
-## are dimmed, and its stat for it is its life (CardFace).
+## are dimmed, and its stat for it shows its armor (CardFace).
 func is_inactive_shift(shift: Shift.Type) -> bool:
 	if _has_active_shift:
 		return shift != _active_shift
@@ -727,6 +728,11 @@ func update_labels() -> void:
 ## the card viewer to explain.
 func get_shown_icons(shift: Shift.Type) -> Array[AbilityText.FaceIcon]:
 	return _face.get_shown_icons(shift)
+
+## True if the face shows the card's life (CardFace.shows_life()), for the
+## card viewer to explain.
+func shows_life() -> bool:
+	return _face.shows_life()
 
 # --- Highlight ---
 

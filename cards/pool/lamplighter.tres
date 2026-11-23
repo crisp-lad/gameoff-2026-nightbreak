@@ -13,6 +13,7 @@ script = ExtResource("3_ab")
 [resource]
 script = ExtResource("1_data")
 display_name = "Lamplighter"
+life = 2
 day_stat = 3
 night_stat = 2
 day_ability = SubResource("Resource_day")

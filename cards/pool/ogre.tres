@@ -17,6 +17,7 @@ stat = 1
 script = ExtResource("1_data")
 display_name = "Ogre"
 rarity = 1
+life = 2
 day_stat = 4
 night_stat = 2
 day_ability = SubResource("Resource_day")

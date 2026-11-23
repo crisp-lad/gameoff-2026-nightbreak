@@ -23,6 +23,7 @@ amount = 1
 script = ExtResource("2_data")
 display_name = "Abyssal Maw"
 rarity = 3
+life = 3
 day_stat = 4
 night_stat = 3
 day_ability = SubResource("Resource_c0_day")

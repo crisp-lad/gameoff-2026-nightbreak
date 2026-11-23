@@ -12,7 +12,7 @@
 ## a neighbour may add a buff for the new shift before this card has switched
 ## to it: switching only clears the other scopes, so that buff survives. A
 ## scoped modifier may count towards the other shift's stat: a buff to the
-## night stat given in the day is the day's life and is gone at night.
+## night stat given in the day is the day's armor and is gone at night.
 class_name CardEffects extends RefCounted
 
 var _permanent := EffectSet.new()

@@ -6,6 +6,9 @@
 ## hits the monster card, and the monster card hits only the player's leftmost
 ## creature, so the player picks which creature takes the hits by the order
 ## they play them in.
+## A creature's life (Card.get_life(), CardData.life) is the same in both
+## shifts. Its armor is its other shift's stat plus any armor abilities give
+## it (Card.get_armor()), so damage and armor swap every shift.
 ## A hit on a player creature that deals more than its remaining life spills
 ## over: the creature takes only its remaining life, and the rest carries on
 ## as the same hit to the next creature to its right, whose own armor
@@ -13,8 +16,8 @@
 ## rest is lost. A later attacker hits the leftmost player creature still
 ## alive. The monster card takes all the damage of a hit, since its reveals
 ## count every full life's worth (below).
-## A defender's armor in the current shift (Card.get_armor(), e.g.
-## ArmorAbility) lowers the damage of each hit by that much
+## A defender's armor in the current shift (Card.get_armor(): its other
+## shift's stat, plus e.g. ArmorAbility) lowers the damage of each hit by that much
 ## (Card.get_hit_damage()), unless the attacker pierces armor then
 ## (Card.pierces_armor(), PierceAbility). A hit it lowers to 0 is blocked: the
 ## defender takes no damage, "Blocked" floats up from it instead of the
@@ -62,8 +65,8 @@
 ## forever behind creatures nobody can kill: each player turn that starts with
 ## the hand and deck empty damages every player creature, 1 the first time and
 ## 1 more each time after (FATIGUE_START, then +1). Its damage adds up like
-## any other, and it grows rather than staying the same so it keeps up with
-## creatures whose life grows each round. It isn't an attack:
+## any other, and it grows rather than staying the same so a row of
+## high-life creatures can't hold out for long either. It isn't an attack:
 ## armor doesn't block it and no EventBus.hit is emitted. A creature it
 ## depletes is killed as in combat. "Fatigue" floats up over the play area.
 class_name Combat extends Node
@@ -119,7 +122,7 @@ var _fatigue_damage := FATIGUE_START
 
 ## Resolves `side`'s attacks on the other side's cards. A coroutine: await it
 ## to continue once every hit and its consequences have played. Does nothing
-## without a shift token, since the shift decides each card's damage and life.
+## without a shift token, since the shift decides each card's damage and armor.
 func resolve(side: Side.Type) -> void:
 	var token := ShiftToken.get_shift_token()
 	var attacking := PlayArea.get_for_side(side)
@@ -139,19 +142,19 @@ func resolve(side: Side.Type) -> void:
 	# monster card for the monster.
 	var targets : Array[Card] = defenders if defending.side == Side.Type.PLAYER else defenders.slice(0, 1)
 	for attacker in attackers:
-		await _attack(attacker, targets, _first_alive(targets, shift), shift)
-	await _defeat_depleted(targets, defending, shift)
-	await _defeat_depleted(attackers, attacking, shift)
+		await _attack(attacker, targets, _first_alive(targets), shift)
+	await _defeat_depleted(targets, defending)
+	await _defeat_depleted(attackers, attacking)
 
 func _attack(attacker: Card, targets: Array[Card], index: int, shift: Shift.Type) -> void:
 	await _lunge(attacker, targets[index].global_position,
 			_hit.bind(attacker, targets, index, attacker.get_damage(shift), shift))
 
-# The index of the first of `targets` with life left in `shift`, or of the
-# last one if none has: a hit on it is lost past its life.
-static func _first_alive(targets: Array[Card], shift: Shift.Type) -> int:
+# The index of the first of `targets` with life left, or of the last one if
+# none has: a hit on it is lost past its life.
+static func _first_alive(targets: Array[Card]) -> int:
 	for i in targets.size():
-		if not targets[i].is_depleted(shift):
+		if not targets[i].is_depleted():
 			return i
 	return targets.size() - 1
 
@@ -190,7 +193,7 @@ func _hit(attacker: Card, targets: Array[Card], index: int, damage: int, shift: 
 		return
 	var spill := 0
 	if index + 1 < targets.size():
-		spill = maxi(0, amount - maxi(0, target.get_life(shift)))
+		spill = maxi(0, amount - maxi(0, target.get_life()))
 	target.take_damage(amount - spill)
 	EventBus.hit.emit((target.get_parent() as PlayArea).side)
 	_play_hit_effect(target, amount - spill)
@@ -212,21 +215,21 @@ static func _apply_on_hit(attacker: Card, target: Card, shift: Shift.Type) -> vo
 	for on_hit in attacker.get_on_hit(shift):
 		target.add_status(on_hit, shift)
 
-# Defeats each of `cards` (in `play_area`) with no life left in `shift`.
-func _defeat_depleted(cards: Array[Card], play_area: PlayArea, shift: Shift.Type) -> void:
+# Defeats each of `cards` (in `play_area`) with no life left.
+func _defeat_depleted(cards: Array[Card], play_area: PlayArea) -> void:
 	for card in cards:
-		if card.is_depleted(shift):
-			await _defeat(card, play_area, shift)
+		if card.is_depleted():
+			await _defeat(card, play_area)
 
 # The player loses a defeated card. The monster card instead heals and the
 # monster reveals cards: one per full life's worth of damage taken, so the
 # damage is read before healing. Once the monster has no face-down card left,
 # its card is lost like a player's.
-func _defeat(card: Card, play_area: PlayArea, shift: Shift.Type) -> void:
+func _defeat(card: Card, play_area: PlayArea) -> void:
 	if is_lost_when_depleted(play_area):
 		card.kill()
 		return
-	var life := card.get_max_life(shift)
+	var life := card.get_max_life()
 	@warning_ignore("integer_division")
 	var reveals := card.damage_taken / life
 	card.heal()
@@ -273,19 +276,18 @@ func poison_tick() -> void:
 	for side : Side.Type in [Side.Type.MONSTER, Side.Type.PLAYER]:
 		var play_area := PlayArea.get_for_side(side)
 		if play_area != null:
-			await _defeat_depleted(play_area.get_creatures(), play_area, shift)
+			await _defeat_depleted(play_area.get_creatures(), play_area)
 
 # --- Fatigue ---
 
 ## Deals the next fatigue's damage to every player creature, kills those it
 ## depletes, and adds 1 to the damage of the next one (see the class comment).
 ## Call it when a player turn starts with no cards left. Not a coroutine: its
-## effects play on while the turn goes on. Does nothing without a shift token
-## or a player play area.
+## effects play on while the turn goes on. Does nothing without a player
+## play area.
 func fatigue() -> void:
-	var token := ShiftToken.get_shift_token()
 	var play_area := PlayArea.get_for_side(Side.Type.PLAYER)
-	if token == null or play_area == null:
+	if play_area == null:
 		return
 	var amount := _fatigue_damage
 	_fatigue_damage += 1
@@ -298,7 +300,7 @@ func fatigue() -> void:
 		creature.take_damage(amount)
 		_play_hit_effect(creature, amount)
 	for creature in creatures:
-		if creature.is_depleted(token.shift_type):
+		if creature.is_depleted():
 			creature.kill()
 
 # --- Animation ---

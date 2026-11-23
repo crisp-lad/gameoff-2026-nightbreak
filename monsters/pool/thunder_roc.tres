@@ -21,6 +21,7 @@ amount = 1
 script = ExtResource("2_data")
 display_name = "Thunder Roc"
 rarity = 3
+life = 2
 day_stat = 4
 night_stat = 2
 day_ability = SubResource("Resource_c0_day")

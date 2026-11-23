@@ -23,6 +23,7 @@ script = ExtResource("2_ab")
 script = ExtResource("2_data")
 display_name = "Inferno Drake"
 rarity = 3
+life = 4
 day_stat = 7
 night_stat = 4
 day_ability = SubResource("Resource_c0_day")

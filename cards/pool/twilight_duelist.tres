@@ -16,6 +16,7 @@ amount = 1
 script = ExtResource("1_data")
 display_name = "Twilight Duelist"
 rarity = 2
+life = 3
 day_stat = 4
 night_stat = 3
 day_ability = SubResource("Resource_day")

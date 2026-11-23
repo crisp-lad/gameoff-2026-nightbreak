@@ -20,6 +20,7 @@ script = ExtResource("1_data")
 display_name = "World Tree"
 rarity = 3
 art = ExtResource("1_58nmv")
+life = 4
 day_stat = 4
 night_stat = 4
 day_ability = SubResource("Resource_day")

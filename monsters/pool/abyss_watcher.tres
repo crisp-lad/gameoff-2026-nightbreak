@@ -24,6 +24,7 @@ stat = 1
 script = ExtResource("2_data")
 display_name = "Abyss Watcher"
 rarity = 3
+life = 4
 day_stat = 4
 night_stat = 4
 day_ability = SubResource("Resource_c0_day")

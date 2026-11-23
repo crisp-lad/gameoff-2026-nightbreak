@@ -20,6 +20,7 @@ amount = -1
 script = ExtResource("2_data")
 display_name = "Fen Witch"
 rarity = 1
+life = 2
 day_stat = 2
 night_stat = 5
 day_ability = SubResource("Resource_c0_day")

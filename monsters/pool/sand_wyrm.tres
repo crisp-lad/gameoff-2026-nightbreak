@@ -18,6 +18,7 @@ script = ExtResource("2_ab")
 script = ExtResource("2_data")
 display_name = "Sand Wyrm"
 rarity = 2
+life = 4
 day_stat = 4
 night_stat = 4
 day_ability = SubResource("Resource_c0_day")

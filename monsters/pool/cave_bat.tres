@@ -20,6 +20,7 @@ amount = 1
 script = ExtResource("2_data")
 display_name = "Cave Bat"
 rarity = 1
+life = 5
 day_stat = 5
 night_stat = 6
 day_ability = SubResource("Resource_c0_day")

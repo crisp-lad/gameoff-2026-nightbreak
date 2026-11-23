@@ -25,6 +25,7 @@ script = ExtResource("2_data")
 display_name = "Mind Flayer"
 rarity = 2
 art = ExtResource("7_oqrae")
+life = 2
 day_stat = 2
 night_stat = 4
 day_ability = SubResource("Resource_c0_day")

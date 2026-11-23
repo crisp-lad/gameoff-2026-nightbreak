@@ -4,7 +4,7 @@
 [ext_resource type="Script" uid="uid://jiit8i2wjyd0" path="res://cards/card_motion.gd" id="3_motion"]
 [ext_resource type="Script" uid="uid://cstfincg3rytu" path="res://cards/card_face.gd" id="4_face"]
 [ext_resource type="Script" uid="uid://kq22gptr8r6w" path="res://cards/card_highlight.gd" id="5_highlight"]
-[ext_resource type="Texture2D" uid="uid://cdipxjd58qxfw" path="res://assets/icons/armor.svg" id="6_armor"]
+[ext_resource type="Texture2D" path="res://assets/icons/life.svg" id="13_life"]
 [ext_resource type="Texture2D" path="res://assets/icons/thorns.svg" id="8_thorns"]
 [ext_resource type="Texture2D" path="res://assets/icons/pierce.svg" id="9_pierce"]
 [ext_resource type="Texture2D" path="res://assets/icons/poison.svg" id="10_poison"]
@@ -69,7 +69,7 @@ mouse_filter = 2
 script = ExtResource("4_face")
 
 [node name="Icon" type="Sprite2D" parent="Face" unique_id=534365394]
-position = Vector2(80, 121)
+position = Vector2(80, 105)
 scale = Vector2(0.4, 0.4)
 
 [node name="DayStatIcon" type="TextureRect" parent="Face" unique_id=1813529665]
@@ -88,26 +88,6 @@ offset_right = 152.0
 offset_bottom = 28.0
 theme_override_font_sizes/font_size = 18
 text = "0"
-
-[node name="DayArmor" type="Label" parent="Face" unique_id=1679360135]
-visible = false
-layout_mode = 0
-offset_left = 56.0
-offset_top = 28.0
-offset_right = 68.0
-offset_bottom = 52.0
-theme_override_font_sizes/font_size = 18
-text = "0"
-
-[node name="DayArmorIcon" type="TextureRect" parent="Face" unique_id=656145215]
-visible = false
-layout_mode = 0
-offset_left = 32.0
-offset_top = 30.0
-offset_right = 52.0
-offset_bottom = 50.0
-mouse_filter = 2
-texture = ExtResource("6_armor")
 
 [node name="DayThorns" type="Label" parent="Face"]
 visible = false
@@ -225,6 +205,24 @@ text = "Name"
 horizontal_alignment = 1
 text_overrun_behavior = 3
 
+[node name="LifeIcon" type="TextureRect" parent="Face"]
+layout_mode = 0
+offset_left = 62.0
+offset_top = 134.0
+offset_right = 82.0
+offset_bottom = 154.0
+mouse_filter = 2
+texture = ExtResource("13_life")
+
+[node name="Life" type="Label" parent="Face"]
+layout_mode = 0
+offset_left = 86.0
+offset_top = 132.0
+offset_right = 98.0
+offset_bottom = 156.0
+theme_override_font_sizes/font_size = 18
+text = "1"
+
 [node name="NightAbility" type="RichTextLabel" parent="Face" unique_id=902736154]
 layout_mode = 0
 offset_left = 50.0
@@ -256,27 +254,6 @@ offset_bottom = 220.0
 theme_override_font_sizes/font_size = 18
 text = "0"
 vertical_alignment = 2
-
-[node name="NightArmor" type="Label" parent="Face" unique_id=1450133627]
-visible = false
-layout_mode = 0
-offset_left = 56.0
-offset_top = 172.0
-offset_right = 68.0
-offset_bottom = 196.0
-theme_override_font_sizes/font_size = 18
-text = "0"
-vertical_alignment = 2
-
-[node name="NightArmorIcon" type="TextureRect" parent="Face" unique_id=462045444]
-visible = false
-layout_mode = 0
-offset_left = 32.0
-offset_top = 174.0
-offset_right = 52.0
-offset_bottom = 194.0
-mouse_filter = 2
-texture = ExtResource("6_armor")
 
 [node name="NightThorns" type="Label" parent="Face"]
 visible = false

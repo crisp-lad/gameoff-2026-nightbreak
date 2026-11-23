@@ -1,4 +1,4 @@
-## Static definition of a card: its type and its day/night stats and
+## Static definition of a card: its type, its life, its day/night stats and
 ## abilities. Shared by every Card node made from it, so it must never be
 ## changed at runtime; per-card state (modifiers, active shift) lives on Card.
 ## Only CREATURE cards have stats; MODIFIER and INSTANCE cards only have
@@ -26,6 +26,11 @@ enum Rarity { COMMON, UNCOMMON, RARE, LEGENDARY, BOSS }
 ## ratio (tools/crop_cards.gd makes it). The card's type icon then hides.
 ## Optional: without it, the card shows its type color and icon.
 @export var art : Texture2D
+## The damage the card can take before it dies, the same in both shifts
+## (Card.get_max_life()). The day and night stats are its damage and armor
+## instead: each shift's stat is the damage it deals then, and the other
+## shift's stat is its armor then (Card.get_damage(), Card.get_armor()).
+@export var life : int = 1
 @export var day_stat : int = 0
 @export var day_ability : Ability
 @export var night_stat : int = 0
@@ -43,6 +48,11 @@ func get_stat(shift: Shift.Type) -> int:
 	if not has_stats():
 		return 0
 	return day_stat if shift == Shift.Type.DAY else night_stat
+
+## Returns the card's life, or 0 for cards without stats (even if a life was
+## set before the type was changed).
+func get_life() -> int:
+	return life if has_stats() else 0
 
 ## Returns the ability for the given shift, or null if there is none.
 func get_ability(shift: Shift.Type) -> Ability:
@@ -94,5 +104,5 @@ static func filter_closest_rarity(items: Array, _rarity: Rarity, rarity_of: Call
 # --- Editor ---
 
 func _validate_property(property: Dictionary) -> void:
-	if not has_stats() and property.name in [&"day_stat", &"night_stat"]:
+	if not has_stats() and property.name in [&"life", &"day_stat", &"night_stat"]:
 		property.usage = PROPERTY_USAGE_NO_EDITOR

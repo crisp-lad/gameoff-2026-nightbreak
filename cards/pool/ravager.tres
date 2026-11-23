@@ -16,6 +16,7 @@ amount = 1
 script = ExtResource("1_data")
 display_name = "Ravager"
 rarity = 2
+life = 4
 day_stat = 5
 night_stat = 4
 day_ability = SubResource("Resource_day")

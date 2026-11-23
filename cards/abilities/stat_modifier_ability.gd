@@ -4,7 +4,7 @@
 ## stat, the night stat or both, whichever shift it triggers in. A persistent
 ## card's (CREATURE or MODIFIER) change lasts for the shift it triggered in,
 ## even if it is to the other shift's stat: a day ability's +1 night stat is
-## +1 life during the day. An INSTANCE's change is permanent.
+## +1 armor during the day. An INSTANCE's change is permanent.
 ## Base of every stat-changing ability. Subclasses change which cards are
 ## affected by overriding get_targets() and how long the change lasts by
 ## overriding _add_modifier(); trigger_ability() itself stays shared. Like

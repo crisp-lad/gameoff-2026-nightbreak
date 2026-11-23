@@ -23,6 +23,7 @@ count = 2
 script = ExtResource("2_data")
 display_name = "Hollow King"
 rarity = 3
+life = 5
 day_stat = 5
 night_stat = 5
 day_ability = SubResource("Resource_c0_day")

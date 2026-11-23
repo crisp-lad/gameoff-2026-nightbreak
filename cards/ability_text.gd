@@ -34,8 +34,8 @@ class_name AbilityText extends RefCounted
 ## also keeps "{sides} +1 night armor" on one line.
 const ICON_SIZE := 12
 ## What the day and the night stat are, for the keywords and the face icons.
-const DAY_STAT_TEXT := "Deals damage in the day, and is the card's life at night."
-const NIGHT_STAT_TEXT := "Deals damage at night, and is the card's life in the day."
+const DAY_STAT_TEXT := "Deals damage in the day, and is the card's armor at night."
+const NIGHT_STAT_TEXT := "Deals damage at night, and is the card's armor in the day."
 ## What armor does, for the keyword and the face icon.
 const ARMOR_TEXT := "Attacks on it deal that much less damage, except a Pierce hit."
 ## What the on-hit statuses (OnHit) do, for the keywords (the on-hit
@@ -55,7 +55,7 @@ const THORNS_TEXT := "Each attack on it deals that much damage back to the attac
 const KEYWORD_COLOR := Color(0.95, 0.82, 0.5)
 ## The icon each token is drawn as. Tools print the token's name instead.
 ## Damage, life, armor, thorns, poison, brittle, frail and pierce are the card face's own icons
-## (CardFace.DAMAGE_ICON, LIFE_ICON, card.tscn).
+## (CardFace.DAMAGE_ICON, ARMOR_ICON, card.tscn).
 const TOKEN_ICONS : Dictionary[String, String] = {
 	"day": "res://assets/icons/sun.svg",
 	"night": "res://assets/icons/moon.svg",
@@ -121,11 +121,11 @@ const TYPE_NAMES : Dictionary[CardData.Type, String] = {
 	CardData.Type.INSTANCE: "Instance",
 }
 
-## What a card's face can show on a shift's row (CardFace.get_shown_icons()):
-## its stat as damage or life (with their icons), or as the day or night
-## stat (without an icon, on a card no shift triggers for yet), its armor
-## (after brittleness), its thorns, its statuses (poison, brittle, frail) and
-## its pierce.
+## What a card's face can show (CardFace.get_shown_icons(), shows_life()):
+## on a shift's row, its stat as damage or armor (with their icons; as armor
+## it is the whole armor, after brittleness), or as the day or night stat
+## (without an icon, on a card no shift triggers for yet), its thorns, its
+## statuses (poison, brittle, frail) and its pierce; above its name, its life.
 enum FaceIcon { DAMAGE, LIFE, DAY_STAT, NIGHT_STAT, ARMOR, THORNS, PIERCE, POISON, BRITTLE, FRAIL }
 ## Each face icon's name as shown (with its icon's token, as the card face
 ## shows it) and what it means. Named like the keyword explaining the same.

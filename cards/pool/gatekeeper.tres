@@ -15,6 +15,7 @@ amount = 3
 script = ExtResource("1_data")
 display_name = "Gatekeeper"
 rarity = 1
+life = 4
 day_stat = 4
 night_stat = 5
 day_ability = SubResource("Resource_day")

@@ -23,6 +23,7 @@ count = 2
 script = ExtResource("2_data")
 display_name = "Shadow Stalker"
 rarity = 2
+life = 4
 day_stat = 4
 night_stat = 6
 day_ability = SubResource("Resource_c0_day")

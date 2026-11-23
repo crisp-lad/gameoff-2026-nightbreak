@@ -20,10 +20,11 @@
 ## what the card shows, so a player can look it up, on a phone too:
 ## - Right: the keywords and icons its abilities use
 ##   (AbilityText.get_keywords()); a keyword both abilities use is in both.
-## - Left: its type (AbilityText.get_type_text()) at the top, then the icons
-##   and stats on its face (Card.get_shown_icons(),
-##   AbilityText.get_face_text()): damage, life, armor, thorns, poison,
-##   pierce. Each is explained once, on the first row showing it.
+## - Left: its type (AbilityText.get_type_text()) and its life
+##   (Card.shows_life()) at the top, then the icons and stats on its face's
+##   rows (Card.get_shown_icons(), AbilityText.get_face_text()): damage,
+##   armor, thorns, poison, pierce. Each is explained once, on the first row
+##   showing it.
 ## Like the card, each column has what its day row (the top) shows at the top,
 ## from the top of the dialog's frame (with its title bar) down, and what its
 ## night row shows at the bottom, up to the frame's bottom (get_frame_rect()).
@@ -192,10 +193,13 @@ func get_keyword_column() -> Control:
 ## The single card's type explained, as BBCode (AbilityText.get_type_text()),
 ## or "" while more cards are shown.
 func get_shown_type_text() -> String:
-	if _card_info == null:
-		return ""
-	var texts := _card_info.get_texts(_card_info.head)
+	var texts := get_shown_head_texts()
 	return texts[0] if not texts.is_empty() else ""
+
+## Everything the card info column explains above the rows, as BBCode: the
+## type, then the life if the card shows one. None while more cards are shown.
+func get_shown_head_texts() -> PackedStringArray:
+	return _card_info.get_texts(_card_info.head) if _card_info != null else PackedStringArray()
 
 ## What the card's face shows on the row of `shift` explained, as BBCode
 ## (AbilityText.get_face_text()), in order, or none while more cards are shown.
@@ -222,6 +226,10 @@ func _show_overlay(card: Card) -> void:
 	var face : Dictionary[Shift.Type, PackedStringArray] = {}
 	if card != null:
 		head.append(AbilityText.get_type_text(card.data.type, font_size))
+		# The life is the same in both shifts, so it goes with the type, not
+		# on a shift's row.
+		if card.shows_life():
+			head.append(AbilityText.get_face_text(AbilityText.FaceIcon.LIFE, font_size))
 		# Face icons explained so far: a repeat on the night row is skipped.
 		var shown_icons : Array[AbilityText.FaceIcon] = []
 		for shift : Shift.Type in Shift.Type.values():

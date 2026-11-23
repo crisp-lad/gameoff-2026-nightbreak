@@ -1,13 +1,14 @@
 ## What its card shows. On the front: its name, its background tinted by card
 ## type, or CardData.art (or Card.default_art) over it, tinted in the same
 ## color (_type_color()), its border by rarity,
-## its type's icon (hidden by art), and for each shift its stat, stat icon, armor, thorns, statuses (poison, brittle, frail), pierce and ability text. Each shift has a row
+## its type's icon (hidden by art), its life, and for each shift its stat, stat icon, thorns, statuses (poison, brittle, frail), pierce and ability text. Each shift has a row
 ## at its edge of the card (day at the top, night at the bottom): the stat
 ## and, on the same row right of it, the ability, right-aligned on one line
-## with its icons (AbilityText.to_bbcode()); the armor, thorns, statuses and pierce go on
+## with its icons (AbilityText.to_bbcode()); the thorns, statuses and pierce go on
 ## a row next to it, towards the middle, which the ability only makes room
 ## for if it wraps (_layout_shift_rows()). The name sits
-## a quarter of the way up from the bottom. Over art, the top text is dark
+## a quarter of the way up from the bottom, and the life, centred, just above
+## it (_layout_life()). Over art, the top text is dark
 ## and the bottom text light (_art_top_theme). On the back: only
 ## Card.back_art, in Art. A child of Card (card.tscn) that owns the card's labels
 ## and icons, and sets its sibling Art (first in the card, so the highlight
@@ -22,22 +23,22 @@ class_name CardFace extends Control
 ## Stat label colors when modifiers raise or lower a stat from its base value.
 const BUFFED_STAT_COLOR := Color.GREEN
 const DEBUFFED_STAT_COLOR := Color.RED
-## Color of the life stat label while the card is damaged. It then shows the
-## remaining life over the life stat.
+## Color of the life label while the card is damaged. It then shows the
+## remaining life over the full life.
 const DAMAGED_STAT_COLOR := Color.ORANGE
-## Opacity of the ability label, armor, thorns, statuses and pierce icon
-## for the shift that won't trigger (Card.is_inactive_shift()), so the player
-## sees which ability, armor, thorns, statuses and piercing apply
-## now.
+## Opacity of the ability label, thorns, statuses and pierce icon for the
+## shift that won't trigger (Card.is_inactive_shift()), so the player sees
+## which ability, thorns, statuses and piercing apply now.
 const INACTIVE_SHIFT_ALPHA := 0.35
 ## Icons next to the stats: the stat of the shift that triggers deals damage,
-## the other one is the card's life (Card.get_damage(), Card.get_life()).
+## the other one is the card's armor then (Card.get_damage(),
+## Card.get_armor()).
 const DAMAGE_ICON : Texture2D = preload("res://assets/icons/damage.svg")
-const LIFE_ICON : Texture2D = preload("res://assets/icons/life.svg")
-## Space between the items of a row: a stat's icon and its number, and the
-## armor, thorns, poison, brittle and frail icons and their amounts, pierce
-## icon. A hidden item leaves no gap: without the
-## stat icon, the number moves left into its place.
+const ARMOR_ICON : Texture2D = preload("res://assets/icons/armor.svg")
+## Space between the items of a row: a stat's icon and its number, the
+## thorns, poison, brittle and frail icons and their amounts, the pierce
+## icon, and the life's icon and number. A hidden item leaves no gap:
+## without the stat icon, the number moves left into its place.
 const STAT_ICON_GAP := 4.0
 ## Background color of the card for each card type, and the tint of its art.
 ## Dark enough that the white text stays readable. The tint only takes the
@@ -70,7 +71,7 @@ const BACK_COLOR := Color(0.25, 0.12, 0.3)
 ## Border color of a face-down card, which hides its rarity.
 const BACK_BORDER_COLOR := Color(0.8, 0.8, 0.8)
 ## Space between the ability and the row it sits right of (the stat, or the
-## armor, thorns, statuses and pierce when it wraps).
+## thorns, statuses and pierce when it wraps).
 const ABILITY_GAP := 6.0
 ## Space left free at the card's right edge, as at its left (the stat icon's x).
 const TEXT_MARGIN := 8.0
@@ -94,6 +95,9 @@ static var _art_bottom_theme := _text_theme(Color.WHITE)
 }
 # The card type's icon (TYPE_ICONS), in the middle of the card.
 @onready var _type_icon : Sprite2D = $Icon
+# The card's life (Card.get_life()) and its heart icon, above the name.
+@onready var _life : Label = $Life
+@onready var _life_icon : TextureRect = $LifeIcon
 
 # --- Lifecycle ---
 
@@ -160,10 +164,11 @@ func _set_text_style(on_art: bool) -> void:
 	for shift : Shift.Type in _shift_nodes:
 		var nodes := _shift_nodes[shift]
 		var text_theme := top_theme if shift == Shift.Type.DAY else bottom_theme
-		for label : Control in [nodes.stat, nodes.armor, nodes.thorns, nodes.poison, nodes.brittle,
+		for label : Control in [nodes.stat, nodes.thorns, nodes.poison, nodes.brittle,
 				nodes.frail, nodes.ability]:
 			label.theme = text_theme if on_art else null
 	_name_label.theme = bottom_theme if on_art else null
+	_life.theme = bottom_theme if on_art else null
 
 # The ability labels are RichTextLabels (for icons), whose text color is
 # default_color.
@@ -175,19 +180,22 @@ static func _text_theme(color: Color) -> Theme:
 
 # --- Labels ---
 
-## Shows each shift's current stat (with modifiers; as damage, less its
-## frailty, Card.get_damage()), its armor (after brittleness), thorns and
-## statuses (Card.get_armor(), get_thorns(), get_poison(), get_brittle(),
-## get_frail(), each hidden at 0), the pierce icon (Card.pierces_armor()) and
-## its ability text, with all but the stat dimmed for the inactive shift. The stat is hidden on cards without stats,
-## and everything on a face-down card.
-## While the card is damaged, the life stat shows the remaining life over the
-## full life. Each stat shows DAMAGE_ICON or LIFE_ICON, following the same
-## shift as the dimmed ability (Card.is_inactive_shift()). Without either, it
-## shows no icon and its number takes the icon's place.
+## Shows each shift's stat, its thorns and statuses (Card.get_thorns(),
+## get_poison(), get_brittle(), get_frail(), each hidden at 0), the pierce
+## icon (Card.pierces_armor()) and its ability text, with all but the stat
+## dimmed for the inactive shift, and the card's life (_update_life()). The
+## stats and life are hidden on cards without stats, and everything on a
+## face-down card.
+## The stat of the shift that triggers shows DAMAGE_ICON and the damage it
+## deals (Card.get_damage(), less its frailty); the other shows ARMOR_ICON and
+## the card's whole armor in the shift that triggers (Card.get_armor(): that
+## stat plus armor abilities, less brittleness), following the same shift as
+## the dimmed ability (Card.is_inactive_shift()). Without either, it shows no
+## icon, its number (with modifiers) takes the icon's place.
 func update_labels() -> void:
 	for shift : Shift.Type in _shift_nodes:
 		_update_shift_labels(shift, _shift_nodes[shift])
+	_update_life()
 
 func _update_shift_labels(shift: Shift.Type, nodes: ShiftNodes) -> void:
 	var stat_label := nodes.stat
@@ -198,42 +206,65 @@ func _update_shift_labels(shift: Shift.Type, nodes: ShiftNodes) -> void:
 	var inactive := _card.is_inactive_shift(shift)
 	stat_label.visible = revealed and data != null and data.has_stats()
 	stat_icon.visible = stat_label.visible and _has_current_shift()
-	stat_icon.texture = LIFE_ICON if inactive else DAMAGE_ICON
+	stat_icon.texture = ARMOR_ICON if inactive else DAMAGE_ICON
 	var alpha := INACTIVE_SHIFT_ALPHA if inactive else 1.0
 	nodes.pierce_icon.visible = revealed and _card.pierces_armor(shift)
 	nodes.pierce_icon.modulate.a = alpha
-	var amounts : Array[int] = [_card.get_armor(shift), _card.get_thorns(shift), _card.get_poison(shift),
+	var amounts : Array[int] = [_card.get_thorns(shift), _card.get_poison(shift),
 			_card.get_brittle(shift), _card.get_frail(shift)]
-	var amount_nodes : Array[Array] = [[nodes.armor_icon, nodes.armor], [nodes.thorns_icon, nodes.thorns],
+	var amount_nodes : Array[Array] = [[nodes.thorns_icon, nodes.thorns],
 			[nodes.poison_icon, nodes.poison], [nodes.brittle_icon, nodes.brittle], [nodes.frail_icon, nodes.frail]]
 	for i in amounts.size():
 		_show_amount(amount_nodes[i][0] as TextureRect, amount_nodes[i][1] as Label,
 				amounts[i] if revealed else 0, alpha)
 	ability_label.visible = revealed
-	var base_stat := _card.get_base_stat(shift)
-	var is_life := _card.has_active_shift() and inactive
-	# As life, the stat shows Card.get_max_life() (never below 1); the color
-	# still compares the stat itself, so a lowered life shows as debuffed. As
-	# damage it shows Card.get_damage(), so frailty shows as debuffed.
-	var stat := _card.get_stat(shift) if is_life else _card.get_damage(shift)
-	var shown := _card.get_max_life(Shift.opposite(shift)) if is_life else stat
+	# As armor, the stat shows the whole armor in the shift that triggers,
+	# armor abilities and brittleness included; as damage, frailty included.
+	# The color compares what it shows with the base stat, so extra armor
+	# shows as buffed and brittleness or frailty as debuffed.
+	var shown := _card.get_armor(Shift.opposite(shift)) if inactive else _card.get_damage(shift)
 	stat_label.text = str(shown)
-	if is_life and _card.damage_taken > 0:
-		stat_label.text = "%d/%d" % [shown - _card.damage_taken, shown]
-		stat_label.add_theme_color_override("font_color", DAMAGED_STAT_COLOR)
-	elif stat > base_stat:
-		stat_label.add_theme_color_override("font_color", BUFFED_STAT_COLOR)
-	elif stat < base_stat:
-		stat_label.add_theme_color_override("font_color", DEBUFFED_STAT_COLOR)
-	else:
-		stat_label.remove_theme_color_override("font_color")
+	_set_stat_color(stat_label, shown, _card.get_base_stat(shift))
 	var ability := _card.get_ability(shift)
 	ability_label.text = AbilityText.to_bbcode(ability.get_description(data, shift)) \
 			if ability != null else ""
 	ability_label.modulate.a = alpha
 	_layout_shift_rows(nodes)
 
-# Shows `amount` (armor, thorns or a status) in `label` next to `icon`, both at `alpha`
+# Colors `label`, which shows `shown`, by how it compares with `base`:
+# BUFFED_STAT_COLOR above it, DEBUFFED_STAT_COLOR below it, else the plain
+# text color.
+static func _set_stat_color(label: Label, shown: int, base: int) -> void:
+	if shown > base:
+		label.add_theme_color_override("font_color", BUFFED_STAT_COLOR)
+	elif shown < base:
+		label.add_theme_color_override("font_color", DEBUFFED_STAT_COLOR)
+	else:
+		label.remove_theme_color_override("font_color")
+
+# Shows the card's full life (Card.get_max_life()), or while it is damaged
+# its remaining life over its full life in DAMAGED_STAT_COLOR, with the life
+# icon. Hidden on a face-down card and one without stats. Life is the same in
+# both shifts, so it is never dimmed.
+func _update_life() -> void:
+	var data := _card.data
+	_life.visible = _card.revealed and data != null and data.has_stats()
+	_life_icon.visible = _life.visible
+	var full := _card.get_max_life()
+	if _card.damage_taken > 0:
+		_life.text = "%d/%d" % [full - _card.damage_taken, full]
+		_life.add_theme_color_override("font_color", DAMAGED_STAT_COLOR)
+	else:
+		_life.text = str(full)
+		_life.remove_theme_color_override("font_color")
+	_layout_life()
+
+## True if the face shows the card's life (_update_life()), for the card
+## viewer to explain.
+func shows_life() -> bool:
+	return _life.visible
+
+# Shows `amount` (thorns or a status) in `label` next to `icon`, both at `alpha`
 # opacity, or hides both at 0.
 static func _show_amount(icon: TextureRect, label: Label, amount: int, alpha: float) -> void:
 	icon.visible = amount > 0
@@ -243,21 +274,19 @@ static func _show_amount(icon: TextureRect, label: Label, amount: int, alpha: fl
 	label.modulate.a = alpha
 
 ## What the card's row for `shift` shows, for the card viewer to explain
-## (AbilityText.get_face_text()), left to right: its stat as damage or life,
-## or as the day or night stat when it shows no stat icon, then its armor,
-## its thorns, its statuses and its pierce. None for a face-down card or one
-## without stats, armor, thorns, statuses and pierce.
+## (AbilityText.get_face_text()), left to right: its stat as damage or armor,
+## or as the day or night stat when it shows no stat icon, then its thorns,
+## its statuses and its pierce. None for a face-down card or one without
+## stats, thorns, statuses and pierce. The life isn't on a row (shows_life()).
 func get_shown_icons(shift: Shift.Type) -> Array[AbilityText.FaceIcon]:
 	var nodes := _shift_nodes[shift]
 	var shown : Array[AbilityText.FaceIcon] = []
 	if nodes.stat_icon.visible:
-		shown.append(AbilityText.FaceIcon.LIFE if nodes.stat_icon.texture == LIFE_ICON
+		shown.append(AbilityText.FaceIcon.ARMOR if nodes.stat_icon.texture == ARMOR_ICON
 				else AbilityText.FaceIcon.DAMAGE)
 	elif nodes.stat.visible:
 		shown.append(AbilityText.FaceIcon.DAY_STAT if shift == Shift.Type.DAY
 				else AbilityText.FaceIcon.NIGHT_STAT)
-	if nodes.armor_icon.visible:
-		shown.append(AbilityText.FaceIcon.ARMOR)
 	if nodes.thorns_icon.visible:
 		shown.append(AbilityText.FaceIcon.THORNS)
 	if nodes.poison_icon.visible:
@@ -281,8 +310,8 @@ func _has_current_shift() -> bool:
 # Lays out one shift's two rows from the card's left edge (the stat icon's x),
 # each item after the visible ones before it: the stat row (icon, number) and,
 # below the day stat or above the night one (card.tscn), the defense row
-# (armor, thorns, poison, brittle and frail, each icon then amount, then the
-# pierce icon). The ability sits on the
+# (thorns, poison, brittle and frail, each icon then amount, then the pierce
+# icon). The ability sits on the
 # stat's row, right of the stat, and wraps away from the card's edge. Only if
 # it wraps does it reach the defense row's line, so only then does it move
 # right of the defense row too: a full defense row
@@ -290,12 +319,18 @@ func _has_current_shift() -> bool:
 func _layout_shift_rows(nodes: ShiftNodes) -> void:
 	var left := nodes.stat_icon.position.x
 	var stat_end := _layout_row([nodes.stat_icon, nodes.stat], left)
-	var defense_end := _layout_row([nodes.armor_icon, nodes.armor,
-			nodes.thorns_icon, nodes.thorns, nodes.poison_icon, nodes.poison, nodes.brittle_icon,
-			nodes.brittle, nodes.frail_icon, nodes.frail, nodes.pierce_icon], left)
+	var defense_end := _layout_row([nodes.thorns_icon, nodes.thorns, nodes.poison_icon,
+			nodes.poison, nodes.brittle_icon, nodes.brittle, nodes.frail_icon, nodes.frail,
+			nodes.pierce_icon], left)
 	_place_ability(nodes.ability, stat_end, left)
 	if defense_end > stat_end and nodes.ability.get_line_count() > 1:
 		_place_ability(nodes.ability, defense_end, left)
+
+# Centres the life's icon and number across the card, on their row above the
+# name (card.tscn).
+func _layout_life() -> void:
+	var width := _life_icon.size.x + STAT_ICON_GAP + _life.get_minimum_size().x
+	_layout_row([_life_icon, _life], (size.x - width) / 2.0)
 
 # Places `ability` ABILITY_GAP right of `row_end` (at `left` if the row is
 # empty), stretching to TEXT_MARGIN from the card's right edge.
@@ -320,16 +355,11 @@ func _layout_row(items: Array[Control], left: float) -> float:
 ## One shift's labels and icons, found by their names in card.tscn (e.g.
 ## "DayStat", "NightStat").
 class ShiftNodes extends RefCounted:
-	## The stat (with modifiers), or the remaining life over the full life
-	## while the card is damaged.
+	## The damage, or the armor in the other shift (update_labels()).
 	var stat : Label
-	## DAMAGE_ICON or LIFE_ICON, left of the stat.
+	## DAMAGE_ICON or ARMOR_ICON, left of the stat.
 	var stat_icon : TextureRect
-	## The armor (Card.get_armor(), after brittleness) and its icon, first on
-	## the row.
-	var armor : Label
-	var armor_icon : TextureRect
-	## The thorns (Card.get_thorns()) and their icon, right of the armor.
+	## The thorns (Card.get_thorns()) and their icon, first on the row.
 	var thorns : Label
 	var thorns_icon : TextureRect
 	## The statuses (Card.get_poison(), get_brittle(), get_frail()) and their
@@ -349,8 +379,6 @@ class ShiftNodes extends RefCounted:
 	func _init(face: Node, prefix: String) -> void:
 		stat = face.get_node(prefix + "Stat") as Label
 		stat_icon = face.get_node(prefix + "StatIcon") as TextureRect
-		armor = face.get_node(prefix + "Armor") as Label
-		armor_icon = face.get_node(prefix + "ArmorIcon") as TextureRect
 		thorns = face.get_node(prefix + "Thorns") as Label
 		thorns_icon = face.get_node(prefix + "ThornsIcon") as TextureRect
 		poison = face.get_node(prefix + "Poison") as Label
