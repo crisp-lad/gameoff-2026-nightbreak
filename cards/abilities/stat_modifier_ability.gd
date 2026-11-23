@@ -41,8 +41,17 @@ const COUNT_KEYWORDS : Dictionary[Count, String] = {
 ## an INSTANCE (both for the growing abilities).
 @export var stat : Stat = Stat.AUTO
 ## What `amount` is counted per each time a target gets its change: NONE for
-## a flat amount, HAND or CREATURES to multiply it (get_count()).
-@export var count : Count = Count.NONE
+## a flat amount, HAND or CREATURES to multiply it (get_count()). A growing
+## ability (is_growing()) never counts: Stash and Pack never go with Grow, so
+## setting either on one (in its card's file too, which sets it on load) is
+## an error and leaves it NONE.
+@export var count : Count = Count.NONE:
+	set(value):
+		if value != Count.NONE and is_growing():
+			push_error("StatModifierAbility: a growing ability can't count (%s)%s"
+					% [COUNT_KEYWORDS[value], "" if resource_path.is_empty() else ", in " + resource_path])
+			return
+		count = value
 
 ## Triggered by a card attached to a creature (a MODIFIER or an INSTANCE),
 ## it acts from that creature: "its own stat" is the creature's.
@@ -116,6 +125,12 @@ static func get_shift_effect_text(affected_stat: Stat, effect: String) -> String
 	return effect
 
 # --- Counting ---
+
+## True for the abilities whose change is kept and adds up on every trigger
+## (the Grow keyword): GrowingStatAbility, AdjacentGrowingStatAbility and
+## their subclasses. They can't count (`count`).
+func is_growing() -> bool:
+	return false
 
 ## How many times `amount` counts now: 1 for Count.NONE; for HAND the cards
 ## in the player's hand, for CREATURES the player's face-up creatures in play

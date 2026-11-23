@@ -11,7 +11,7 @@
 [ext_resource type="Script" path="res://cards/abilities/pierce_ability.gd" id="7_ab"]
 
 [sub_resource type="Resource" id="Resource_c0_day"]
-script = ExtResource("1_ab")
+script = ExtResource("2_ab")
 amount = 1
 count = 2
 

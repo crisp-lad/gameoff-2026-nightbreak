@@ -14,6 +14,9 @@ class_name GrowingStatAbility extends StatModifierAbility
 func get_description(card: CardData, shift: Shift.Type) -> String:
 	return "Grow " + get_amount_text(card, shift)
 
+func is_growing() -> bool:
+	return true
+
 func _get_auto_stat(_card: CardData, _shift: Shift.Type) -> Stat:
 	return Stat.BOTH
 

@@ -80,8 +80,6 @@ const KEYWORDS : Array[Dictionary] = [
 	{"pattern": "\\{all\\}", "name": "{all} All", "text": "Every creature in its row, itself included."},
 	{"pattern": "\\bGrow\\b", "name": "Grow",
 		"text": "Adds the amount again every time it triggers, on top of what it added before."},
-	{"pattern": "\\bRally\\b", "name": "Rally",
-		"text": "The creatures on both sides of it Grow (with All, every creature in its row, itself included)."},
 	{"pattern": "\\bStash\\b", "name": "Stash",
 		"text": "Counts the amount once for each card in your hand."},
 	{"pattern": "\\bPack\\b", "name": "Pack",
@@ -151,8 +149,8 @@ static func to_bbcode(description: String, icon_size := ICON_SIZE) -> String:
 		return _icon(TOKEN_ICONS[token], icon_size))
 
 ## `description` with its tokens written as words, each apart from the words
-## around it, e.g. "Rally{all} +1 {day}{night}" becomes
-## "Rally all +1 day night".
+## around it, e.g. "{all}Grow +1 {day}{night}" becomes
+## "all Grow +1 day night".
 static func to_plain(description: String) -> String:
 	var spaced := _replace_tokens(description, func(token: String) -> String:
 		return " %s " % token)

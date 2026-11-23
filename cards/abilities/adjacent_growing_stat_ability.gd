@@ -10,14 +10,13 @@
 ## growth is permanent.
 class_name AdjacentGrowingStatAbility extends AdjacentStatModifierAbility
 
-## "Rally" for both neighbours, then the {all} icon for the whole row
-## ("Rally {all} +1 {day}"): "{sides} Grow ..." doesn't fit on one line next
-## to a stat (AbilityText). With Stash (StatModifierAbility.count), a
-## whole-row Rally fits only for one stat: "Rally {all} Stash +3 {day}{night}"
-## doesn't.
+## The creatures' icon, then Grow, as for its own card: "{sides} Grow +1 {day}"
+## for both neighbours, "{all} Grow +1 {day}" for the whole row.
 func get_description(card: CardData, shift: Shift.Type) -> String:
-	var target := "" if direction == Adjacency.Direction.BOTH else " " + Adjacency.get_text(direction)
-	return "Rally%s %s" % [target, get_amount_text(card, shift)]
+	return "%s Grow %s" % [Adjacency.get_text(direction), get_amount_text(card, shift)]
+
+func is_growing() -> bool:
+	return true
 
 func _get_auto_stat(_card: CardData, _shift: Shift.Type) -> Stat:
 	return Stat.BOTH

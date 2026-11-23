@@ -3,7 +3,6 @@
 [ext_resource type="Script" path="res://monsters/monster_data.gd" id="1_mdata"]
 [ext_resource type="Script" path="res://cards/card_data.gd" id="2_data"]
 [ext_resource type="Script" path="res://cards/abilities/growing_stat_ability.gd" id="1_ab"]
-[ext_resource type="Script" path="res://cards/abilities/growing_thorns_ability.gd" id="2_ab"]
 [ext_resource type="Script" path="res://cards/abilities/protect_ability.gd" id="3_ab"]
 [ext_resource type="Script" path="res://cards/abilities/growing_armor_ability.gd" id="4_ab"]
 [ext_resource type="Script" path="res://cards/abilities/shift_ability.gd" id="5_ab"]
@@ -11,13 +10,14 @@
 [ext_resource type="Script" path="res://cards/abilities/player_discard_ability.gd" id="7_ab"]
 [ext_resource type="Script" path="res://cards/abilities/poison_ability.gd" id="8_ab"]
 [ext_resource type="Script" path="res://cards/abilities/player_hand_size_ability.gd" id="9_ab"]
+[ext_resource type="Script" path="res://cards/abilities/thorns_ability.gd" id="10_flat"]
 
 [sub_resource type="Resource" id="Resource_c0_day"]
 script = ExtResource("1_ab")
 amount = 1
 
 [sub_resource type="Resource" id="Resource_c0_night"]
-script = ExtResource("2_ab")
+script = ExtResource("10_flat")
 amount = 1
 count = 1
 

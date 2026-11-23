@@ -4,7 +4,6 @@
 [ext_resource type="Script" path="res://cards/card_data.gd" id="2_data"]
 [ext_resource type="Texture2D" uid="uid://chr7268s4pvjo" path="res://assets/cards/art/mindflayer.jpg" id="7_oqrae"]
 [ext_resource type="Script" path="res://cards/abilities/player_hand_size_ability.gd" id="1_ab"]
-[ext_resource type="Script" path="res://cards/abilities/growing_stat_ability.gd" id="2_ab"]
 [ext_resource type="Script" path="res://cards/abilities/player_discard_ability.gd" id="3_ab"]
 [ext_resource type="Script" path="res://cards/abilities/pierce_ability.gd" id="4_ab"]
 [ext_resource type="Script" path="res://cards/abilities/protect_ability.gd" id="5_ab"]
@@ -16,7 +15,7 @@ script = ExtResource("1_ab")
 amount = -1
 
 [sub_resource type="Resource" id="Resource_c0_night"]
-script = ExtResource("2_ab")
+script = ExtResource("6_ab")
 amount = 1
 stat = 1
 count = 1
