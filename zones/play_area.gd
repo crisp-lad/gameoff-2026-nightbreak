@@ -15,13 +15,24 @@ class_name PlayArea extends CardZone
 ## to close again (show_drop_gap()).
 @export var gap_slide_duration : float = 0.15
 
-## The order in which the sides' cards in play react to a shift. It has to be
-## fixed because both sides' abilities change the player's hand: with the
-## monster first, its discards and hand size changes happen before the
-## player's draws in the same shift, so a card the player draws isn't
-## discarded straight away. It doesn't decide which side's ShiftAbility
-## shifts: two shift cards reacting to the same shift shift the same way.
-const SHIFT_ORDER : Array[Side.Type] = [Side.Type.MONSTER, Side.Type.PLAYER]
+## The order in which the sides' cards in play react to a shift, each side's
+## left to right: the player's first, so where the player places a card
+## decides when it triggers, ahead of every monster card. It has to be fixed
+## because both sides' abilities change the player's hand and deck: the
+## player's draws come before the monster's discards and mills in the same
+## shift, so a card drawn then can be discarded straight away (only when the
+## hand held fewer cards than the discard), and the cards drawn are milled
+## from no more. It doesn't decide which side's ShiftAbility shifts: two
+## shift cards reacting to the same shift shift the same way.
+const SHIFT_ORDER : Array[Side.Type] = [Side.Type.PLAYER, Side.Type.MONSTER]
+## Seconds between the flashes of two cards that triggered one after the
+## other on a shift (_cue_triggers()), so the player sees the order.
+const TRIGGER_CUE_STAGGER := 0.15
+
+# The time (Time.get_ticks_msec(), in seconds) the last trigger cue has
+# faded by: the cues of a shift that follows straight away (a ShiftAbility's)
+# wait for it (_cue_triggers()).
+static var _cues_end := 0.0
 
 # The row index a dragged creature would be played at, which the layout
 # leaves a free slot for, or -1 for none (show_drop_gap()).
@@ -82,11 +93,10 @@ func place_next_reveal() -> Card:
 			return card
 	return null
 
-## Applies `shift` (Card.apply_shift()) to every card in play: each play area
-## in SHIFT_ORDER, its cards left to right, each creature before the cards
-## attached to it. A card that leaves play while an earlier one triggers is
-## skipped.
-static func _apply_shift_to_all(shift: Shift.Type) -> void:
+## Every card in play in the order they react to a shift: each play area in
+## SHIFT_ORDER, its cards left to right, each creature before the cards
+## attached to it.
+static func get_cards_in_shift_order() -> Array[Card]:
 	var tree := Engine.get_main_loop() as SceneTree
 	var cards : Array[Card] = []
 	for _side in SHIFT_ORDER:
@@ -96,9 +106,18 @@ static func _apply_shift_to_all(shift: Shift.Type) -> void:
 				for card in area.get_cards():
 					cards.append(card)
 					cards.append_array(card.get_attached_cards())
-	for card in cards:
-		if is_instance_valid(card) and card.is_in_play():
-			card.apply_shift(shift)
+	return cards
+
+## Applies `shift` (Card.apply_shift()) to every card in play, in
+## get_cards_in_shift_order(), then shows the ones whose ability triggered in
+## that order (_cue_triggers()). A card that leaves play while an earlier one
+## triggers is skipped.
+static func _apply_shift_to_all(shift: Shift.Type) -> void:
+	var triggered : Array[Card] = []
+	for card in get_cards_in_shift_order():
+		if is_instance_valid(card) and card.is_in_play() and card.apply_shift(shift):
+			triggered.append(card)
+	_cue_triggers(triggered, shift)
 
 # Godot emits child_order_changed while it is still adding, moving or
 # removing the child, when no child of this area may be added or removed. A
@@ -314,6 +333,28 @@ func clear_highlights() -> void:
 	for card in get_cards():
 		card.clear_highlight()
 	_set_gap_index(-1)
+
+# --- Trigger cues ---
+
+# Flashes `cards`, whose abilities just triggered for `shift` in this order,
+# one after the other TRIGGER_CUE_STAGGER apart (Card.cue_trigger()), so the
+# player sees which fired first. A card that left play while triggering (an
+# INSTANCE that resolved) isn't flashed. Only shows what already happened:
+# the abilities have all triggered by now. Cues for the next shift start once
+# these have faded (_cues_end), so a shift card's chained shift is shown
+# after the shift it came from.
+static func _cue_triggers(cards: Array[Card], shift: Shift.Type) -> void:
+	if not Animations.enabled:
+		return
+	var now := Time.get_ticks_msec() / 1000.0
+	var delay := maxf(_cues_end - now, 0.0)
+	var cued := 0
+	for card in cards:
+		if is_instance_valid(card) and card.is_in_play():
+			card.cue_trigger(shift, delay + cued * TRIGGER_CUE_STAGGER)
+			cued += 1
+	if cued > 0:
+		_cues_end = now + delay + (cued - 1) * TRIGGER_CUE_STAGGER + CardHighlight.FLASH_DURATION
 
 # --- Layout ---
 

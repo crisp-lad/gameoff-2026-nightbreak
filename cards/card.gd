@@ -568,10 +568,11 @@ func get_ability(shift: Shift.Type) -> Ability:
 ## is discarded. It triggers only once: while its ability runs it ignores
 ## further shifts. Otherwise an INSTANCE that shifts (ShiftAbility) would
 ## react to its own shift, which is announced before it is discarded, and its
-## other shift's ability would shift straight back.
-func apply_shift(shift: Shift.Type) -> void:
+## other shift's ability would shift straight back. Returns true if an
+## ability triggered.
+func apply_shift(shift: Shift.Type) -> bool:
 	if not revealed or _resolving or (_has_active_shift and _active_shift == shift):
-		return
+		return false
 	_effects.clear_scopes_except(shift)
 	_row_reactions.clear()
 	if _has_active_shift:
@@ -589,6 +590,7 @@ func apply_shift(shift: Shift.Type) -> void:
 		_resolving = false
 	if resolves and is_in_play():
 		discard()
+	return ability != null
 
 ## Applies the shift token's current shift (apply_shift()). Does nothing if
 ## there is no shift token.
@@ -671,6 +673,12 @@ func shows_life() -> bool:
 	return _face.shows_life()
 
 # --- Highlight ---
+
+## Flashes a glow in `shift`'s color around the card after `delay` seconds,
+## to show that its ability triggered (CardHighlight.flash(); PlayArea cues
+## the cards in the order they triggered). Nothing with animations off.
+func cue_trigger(shift: Shift.Type, delay: float) -> void:
+	_highlight.flash(Shift.COLORS[shift], delay)
 
 ## Removes both the borders and the glow.
 func clear_highlight() -> void:
