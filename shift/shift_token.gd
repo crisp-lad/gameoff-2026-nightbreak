@@ -36,8 +36,8 @@ var is_night: bool :
 # listeners before the shift they are still due to receive.
 var _queue : Array[Shift.Type] = []
 var _announcing := false
-# Whether a shift was already requested while this shift change is being
-# announced (see shift_to()).
+# Whether the shift change being announced takes no further shift: one was
+# already chained off it, or it is final (see shift_to()).
 var _chained := false
 
 # --- Lifecycle ---
@@ -69,16 +69,34 @@ static func get_shift_token() -> ShiftToken:
 ## nothing. Without it, two persistent cards that shift in opposite
 ## directions (Dread Wyrm on day, Sun Crest on night) would undo each other
 ## forever. The card reacting to the earlier shift wins.
-func shift_to(shift: Shift.Type) -> void:
+##
+## A `final` shift (every card's: ShiftAbility) can't have one chained off it
+## at all, so a card played or revealed with a shift does what its text says:
+## no card in play reacting to that shift can shift straight back. Only a
+## shift that isn't a card's (the round's, TurnManager) can be shifted back
+## by a card.
+func shift_to(shift: Shift.Type, final := false) -> void:
 	if shift == shift_type:
 		push_error("ShiftToken: already in %s; a shift must change day to night or night to day." % Shift.Type.keys()[shift])
 		return
-	if _announcing:
-		if _chained:
-			return
-		_chained = true
+	if not _takes_shifts():
+		return
+	# A chained shift is the last of its shift change; a final one allows
+	# none after it.
+	_chained = _announcing or final
 	shift_type = shift
 	_announce(shift)
+
+## True if shift_to() would shift away from `shift` now: the game is in
+## `shift`, and no shift is already chained off the one being announced, nor
+## is it final. A ShiftAbility that can't shift does nothing (Ability.would_act()).
+func can_shift_from(shift: Shift.Type) -> bool:
+	return shift == shift_type and _takes_shifts()
+
+# False while the shift change being announced already has its chained
+# shift, or is final (shift_to()).
+func _takes_shifts() -> bool:
+	return not (_announcing and _chained)
 
 func toggle() -> void:
 	shift_to(Shift.opposite(shift_type))

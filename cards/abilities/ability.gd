@@ -7,6 +7,13 @@ class_name Ability extends Resource
 ## effects that only last for that shift can be scoped to it.
 @abstract func trigger_ability(card: Card, shift: Shift.Type) -> void
 
+## False if triggering the ability for `card` in `shift` right now would do
+## nothing, e.g. a ShiftAbility after another card has already shifted. Asked
+## just before it triggers (Card.apply_shift()), so its card isn't shown
+## triggering (PlayArea's trigger cue). True by default.
+func would_act(_card: Card, _shift: Shift.Type) -> bool:
+	return true
+
 ## Gives each of get_targets() this ability's effect (_affect()). An ability
 ## that changes creatures in play calls it from trigger_ability(), so that
 ## every such ability treats the row alike: from a persistent card (CREATURE

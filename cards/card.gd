@@ -569,7 +569,7 @@ func get_ability(shift: Shift.Type) -> Ability:
 ## further shifts. Otherwise an INSTANCE that shifts (ShiftAbility) would
 ## react to its own shift, which is announced before it is discarded, and its
 ## other shift's ability would shift straight back. Returns true if an
-## ability triggered.
+## ability triggered and acted (Ability.would_act()).
 func apply_shift(shift: Shift.Type) -> bool:
 	if not revealed or _resolving or (_has_active_shift and _active_shift == shift):
 		return false
@@ -584,13 +584,15 @@ func apply_shift(shift: Shift.Type) -> bool:
 
 	var resolves := data != null and not data.is_persistent()
 	var ability := get_ability(shift)
+	# Before it triggers, which may change what it would do (a shift).
+	var acts := ability != null and ability.would_act(self, shift)
 	if ability != null:
 		_resolving = resolves
 		ability.trigger_ability(self, shift)
 		_resolving = false
 	if resolves and is_in_play():
 		discard()
-	return ability != null
+	return acts
 
 ## Applies the shift token's current shift (apply_shift()). Does nothing if
 ## there is no shift token.
