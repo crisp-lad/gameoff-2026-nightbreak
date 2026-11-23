@@ -9,8 +9,9 @@ class_name GameResult extends RefCounted
 ##   revealed. The player wins and the run goes on.
 ## - BOSS_DEFEATED: the same against the boss (Run.is_boss_fight()). The
 ##   player wins the whole game and the run ends.
-## - OUT_OF_CARDS: the player's turn started with both their hand and deck
-##   empty (Hand.is_out_of_cards()) and no creature of theirs in play.
+## - OUT_OF_CARDS: the player's hand and deck are both empty
+##   (Hand.is_out_of_cards()) and no creature of theirs is in play, checked
+##   when their turn starts and after fatigue (TurnManager).
 enum Type { MONSTER_DEFEATED, OUT_OF_CARDS, BOSS_DEFEATED }
 
 ## Returns the side that won a game that ended with `result`.

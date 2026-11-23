@@ -9,9 +9,10 @@
 ## the monster card is killed (Combat discards it once every monster card is
 ## revealed). The player may end a turn without playing a card; a monster
 ## hitting them with no creature to block makes them discard instead
-## (Combat). A player turn that starts with no cards left but creatures in
-## play brings fatigue first (Combat.fatigue()), so the creatures can't hold
-## out forever; the player loses as soon as it kills the last one.
+## (Combat). A player turn ended without playing a card brings fatigue
+## (Combat.fatigue()) before the player's combat, so passing has a cost and
+## creatures can't hold out forever once the cards run out; a player out of
+## cards loses as soon as it kills their last creature.
 ##
 ## The flow is one coroutine (end_turn()) rather than a state machine: the
 ## steps always run in the same order and nobody acts in between, so the
@@ -32,11 +33,14 @@ var current_side : Side.Type = Side.Type.PLAYER
 var _running := false
 # True once the game has ended; no turn starts after that.
 var _game_over := false
+# True once the player has played a card in the current player turn.
+var _player_played := false
 
 # --- Lifecycle ---
 
 func _ready() -> void:
 	EventBus.killed.connect(_on_killed)
+	EventBus.card_played.connect(_on_card_played)
 
 # --- Turns ---
 
@@ -53,7 +57,9 @@ func can_end_turn(side: Side.Type) -> bool:
 
 ## Ends `side`'s turn: emits turn_ended, so nothing more can be played, then
 ## resolves combat (await-ed, it is animated), then, after the monster's turn,
-## ends the round: poison hurts (Combat.poison_tick()) and the shift changes, and starts the other side's turn. A coroutine; await it
+## ends the round: poison hurts (Combat.poison_tick()) and the shift changes,
+## and starts the other side's turn. A player turn ended without playing a
+## card brings fatigue before its combat. A coroutine; await it
 ## to continue once the next turn has started. Ending a turn that can't end
 ## (the wrong side, or one that isn't running or is already ending) is an
 ## error and does nothing.
@@ -67,6 +73,11 @@ func end_turn(side: Side.Type) -> void:
 		return
 	_running = false
 	EventBus.turn_ended.emit(side)
+	if side == Side.Type.PLAYER and not _player_played and combat != null:
+		combat.fatigue()
+		_check_out_of_cards()
+		if _game_over:
+			return
 	if combat != null:
 		await combat.resolve(side)
 	if _game_over:
@@ -84,15 +95,17 @@ func end_turn(side: Side.Type) -> void:
 func _begin_turn(side: Side.Type) -> void:
 	current_side = side
 	_running = true
+	if side == Side.Type.PLAYER:
+		_player_played = false
 	# The hand draws while turn_started is emitted, so it has drawn all it
 	# can by the time the loss is checked.
 	EventBus.turn_started.emit(current_side)
-	if side != Side.Type.PLAYER or not _player_is_out_of_cards():
-		return
-	if combat != null:
-		combat.fatigue()
-	if not _player_has_creatures():
-		end_game(GameResult.Type.OUT_OF_CARDS)
+	if side == Side.Type.PLAYER:
+		_check_out_of_cards()
+
+func _on_card_played(side: Side.Type, _card: CardData) -> void:
+	if side == Side.Type.PLAYER:
+		_player_played = true
 
 # --- Game end ---
 
@@ -104,6 +117,12 @@ func end_game(result: GameResult.Type) -> void:
 	_game_over = true
 	_running = false
 	EventBus.game_ended.emit(result)
+
+# Ends the game if the player is out of cards with no creature in play to
+# fight on.
+func _check_out_of_cards() -> void:
+	if _player_is_out_of_cards() and not _player_has_creatures():
+		end_game(GameResult.Type.OUT_OF_CARDS)
 
 # True if there is a player hand and it is out of cards. Without a hand
 # (e.g. in tests of turn order) the player can't run out.

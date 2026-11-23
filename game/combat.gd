@@ -61,10 +61,11 @@
 ## The creatures it depletes are then defeated as in combat (_defeat()): a
 ## player creature is killed, the monster card heals and reveals cards.
 ##
-## Fatigue (fatigue()) keeps a player with no cards left from holding out
-## forever behind creatures nobody can kill: each player turn that starts with
-## the hand and deck empty damages every player creature, 1 the first time and
-## 1 more each time after (FATIGUE_START, then +1). Its damage adds up like
+## Fatigue (fatigue()) makes passing cost something, and keeps a player with
+## no cards left from holding out forever behind creatures nobody can kill:
+## each player turn ended without playing a card (TurnManager) damages every
+## player creature, 1 the first time and 1 more each time after in the fight
+## (FATIGUE_START, then +1). Its damage adds up like
 ## any other, and it grows rather than staying the same so a row of
 ## high-life creatures can't hold out for long either. It isn't an attack:
 ## armor doesn't block it and no EventBus.hit is emitted. A creature it
@@ -91,7 +92,7 @@ const DIRECT_HIT_DISCARDS : Dictionary[CardData.Rarity, int] = {
 ## each fatigue after that.
 const FATIGUE_START := 1
 ## Floated up over the player's play area when fatigue strikes.
-const FATIGUE_TEXT := "Out of cards! Fatigue: -%d"
+const FATIGUE_TEXT := "No card played! Fatigue: -%d"
 ## Floated up from a defender that blocks a hit.
 const BLOCKED_TEXT := "Blocked"
 ## Width of the text a direct hit floats over the play area.
@@ -282,7 +283,7 @@ func poison_tick() -> void:
 
 ## Deals the next fatigue's damage to every player creature, kills those it
 ## depletes, and adds 1 to the damage of the next one (see the class comment).
-## Call it when a player turn starts with no cards left. Not a coroutine: its
+## Call it when a player turn ends without a card played. Not a coroutine: its
 ## effects play on while the turn goes on. Does nothing without a player
 ## play area.
 func fatigue() -> void:
