@@ -8,7 +8,8 @@
 ## piercings, damage and active shift. A card that leaves play for good goes through
 ## discard(). What it shows (its face, stats and ability text) is drawn by its
 ## CardFace child, its highlight by its CardHighlight child. Its tilt, height
-## off the table and flight into play are drawn by its CardMotion child.
+## off the table and flight into play are drawn by its CardMotion child, and
+## the cards attached to it are stacked by its CardStack child.
 class_name Card extends Panel
 
 ## Emitted when the mouse starts or stops pointing at the card.
@@ -132,16 +133,6 @@ var damage_taken := 0:
 const MOVING_Z_INDEX := 10
 ## The card scene, which create() instances.
 const SCENE_PATH := "res://cards/card.tscn"
-## How far each card attached to this one sticks out above the card in front
-## of it while the stack is spread out (hovered), so the top of every attached
-## card shows.
-const ATTACHED_OFFSET := 40.0
-## How far the whole stack of attached cards sticks out above this card while
-## it is squeezed together (not hovered), however many cards it holds
-## (get_attached_offset()).
-const MAX_ATTACHED_HEIGHT := 20.0
-## How long the stack of attached cards takes to spread out or squeeze back.
-const ATTACHED_EXPAND_DURATION := 0.15
 
 # The card scene, loaded by the first create() and kept: a loaded resource
 # leaves the cache once nothing references it, and card nodes don't, so
@@ -156,27 +147,16 @@ static var _scene : PackedScene
 @onready var _highlight : CardHighlight = $Highlight
 # Tilts the hovered card, lifts it off the table and flies it into play.
 @onready var _motion : CardMotion = $Motion
+# Stacks the cards attached to this one behind it.
+@onready var _stack : CardStack = $Stack
 
 # Every StatModifier, Armor, Thorns, OnHit, status (Poison, Brittle, Frail)
 # and Piercing on the card, by lifetime and shift.
 var _effects := CardEffects.new()
 
-# True while the mouse is on this card (hover_started to hover_ended). A
-# hovered attached card is drawn in front of its creature so it can be read
-# (_layout_attached()), and hovering a creature or its attached cards spreads
-# the stack out (_update_attached_expansion()).
+# True while the mouse is on this card (hover_started to hover_ended), see
+# is_hovered().
 var _hovered := false
-# How far the attached cards are spread out: 0 squeezed into
-# MAX_ATTACHED_HEIGHT, 1 each sticking out ATTACHED_OFFSET. Changed only by
-# _update_attached_expansion().
-var _attached_expansion := 0.0:
-	set(value):
-		_attached_expansion = value
-		_layout_attached()
-# Whether the stack is spreading out (or spread), and the tween moving
-# _attached_expansion there.
-var _attached_expanded := false
-var _attached_tween : Tween
 
 # The shift this card's abilities were last applied for.
 var _has_active_shift := false
@@ -250,8 +230,6 @@ func _ready() -> void:
 	mouse_exited.connect(hover_ended.emit)
 	hover_started.connect(_set_hovered.bind(true))
 	hover_ended.connect(_set_hovered.bind(false))
-	child_order_changed.connect(_layout_attached)
-	child_order_changed.connect(_on_attached_changed)
 
 # Runs while the card is still a child of its play area. Leaving play (e.g.
 # returning to the hand) drops every modifier and piercing on the card,
@@ -396,64 +374,22 @@ static func get_child_cards(node: Node) -> Array[Card]:
 			cards.append(card)
 	return cards
 
-# A hovered card that leaves spreads the stack no more. Not while the card is
-# out of the tree: a card being freed has left it before its children are
-# freed, and a card out of play has no attached cards.
-func _on_attached_changed() -> void:
-	if is_inside_tree():
-		_update_attached_expansion()
-
 ## How far each card attached to this one sticks out above the card in front
-## of it. Squeezed together, the whole stack sticks out MAX_ATTACHED_HEIGHT;
-## spread out (hovered), each card sticks out ATTACHED_OFFSET, and it eases
-## between the two (_attached_expansion).
+## of it (CardStack.get_offset()).
 func get_attached_offset() -> float:
-	var count := get_attached_cards().size()
-	if count == 0:
-		return ATTACHED_OFFSET
-	var height := lerpf(MAX_ATTACHED_HEIGHT, ATTACHED_OFFSET * count, _attached_expansion)
-	return minf(ATTACHED_OFFSET, height / count)
+	return _stack.get_offset()
 
-# Stacks the attached cards behind this card, each sticking out further above
-# it (get_attached_offset()), the most recently attached closest. The hovered
-# one is drawn in front of this card and of the other attached cards instead,
-# so it can be read.
-func _layout_attached() -> void:
-	var attached := get_attached_cards()
-	var offset := get_attached_offset()
-	for i in attached.size():
-		var card := attached[i]
-		card.show_behind_parent = not card._hovered
-		card.z_index = 1 if card._hovered else 0
-		card.position = Vector2(0.0, -offset * (attached.size() - i))
+## True while the mouse is on this card. A hovered attached card is drawn in
+## front of its creature so it can be read, and hovering a creature or one of
+## its attached cards spreads their stack out (CardStack).
+func is_hovered() -> bool:
+	return _hovered
 
-# Brings an attached card in front of its creature while it is hovered, and
-# spreads out or squeezes back the stack the hovered card is in.
+# Tells the stack this card is in (its creature's if it is attached, else its
+# own) that its hover changed.
 func _set_hovered(hovered: bool) -> void:
 	_hovered = hovered
-	var host := get_host()
-	var stack_owner := self if host == null else host
-	stack_owner._layout_attached()
-	# Deferred: moving the mouse from the creature onto one of its attached
-	# cards ends one hover and starts the other in the same frame, and the
-	# stack should stay spread out rather than start to squeeze back.
-	stack_owner._update_attached_expansion.call_deferred()
-
-# Spreads the attached cards out while this card or one of them is hovered,
-# and squeezes them back together once none is, with a tween.
-func _update_attached_expansion() -> void:
-	var expanded := _hovered or get_attached_cards().any(func(card: Card) -> bool: return card._hovered)
-	if expanded == _attached_expanded or not is_inside_tree():
-		return
-	_attached_expanded = expanded
-	if _attached_tween != null:
-		_attached_tween.kill()
-	var target := 1.0 if expanded else 0.0
-	if not Animations.enabled:
-		_attached_expansion = target
-		return
-	_attached_tween = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	_attached_tween.tween_property(self, ^"_attached_expansion", target, ATTACHED_EXPAND_DURATION)
+	get_ability_anchor()._stack.on_hover_changed()
 
 # An attached card stacked behind its creature only takes the mouse on the
 # strip of it that shows above the card in front (get_attached_offset()

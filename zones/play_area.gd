@@ -176,7 +176,7 @@ func play_card(card: Card, global_point: Vector2) -> void:
 		return
 	var from := card.global_position
 	if anchor != card:
-		# The creature places it (Card._layout_attached()).
+		# The creature places it (CardStack.layout()).
 		card.reparent(anchor, false)
 	else:
 		# Not keeping the global transform: the old parent's scale and

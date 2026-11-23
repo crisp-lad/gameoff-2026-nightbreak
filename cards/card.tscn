@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://o1xodma4scn4" path="res://cards/card.gd" id="1_d81rb"]
 [ext_resource type="Script" uid="uid://jiit8i2wjyd0" path="res://cards/card_motion.gd" id="3_motion"]
+[ext_resource type="Script" path="res://cards/card_stack.gd" id="14_stack"]
 [ext_resource type="Script" uid="uid://cstfincg3rytu" path="res://cards/card_face.gd" id="4_face"]
 [ext_resource type="Script" uid="uid://kq22gptr8r6w" path="res://cards/card_highlight.gd" id="5_highlight"]
 [ext_resource type="Texture2D" path="res://assets/icons/life.svg" id="13_life"]
@@ -352,3 +353,6 @@ texture = ExtResource("9_pierce")
 [node name="Motion" type="Node" parent="." unique_id=909282221 node_paths=PackedStringArray("highlight")]
 script = ExtResource("3_motion")
 highlight = NodePath("../Highlight")
+
+[node name="Stack" type="Node" parent="."]
+script = ExtResource("14_stack")
