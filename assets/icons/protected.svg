@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 128 128">
-  <!-- A shield: the card is protected in this shift, attacks deal it no damage. -->
-  <path d="M64 8 L 112 26 Q 114 84 64 120 Q 14 84 16 26 Z"
-      fill="#7fb0e0" stroke="#1e1a14" stroke-width="8" stroke-linejoin="round"/>
-  <path d="M64 30 L 64 98" stroke="#1e1a14" stroke-width="6" stroke-linecap="round"/>
-</svg>

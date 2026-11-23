@@ -1,9 +1,9 @@
 ## Which creatures a neighbour ability reaches. Every neighbour ability
-## (AdjacentStatModifierAbility and its kinds, AdjacentProtectAbility) has a
+## (AdjacentStatModifierAbility and its kinds, AdjacentPoisonAbility) has a
 ## `direction` export and asks this class for its targets and text, so the
 ## neighbour rules stay out of the abilities that don't use them. They can't
 ## share a base class: each already extends the class of its effect
-## (StatModifierAbility, ProtectAbility). Only static functions; never
+## (StatModifierAbility, PoisonAbility). Only static functions; never
 ## instantiated.
 class_name Adjacency extends RefCounted
 
@@ -28,6 +28,6 @@ static func get_targets(anchor: Card, row: Array[Card], direction: Direction) ->
 	return targets
 
 ## Names the creatures `direction` picks, for descriptions: an icon
-## (AbilityText), e.g. "{sides} +1 {day}" or "{all} Protect".
+## (AbilityText), e.g. "{sides} +1 {day}" or "{all} +3 day armor".
 static func get_text(direction: Direction) -> String:
 	return "{all}" if direction == Direction.ALL else "{sides}"

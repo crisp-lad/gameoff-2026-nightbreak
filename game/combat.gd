@@ -8,19 +8,17 @@
 ## they play them in.
 ## A hit on a player creature that deals more than its remaining life spills
 ## over: the creature takes only its remaining life, and the rest carries on
-## as the same hit to the next creature to its right, whose own protection
-## and armor apply to it, and so on down the row. Past the last creature the
+## as the same hit to the next creature to its right, whose own armor
+## applies to it, and so on down the row. Past the last creature the
 ## rest is lost. A later attacker hits the leftmost player creature still
 ## alive. The monster card takes all the damage of a hit, since its reveals
 ## count every full life's worth (below).
-## A defender protected in the current shift (Card.is_protected(), e.g.
-## ProtectAbility) blocks the hit: it takes no damage, "Blocked" floats up
-## from it instead of the damage number, and no EventBus.hit is emitted,
-## unless the attacker pierces protection (PierceAbility) and the hit, after
-## armor, deals more than the defender's life stat (is_blocked()).
 ## A defender's armor in the current shift (Card.get_armor(), e.g.
 ## ArmorAbility) lowers the damage of each hit by that much
-## (Card.get_hit_damage()). A hit it lowers to 0 is blocked the same way.
+## (Card.get_hit_damage()), unless the attacker pierces armor then
+## (Card.pierces_armor(), PierceAbility). A hit it lowers to 0 is blocked: the
+## defender takes no damage, "Blocked" floats up from it instead of the
+## damage number, and no EventBus.hit is emitted.
 ## Negative armor (brittleness, e.g. a negative ArmorAbility) instead raises each
 ## hit that deals damage by that much, a spilled hit included, which can
 ## make it spill further.
@@ -28,8 +26,7 @@
 ## ThornsAbility) deal that much damage back to the attacker for every hit
 ## that damages it, a spilled hit included (each creature it reaches hits
 ## back with its own thorns). A blocked hit, or one that deals 0, sets off no
-## thorns. Thorns aren't an attack: the attacker's protection and armor don't
-## block them and no EventBus.hit is emitted.
+## thorns. Thorns aren't an attack: the attacker's armor doesn't block them and no EventBus.hit is emitted.
 ## Defenders, then attackers (which thorns may have depleted), are checked
 ## once every hit is done, so damage past a card's life still counts:
 ## - A player card with no life left is discarded.
@@ -59,7 +56,7 @@
 ## 1 more each time after (FATIGUE_START, then +1). Its damage adds up like
 ## any other, and it grows rather than staying the same so it keeps up with
 ## creatures whose life grows each round. It isn't an attack:
-## protection and armor don't block it and no EventBus.hit is emitted. A creature it
+## armor doesn't block it and no EventBus.hit is emitted. A creature it
 ## depletes is killed as in combat. "Fatigue" floats up over the play area.
 class_name Combat extends Node
 
@@ -172,22 +169,13 @@ func _hit_directly(attacker: Card, play_area: PlayArea) -> void:
 	_float_text(play_area, "Hit! Discard %s" % Ability.count_text(amount, "card"),
 			_play_area_text_position(play_area), DIRECT_HIT_TEXT_WIDTH, direct_hit_text_duration)
 
-## True if `target`'s protection in `shift` blocks a hit by `attacker` that
-## deals `amount` (after armor): it is protected, unless `attacker` pierces
-## protection then (Card.pierces_protection()) and `amount` is more than
-## `target`'s life stat (Card.get_max_life()).
-static func is_blocked(attacker: Card, target: Card, amount: int, shift: Shift.Type) -> bool:
-	if not target.is_protected(shift):
-		return false
-	return not (attacker.pierces_protection(shift) and amount > target.get_max_life(shift))
-
 # Hits targets[index] with `damage` from `attacker`. Unless it is the last
 # target, damage past its remaining life spills over to the next one (see
 # the class comment), each one a hit of its own (EventBus.hit, effect).
 func _hit(attacker: Card, targets: Array[Card], index: int, damage: int, shift: Shift.Type) -> void:
 	var target := targets[index]
-	var amount := target.get_hit_damage(damage, shift)
-	if is_blocked(attacker, target, amount, shift) or (amount == 0 and damage > 0):
+	var amount := target.get_hit_damage(damage, shift, attacker.pierces_armor(shift))
+	if amount == 0 and damage > 0:
 		_float_over_card(target, BLOCKED_TEXT)
 		return
 	var spill := 0

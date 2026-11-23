@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://monsters/monster_data.gd" id="1_mdata"]
 [ext_resource type="Script" path="res://cards/card_data.gd" id="2_data"]
 [ext_resource type="Script" path="res://cards/abilities/growing_stat_ability.gd" id="1_ab"]
-[ext_resource type="Script" path="res://cards/abilities/protect_ability.gd" id="3_ab"]
+[ext_resource type="Script" path="res://cards/abilities/armor_ability.gd" id="3_ab"]
 [ext_resource type="Script" path="res://cards/abilities/growing_armor_ability.gd" id="4_ab"]
 [ext_resource type="Script" path="res://cards/abilities/shift_ability.gd" id="5_ab"]
 [ext_resource type="Script" path="res://cards/abilities/pierce_ability.gd" id="6_ab"]
@@ -32,6 +32,7 @@ night_ability = SubResource("Resource_c0_night")
 
 [sub_resource type="Resource" id="Resource_c1_day"]
 script = ExtResource("3_ab")
+amount = 3
 
 [sub_resource type="Resource" id="Resource_c1_night"]
 script = ExtResource("4_ab")
@@ -47,6 +48,8 @@ night_ability = SubResource("Resource_c1_night")
 
 [sub_resource type="Resource" id="Resource_c2_day"]
 script = ExtResource("3_ab")
+amount = 3
+stat = 0
 
 [sub_resource type="Resource" id="Resource_c2_night"]
 script = ExtResource("5_ab")

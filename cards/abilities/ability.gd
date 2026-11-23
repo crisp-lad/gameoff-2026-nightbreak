@@ -55,7 +55,7 @@ static func _on_card_leaves(card: Card, target: Object, action: Callable) -> Cal
 	card.tree_exiting.connect(run, CONNECT_ONE_SHOT)
 	return run
 
-## Gives `target` a new `effect` (a Protection or a Piercing) for `shift`,
+## Gives `target` a new `effect` (a Piercing) for `shift`,
 ## for as long as `card`'s type lasts (CardData.is_persistent()): for good
 ## from an INSTANCE, otherwise for that shift and while `card` stays in play.
 static func _give_effect(card: Card, target: Card, effect: RefCounted, shift: Shift.Type) -> void:
@@ -103,12 +103,6 @@ static func get_row(anchor: Card) -> Array[Card]:
 	if play_area == null:
 		return [anchor]
 	return play_area.get_creatures()
-
-## True if this ability, triggering in `shift` from `anchor`, would protect
-## `target` then. Lets a card show the shield for the shift ahead
-## (Card.shows_protection()) without knowing the ability. False by default.
-func protects(_anchor: Card, _target: Card, _shift: Shift.Type) -> bool:
-	return false
 
 ## False if a monster's card must never have this ability
 ## (MonsterData.is_valid_starting_card() and is_valid_deck_card() reject it),

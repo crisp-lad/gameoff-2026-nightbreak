@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://bn1qeehouehf2"]
 
 [ext_resource type="Script" uid="uid://o1xodma4scn4" path="res://cards/card.gd" id="1_d81rb"]
-[ext_resource type="Texture2D" uid="uid://bvkhybx3rd7o1" path="res://assets/icons/protected.svg" id="2_prot"]
 [ext_resource type="Script" uid="uid://jiit8i2wjyd0" path="res://cards/card_motion.gd" id="3_motion"]
 [ext_resource type="Script" uid="uid://cstfincg3rytu" path="res://cards/card_face.gd" id="4_face"]
 [ext_resource type="Script" uid="uid://kq22gptr8r6w" path="res://cards/card_highlight.gd" id="5_highlight"]
@@ -158,16 +157,6 @@ offset_bottom = 50.0
 mouse_filter = 2
 texture = ExtResource("9_pierce")
 
-[node name="DayProtectedIcon" type="TextureRect" parent="Face" unique_id=1427705113]
-visible = false
-layout_mode = 0
-offset_left = 8.0
-offset_top = 30.0
-offset_right = 28.0
-offset_bottom = 50.0
-mouse_filter = 2
-texture = ExtResource("2_prot")
-
 [node name="DayAbility" type="RichTextLabel" parent="Face" unique_id=1774920386]
 layout_mode = 0
 offset_left = 50.0
@@ -298,16 +287,6 @@ offset_right = 132.0
 offset_bottom = 194.0
 mouse_filter = 2
 texture = ExtResource("9_pierce")
-
-[node name="NightProtectedIcon" type="TextureRect" parent="Face" unique_id=561902337]
-visible = false
-layout_mode = 0
-offset_left = 8.0
-offset_top = 174.0
-offset_right = 28.0
-offset_bottom = 194.0
-mouse_filter = 2
-texture = ExtResource("2_prot")
 
 [node name="Motion" type="Node" parent="." unique_id=909282221 node_paths=PackedStringArray("highlight")]
 script = ExtResource("3_motion")

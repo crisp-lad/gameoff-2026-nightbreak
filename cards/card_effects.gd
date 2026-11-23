@@ -1,7 +1,7 @@
-## Every effect (StatModifier, Armor, Thorns, Poison, Protection, Piercing) on one Card, by how long it
+## Every effect (StatModifier, Armor, Thorns, Poison, Piercing) on one Card, by how long it
 ## lasts and the shift it counts in: a modifier's stat, or the shift an armor
-## or a protection blocks attacks in, thorns hit back in, poison hurts in, or a piercing lets
-## the card's attacks through protection in. An effect lasts until it is removed (add()), or is also
+## lowers attacks in, thorns hit back in, poison hurts in, or a piercing lets
+## the card's attacks ignore armor in. An effect lasts until it is removed (add()), or is also
 ## removed when the card leaves the shift it was given in, its scope
 ## (add_scoped(), clear_scopes_except()). One that counts in both shifts is
 ## added for both. Card holds one and refreshes its labels after each change.
@@ -18,7 +18,7 @@ var _scoped : Dictionary[Shift.Type, EffectSet] = {
 	Shift.Type.DAY: EffectSet.new(),
 	Shift.Type.NIGHT: EffectSet.new(),
 }
-# Every set above, built once: stats and protection are read on every label
+# Every set above, built once: stats and piercing are read on every label
 # refresh, so the queries loop over this without building any arrays.
 var _all_sets : Array[EffectSet] = [_permanent, _scoped[Shift.Type.DAY], _scoped[Shift.Type.NIGHT]]
 
@@ -63,7 +63,7 @@ func get_sum(type: Script, shift: Shift.Type) -> int:
 		total += effects.get_sum(type, shift)
 	return total
 
-## True if an effect of class `type` (e.g. Protection) counts in `shift`.
+## True if an effect of class `type` (e.g. Piercing) counts in `shift`.
 func has(type: Script, shift: Shift.Type) -> bool:
 	for effects in _all_sets:
 		if effects.has(type, shift):

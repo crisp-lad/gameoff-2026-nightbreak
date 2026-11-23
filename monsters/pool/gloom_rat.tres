@@ -5,7 +5,7 @@
 [ext_resource type="Script" path="res://cards/abilities/stat_modifier_ability.gd" id="1_ab"]
 [ext_resource type="Script" path="res://cards/abilities/pierce_ability.gd" id="2_ab"]
 [ext_resource type="Script" path="res://cards/abilities/player_mill_ability.gd" id="3_ab"]
-[ext_resource type="Script" path="res://cards/abilities/protect_ability.gd" id="4_ab"]
+[ext_resource type="Script" path="res://cards/abilities/armor_ability.gd" id="4_ab"]
 
 [sub_resource type="Resource" id="Resource_c0_day"]
 script = ExtResource("1_ab")
@@ -29,6 +29,8 @@ amount = 1
 
 [sub_resource type="Resource" id="Resource_c1_night"]
 script = ExtResource("4_ab")
+amount = 3
+stat = 1
 
 [sub_resource type="Resource" id="Resource_c1"]
 script = ExtResource("2_data")

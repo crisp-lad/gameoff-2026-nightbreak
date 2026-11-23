@@ -1,7 +1,7 @@
 ## Damages this card (or, for a card attached to a creature, the creature) by
 ## `amount` every time it triggers: a drawback (the Drawback family,
 ## docs/balancing.md). The damage adds to the card's damage taken like a hit
-## does, but it isn't an attack: protection and armor don't stop it, it sets
+## does, but it isn't an attack: armor doesn't stop it, it sets
 ## off no thorns and no EventBus.hit is emitted. A card it leaves with no life
 ## is defeated at once (poison()). Damage stays until the card leaves play,
 ## so a persistent card (CREATURE or MODIFIER) keeps hurting it on every
@@ -29,8 +29,8 @@ func trigger_ability(card: Card, shift: Shift.Type) -> void:
 func _affect(_card: Card, target: Card, shift: Shift.Type) -> void:
 	poison(target, amount, shift)
 
-## Deals `damage` poison damage to `target` in `shift`, past its armor and
-## protection, and defeats it if that leaves it with no life: a card that
+## Deals `damage` poison damage to `target` in `shift`, past its armor, and
+## defeats it if that leaves it with no life: a card that
 ## Combat would lose is killed (Combat.is_lost_when_depleted()). The monster
 ## card while the monster still has face-down cards is left as it is: Combat
 ## heals it and reveals its cards for this damage once the next attacks on

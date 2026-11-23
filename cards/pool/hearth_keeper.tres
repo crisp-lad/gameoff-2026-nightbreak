@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://cards/card_data.gd" id="1_data"]
 [ext_resource type="Script" path="res://cards/abilities/player_hand_size_ability.gd" id="2_ab"]
-[ext_resource type="Script" path="res://cards/abilities/adjacent_protect_ability.gd" id="3_ab"]
+[ext_resource type="Script" path="res://cards/abilities/adjacent_armor_ability.gd" id="3_ab"]
 
 [sub_resource type="Resource" id="Resource_day"]
 script = ExtResource("2_ab")
@@ -10,6 +10,7 @@ amount = 2
 
 [sub_resource type="Resource" id="Resource_night"]
 script = ExtResource("3_ab")
+amount = 3
 direction = 1
 
 [resource]

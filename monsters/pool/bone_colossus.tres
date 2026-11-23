@@ -5,7 +5,6 @@
 [ext_resource type="Script" path="res://cards/abilities/armor_ability.gd" id="1_ab"]
 [ext_resource type="Script" path="res://cards/abilities/thorns_ability.gd" id="2_ab"]
 [ext_resource type="Script" path="res://cards/abilities/growing_stat_ability.gd" id="3_ab"]
-[ext_resource type="Script" path="res://cards/abilities/protect_ability.gd" id="4_ab"]
 [ext_resource type="Script" path="res://cards/abilities/player_discard_ability.gd" id="5_ab"]
 [ext_resource type="Script" path="res://cards/abilities/player_mill_ability.gd" id="6_ab"]
 [ext_resource type="Script" path="res://cards/abilities/growing_thorns_ability.gd" id="7_ab"]
@@ -34,7 +33,8 @@ script = ExtResource("3_ab")
 amount = 1
 
 [sub_resource type="Resource" id="Resource_c1_night"]
-script = ExtResource("4_ab")
+script = ExtResource("1_ab")
+amount = 3
 
 [sub_resource type="Resource" id="Resource_c1"]
 script = ExtResource("2_data")

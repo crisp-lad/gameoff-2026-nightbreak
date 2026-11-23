@@ -1,11 +1,11 @@
 ## The one generic card scene. Its definition is `data` (a shared CardData);
 ## the node holds only per-card runtime state: stat modifiers, armor, thorns, poison,
-## protections, piercings, damage taken, the active shift and whether it is face up. It stays generic: it exposes
+## piercings, damage taken, the active shift and whether it is face up. It stays generic: it exposes
 ## modifier primitives and signals and never knows about concrete abilities.
 ## In play it is a child of a PlayArea, or of a creature it is attached to
 ## (get_host(), get_attached_cards()); only cards in play react to shifts
 ## (apply_shift(), driven by PlayArea). Leaving play clears its modifiers,
-## protections, damage and active shift. A card that leaves play for good goes through
+## piercings, damage and active shift. A card that leaves play for good goes through
 ## discard(). What it shows (its face, stats and ability text) is drawn by its
 ## CardFace child, its highlight by its CardHighlight child. Its tilt, height
 ## off the table and flight into play are drawn by its CardMotion child.
@@ -42,11 +42,6 @@ var revealed := true:
 		_update_face()
 		if revealed and is_in_play():
 			apply_current_shift()
-		# Its abilities now count for its creature's shield
-		# (shows_protection()).
-		var host := get_host()
-		if host != null:
-			host.update_labels()
 		if revealed:
 			turned_face_up.emit()
 
@@ -112,7 +107,7 @@ var glow_color := Color.TRANSPARENT:
 
 ## False for a card that is only shown, not about to be played
 ## (create_for_display()): unless it has an active shift, the shift token's
-## shift dims nothing on it (abilities, shields) and its stats show no damage
+## shift dims nothing on it (abilities, defense icons) and its stats show no damage
 ## or life icon, so e.g. a discarded card doesn't look as if the current shift
 ## applies to it. Set it before the card is ready.
 var shows_current_shift := true
@@ -159,7 +154,7 @@ static var _scene : PackedScene
 # Tilts the hovered card, lifts it off the table and flies it into play.
 @onready var _motion : CardMotion = $Motion
 
-# Every StatModifier, Armor, Thorns, Protection and Piercing on the card, by lifetime and shift.
+# Every StatModifier, Armor, Thorns, Poison and Piercing on the card, by lifetime and shift.
 var _effects := CardEffects.new()
 
 # True while the mouse is on this card (hover_started to hover_ended). A
@@ -210,8 +205,8 @@ static func create_for_display(p_data: CardData) -> Card:
 	return card
 
 ## Returns a new card, not yet in the tree, that looks like this one does
-## now: the same face, its current stats, armor (or brittleness), thorns and poison, its shields
-## (shows_protection()) and piercing, damage taken and dimmed shift. It
+## now: the same face, its current stats, armor (or brittleness), thorns and poison, its
+## piercing, damage taken and dimmed shift. It
 ## is only for showing (CardViewer): it isn't in play, so it never triggers
 ## or reacts to shifts.
 func create_copy() -> Card:
@@ -235,9 +230,7 @@ func create_copy() -> Card:
 		var poison := get_poison(shift)
 		if poison > 0:
 			copy.add_stat_modifier(Poison.new(poison), shift)
-		if shows_protection(shift):
-			copy.add_effect(Protection.new(), shift)
-		if pierces_protection(shift):
+		if pierces_armor(shift):
 			copy.add_effect(Piercing.new(), shift)
 	copy.damage_taken = damage_taken
 	copy._has_active_shift = _has_active_shift
@@ -258,7 +251,7 @@ func _ready() -> void:
 	child_order_changed.connect(_on_attached_changed)
 
 # Runs while the card is still a child of its play area. Leaving play (e.g.
-# returning to the hand) drops every modifier and protection on the card,
+# returning to the hand) drops every modifier and piercing on the card,
 # permanent ones included, and clears the active shift so it triggers again if played again.
 # Reparenting a node exits and re-enters the tree, so moving a card out of a
 # play area always passes through here.
@@ -398,14 +391,11 @@ static func get_child_cards(node: Node) -> Array[Card]:
 			cards.append(card)
 	return cards
 
-# Attached cards' abilities count for the shield (shows_protection()). Not
-# while the card is out of the tree: a card being freed has left it before its
-# children, its labels included, are freed, and a card out of play has no
-# attached cards.
-# A hovered card that leaves spreads the stack no more.
+# A hovered card that leaves spreads the stack no more. Not while the card is
+# out of the tree: a card being freed has left it before its children are
+# freed, and a card out of play has no attached cards.
 func _on_attached_changed() -> void:
 	if is_inside_tree():
-		update_labels()
 		_update_attached_expansion()
 
 ## How far each card attached to this one sticks out above the card in front
@@ -522,13 +512,17 @@ func get_poison(shift: Shift.Type) -> int:
 
 ## The damage an attack dealing `amount` does to this card in `shift`:
 ## `amount` minus its armor (get_armor()), never below 0; plus its brittleness
-## when the armor is negative. An attack dealing 0 deals 0: brittleness only adds
-## to an attack that damages. Only attacks are changed (Combat):
-## take_damage() itself ignores armor and brittleness.
-func get_hit_damage(amount: int, shift: Shift.Type) -> int:
+## when the armor is negative. A `piercing` attack (pierces_armor()) ignores
+## the armor but not the brittleness. An attack dealing 0 deals 0:
+## brittleness only adds to an attack that damages. Only attacks are changed
+## (Combat): take_damage() itself ignores armor and brittleness.
+func get_hit_damage(amount: int, shift: Shift.Type, piercing := false) -> int:
 	if amount <= 0:
 		return 0
-	return maxi(0, amount - get_armor(shift))
+	var armor := get_armor(shift)
+	if piercing:
+		armor = mini(armor, 0)
+	return maxi(0, amount - armor)
 
 ## Adds `amount` to damage_taken.
 func take_damage(amount: int) -> void:
@@ -565,60 +559,33 @@ func add_shift_modifier(modifier: StatModifier, stat: Shift.Type, scope: Shift.T
 func remove_modifier(modifier: StatModifier) -> void:
 	remove_effect(modifier)
 
-## Adds `effect`, a Protection or a Piercing, counting in `shift` until it is
-## removed.
+## Adds `effect`, a Piercing, counting in `shift` until it is removed.
 func add_effect(effect: RefCounted, shift: Shift.Type) -> void:
 	_effects.add(effect, shift)
 	update_labels()
 
-## Adds `effect`, a Protection or a Piercing, counting in `shift` until the
-## card leaves that shift or `effect` is removed.
+## Adds `effect`, a Piercing, counting in `shift` until the card leaves that
+## shift or `effect` is removed.
 func add_shift_effect(effect: RefCounted, shift: Shift.Type) -> void:
 	_effects.add_scoped(effect, shift, shift)
 	update_labels()
 
-## Removes `effect` (any modifier, Protection or Piercing).
+## Removes `effect` (any modifier or Piercing).
 func remove_effect(effect: RefCounted) -> void:
 	_effects.erase(effect)
 	update_labels()
 
-## Removes every modifier (armor, thorns and poison included), protection and piercing.
+## Removes every modifier (armor, thorns and poison included) and piercing.
 func clear_effects() -> void:
 	_effects.clear()
 	update_labels()
 
-# --- Protection ---
+# --- Piercing ---
 
-## True if attacks on this card deal no damage in `shift` (Combat): it has a
-## Protection for that shift (add_effect(), add_shift_effect()).
-func is_protected(shift: Shift.Type) -> bool:
-	return _effects.has(Protection, shift)
-
-## True if this card's attacks in `shift` can hit a protected defender
-## (Combat): it has a Piercing for that shift.
-func pierces_protection(shift: Shift.Type) -> bool:
+## True if this card's attacks in `shift` ignore the defender's armor
+## (get_hit_damage(), Combat): it has a Piercing for that shift.
+func pierces_armor(shift: Shift.Type) -> bool:
 	return _effects.has(Piercing, shift)
-
-## True if the card shows the shield for `shift`: it is protected in that
-## shift, or it is a card in play, not attached to another, and a face-up
-## ability acting from it or from a creature of its row (a neighbour protect)
-## will protect it once `shift` comes back (Ability.get_row(),
-## get_ability_sources(), Ability.protects()). Without the second part, a
-## creature's own protect, which only lasts for its shift, would show no
-## shield in the other shift, while a permanent protection (from an INSTANCE)
-## would, so the player couldn't tell which creatures are safe next shift.
-## The shield for the inactive shift is dimmed either way (CardFace).
-func shows_protection(shift: Shift.Type) -> bool:
-	if is_protected(shift):
-		return true
-	if not is_in_play() or get_host() != null or not is_inactive_shift(shift):
-		return false
-	for creature in Ability.get_row(self):
-		for source in creature.get_ability_sources():
-			var ability := source.get_ability(shift)
-			if ability != null and ability.protects(creature, self, shift):
-				return true
-	return false
 
 # --- Abilities ---
 
@@ -627,7 +594,7 @@ func get_ability(shift: Shift.Type) -> Ability:
 	return data.get_ability(shift) if data != null else null
 
 ## Switches the card to the given shift: removes the modifiers and
-## protections scoped to every other shift, then triggers this shift's ability. Does nothing if the card is
+## piercings scoped to every other shift, then triggers this shift's ability. Does nothing if the card is
 ## already in this shift, so modifiers never stack, or if it is face down
 ## (see revealed). A non-persistent card (INSTANCE) in play then resolves: it
 ## is discarded. It triggers only once: while its ability runs it ignores
@@ -690,8 +657,8 @@ func has_active_shift() -> bool:
 ## True if this card's ability for `shift` won't trigger: a card in play
 ## triggers for its active shift, any other card for the shift token's current
 ## shift once it is played (unless shows_current_shift is off). Nothing is
-## inactive without either. Its ability text and shield for that shift are
-## dimmed, and its stat for it is its life (CardFace).
+## inactive without either. Its ability text and defense icons for that shift
+## are dimmed, and its stat for it is its life (CardFace).
 func is_inactive_shift(shift: Shift.Type) -> bool:
 	if _has_active_shift:
 		return shift != _active_shift
@@ -717,9 +684,8 @@ func _update_face() -> void:
 		_face.update_face()
 
 ## Refreshes the face's labels (CardFace.update_labels()) whenever a modifier,
-## the damage, the shift or the attached cards change, and (PlayArea) when the
-## row changes, which a protect's shield can depend on. Does nothing before
-## the card is ready, like _update_face().
+## the damage, the shift or the attached cards change. Does nothing before the
+## card is ready, like _update_face().
 func update_labels() -> void:
 	if is_node_ready():
 		_face.update_labels()

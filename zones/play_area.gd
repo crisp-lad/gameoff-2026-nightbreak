@@ -115,10 +115,9 @@ func _on_child_order_changed() -> void:
 ## Abilities that affect creatures react to a row change that is waiting
 ## (_on_child_order_changed(); Card.on_row_changed(),
 ## Ability._affect_targets()), every card left to right and each creature
-## before its attached cards, and every card's labels are refreshed: its
-## shield for the shift ahead can depend on its neighbours. One pass is
-## enough: an effect a later card gives an earlier one refreshes that card's
-## labels itself (Card.add_effect() etc.). Call it right after a change to
+## before its attached cards. One pass is enough: an effect a later card
+## gives an earlier one refreshes that card's labels itself
+## (Card.add_effect() etc.). Call it right after a change to
 ## the row; it does nothing if no change is waiting. A reaction that kills a
 ## card runs the reactions to that removal first (Card.discard()), which the
 ## rest of this pass then skips the removed card for. Not while the area is
@@ -135,7 +134,6 @@ func react_to_row_change() -> void:
 		if card.is_in_play():
 			for source : Card in [card] + card.get_attached_cards():
 				source.on_row_changed()
-		card.update_labels()
 
 ## The face-up creature at `global_point`'s x position, or null if there is
 ## none. Where cards overlap, the one drawn on top (further right).

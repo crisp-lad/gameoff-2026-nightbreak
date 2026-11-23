@@ -10,8 +10,6 @@
 [ext_resource type="Script" path="res://cards/abilities/shift_ability.gd" id="6_ab"]
 [ext_resource type="Script" path="res://cards/abilities/armor_ability.gd" id="7_ab"]
 [ext_resource type="Script" path="res://cards/abilities/player_discard_ability.gd" id="8_ab"]
-[ext_resource type="Script" path="res://cards/abilities/protect_ability.gd" id="9_ab"]
-
 [sub_resource type="Resource" id="Resource_c0_day"]
 script = ExtResource("1_ab")
 amount = -1
@@ -77,7 +75,9 @@ day_ability = SubResource("Resource_c3_day")
 night_ability = SubResource("Resource_c3_night")
 
 [sub_resource type="Resource" id="Resource_c4_day"]
-script = ExtResource("9_ab")
+script = ExtResource("7_ab")
+amount = 3
+stat = 0
 
 [sub_resource type="Resource" id="Resource_c4_night"]
 script = ExtResource("1_ab")

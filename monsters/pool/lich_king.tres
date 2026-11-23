@@ -9,7 +9,7 @@
 [ext_resource type="Script" path="res://cards/abilities/player_hand_size_ability.gd" id="5_ab"]
 [ext_resource type="Script" path="res://cards/abilities/pierce_ability.gd" id="6_ab"]
 [ext_resource type="Script" path="res://cards/abilities/player_discard_ability.gd" id="7_ab"]
-[ext_resource type="Script" path="res://cards/abilities/protect_ability.gd" id="8_ab"]
+[ext_resource type="Script" path="res://cards/abilities/armor_ability.gd" id="8_ab"]
 [ext_resource type="Script" path="res://cards/abilities/stat_modifier_ability.gd" id="9_ab"]
 [ext_resource type="Script" path="res://cards/abilities/shift_ability.gd" id="10_ab"]
 
@@ -68,6 +68,7 @@ amount = 1
 
 [sub_resource type="Resource" id="Resource_c3_night"]
 script = ExtResource("8_ab")
+amount = 3
 
 [sub_resource type="Resource" id="Resource_c3"]
 script = ExtResource("2_data")
