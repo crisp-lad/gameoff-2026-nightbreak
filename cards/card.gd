@@ -24,6 +24,10 @@ signal released
 signal turned_face_up
 ## Emitted when a card played (land_from()) has flown to its place and landed.
 signal landed
+## Emitted when the abilities triggered for the active shift stop acting:
+## the card switches to another shift (apply_shift()) or leaves play. An
+## ability that keeps acting while its trigger lasts connects to it then.
+signal trigger_ended
 
 ## The card's definition. Base stats and abilities are read from here; this
 ## node only holds runtime state.
@@ -260,6 +264,8 @@ func _exit_tree() -> void:
 	# creature must start out stacked behind it.
 	_hovered = false
 	if is_in_play():
+		if _has_active_shift:
+			trigger_ended.emit()
 		# First, so the label refreshes below already see the card out of play.
 		_has_active_shift = false
 		_row_reactions.clear()
@@ -631,6 +637,8 @@ func apply_shift(shift: Shift.Type) -> void:
 		return
 	_effects.clear_scopes_except(shift)
 	_row_reactions.clear()
+	if _has_active_shift:
+		trigger_ended.emit()
 	_has_active_shift = true
 	_active_shift = shift
 	# After the active shift changes, which decides the life stat's label.
