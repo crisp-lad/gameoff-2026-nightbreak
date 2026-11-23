@@ -43,7 +43,7 @@ const BRITTLE_TEXT := "Each attack that damages it deals that much more damage. 
 ## What pierce does, for the keyword and the face icon.
 const PIERCE_TEXT := "Its attacks ignore the target's armor."
 ## What thorns do, for the keyword and the face icon.
-const THORNS_TEXT := "Each attack that damages it deals that much damage back to the attacker."
+const THORNS_TEXT := "Each attack on it deals that much damage back to the attacker, even a blocked one."
 ## What poison does, for the keyword and the face icon (the poison that
 ## grown poison has built up on the card).
 const POISON_TEXT := "Deals that much damage to the creature each time it triggers. Armor" \

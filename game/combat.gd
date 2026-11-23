@@ -24,9 +24,9 @@
 ## make it spill further.
 ## A defender's thorns in the current shift (Card.get_thorns(), e.g.
 ## ThornsAbility) deal that much damage back to the attacker for every hit
-## that damages it, a spilled hit included (each creature it reaches hits
-## back with its own thorns). A blocked hit, or one that deals 0, sets off no
-## thorns. Thorns aren't an attack: the attacker's armor doesn't block them and no EventBus.hit is emitted.
+## on it, a spilled hit included (each creature it reaches hits back with
+## its own thorns), even one its armor blocks or that deals 0 (_hit_back()).
+## Thorns aren't an attack: the attacker's armor doesn't block them and no EventBus.hit is emitted.
 ## Defenders, then attackers (which thorns may have depleted), are checked
 ## once every hit is done, so damage past a card's life still counts:
 ## - A player card with no life left is discarded.
@@ -177,6 +177,7 @@ func _hit(attacker: Card, targets: Array[Card], index: int, damage: int, shift: 
 	var amount := target.get_hit_damage(damage, shift, attacker.pierces_armor(shift))
 	if amount == 0 and damage > 0:
 		_float_over_card(target, BLOCKED_TEXT)
+		_hit_back(attacker, target, shift)
 		return
 	var spill := 0
 	if index + 1 < targets.size():
@@ -184,12 +185,17 @@ func _hit(attacker: Card, targets: Array[Card], index: int, damage: int, shift: 
 	target.take_damage(amount - spill)
 	EventBus.hit.emit((target.get_parent() as PlayArea).side)
 	_play_hit_effect(target, amount - spill)
-	var thorns := target.get_thorns(shift)
-	if thorns > 0 and amount > 0:
-		attacker.take_damage(thorns)
-		_play_hit_effect(attacker, thorns)
+	_hit_back(attacker, target, shift)
 	if spill > 0:
 		_hit(attacker, targets, index + 1, spill, shift)
+
+# `target`'s thorns in `shift` damage `attacker`, whatever the hit did to
+# `target` (see the class comment).
+func _hit_back(attacker: Card, target: Card, shift: Shift.Type) -> void:
+	var thorns := target.get_thorns(shift)
+	if thorns > 0:
+		attacker.take_damage(thorns)
+		_play_hit_effect(attacker, thorns)
 
 # Defeats each of `cards` (in `play_area`) with no life left in `shift`.
 func _defeat_depleted(cards: Array[Card], play_area: PlayArea, shift: Shift.Type) -> void:
