@@ -19,9 +19,12 @@
 ## (Card.pierces_armor(), PierceAbility). A hit it lowers to 0 is blocked: the
 ## defender takes no damage, "Blocked" floats up from it instead of the
 ## damage number, and no EventBus.hit is emitted.
-## Negative armor (brittleness, e.g. a negative ArmorAbility) instead raises each
-## hit that deals damage by that much, a spilled hit included, which can
-## make it spill further.
+## Every hit, a blocked or spilled one included, gives the defender the
+## statuses of the attacker's on-hit effects in the current shift
+## (Card.get_on_hit(), Card.add_status(), e.g. PoisonAbility): Poison,
+## Brittle (less armor in that shift) or Frail (less damage in that shift),
+## which stack and stay until the defender leaves play. A hit's own
+## statuses don't change that hit, only later ones (_apply_on_hit()).
 ## A defender's thorns in the current shift (Card.get_thorns(), e.g.
 ## ThornsAbility) deal that much damage back to the attacker for every hit
 ## on it, a spilled hit included (each creature it reaches hits back with
@@ -46,9 +49,14 @@
 ## many.
 ## Damage stays on a card that survives (Card.damage_taken) until it leaves
 ## play: cards don't heal between turns. Only the monster card heals, fully,
-## when it runs out of life and reveals a card. Poison damage
-## (PoisonAbility) counts the same: a monster card poisoned past its life is
-## defeated here once the next attacks on it are done.
+## when it runs out of life and reveals a card; its statuses stay.
+##
+## Poison (poison_tick()) hurts at the end of every round, after the
+## monster's attacks (TurnManager): every creature on both sides takes damage
+## equal to its poison stacks (Card.get_poison()). It isn't an attack: armor
+## doesn't block it, it sets off no thorns and no EventBus.hit is emitted.
+## The creatures it depletes are then defeated as in combat (_defeat()): a
+## player creature is killed, the monster card heals and reveals cards.
 ##
 ## Fatigue (fatigue()) keeps a player with no cards left from holding out
 ## forever behind creatures nobody can kill: each player turn that starts with
@@ -175,6 +183,7 @@ func _hit_directly(attacker: Card, play_area: PlayArea) -> void:
 func _hit(attacker: Card, targets: Array[Card], index: int, damage: int, shift: Shift.Type) -> void:
 	var target := targets[index]
 	var amount := target.get_hit_damage(damage, shift, attacker.pierces_armor(shift))
+	_apply_on_hit(attacker, target, shift)
 	if amount == 0 and damage > 0:
 		_float_over_card(target, BLOCKED_TEXT)
 		_hit_back(attacker, target, shift)
@@ -196,6 +205,12 @@ func _hit_back(attacker: Card, target: Card, shift: Shift.Type) -> void:
 	if thorns > 0:
 		attacker.take_damage(thorns)
 		_play_hit_effect(attacker, thorns)
+
+# Gives `target` the status of each of `attacker`'s on-hit effects in
+# `shift`, whatever the hit did to `target` (see the class comment).
+static func _apply_on_hit(attacker: Card, target: Card, shift: Shift.Type) -> void:
+	for on_hit in attacker.get_on_hit(shift):
+		target.add_status(on_hit, shift)
 
 # Defeats each of `cards` (in `play_area`) with no life left in `shift`.
 func _defeat_depleted(cards: Array[Card], play_area: PlayArea, shift: Shift.Type) -> void:
@@ -227,9 +242,38 @@ func _defeat(card: Card, play_area: PlayArea, shift: Shift.Type) -> void:
 ## True if a card in `play_area` with no life left is lost (killed): every
 ## player card, and the monster card once the monster has no face-down card
 ## left. Otherwise the monster card heals and reveals cards (_defeat()).
-## Damage dealt outside combat (PoisonAbility.poison()) asks it too.
 static func is_lost_when_depleted(play_area: PlayArea) -> bool:
 	return play_area.side == Side.Type.PLAYER or not play_area.has_face_down_card()
+
+# --- Poison ---
+
+## Deals every creature on both sides its poison as damage, then defeats
+## those it depletes (see the class comment). Call it at the end of a round.
+## A coroutine: await it to continue once every defeat and reveal has
+## played. Does nothing without a shift token.
+func poison_tick() -> void:
+	var token := ShiftToken.get_shift_token()
+	if token == null:
+		return
+	var shift := token.shift_type
+	var poisoned := false
+	for side : Side.Type in [Side.Type.MONSTER, Side.Type.PLAYER]:
+		var play_area := PlayArea.get_for_side(side)
+		if play_area == null:
+			continue
+		for creature in play_area.get_creatures():
+			var poison := creature.get_poison(shift)
+			if poison > 0:
+				poisoned = true
+				creature.take_damage(poison)
+				_play_hit_effect(creature, poison)
+	if not poisoned:
+		return
+	await _pause()
+	for side : Side.Type in [Side.Type.MONSTER, Side.Type.PLAYER]:
+		var play_area := PlayArea.get_for_side(side)
+		if play_area != null:
+			await _defeat_depleted(play_area.get_creatures(), play_area, shift)
 
 # --- Fatigue ---
 

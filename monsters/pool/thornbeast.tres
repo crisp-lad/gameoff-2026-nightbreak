@@ -6,9 +6,9 @@
 [ext_resource type="Script" path="res://cards/abilities/thorns_ability.gd" id="2_ab"]
 [ext_resource type="Script" path="res://cards/abilities/armor_ability.gd" id="3_ab"]
 [ext_resource type="Script" path="res://cards/abilities/player_hand_size_ability.gd" id="4_ab"]
-[ext_resource type="Script" path="res://cards/abilities/poison_ability.gd" id="5_ab"]
 [ext_resource type="Script" path="res://cards/abilities/player_discard_ability.gd" id="6_ab"]
 [ext_resource type="Script" path="res://cards/abilities/pierce_ability.gd" id="7_ab"]
+[ext_resource type="Script" path="res://cards/abilities/frail_ability.gd" id="1_set"]
 
 [sub_resource type="Resource" id="Resource_c0_day"]
 script = ExtResource("2_ab")
@@ -47,10 +47,10 @@ night_ability = SubResource("Resource_c1_night")
 
 [sub_resource type="Resource" id="Resource_c2_day"]
 script = ExtResource("4_ab")
-amount = -1
+amount = 1
 
 [sub_resource type="Resource" id="Resource_c2_night"]
-script = ExtResource("5_ab")
+script = ExtResource("1_set")
 amount = 1
 
 [sub_resource type="Resource" id="Resource_c2"]

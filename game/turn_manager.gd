@@ -53,7 +53,7 @@ func can_end_turn(side: Side.Type) -> bool:
 
 ## Ends `side`'s turn: emits turn_ended, so nothing more can be played, then
 ## resolves combat (await-ed, it is animated), then, after the monster's turn,
-## changes the shift, and starts the other side's turn. A coroutine; await it
+## ends the round: poison hurts (Combat.poison_tick()) and the shift changes, and starts the other side's turn. A coroutine; await it
 ## to continue once the next turn has started. Ending a turn that can't end
 ## (the wrong side, or one that isn't running or is already ending) is an
 ## error and does nothing.
@@ -72,6 +72,10 @@ func end_turn(side: Side.Type) -> void:
 	if _game_over:
 		return
 	if side == Side.Type.MONSTER:
+		if combat != null:
+			await combat.poison_tick()
+			if _game_over:
+				return
 		var token := ShiftToken.get_shift_token()
 		if token != null:
 			token.toggle()

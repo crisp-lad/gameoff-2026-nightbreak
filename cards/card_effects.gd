@@ -1,7 +1,9 @@
-## Every effect (StatModifier, Armor, Thorns, Poison, Piercing) on one Card, by how long it
-## lasts and the shift it counts in: a modifier's stat, or the shift an armor
-## lowers attacks in, thorns hit back in, poison hurts in, or a piercing lets
-## the card's attacks ignore armor in. An effect lasts until it is removed (add()), or is also
+## Every effect (StatModifier, Armor, Thorns, OnHit, Poison, Brittle, Frail,
+## Piercing) on one Card, by how long it lasts and the shift it counts in: a
+## modifier's stat, or the shift an armor lowers attacks in, thorns hit back
+## in, an on-hit gives statuses in, a Brittle or Frail lowers armor or damage
+## in, or a piercing lets the card's attacks ignore armor in. Poison counts in
+## both. An effect lasts until it is removed (add()), or is also
 ## removed when the card leaves the shift it was given in, its scope
 ## (add_scoped(), clear_scopes_except()). One that counts in both shifts is
 ## added for both. Card holds one and refreshes its labels after each change.
@@ -53,9 +55,9 @@ func clear_scopes_except(shift: Shift.Type) -> void:
 # --- Queries ---
 
 ## The sum of the amounts of the effects of exactly class `type` counting in
-## `shift`: StatModifier for the change to `shift`'s stat, Armor, Thorns or
-## Poison for the card's armor, thorns or poison then. Can be negative.
-## Armor, Thorns and Poison are StatModifiers too, but only the exact class
+## `shift`: StatModifier for the change to `shift`'s stat, Armor, Thorns,
+## Poison, Brittle or Frail for the card's armor, thorns or statuses then.
+## Can be negative. They are StatModifiers too, but only the exact class
 ## counts, so they never count towards a stat.
 func get_sum(type: Script, shift: Shift.Type) -> int:
 	var total := 0
@@ -69,6 +71,13 @@ func has(type: Script, shift: Shift.Type) -> bool:
 		if effects.has(type, shift):
 			return true
 	return false
+
+## Every effect that is a `type` (e.g. OnHit) counting in `shift`.
+func get_all(type: Script, shift: Shift.Type) -> Array[RefCounted]:
+	var found : Array[RefCounted] = []
+	for effects in _all_sets:
+		found.append_array(effects.get_all(type, shift))
+	return found
 
 ## The effects of one lifetime, each by the shift it counts in.
 class EffectSet extends RefCounted:
@@ -85,6 +94,14 @@ class EffectSet extends RefCounted:
 			if effect.get_script() == type:
 				total += (effect as StatModifier).amount
 		return total
+
+	## Every effect that is a `type` counting in `shift`.
+	func get_all(type: Script, shift: Shift.Type) -> Array[RefCounted]:
+		var found : Array[RefCounted] = []
+		for effect : RefCounted in _by_shift[shift]:
+			if is_instance_of(effect, type):
+				found.append(effect)
+		return found
 
 	## True if an effect of class `type` counts in `shift`.
 	func has(type: Script, shift: Shift.Type) -> bool:

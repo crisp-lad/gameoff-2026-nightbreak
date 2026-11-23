@@ -1,6 +1,6 @@
 ## The one generic card scene. Its definition is `data` (a shared CardData);
-## the node holds only per-card runtime state: stat modifiers, armor, thorns, poison,
-## piercings, damage taken, the active shift and whether it is face up. It stays generic: it exposes
+## the node holds only per-card runtime state: stat modifiers, armor, thorns,
+## on-hit effects, statuses (poison, brittle, frail), piercings, damage taken, the active shift and whether it is face up. It stays generic: it exposes
 ## modifier primitives and signals and never knows about concrete abilities.
 ## In play it is a child of a PlayArea, or of a creature it is attached to
 ## (get_host(), get_attached_cards()); only cards in play react to shifts
@@ -154,7 +154,8 @@ static var _scene : PackedScene
 # Tilts the hovered card, lifts it off the table and flies it into play.
 @onready var _motion : CardMotion = $Motion
 
-# Every StatModifier, Armor, Thorns, Poison and Piercing on the card, by lifetime and shift.
+# Every StatModifier, Armor, Thorns, OnHit, status (Poison, Brittle, Frail)
+# and Piercing on the card, by lifetime and shift.
 var _effects := CardEffects.new()
 
 # True while the mouse is on this card (hover_started to hover_ended). A
@@ -205,8 +206,8 @@ static func create_for_display(p_data: CardData) -> Card:
 	return card
 
 ## Returns a new card, not yet in the tree, that looks like this one does
-## now: the same face, its current stats, armor (or brittleness), thorns and poison, its
-## piercing, damage taken and dimmed shift. It
+## now: the same face, its current stats, armor, thorns, statuses (poison,
+## brittle, frail), its piercing, damage taken and dimmed shift. It
 ## is only for showing (CardViewer): it isn't in play, so it never triggers
 ## or reacts to shifts.
 func create_copy() -> Card:
@@ -221,15 +222,14 @@ func create_copy() -> Card:
 		var change := get_stat(shift) - get_base_stat(shift)
 		if change != 0:
 			copy.add_stat_modifier(StatModifier.new(change), shift)
-		var armor := get_armor(shift)
-		if armor != 0:
-			copy.add_stat_modifier(Armor.new(armor), shift)
-		var thorns := get_thorns(shift)
-		if thorns > 0:
-			copy.add_stat_modifier(Thorns.new(thorns), shift)
-		var poison := get_poison(shift)
-		if poison > 0:
-			copy.add_stat_modifier(Poison.new(poison), shift)
+		# The armor before brittleness, so that the copy's Brittle lowers it
+		# the same way.
+		var copied : Array[StatModifier] = [Armor.new(_effects.get_sum(Armor, shift)),
+				Thorns.new(get_thorns(shift)), Poison.new(get_poison(shift)),
+				Brittle.new(get_brittle(shift)), Frail.new(get_frail(shift))]
+		for modifier in copied:
+			if modifier.amount != 0:
+				copy.add_stat_modifier(modifier, shift)
 		if pierces_armor(shift):
 			copy.add_effect(Piercing.new(), shift)
 	copy.damage_taken = damage_taken
@@ -470,10 +470,13 @@ func get_base_stat(shift: Shift.Type) -> int:
 func get_stat(shift: Shift.Type) -> int:
 	return get_base_stat(shift) + _effects.get_sum(StatModifier, shift)
 
-## The damage this card deals in `shift`: its stat for that shift. Only
-## CREATURE cards have stats, so other cards deal 0.
+## The damage this card deals in `shift`: its stat for that shift, less its
+## frailty then (get_frail()), which never takes it below 0. A stat already
+## below 0 stays as it is (a hit deals no less than 0, Combat). Only CREATURE
+## cards have stats, so other cards deal 0.
 func get_damage(shift: Shift.Type) -> int:
-	return get_stat(shift)
+	var stat := get_stat(shift)
+	return stat - clampi(get_frail(shift), 0, maxi(stat, 0))
 
 ## The card's full life in `shift`: the other shift's stat, but never below 1,
 ## so a lowered stat (e.g. a drawback) weakens a card without killing it on
@@ -491,12 +494,11 @@ func get_life(shift: Shift.Type) -> int:
 func is_depleted(shift: Shift.Type) -> bool:
 	return get_life(shift) < 1
 
-## The card's armor in `shift`: the sum of its Armors for that shift. Each
-## attack on it then deals that much less (get_hit_damage()). Below 0 the
-## card is brittle: each attack that damages it deals that much more. Armor
-## and brittleness add up, so they cancel each other out.
+## The card's armor in `shift`: the sum of its Armors for that shift, less
+## its brittleness then (get_brittle()), never below 0. Each attack on it
+## then deals that much less (get_hit_damage()).
 func get_armor(shift: Shift.Type) -> int:
-	return _effects.get_sum(Armor, shift)
+	return maxi(0, _effects.get_sum(Armor, shift) - get_brittle(shift))
 
 ## The card's thorns in `shift`: the sum of its Thorns for that shift, never
 ## below 0. Each attack that damages it then deals that much back to the
@@ -504,25 +506,29 @@ func get_armor(shift: Shift.Type) -> int:
 func get_thorns(shift: Shift.Type) -> int:
 	return maxi(0, _effects.get_sum(Thorns, shift))
 
-## The card's poison in `shift`: the sum of its Poisons for that shift, never
-## below 0. Each time a growing poison ability triggers on it, it takes that
-## much damage (GrowingPoisonAbility).
+## The card's poison stacks (Poison) in `shift`: the same in both shifts. At
+## the end of every round it takes that much damage (Combat.poison_tick()).
 func get_poison(shift: Shift.Type) -> int:
-	return maxi(0, _effects.get_sum(Poison, shift))
+	return _effects.get_sum(Poison, shift)
+
+## The card's brittle stacks (Brittle) in `shift`: each lowers its armor then
+## by 1 (get_armor()).
+func get_brittle(shift: Shift.Type) -> int:
+	return _effects.get_sum(Brittle, shift)
+
+## The card's frail stacks (Frail) in `shift`: each lowers its damage then by
+## 1 (get_damage()), not its life.
+func get_frail(shift: Shift.Type) -> int:
+	return _effects.get_sum(Frail, shift)
 
 ## The damage an attack dealing `amount` does to this card in `shift`:
-## `amount` minus its armor (get_armor()), never below 0; plus its brittleness
-## when the armor is negative. A `piercing` attack (pierces_armor()) ignores
-## the armor but not the brittleness. An attack dealing 0 deals 0:
-## brittleness only adds to an attack that damages. Only attacks are changed
-## (Combat): take_damage() itself ignores armor and brittleness.
+## `amount` minus its armor (get_armor()), never below 0. A `piercing` attack
+## (pierces_armor()) ignores the armor. Only attacks are changed (Combat):
+## take_damage() itself ignores armor.
 func get_hit_damage(amount: int, shift: Shift.Type, piercing := false) -> int:
-	if amount <= 0:
-		return 0
-	var armor := get_armor(shift)
 	if piercing:
-		armor = mini(armor, 0)
-	return maxi(0, amount - armor)
+		return maxi(0, amount)
+	return maxi(0, amount - get_armor(shift))
 
 ## Adds `amount` to damage_taken.
 func take_damage(amount: int) -> void:
@@ -534,9 +540,10 @@ func heal() -> void:
 
 # --- Modifiers ---
 
-# Every modifier primitive below also takes an Armor, a Thorns or a Poison: it
-# changes the card's armor (get_armor()), thorns (get_thorns()) or poison
-# (get_poison()) for the given shift instead of its stat.
+# Every modifier primitive below also takes an Armor, a Thorns, an OnHit or a
+# status (Poison, Brittle, Frail): it changes the card's armor (get_armor()),
+# thorns (get_thorns()), on-hit effects (get_on_hit()) or statuses for the
+# given shift instead of its stat.
 
 ## Adds a modifier that applies in both shifts until it is removed.
 func add_modifier(modifier: StatModifier) -> void:
@@ -575,17 +582,35 @@ func remove_effect(effect: RefCounted) -> void:
 	_effects.erase(effect)
 	update_labels()
 
-## Removes every modifier (armor, thorns and poison included) and piercing.
+## Removes every modifier (armor, thorns, on-hit effects and statuses
+## included) and piercing.
 func clear_effects() -> void:
 	_effects.clear()
 	update_labels()
 
-# --- Piercing ---
+# --- Attack effects ---
 
 ## True if this card's attacks in `shift` ignore the defender's armor
 ## (get_hit_damage(), Combat): it has a Piercing for that shift.
 func pierces_armor(shift: Shift.Type) -> bool:
 	return _effects.has(Piercing, shift)
+
+## The on-hit effects this card's attacks in `shift` give the defender
+## (Combat, add_status()).
+func get_on_hit(shift: Shift.Type) -> Array[OnHit]:
+	var on_hit : Array[OnHit] = []
+	for effect in _effects.get_all(OnHit, shift):
+		on_hit.append(effect as OnHit)
+	return on_hit
+
+## Gives this card the status of one hit by an attacker with `on_hit` landed
+## in `shift` (OnHit.create_status()), until it leaves play: stacks from
+## every hit add up.
+func add_status(on_hit: OnHit, shift: Shift.Type) -> void:
+	var status := on_hit.create_status()
+	for status_shift in on_hit.get_status_shifts(shift):
+		_effects.add(status, status_shift)
+	update_labels()
 
 # --- Abilities ---
 

@@ -13,7 +13,8 @@
 ## thorns abilities (ArmorAbility, ThornsAbility and their siblings) give
 ## armor or thorns instead of a stat change by overriding only
 ## _create_modifier(): their descriptions name what the modifier changes
-## (get_amount_text()). A negative armor amount makes a card brittle (Armor).
+## (get_amount_text()). The on-hit abilities (PoisonAbility, BrittleAbility,
+## FrailAbility and their neighbour versions) give an OnHit the same way.
 class_name StatModifierAbility extends Ability
 
 ## Which stat(s) of each target change. AUTO picks per ability: see
@@ -65,8 +66,7 @@ func affects_creatures() -> bool:
 	return true
 
 ## A negative amount lowers what it changes, on whichever side (counted or
-## not: a counted one is a drawback even while it counts 0). Poison
-## abilities are drawbacks with a positive amount and override this.
+## not: a counted one is a drawback even while it counts 0).
 func is_drawback_for(_side: Side.Type) -> bool:
 	return amount < 0
 
@@ -78,10 +78,11 @@ func get_affected_stat(card: CardData, shift: Shift.Type) -> Stat:
 	return _get_auto_stat(card, shift) if stat == Stat.AUTO else stat
 
 ## What AUTO means for this ability: a persistent card's change counts only
-## for the shift it triggers in, an INSTANCE's for both. Growing abilities
-## override it.
+## for the shift it triggers in, an INSTANCE's for both. An on-hit (OnHit)
+## counts only for the shift it triggers in either way, like Pierce, so its
+## description needn't name a shift. Growing abilities override it.
 func _get_auto_stat(card: CardData, shift: Shift.Type) -> Stat:
-	if card.is_persistent():
+	if card.is_persistent() or _create_modifier() is OnHit:
 		return Stat.DAY if shift == Shift.Type.DAY else Stat.NIGHT
 	return Stat.BOTH
 
@@ -93,19 +94,24 @@ static func get_stat_shifts(affected_stat: Stat) -> Array[Shift.Type]:
 	return [Shift.Type.DAY, Shift.Type.NIGHT]
 
 ## The amount and what it changes when `card` triggers it in `shift`, for
-## descriptions: "+1 {day}", "+2 day armor", "+2 brittle", after the
+## descriptions: "+1 {day}", "+2 day armor", "Poison 1", after the
 ## keyword of a counted amount (COUNT_KEYWORDS): "Stash +1 {day}". Named by the
 ## modifier this ability gives (_create_modifier(),
 ## StatModifier.get_effect_name()): a stat change by its stat's icon(s)
-## (get_stat_text()), anything else by name in its shift(s)
+## (get_stat_text()), an on-hit by its status's keyword before the amount
+## (its shift is its slot's), anything else by name in its shift(s)
 ## (get_shift_effect_text()).
 func get_amount_text(card: CardData, shift: Shift.Type) -> String:
 	var modifier := _create_modifier()
 	var affected_stat := get_affected_stat(card, shift)
 	var effect := modifier.get_effect_name()
-	var target := get_stat_text(affected_stat) if effect.is_empty() \
-			else get_shift_effect_text(affected_stat, effect)
-	var amount_text := "%+d %s" % [modifier.get_shown_amount(), target]
+	var amount_text : String
+	if modifier is OnHit:
+		amount_text = "%s %d" % [effect, modifier.amount]
+	else:
+		var target := get_stat_text(affected_stat) if effect.is_empty() \
+				else get_shift_effect_text(affected_stat, effect)
+		amount_text = "%+d %s" % [modifier.amount, target]
 	return amount_text if count == Count.NONE else "%s %s" % [COUNT_KEYWORDS[count], amount_text]
 
 ## Names the stat(s) `affected_stat` picks, for descriptions: the {day} or
@@ -116,7 +122,7 @@ static func get_stat_text(affected_stat: Stat) -> String:
 		Stat.NIGHT: return "{night}"
 	return "{day}{night}"
 
-## Names `effect` (e.g. "armor", "thorns", "brittle") in the shift(s) `affected_stat`
+## Names `effect` (e.g. "armor", "thorns") in the shift(s) `affected_stat`
 ## picks, for descriptions: "day armor", "night armor", or "armor" for both.
 static func get_shift_effect_text(affected_stat: Stat, effect: String) -> String:
 	match affected_stat:
@@ -169,8 +175,8 @@ func _affect(card: Card, target: Card, shift: Shift.Type) -> void:
 
 ## Creates the modifier one target gets each time the ability triggers. A new
 ## one per target, so removing it can't remove the same change given by
-## another card. A StatModifier of `amount`; the armor, thorns and poison
-## abilities create an Armor, a Thorns or a Poison instead, which also names
+## another card. A StatModifier of `amount`; the armor, thorns and on-hit
+## abilities create an Armor, a Thorns or an OnHit instead, which also names
 ## what they change in descriptions (get_amount_text()).
 func _create_modifier() -> StatModifier:
 	return StatModifier.new(amount)

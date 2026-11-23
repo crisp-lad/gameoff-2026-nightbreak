@@ -102,7 +102,7 @@ static func _apply_shift_to_all(shift: Shift.Type) -> void:
 
 # Godot emits child_order_changed while it is still adding, moving or
 # removing the child, when no child of this area may be added or removed. A
-# reaction can kill a card (e.g. a neighbour poison), which removes it, so the
+# reaction may kill a card, which removes it, so the
 # reactions wait until the change is done: the code that changed the row runs
 # them right after (react_to_row_change()), and any other change, such as a
 # card added directly, gets them at the end of the frame.

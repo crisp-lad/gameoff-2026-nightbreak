@@ -1,10 +1,7 @@
-## A single change to a card's poison (held by Card) for one shift: each time
-## a growing poison ability triggers on the card, it takes damage equal to
-## all its poison then (Card.get_poison(), GrowingPoisonAbility). Like Thorns,
-## it is a StatModifier so that the growing poison abilities can add and
-## remove it exactly like stat changes (StatModifierAbility), but it never
-## counts towards a stat (CardEffects).
+## Stacks of poison on a card (held by Card), given by a hit from a card with
+## on-hit Poison (OnHit, PoisonAbility). It counts in both shifts: at the end
+## of every round the card takes damage equal to all its poison
+## (Card.get_poison(), Combat.poison_tick()). It stays until the card leaves
+## play. A StatModifier so that it adds up like one, but it never counts
+## towards a stat (CardEffects).
 class_name Poison extends StatModifier
-
-func get_effect_name() -> String:
-	return "poison"

@@ -1,9 +1,9 @@
 ## Which creatures a neighbour ability reaches. Every neighbour ability
-## (AdjacentStatModifierAbility and its kinds, AdjacentPoisonAbility) has a
+## (AdjacentStatModifierAbility and its kinds, AdjacentGrowingStatAbility and its kinds) has a
 ## `direction` export and asks this class for its targets and text, so the
 ## neighbour rules stay out of the abilities that don't use them. They can't
 ## share a base class: each already extends the class of its effect
-## (StatModifierAbility, PoisonAbility). Only static functions; never
+## (StatModifierAbility, GrowingStatAbility). Only static functions; never
 ## instantiated.
 class_name Adjacency extends RefCounted
 

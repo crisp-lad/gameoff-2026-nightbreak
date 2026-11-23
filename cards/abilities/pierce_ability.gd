@@ -1,7 +1,6 @@
 ## Lets this card (or, for a card attached to a creature, the creature) hit
 ## through armor in the shift it triggers in: its attacks ignore the
-## defender's armor (ArmorAbility), but not its brittleness
-## (Card.get_hit_damage(), Combat). It lasts for that shift and while the card
+## defender's armor (ArmorAbility) (Card.get_hit_damage(), Combat). It lasts for that shift and while the card
 ## stays in play from a CREATURE or MODIFIER, for good in every later shift of
 ## that kind from an INSTANCE.
 class_name PierceAbility extends Ability

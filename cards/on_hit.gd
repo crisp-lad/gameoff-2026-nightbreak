@@ -1,0 +1,45 @@
+## An on-hit effect on an attacking card (held by Card) for one shift: every
+## hit the card's attacks land in that shift gives the defender `amount`
+## stacks of `status` (create_status(), Card.add_status(), Combat), even a
+## hit its armor blocks. The on-hit abilities (PoisonAbility, BrittleAbility,
+## FrailAbility and their neighbour versions) give it. Like Armor, it is a
+## StatModifier so that those abilities can add and remove it exactly like
+## stat changes (StatModifierAbility), but it never counts towards a stat
+## (CardEffects).
+class_name OnHit extends StatModifier
+
+## The status each hit gives (Poison, Brittle, Frail).
+enum Status { POISON, BRITTLE, FRAIL }
+
+## Each status's keyword, for descriptions ("Poison 1") and AbilityText.
+const STATUS_NAMES : Dictionary[Status, String] = {
+	Status.POISON: "Poison",
+	Status.BRITTLE: "Brittle",
+	Status.FRAIL: "Frail",
+}
+
+var status : Status
+
+func _init(p_status: Status, p_amount: int) -> void:
+	super(p_amount)
+	status = p_status
+
+## The status's keyword: "Poison", "Brittle" or "Frail".
+func get_effect_name() -> String:
+	return STATUS_NAMES[status]
+
+## A new status of `amount` stacks for one hit, to add to the defender.
+func create_status() -> StatModifier:
+	match status:
+		Status.POISON: return Poison.new(amount)
+		Status.BRITTLE: return Brittle.new(amount)
+	return Frail.new(amount)
+
+## The shifts the status of a hit landed in `shift` counts in: Poison in
+## both, since it hurts at the end of every round whatever the shift;
+## Brittle and Frail only in `shift`, lowering the armor or damage of that
+## shift.
+func get_status_shifts(shift: Shift.Type) -> Array[Shift.Type]:
+	if status == Status.POISON:
+		return [Shift.Type.DAY, Shift.Type.NIGHT]
+	return [shift]

@@ -8,6 +8,8 @@
 [ext_resource type="Texture2D" path="res://assets/icons/thorns.svg" id="8_thorns"]
 [ext_resource type="Texture2D" path="res://assets/icons/pierce.svg" id="9_pierce"]
 [ext_resource type="Texture2D" path="res://assets/icons/poison.svg" id="10_poison"]
+[ext_resource type="Texture2D" path="res://assets/icons/brittle.svg" id="11_brittle"]
+[ext_resource type="Texture2D" path="res://assets/icons/frail.svg" id="12_frail"]
 [ext_resource type="FontFile" uid="uid://0hbb8u8nqhum" path="res://assets/fonts/title/PirataOne-Regular.ttf" id="7_title"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_k7yv6"]
@@ -147,6 +149,46 @@ offset_bottom = 50.0
 mouse_filter = 2
 texture = ExtResource("10_poison")
 
+[node name="DayBrittle" type="Label" parent="Face"]
+visible = false
+layout_mode = 0
+offset_left = 136.0
+offset_top = 28.0
+offset_right = 148.0
+offset_bottom = 52.0
+theme_override_font_sizes/font_size = 18
+text = "0"
+
+[node name="DayBrittleIcon" type="TextureRect" parent="Face"]
+visible = false
+layout_mode = 0
+offset_left = 112.0
+offset_top = 30.0
+offset_right = 132.0
+offset_bottom = 50.0
+mouse_filter = 2
+texture = ExtResource("11_brittle")
+
+[node name="DayFrail" type="Label" parent="Face"]
+visible = false
+layout_mode = 0
+offset_left = 136.0
+offset_top = 28.0
+offset_right = 148.0
+offset_bottom = 52.0
+theme_override_font_sizes/font_size = 18
+text = "0"
+
+[node name="DayFrailIcon" type="TextureRect" parent="Face"]
+visible = false
+layout_mode = 0
+offset_left = 112.0
+offset_top = 30.0
+offset_right = 132.0
+offset_bottom = 50.0
+mouse_filter = 2
+texture = ExtResource("12_frail")
+
 [node name="DayPierceIcon" type="TextureRect" parent="Face"]
 visible = false
 layout_mode = 0
@@ -277,6 +319,48 @@ offset_right = 132.0
 offset_bottom = 194.0
 mouse_filter = 2
 texture = ExtResource("10_poison")
+
+[node name="NightBrittle" type="Label" parent="Face"]
+visible = false
+layout_mode = 0
+offset_left = 136.0
+offset_top = 172.0
+offset_right = 148.0
+offset_bottom = 196.0
+theme_override_font_sizes/font_size = 18
+text = "0"
+vertical_alignment = 2
+
+[node name="NightBrittleIcon" type="TextureRect" parent="Face"]
+visible = false
+layout_mode = 0
+offset_left = 112.0
+offset_top = 174.0
+offset_right = 132.0
+offset_bottom = 194.0
+mouse_filter = 2
+texture = ExtResource("11_brittle")
+
+[node name="NightFrail" type="Label" parent="Face"]
+visible = false
+layout_mode = 0
+offset_left = 136.0
+offset_top = 172.0
+offset_right = 148.0
+offset_bottom = 196.0
+theme_override_font_sizes/font_size = 18
+text = "0"
+vertical_alignment = 2
+
+[node name="NightFrailIcon" type="TextureRect" parent="Face"]
+visible = false
+layout_mode = 0
+offset_left = 112.0
+offset_top = 174.0
+offset_right = 132.0
+offset_bottom = 194.0
+mouse_filter = 2
+texture = ExtResource("12_frail")
 
 [node name="NightPierceIcon" type="TextureRect" parent="Face"]
 visible = false

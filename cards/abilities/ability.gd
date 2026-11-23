@@ -113,7 +113,7 @@ func is_for_monsters() -> bool:
 
 ## True if this ability works against `side`, the side whose card has it: a
 ## drawback (the Drawback family, docs/balancing.md), e.g. a negative stat,
-## poison, or for the player mill, discard and kill, for the monster draw
+## or for the player mill, discard and kill, for the monster draw
 ## and a bigger hand. The simulator's players read it to play around
 ## drawbacks (tools/simulator/sim_player.gd), so a new drawback ability
 ## overrides it. False by default.

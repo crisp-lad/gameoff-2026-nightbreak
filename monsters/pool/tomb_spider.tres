@@ -4,7 +4,8 @@
 [ext_resource type="Script" path="res://cards/card_data.gd" id="2_data"]
 [ext_resource type="Script" path="res://cards/abilities/thorns_ability.gd" id="1_ab"]
 [ext_resource type="Script" path="res://cards/abilities/player_hand_size_ability.gd" id="2_ab"]
-[ext_resource type="Script" path="res://cards/abilities/armor_ability.gd" id="4_ab"]
+[ext_resource type="Script" path="res://cards/abilities/player_draw_ability.gd" id="1_set"]
+[ext_resource type="Script" path="res://cards/abilities/brittle_ability.gd" id="2_set"]
 
 [sub_resource type="Resource" id="Resource_c0_day"]
 script = ExtResource("1_ab")
@@ -23,13 +24,12 @@ day_ability = SubResource("Resource_c0_day")
 night_ability = SubResource("Resource_c0_night")
 
 [sub_resource type="Resource" id="Resource_c1_day"]
-script = ExtResource("4_ab")
-amount = 3
-stat = 0
+script = ExtResource("1_set")
+amount = 1
 
 [sub_resource type="Resource" id="Resource_c1_night"]
-script = ExtResource("4_ab")
-amount = -1
+script = ExtResource("2_set")
+amount = 1
 
 [sub_resource type="Resource" id="Resource_c1"]
 script = ExtResource("2_data")
