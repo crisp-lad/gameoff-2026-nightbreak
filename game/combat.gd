@@ -58,6 +58,8 @@
 ## monster's attacks (TurnManager): every creature on both sides takes damage
 ## equal to its poison stacks (Card.get_poison()). It isn't an attack: armor
 ## doesn't block it, it sets off no thorns and no EventBus.hit is emitted.
+## Then each poisoned creature loses POISON_DECAY stacks, so poison wears
+## off unless new hits keep it up.
 ## The creatures it depletes are then defeated as in combat (_defeat()): a
 ## player creature is killed, the monster card heals and reveals cards.
 ##
@@ -88,6 +90,9 @@ const DIRECT_HIT_DISCARDS : Dictionary[CardData.Rarity, int] = {
 	CardData.Rarity.LEGENDARY: 4,
 	CardData.Rarity.BOSS: 5,
 }
+## Poison stacks each poisoned creature loses at the end of every round,
+## once its poison has hurt (poison_tick(), Card.decay_poison()).
+const POISON_DECAY := 1
 ## Damage the first fatigue deals to each player creature; it grows by 1 on
 ## each fatigue after that.
 const FATIGUE_START := 1
@@ -265,6 +270,7 @@ func poison_tick() -> void:
 				poisoned = true
 				creature.take_damage(poison)
 				_play_hit_effect(creature, poison)
+				creature.decay_poison(POISON_DECAY)
 	if not poisoned:
 		return
 	await _pause()

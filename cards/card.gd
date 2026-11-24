@@ -457,6 +457,17 @@ func get_thorns(shift: Shift.Type) -> int:
 func get_poison(shift: Shift.Type) -> int:
 	return _effects.get_sum(Poison, shift)
 
+## Lowers the card's poison by `amount` stacks in both shifts, never below 0
+## (Combat.poison_tick(), after the poison has hurt).
+func decay_poison(amount: int) -> void:
+	var decay := mini(amount, get_poison(Shift.Type.DAY))
+	if decay <= 0:
+		return
+	var change := Poison.new(-decay)
+	for shift : Shift.Type in [Shift.Type.DAY, Shift.Type.NIGHT]:
+		_effects.add(change, shift)
+	update_labels()
+
 ## The card's brittle stacks (Brittle) in `shift`: each lowers its armor then
 ## by 1 (get_armor()).
 func get_brittle(shift: Shift.Type) -> int:
