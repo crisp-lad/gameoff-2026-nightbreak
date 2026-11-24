@@ -9,8 +9,9 @@
 ## for if it wraps (_layout_shift_rows()). The name sits
 ## a quarter of the way up from the bottom, and the life, centred, just above
 ## it (_layout_life()). The card is 187×323, the 11:19 ratio of a tarot card
-## (card.tscn). Over art, the top text is dark
-## and the bottom text light (_art_top_theme). On the back: only
+## (card.tscn). Every text has an outline: white letters outlined in black,
+## except over art's light top the day text has black letters outlined in
+## white (_light_outline_theme). On the back: only
 ## Card.back_art, in Art. A child of Card (card.tscn) that owns the card's labels
 ## and icons, and sets its sibling Art (first in the card, so the highlight
 ## borders draw over it). The art draws with its own copy of the card's shader
@@ -78,13 +79,22 @@ const ABILITY_GAP := 7.0
 ## Space left free at the card's right edge, as at its left (the stat icon's x).
 const TEXT_MARGIN := 9.0
 
-## Text colors on a card with art: card art is light at the top and dark at
-## the bottom, so the day text (the top rows) is dark, and the name and the
-## night text (the bottom rows) light; on art swapped by Card.invert_art,
-## the other way round. A Theme on the label, not a color override, so the stat's own overrides (BUFFED_STAT_COLOR...) still win and
+## Thickness of the outline around every text on the card: the stats, life
+## and name (Labels), and the smaller ability text (RichTextLabels).
+const TEXT_OUTLINE_SIZE := 4
+const ABILITY_OUTLINE_SIZE := 3
+
+## Text styles: every text on the card has an outline in the opposite color
+## of its letters, so it reads on any background. By default white letters
+## with a black outline (_dark_outline_theme). On a card with art, which is
+## light at the top and dark at the bottom, the day text (the top rows) gets
+## black letters with a white outline (_light_outline_theme), and the name,
+## life and night text (the bottom rows) keep the default; on art swapped by
+## Card.invert_art, the other way round. A Theme on the label, not a color
+## override, so the stat's own overrides (BUFFED_STAT_COLOR...) still win and
 ## removing them falls back to these.
-static var _art_top_theme := _text_theme(Color.BLACK)
-static var _art_bottom_theme := _text_theme(Color.WHITE)
+static var _dark_outline_theme := _text_theme(Color.WHITE, Color.BLACK)
+static var _light_outline_theme := _text_theme(Color.BLACK, Color.WHITE)
 
 # True if one of the card's abilities counts the cards in a zone, whose
 # changes then refresh the labels (_watch_counted_zones()).
@@ -166,29 +176,34 @@ func _type_color() -> Color:
 		return _card.type_color_override
 	return TYPE_COLORS[_card.data.type]
 
-# Gives every label the art text colors (_art_top_theme, _art_bottom_theme),
-# swapped on swapped art (Card.invert_art), or the plain style without art.
+# Gives every label its text style: _dark_outline_theme without art; on art,
+# _dark_outline_theme on the top rows and _light_outline_theme on the bottom
+# ones, swapped on swapped art (Card.invert_art).
 func _set_text_style(on_art: bool) -> void:
-	var top_theme := _art_top_theme
-	var bottom_theme := _art_bottom_theme
-	if _card.invert_art:
-		top_theme = _art_bottom_theme
-		bottom_theme = _art_top_theme
+	var top_theme := _light_outline_theme if on_art else _dark_outline_theme
+	var bottom_theme := _dark_outline_theme
+	if on_art and _card.invert_art:
+		top_theme = _dark_outline_theme
+		bottom_theme = _light_outline_theme
 	for shift : Shift.Type in _shift_nodes:
 		var nodes := _shift_nodes[shift]
 		var text_theme := top_theme if shift == Shift.Type.DAY else bottom_theme
 		for label : Control in [nodes.stat, nodes.thorns, nodes.poison, nodes.brittle,
 				nodes.frail, nodes.ability]:
-			label.theme = text_theme if on_art else null
-	_name_label.theme = bottom_theme if on_art else null
-	_life.theme = bottom_theme if on_art else null
+			label.theme = text_theme
+	_name_label.theme = bottom_theme
+	_life.theme = bottom_theme
 
-# The ability labels are RichTextLabels (for icons), whose text color is
-# default_color.
-static func _text_theme(color: Color) -> Theme:
+# `color` letters with an `outline` around them. The ability labels are
+# RichTextLabels (for icons), whose text color is default_color.
+static func _text_theme(color: Color, outline: Color) -> Theme:
 	var text_theme := Theme.new()
 	text_theme.set_color(&"font_color", &"Label", color)
+	text_theme.set_color(&"font_outline_color", &"Label", outline)
+	text_theme.set_constant(&"outline_size", &"Label", TEXT_OUTLINE_SIZE)
 	text_theme.set_color(&"default_color", &"RichTextLabel", color)
+	text_theme.set_color(&"font_outline_color", &"RichTextLabel", outline)
+	text_theme.set_constant(&"outline_size", &"RichTextLabel", ABILITY_OUTLINE_SIZE)
 	return text_theme
 
 # --- Labels ---
