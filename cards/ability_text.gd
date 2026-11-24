@@ -53,7 +53,7 @@ const FRAIL_TEXT := "On hit, gives the target that much frail. Each frail lowers
 ## What pierce does, for the keyword and the face icon.
 const PIERCE_TEXT := "Its attacks ignore the target's armor."
 ## What thorns do, for the keyword and the face icon.
-const THORNS_TEXT := "Each attack on it deals that much damage back to the attacker."
+const THORNS_TEXT := "Each attack on it in that shift deals that much damage back to the attacker."
 ## Color of a keyword's name in the keyword list. A color, not bold: the
 ## default font has no bold face, and its faked bold smears the letters.
 const KEYWORD_COLOR := Color(0.95, 0.82, 0.5)

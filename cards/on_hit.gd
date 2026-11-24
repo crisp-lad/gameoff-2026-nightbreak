@@ -37,6 +37,10 @@ func _init(p_status: Status, p_amount: int) -> void:
 func get_effect_name() -> String:
 	return STATUS_NAMES[status]
 
+## An on-hit counts only in the shift its ability triggered in, like Pierce.
+func counts_in_its_shift_only() -> bool:
+	return true
+
 ## The status's on-hit icon as a description token: "{poison_hit}".
 func get_token() -> String:
 	return "{%s}" % STATUS_TOKENS[status]

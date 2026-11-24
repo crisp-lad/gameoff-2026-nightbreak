@@ -15,3 +15,10 @@ func _init(p_amount: int) -> void:
 ## override it.
 func get_effect_name() -> String:
 	return ""
+
+## True for a modifier that counts only in the shift its ability triggered
+## in, whatever the ability's `stat`, card type or Grow
+## (StatModifierAbility.get_affected_stat()): Thorns and OnHit. Their
+## descriptions needn't name another shift.
+func counts_in_its_shift_only() -> bool:
+	return false

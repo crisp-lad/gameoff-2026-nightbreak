@@ -1,10 +1,10 @@
 ## Gives this card (or, for a card attached to a creature, the creature)
 ## `amount` thorns: every attack on it deals that much damage back to the
-## attacker, even one its armor blocks (Card.get_thorns(), Combat). Works like ArmorAbility:
-## `stat` picks the shift(s) the thorns count in. AUTO: the shift it triggers
-## in for a CREATURE or MODIFIER, whose thorns only last for that shift and
-## while the card stays in play; both shifts for an INSTANCE, whose thorns
-## are permanent.
+## attacker, even one its armor blocks (Card.get_thorns(), Combat). Works like ArmorAbility,
+## but the thorns only ever count in the shift it triggers in
+## (Thorns.counts_in_its_shift_only()): from a CREATURE or MODIFIER for that
+## shift while the card stays in play, from an INSTANCE in every later shift
+## of that kind.
 class_name ThornsAbility extends StatModifierAbility
 
 func _create_modifier() -> StatModifier:

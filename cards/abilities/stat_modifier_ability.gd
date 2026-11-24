@@ -39,7 +39,9 @@ const COUNT_KEYWORDS : Dictionary[Count, String] = {
 @export var amount : int = 1
 ## Which stat(s) of each target change, whichever shift the ability triggers
 ## in. AUTO: the triggering shift's stat for a CREATURE or MODIFIER, both for
-## an INSTANCE (both for the growing abilities).
+## an INSTANCE (both for the growing abilities). Ignored by thorns and
+## on-hit abilities, which always pick the triggering shift's
+## (get_affected_stat()).
 @export var stat : Stat = Stat.AUTO
 ## What `amount` is counted per: NONE for a flat amount, HAND or CREATURES
 ## to multiply it (get_count(), kept up to date). A growing
@@ -88,18 +90,24 @@ func is_drawback_for(_side: Side.Type) -> bool:
 # --- Stats ---
 
 ## Which stat(s) of each target this ability changes when `card` triggers it
-## in `shift`: `stat`, or for AUTO, _get_auto_stat(). Never AUTO.
+## in `shift`: `stat`, or for AUTO, _get_auto_stat(). Never AUTO. A modifier
+## that counts only in its shift (StatModifier.counts_in_its_shift_only():
+## Thorns, OnHit) always picks `shift`'s, whatever `stat`, the card type or
+## Grow.
 func get_affected_stat(card: CardData, shift: Shift.Type) -> Stat:
+	if _create_modifier().counts_in_its_shift_only():
+		return _get_shift_stat(shift)
 	return _get_auto_stat(card, shift) if stat == Stat.AUTO else stat
 
 ## What AUTO means for this ability: a persistent card's change counts only
-## for the shift it triggers in, an INSTANCE's for both. An on-hit (OnHit)
-## counts only for the shift it triggers in either way, like Pierce, so its
-## description needn't name a shift. Growing abilities override it.
+## for the shift it triggers in, an INSTANCE's for both. Growing abilities
+## override it.
 func _get_auto_stat(card: CardData, shift: Shift.Type) -> Stat:
-	if card.is_persistent() or _create_modifier() is OnHit:
-		return Stat.DAY if shift == Shift.Type.DAY else Stat.NIGHT
-	return Stat.BOTH
+	return _get_shift_stat(shift) if card.is_persistent() else Stat.BOTH
+
+## The stat of `shift` alone.
+static func _get_shift_stat(shift: Shift.Type) -> Stat:
+	return Stat.DAY if shift == Shift.Type.DAY else Stat.NIGHT
 
 ## The shifts whose stats `affected_stat` (not AUTO) picks.
 static func get_stat_shifts(affected_stat: Stat) -> Array[Shift.Type]:
@@ -109,13 +117,16 @@ static func get_stat_shifts(affected_stat: Stat) -> Array[Shift.Type]:
 	return [Shift.Type.DAY, Shift.Type.NIGHT]
 
 ## The amount and what it changes when `card` triggers it in `shift`, for
-## descriptions: "+1 {day}", "+2 day armor", "Apply {poison_hit} Poison 1", after the
+## descriptions: "+1 {day}", "+2 day armor", "+1 thorns",
+## "Apply {poison_hit} Poison 1", after the
 ## keyword of a counted amount (COUNT_KEYWORDS): "Stash +1 {day}". Named by the
 ## modifier this ability gives (_create_modifier(),
 ## StatModifier.get_effect_name()): a stat change by its stat's icon(s)
 ## (get_stat_text()), an on-hit by "Apply", its status's on-hit icon
-## (OnHit.get_token()) and keyword before the amount (its shift is its slot's), anything else by name in its shift(s)
-## (get_shift_effect_text()). The amount is counted `times` (the amount per
+## (OnHit.get_token()) and keyword before the amount (its shift is its
+## slot's), thorns by name alone (their shift is their slot's too,
+## StatModifier.counts_in_its_shift_only()), anything else by name in its
+## shift(s) (get_shift_effect_text()). The amount is counted `times` (the amount per
 ## count by default; get_face_description() passes the count now), and
 ## wrapped in a BBCode `color` tag unless `color` is transparent.
 func get_amount_text(card: CardData, shift: Shift.Type, times := 1,
@@ -130,8 +141,11 @@ func get_amount_text(card: CardData, shift: Shift.Type, times := 1,
 	if modifier is OnHit:
 		amount_text = "Apply %s %s %s" % [(modifier as OnHit).get_token(), effect, number]
 	else:
-		var target := get_stat_text(affected_stat) if effect.is_empty() \
-				else get_shift_effect_text(affected_stat, effect)
+		var target := effect
+		if effect.is_empty():
+			target = get_stat_text(affected_stat)
+		elif not modifier.counts_in_its_shift_only():
+			target = get_shift_effect_text(affected_stat, effect)
 		amount_text = "%s %s" % [number, target]
 	return amount_text if count == Count.NONE else "%s %s" % [COUNT_KEYWORDS[count], amount_text]
 
