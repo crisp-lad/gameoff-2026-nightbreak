@@ -37,7 +37,7 @@ const ICON_SIZE := 12
 const DAY_STAT_TEXT := "Deals damage in the day, and is the card's armor at night."
 const NIGHT_STAT_TEXT := "Deals damage at night, and is the card's armor in the day."
 ## What armor does, for the keyword and the face icon.
-const ARMOR_TEXT := "Attacks on it deal that much less damage, except a Pierce hit."
+const ARMOR_TEXT := "Attacks on it deal that much less damage, but at least 1, except a Pierce hit."
 ## What the on-hit statuses (OnHit) do, for the keywords (the on-hit
 ## abilities) and the face icons (the stacks on a card), which share them.
 const POISON_TEXT := "On hit, gives the target that much poison. At the end of each round," \
@@ -49,7 +49,7 @@ const FRAIL_TEXT := "On hit, gives the target that much frail. Each frail lowers
 ## What pierce does, for the keyword and the face icon.
 const PIERCE_TEXT := "Its attacks ignore the target's armor."
 ## What thorns do, for the keyword and the face icon.
-const THORNS_TEXT := "Each attack on it deals that much damage back to the attacker, even a blocked one."
+const THORNS_TEXT := "Each attack on it deals that much damage back to the attacker."
 ## Color of a keyword's name in the keyword list. A color, not bold: the
 ## default font has no bold face, and its faked bold smears the letters.
 const KEYWORD_COLOR := Color(0.95, 0.82, 0.5)

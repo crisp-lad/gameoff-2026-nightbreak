@@ -131,6 +131,9 @@ var damage_taken := 0:
 ## or from a pile): above the cards around it and the play areas, which come
 ## later in the scene tree.
 const MOVING_Z_INDEX := 10
+## The least damage an attack that deals any damage does, however much armor
+## the card has (get_hit_damage()).
+const MIN_HIT_DAMAGE := 1
 ## The card scene, which create() instances.
 const SCENE_PATH := "res://cards/card.tscn"
 
@@ -465,13 +468,18 @@ func get_frail(shift: Shift.Type) -> int:
 	return _effects.get_sum(Frail, shift)
 
 ## The damage an attack dealing `amount` does to this card in `shift`:
-## `amount` minus its armor (get_armor()), never below 0. A `piercing` attack
+## `amount` minus its armor (get_armor()), but never below 1 (MIN_HIT_DAMAGE)
+## for an attack that deals any damage, so armor lowers hits but never stops
+## them: every attacker counts, and no stat or armor makes a card immune to
+## a weaker one. An attack dealing 0 or less does 0. A `piercing` attack
 ## (pierces_armor()) ignores the armor. Only attacks are changed (Combat):
 ## take_damage() itself ignores armor.
 func get_hit_damage(amount: int, shift: Shift.Type, piercing := false) -> int:
+	if amount <= 0:
+		return 0
 	if piercing:
-		return maxi(0, amount)
-	return maxi(0, amount - get_armor(shift))
+		return amount
+	return maxi(MIN_HIT_DAMAGE, amount - get_armor(shift))
 
 ## Adds `amount` to damage_taken.
 func take_damage(amount: int) -> void:

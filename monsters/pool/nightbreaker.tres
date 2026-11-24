@@ -1,43 +1,45 @@
 [gd_resource type="Resource" script_class="MonsterData" format=3]
 
-[ext_resource type="Script" path="res://monsters/monster_data.gd" id="1_mdata"]
-[ext_resource type="Script" path="res://cards/card_data.gd" id="2_data"]
-[ext_resource type="Script" path="res://cards/abilities/shift_ability.gd" id="1_ab"]
-[ext_resource type="Script" path="res://cards/abilities/growing_armor_ability.gd" id="2_ab"]
-[ext_resource type="Script" path="res://cards/abilities/growing_stat_ability.gd" id="3_ab"]
-[ext_resource type="Script" path="res://cards/abilities/player_mill_ability.gd" id="4_ab"]
-[ext_resource type="Script" path="res://cards/abilities/player_discard_ability.gd" id="5_ab"]
-[ext_resource type="Script" path="res://cards/abilities/player_hand_size_ability.gd" id="6_ab"]
-[ext_resource type="Script" path="res://cards/abilities/stat_modifier_ability.gd" id="7_ab"]
-[ext_resource type="Script" path="res://cards/abilities/pierce_ability.gd" id="8_ab"]
+[ext_resource type="Script" path="res://monsters/monster_data.gd" id="1_s"]
+[ext_resource type="Script" path="res://cards/card_data.gd" id="2_s"]
+[ext_resource type="Script" path="res://cards/abilities/shift_ability.gd" id="3_s"]
+[ext_resource type="Script" path="res://cards/abilities/growing_armor_ability.gd" id="4_s"]
+[ext_resource type="Script" path="res://cards/abilities/growing_stat_ability.gd" id="5_s"]
+[ext_resource type="Script" path="res://cards/abilities/player_mill_ability.gd" id="6_s"]
+[ext_resource type="Script" path="res://cards/abilities/player_discard_ability.gd" id="7_s"]
+[ext_resource type="Script" path="res://cards/abilities/player_hand_size_ability.gd" id="8_s"]
+[ext_resource type="Script" path="res://cards/abilities/stat_modifier_ability.gd" id="9_s"]
+[ext_resource type="Script" path="res://cards/abilities/pierce_ability.gd" id="10_s"]
 
 [sub_resource type="Resource" id="Resource_c0_day"]
-script = ExtResource("1_ab")
+script = ExtResource("3_s")
 
 [sub_resource type="Resource" id="Resource_c0_night"]
-script = ExtResource("2_ab")
+script = ExtResource("4_s")
+amount = 1
 
 [sub_resource type="Resource" id="Resource_c0"]
-script = ExtResource("2_data")
+script = ExtResource("2_s")
 display_name = "Nightbreaker"
 rarity = 4
-life = 3
+life = 8
 day_stat = 3
-night_stat = 3
 day_ability = SubResource("Resource_c0_day")
+night_stat = 3
 night_ability = SubResource("Resource_c0_night")
 
 [sub_resource type="Resource" id="Resource_c1_day"]
-script = ExtResource("3_ab")
+script = ExtResource("5_s")
 amount = 1
 stat = 0
 
 [sub_resource type="Resource" id="Resource_c1_night"]
-script = ExtResource("3_ab")
+script = ExtResource("5_s")
+amount = 1
 stat = 1
 
 [sub_resource type="Resource" id="Resource_c1"]
-script = ExtResource("2_data")
+script = ExtResource("2_s")
 display_name = "Endless Hunger"
 type = 1
 rarity = 3
@@ -45,13 +47,15 @@ day_ability = SubResource("Resource_c1_day")
 night_ability = SubResource("Resource_c1_night")
 
 [sub_resource type="Resource" id="Resource_c2_day"]
-script = ExtResource("4_ab")
+script = ExtResource("6_s")
+amount = 1
 
 [sub_resource type="Resource" id="Resource_c2_night"]
-script = ExtResource("4_ab")
+script = ExtResource("6_s")
+amount = 1
 
 [sub_resource type="Resource" id="Resource_c2"]
-script = ExtResource("2_data")
+script = ExtResource("2_s")
 display_name = "Maw of Ages"
 type = 1
 rarity = 1
@@ -59,28 +63,30 @@ day_ability = SubResource("Resource_c2_day")
 night_ability = SubResource("Resource_c2_night")
 
 [sub_resource type="Resource" id="Resource_c3_day"]
-script = ExtResource("5_ab")
+script = ExtResource("7_s")
+amount = 1
 
 [sub_resource type="Resource" id="Resource_c3_night"]
-script = ExtResource("5_ab")
+script = ExtResource("7_s")
+amount = 1
 
 [sub_resource type="Resource" id="Resource_c3"]
-script = ExtResource("2_data")
+script = ExtResource("2_s")
 display_name = "Withering Gaze"
 type = 1
 day_ability = SubResource("Resource_c3_day")
 night_ability = SubResource("Resource_c3_night")
 
 [sub_resource type="Resource" id="Resource_c4_day"]
-script = ExtResource("6_ab")
+script = ExtResource("8_s")
 amount = -1
 
 [sub_resource type="Resource" id="Resource_c4_night"]
-script = ExtResource("6_ab")
+script = ExtResource("8_s")
 amount = -1
 
 [sub_resource type="Resource" id="Resource_c4"]
-script = ExtResource("2_data")
+script = ExtResource("2_s")
 display_name = "Crushing Dark"
 type = 1
 rarity = 2
@@ -88,13 +94,15 @@ day_ability = SubResource("Resource_c4_day")
 night_ability = SubResource("Resource_c4_night")
 
 [sub_resource type="Resource" id="Resource_c5_day"]
-script = ExtResource("7_ab")
+script = ExtResource("9_s")
+amount = 1
 
 [sub_resource type="Resource" id="Resource_c5_night"]
-script = ExtResource("7_ab")
+script = ExtResource("9_s")
+amount = 1
 
 [sub_resource type="Resource" id="Resource_c5"]
-script = ExtResource("2_data")
+script = ExtResource("2_s")
 display_name = "Obsidian Hide"
 type = 1
 rarity = 2
@@ -102,13 +110,13 @@ day_ability = SubResource("Resource_c5_day")
 night_ability = SubResource("Resource_c5_night")
 
 [sub_resource type="Resource" id="Resource_c6_day"]
-script = ExtResource("8_ab")
+script = ExtResource("10_s")
 
 [sub_resource type="Resource" id="Resource_c6_night"]
-script = ExtResource("8_ab")
+script = ExtResource("10_s")
 
 [sub_resource type="Resource" id="Resource_c6"]
-script = ExtResource("2_data")
+script = ExtResource("2_s")
 display_name = "Sunless Ward"
 type = 2
 rarity = 3
@@ -116,15 +124,15 @@ day_ability = SubResource("Resource_c6_day")
 night_ability = SubResource("Resource_c6_night")
 
 [sub_resource type="Resource" id="Resource_c7_day"]
-script = ExtResource("4_ab")
+script = ExtResource("6_s")
 amount = 3
 
 [sub_resource type="Resource" id="Resource_c7_night"]
-script = ExtResource("4_ab")
+script = ExtResource("6_s")
 amount = 3
 
 [sub_resource type="Resource" id="Resource_c7"]
-script = ExtResource("2_data")
+script = ExtResource("2_s")
 display_name = "Oblivion"
 type = 2
 rarity = 1
@@ -132,30 +140,30 @@ day_ability = SubResource("Resource_c7_day")
 night_ability = SubResource("Resource_c7_night")
 
 [sub_resource type="Resource" id="Resource_c8_day"]
-script = ExtResource("6_ab")
+script = ExtResource("8_s")
 amount = -1
 
 [sub_resource type="Resource" id="Resource_c8_night"]
-script = ExtResource("6_ab")
+script = ExtResource("8_s")
 amount = -1
 
 [sub_resource type="Resource" id="Resource_c8"]
-script = ExtResource("2_data")
+script = ExtResource("2_s")
 display_name = "Despair"
 type = 2
 day_ability = SubResource("Resource_c8_day")
 night_ability = SubResource("Resource_c8_night")
 
 [sub_resource type="Resource" id="Resource_c9_day"]
-script = ExtResource("5_ab")
+script = ExtResource("7_s")
 amount = 3
 
 [sub_resource type="Resource" id="Resource_c9_night"]
-script = ExtResource("5_ab")
+script = ExtResource("7_s")
 amount = 3
 
 [sub_resource type="Resource" id="Resource_c9"]
-script = ExtResource("2_data")
+script = ExtResource("2_s")
 display_name = "Shatter"
 type = 2
 rarity = 2
@@ -163,15 +171,15 @@ day_ability = SubResource("Resource_c9_day")
 night_ability = SubResource("Resource_c9_night")
 
 [sub_resource type="Resource" id="Resource_c10_day"]
-script = ExtResource("7_ab")
+script = ExtResource("9_s")
 amount = 1
 
 [sub_resource type="Resource" id="Resource_c10_night"]
-script = ExtResource("7_ab")
+script = ExtResource("9_s")
 amount = 1
 
 [sub_resource type="Resource" id="Resource_c10"]
-script = ExtResource("2_data")
+script = ExtResource("2_s")
 display_name = "Blood Moon"
 type = 2
 rarity = 3
@@ -179,6 +187,6 @@ day_ability = SubResource("Resource_c10_day")
 night_ability = SubResource("Resource_c10_night")
 
 [resource]
-script = ExtResource("1_mdata")
+script = ExtResource("1_s")
 starting_card = SubResource("Resource_c0")
-deck = Array[ExtResource("2_data")]([SubResource("Resource_c1"), SubResource("Resource_c2"), SubResource("Resource_c3"), SubResource("Resource_c4"), SubResource("Resource_c5"), SubResource("Resource_c6"), SubResource("Resource_c7"), SubResource("Resource_c8"), SubResource("Resource_c9"), SubResource("Resource_c10")])
+deck = Array[ExtResource("2_s")]([SubResource("Resource_c1"), SubResource("Resource_c2"), SubResource("Resource_c3"), SubResource("Resource_c4"), SubResource("Resource_c5"), SubResource("Resource_c6"), SubResource("Resource_c7"), SubResource("Resource_c8"), SubResource("Resource_c9"), SubResource("Resource_c10")])

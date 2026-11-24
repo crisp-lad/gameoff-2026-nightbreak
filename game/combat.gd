@@ -19,10 +19,10 @@
 ## A defender's armor in the current shift (Card.get_armor(): its other
 ## shift's stat, plus e.g. ArmorAbility) lowers the damage of each hit by that much
 ## (Card.get_hit_damage()), unless the attacker pierces armor then
-## (Card.pierces_armor(), PierceAbility). A hit it lowers to 0 is blocked: the
-## defender takes no damage, "Blocked" floats up from it instead of the
-## damage number, and no EventBus.hit is emitted.
-## Every hit, a blocked or spilled one included, gives the defender the
+## (Card.pierces_armor(), PierceAbility), but never below 1
+## (Card.MIN_HIT_DAMAGE): armor lowers hits but never blocks them, so every
+## attacker counts and no defender is immune to weaker ones.
+## Every hit, a spilled one included, gives the defender the
 ## statuses of the attacker's on-hit effects in the current shift
 ## (Card.get_on_hit(), Card.add_status(), e.g. PoisonAbility): Poison,
 ## Brittle (less armor in that shift) or Frail (less damage in that shift),
@@ -31,7 +31,7 @@
 ## A defender's thorns in the current shift (Card.get_thorns(), e.g.
 ## ThornsAbility) deal that much damage back to the attacker for every hit
 ## on it, a spilled hit included (each creature it reaches hits back with
-## its own thorns), even one its armor blocks or that deals 0 (_hit_back()).
+## its own thorns), even one that deals 0 (_hit_back()).
 ## Thorns aren't an attack: the attacker's armor doesn't block them and no EventBus.hit is emitted.
 ## Defenders, then attackers (which thorns may have depleted), are checked
 ## once every hit is done, so damage past a card's life still counts:
@@ -93,8 +93,6 @@ const DIRECT_HIT_DISCARDS : Dictionary[CardData.Rarity, int] = {
 const FATIGUE_START := 1
 ## Floated up over the player's play area when fatigue strikes.
 const FATIGUE_TEXT := "No card played! Fatigue: -%d"
-## Floated up from a defender that blocks a hit.
-const BLOCKED_TEXT := "Blocked"
 ## Width of the text a direct hit floats over the play area.
 const DIRECT_HIT_TEXT_WIDTH := 600.0
 ## How far the damage number floats up while it fades.
@@ -188,10 +186,6 @@ func _hit(attacker: Card, targets: Array[Card], index: int, damage: int, shift: 
 	var target := targets[index]
 	var amount := target.get_hit_damage(damage, shift, attacker.pierces_armor(shift))
 	_apply_on_hit(attacker, target, shift)
-	if amount == 0 and damage > 0:
-		_float_over_card(target, BLOCKED_TEXT)
-		_hit_back(attacker, target, shift)
-		return
 	var spill := 0
 	if index + 1 < targets.size():
 		spill = maxi(0, amount - maxi(0, target.get_life()))

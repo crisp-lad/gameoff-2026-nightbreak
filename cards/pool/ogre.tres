@@ -1,24 +1,24 @@
 [gd_resource type="Resource" script_class="CardData" format=3]
 
-[ext_resource type="Script" path="res://cards/card_data.gd" id="1_data"]
-[ext_resource type="Script" path="res://cards/abilities/brittle_ability.gd" id="1_set"]
-[ext_resource type="Script" path="res://cards/abilities/growing_stat_ability.gd" id="2_set"]
+[ext_resource type="Script" path="res://cards/card_data.gd" id="1_s"]
+[ext_resource type="Script" path="res://cards/abilities/brittle_ability.gd" id="2_s"]
+[ext_resource type="Script" path="res://cards/abilities/growing_stat_ability.gd" id="3_s"]
 
 [sub_resource type="Resource" id="Resource_day"]
-script = ExtResource("1_set")
+script = ExtResource("2_s")
 amount = 1
 
 [sub_resource type="Resource" id="Resource_night"]
-script = ExtResource("2_set")
+script = ExtResource("3_s")
 amount = -1
 stat = 1
 
 [resource]
-script = ExtResource("1_data")
+script = ExtResource("1_s")
 display_name = "Ogre"
 rarity = 1
-life = 2
+life = 3
 day_stat = 4
-night_stat = 2
 day_ability = SubResource("Resource_day")
+night_stat = 2
 night_ability = SubResource("Resource_night")
