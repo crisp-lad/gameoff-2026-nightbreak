@@ -109,12 +109,12 @@ static func get_stat_shifts(affected_stat: Stat) -> Array[Shift.Type]:
 	return [Shift.Type.DAY, Shift.Type.NIGHT]
 
 ## The amount and what it changes when `card` triggers it in `shift`, for
-## descriptions: "+1 {day}", "+2 day armor", "Poison 1", after the
+## descriptions: "+1 {day}", "+2 day armor", "Apply {poison_hit} Poison 1", after the
 ## keyword of a counted amount (COUNT_KEYWORDS): "Stash +1 {day}". Named by the
 ## modifier this ability gives (_create_modifier(),
 ## StatModifier.get_effect_name()): a stat change by its stat's icon(s)
-## (get_stat_text()), an on-hit by its status's keyword before the amount
-## (its shift is its slot's), anything else by name in its shift(s)
+## (get_stat_text()), an on-hit by "Apply", its status's on-hit icon
+## (OnHit.get_token()) and keyword before the amount (its shift is its slot's), anything else by name in its shift(s)
 ## (get_shift_effect_text()). The amount is counted `times` (the amount per
 ## count by default; get_face_description() passes the count now), and
 ## wrapped in a BBCode `color` tag unless `color` is transparent.
@@ -128,7 +128,7 @@ func get_amount_text(card: CardData, shift: Shift.Type, times := 1,
 		number = "[color=#%s]%s[/color]" % [color.to_html(false), number]
 	var amount_text : String
 	if modifier is OnHit:
-		amount_text = "%s %s" % [effect, number]
+		amount_text = "Apply %s %s %s" % [(modifier as OnHit).get_token(), effect, number]
 	else:
 		var target := get_stat_text(affected_stat) if effect.is_empty() \
 				else get_shift_effect_text(affected_stat, effect)

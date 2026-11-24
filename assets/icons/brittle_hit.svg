@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 128 128">
+  <!-- The brittle icon (brittle.svg) on an impact burst: an on-hit ability, each hit gives the target brittle. -->
+  <polygon points="64.0,2.0 75.4,21.5 95.0,10.3 95.1,32.9 117.7,33.0 106.5,52.6 126.0,64.0 106.5,75.4 117.7,95.0 95.1,95.1 95.0,117.7 75.4,106.5 64.0,126.0 52.6,106.5 33.0,117.7 32.9,95.1 10.3,95.0 21.5,75.4 2.0,64.0 21.5,52.6 10.3,33.0 32.9,32.9 33.0,10.3 52.6,21.5"
+      fill="#f0d060" stroke="#1e1a14" stroke-width="6" stroke-linejoin="round"/>
+  <g transform="translate(64 64) scale(0.66) translate(-64 -64)">
+  <path d="M64 8 L 112 26 Q 114 84 64 120 Q 14 84 16 26 Z"
+      fill="#b03a3a" stroke="#1e1a14" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M58 18 L 72 42 L 50 60 L 76 80 L 56 98 L 64 114" fill="none"
+      stroke="#1e1a14" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+</svg>

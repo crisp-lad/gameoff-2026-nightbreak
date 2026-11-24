@@ -20,10 +20,14 @@
 ##   the face's file, so the explanation shows what the player sees.
 ## - A description uses a token only for what reads clearly as an icon in a
 ##   short line: the day and night stat ({day}, {night}, "{day}{night}" for
-##   both) and the creatures it affects ({sides}, {all}). Everything else is
+##   both), the creatures it affects ({sides}, {all}) and an on-hit status
+##   ({poison_hit}, {brittle_hit}, {frail_hit}: the status's face icon on an
+##   impact burst, so it doesn't read as stacks on the card). Everything else is
 ##   a word or a keyword: "+2 day armor", "Pierce". The armor, thorns,
 ##   poison, brittle, frail and pierce tokens are for explanation names; in a description they would look
-##   like the card's own armor and pierce.
+##   like the card's own armor, statuses and pierce. An on-hit keyword is
+##   named with its on-hit icon, as the description shows it, and shares its
+##   text with the status's face icon.
 ## - An explanation's name starts with the token of the icon it explains, if
 ##   any ("{armor} Armor"), and the same thing is explained with the same
 ##   name and text wherever it shows: a keyword and a face icon share their
@@ -68,6 +72,9 @@ const TOKEN_ICONS : Dictionary[String, String] = {
 	"frail": "res://assets/icons/frail.svg",
 	"thorns": "res://assets/icons/thorns.svg",
 	"poison": "res://assets/icons/poison.svg",
+	"poison_hit": "res://assets/icons/poison_hit.svg",
+	"brittle_hit": "res://assets/icons/brittle_hit.svg",
+	"frail_hit": "res://assets/icons/frail_hit.svg",
 	"pierce": "res://assets/icons/pierce.svg",
 }
 ## Each keyword the card viewer explains: the pattern that finds it in a
@@ -87,9 +94,9 @@ const KEYWORDS : Array[Dictionary] = [
 		"text": "Counts the amount once for each of your creatures in play, kept up to date."},
 	{"pattern": "\\barmor\\b", "name": "{armor} Armor", "text": ARMOR_TEXT},
 	{"pattern": "\\bthorns\\b", "name": "{thorns} Thorns", "text": THORNS_TEXT},
-	{"pattern": "\\bPoison\\b", "name": "{poison} Poison", "text": POISON_TEXT},
-	{"pattern": "\\bBrittle\\b", "name": "{brittle} Brittle", "text": BRITTLE_TEXT},
-	{"pattern": "\\bFrail\\b", "name": "{frail} Frail", "text": FRAIL_TEXT},
+	{"pattern": "\\bPoison\\b", "name": "{poison_hit} Poison", "text": POISON_TEXT},
+	{"pattern": "\\bBrittle\\b", "name": "{brittle_hit} Brittle", "text": BRITTLE_TEXT},
+	{"pattern": "\\bFrail\\b", "name": "{frail_hit} Frail", "text": FRAIL_TEXT},
 	{"pattern": "\\bPierce\\b", "name": "{pierce} Pierce", "text": PIERCE_TEXT},
 	{"pattern": "\\bMill\\b", "name": "Mill",
 		"text": "Discards that many cards from the top of your deck."},

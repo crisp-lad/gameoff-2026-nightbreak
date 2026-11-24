@@ -18,6 +18,15 @@ const STATUS_NAMES : Dictionary[Status, String] = {
 	Status.FRAIL: "Frail",
 }
 
+## Each status's on-hit icon token (AbilityText.TOKEN_ICONS), drawn before
+## its keyword in descriptions ("Apply {poison_hit} Poison 1"): the status's
+## own icon on an impact burst, so it doesn't read as stacks on the card.
+const STATUS_TOKENS : Dictionary[Status, String] = {
+	Status.POISON: "poison_hit",
+	Status.BRITTLE: "brittle_hit",
+	Status.FRAIL: "frail_hit",
+}
+
 var status : Status
 
 func _init(p_status: Status, p_amount: int) -> void:
@@ -27,6 +36,10 @@ func _init(p_status: Status, p_amount: int) -> void:
 ## The status's keyword: "Poison", "Brittle" or "Frail".
 func get_effect_name() -> String:
 	return STATUS_NAMES[status]
+
+## The status's on-hit icon as a description token: "{poison_hit}".
+func get_token() -> String:
+	return "{%s}" % STATUS_TOKENS[status]
 
 ## A new status of `amount` stacks for one hit, to add to the defender.
 func create_status() -> StatModifier:
