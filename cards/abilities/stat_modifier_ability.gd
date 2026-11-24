@@ -62,6 +62,21 @@ func trigger_ability(card: Card, shift: Shift.Type) -> void:
 func get_description(card: CardData, shift: Shift.Type) -> String:
 	return get_amount_text(card, shift)
 
+## A counted amount (Stash, Pack) shows what it gives now, the amount times
+## the count (_get_face_count()), in place of the amount per count, colored
+## like a stat (CardFace.get_change_color()) when it differs from it: e.g.
+## "Stash +3 {day}" with the 3 green for +1 with three cards in the hand.
+## The amount per count still shows out of the hand and out of play (e.g. in
+## the card viewer), the plain description.
+func get_face_description(card: Card, shift: Shift.Type) -> String:
+	var face_count := _get_face_count(card)
+	if face_count < 0:
+		return get_description(card.data, shift)
+	var per_count := _create_modifier().amount
+	var color := CardFace.get_change_color(per_count * face_count, per_count)
+	return get_description(card.data, shift).replace(get_amount_text(card.data, shift),
+			get_amount_text(card.data, shift, face_count, color))
+
 func affects_creatures() -> bool:
 	return true
 
@@ -100,18 +115,24 @@ static func get_stat_shifts(affected_stat: Stat) -> Array[Shift.Type]:
 ## StatModifier.get_effect_name()): a stat change by its stat's icon(s)
 ## (get_stat_text()), an on-hit by its status's keyword before the amount
 ## (its shift is its slot's), anything else by name in its shift(s)
-## (get_shift_effect_text()).
-func get_amount_text(card: CardData, shift: Shift.Type) -> String:
+## (get_shift_effect_text()). The amount is counted `times` (the amount per
+## count by default; get_face_description() passes the count now), and
+## wrapped in a BBCode `color` tag unless `color` is transparent.
+func get_amount_text(card: CardData, shift: Shift.Type, times := 1,
+		color := Color.TRANSPARENT) -> String:
 	var modifier := _create_modifier()
 	var affected_stat := get_affected_stat(card, shift)
 	var effect := modifier.get_effect_name()
+	var number := ("%d" if modifier is OnHit else "%+d") % (modifier.amount * times)
+	if color.a > 0.0:
+		number = "[color=#%s]%s[/color]" % [color.to_html(false), number]
 	var amount_text : String
 	if modifier is OnHit:
-		amount_text = "%s %d" % [effect, modifier.amount]
+		amount_text = "%s %s" % [effect, number]
 	else:
 		var target := get_stat_text(affected_stat) if effect.is_empty() \
 				else get_shift_effect_text(affected_stat, effect)
-		amount_text = "%+d %s" % [modifier.amount, target]
+		amount_text = "%s %s" % [number, target]
 	return amount_text if count == Count.NONE else "%s %s" % [COUNT_KEYWORDS[count], amount_text]
 
 ## Names the stat(s) `affected_stat` picks, for descriptions: the {day} or
@@ -158,6 +179,22 @@ func get_count() -> int:
 	if count == Count.HAND:
 		return zone.get_cards().size()
 	return (zone as PlayArea).get_creatures().size()
+
+## The count `card`'s face shows (get_face_description()), or -1 to show
+## the amount per count: without a count, or for a card neither in play nor
+## in the hand. In play, get_count(). In the hand, what it would count if
+## played now: the hand without itself, the creatures with itself if it is
+## one.
+func _get_face_count(card: Card) -> int:
+	if count == Count.NONE:
+		return -1
+	if card.is_in_play():
+		return get_count()
+	if not (card.get_parent() is Hand):
+		return -1
+	if count == Count.HAND:
+		return get_count() - 1
+	return get_count() + (1 if card.data.has_stats() else 0)
 
 ## The zone get_count() counts the cards of: the player's Hand for HAND, the
 ## player's PlayArea for CREATURES. Null for Count.NONE, or if there is none.

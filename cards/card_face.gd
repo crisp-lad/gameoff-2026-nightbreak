@@ -17,7 +17,8 @@
 ## with the card. It only reads the card's state and changes nothing on it except
 ## the colors of the card's panel stylebox. Card calls update_face() and
 ## update_labels() whenever something shown changes. The face refreshes itself
-## on shifts, which change what is dimmed.
+## on shifts, which change what is dimmed, and when the cards an ability
+## counts change, which change the amount it shows (_watch_counted_zones()).
 class_name CardFace extends Control
 
 ## Stat label colors when modifiers raise or lower a stat from its base value.
@@ -84,6 +85,10 @@ const TEXT_MARGIN := 8.0
 static var _art_top_theme := _text_theme(Color.BLACK)
 static var _art_bottom_theme := _text_theme(Color.WHITE)
 
+# True if one of the card's abilities counts the cards in a zone, whose
+# changes then refresh the labels (_watch_counted_zones()).
+var _counts_zone := false
+
 @onready var _card := get_parent() as Card
 @onready var _art : TextureRect = _card.get_node(^"Art")
 @onready var _name_label : Label = $Name
@@ -100,6 +105,12 @@ static var _art_bottom_theme := _text_theme(Color.WHITE)
 @onready var _life_icon : TextureRect = $LifeIcon
 
 # --- Lifecycle ---
+
+# The card entering a zone changes what a counted amount shows
+# (_watch_counted_zones()).
+func _enter_tree() -> void:
+	if _counts_zone and is_node_ready():
+		update_labels()
 
 func _ready() -> void:
 	# Every card, in play or not, dims the ability of the shift that won't
@@ -144,6 +155,7 @@ func update_face() -> void:
 	_art.visible = _art.texture != null
 	_type_icon.visible = _type_icon.texture != null
 	_set_text_style(_art.visible)
+	_watch_counted_zones()
 	update_labels()
 
 # The face-up card's background and art tint: its type's color
@@ -197,6 +209,23 @@ func update_labels() -> void:
 		_update_shift_labels(shift, _shift_nodes[shift])
 	_update_life()
 
+# Refreshes the labels each time a card enters or leaves a zone one of the
+# card's abilities counts (Ability.get_counted_zone()), so a counted amount
+# (Stash, Pack) shows what it gives now (Ability.get_face_description()).
+# The card moving itself also refreshes them once it has arrived
+# (_enter_tree()): while the counted zone announces it leaving, it is in no
+# zone yet. A freed face's connections go with it.
+func _watch_counted_zones() -> void:
+	_counts_zone = false
+	for shift : Shift.Type in _shift_nodes:
+		var ability := _card.get_ability(shift)
+		var zone := ability.get_counted_zone() if ability != null else null
+		if zone == null:
+			continue
+		_counts_zone = true
+		if not zone.child_order_changed.is_connected(update_labels):
+			zone.child_order_changed.connect(update_labels)
+
 func _update_shift_labels(shift: Shift.Type, nodes: ShiftNodes) -> void:
 	var stat_label := nodes.stat
 	var stat_icon := nodes.stat_icon
@@ -226,21 +255,31 @@ func _update_shift_labels(shift: Shift.Type, nodes: ShiftNodes) -> void:
 	stat_label.text = str(shown)
 	_set_stat_color(stat_label, shown, _card.get_base_stat(shift))
 	var ability := _card.get_ability(shift)
-	ability_label.text = AbilityText.to_bbcode(ability.get_description(data, shift)) \
+	ability_label.text = AbilityText.to_bbcode(ability.get_face_description(_card, shift)) \
 			if ability != null else ""
 	ability_label.modulate.a = alpha
 	_layout_shift_rows(nodes)
 
 # Colors `label`, which shows `shown`, by how it compares with `base`:
 # BUFFED_STAT_COLOR above it, DEBUFFED_STAT_COLOR below it, else the plain
-# text color.
+# text color (get_change_color()).
 static func _set_stat_color(label: Label, shown: int, base: int) -> void:
-	if shown > base:
-		label.add_theme_color_override("font_color", BUFFED_STAT_COLOR)
-	elif shown < base:
-		label.add_theme_color_override("font_color", DEBUFFED_STAT_COLOR)
+	var color := get_change_color(shown, base)
+	if color.a > 0.0:
+		label.add_theme_color_override("font_color", color)
 	else:
 		label.remove_theme_color_override("font_color")
+
+## The color of a number that shows `shown` in place of `base`:
+## BUFFED_STAT_COLOR above it, DEBUFFED_STAT_COLOR below it, or transparent
+## for the plain text color. For the stats and for a counted amount in the
+## ability text (StatModifierAbility.get_face_description()).
+static func get_change_color(shown: int, base: int) -> Color:
+	if shown > base:
+		return BUFFED_STAT_COLOR
+	if shown < base:
+		return DEBUFFED_STAT_COLOR
+	return Color.TRANSPARENT
 
 # Shows the card's full life (Card.get_max_life()), or while it is damaged
 # its remaining life over its full life in DAMAGED_STAT_COLOR, with the life

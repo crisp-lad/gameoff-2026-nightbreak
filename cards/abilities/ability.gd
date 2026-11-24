@@ -83,6 +83,18 @@ static func _give_effect(card: Card, target: Card, effect: RefCounted, shift: Sh
 ## entry in AbilityText.KEYWORDS.
 @abstract func get_description(card: CardData, shift: Shift.Type) -> String
 
+## The description `card`'s face shows for this ability in its `shift` slot:
+## get_description() by default. An ability whose amount is counted from a
+## zone (get_counted_zone()) shows the amount it gives now instead.
+func get_face_description(card: Card, shift: Shift.Type) -> String:
+	return get_description(card.data, shift)
+
+## The zone whose cards this ability counts, or null if it counts none. The
+## face of a card with this ability refreshes each time a card enters or
+## leaves it (CardFace), since that changes get_face_description().
+func get_counted_zone() -> CardZone:
+	return null
+
 ## Returns e.g. "1 card" or "2 cards", for descriptions.
 static func count_text(count: int, noun: String) -> String:
 	return "%d %s%s" % [count, noun, "" if count == 1 else "s"]
