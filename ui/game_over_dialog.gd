@@ -101,17 +101,17 @@ const FADED_MODULATE := Color(1.0, 1.0, 1.0, 0.35)
 ## picked card's glow (CardHighlight.GLOW_WIDTH, scaled by the reward scale).
 const REWARD_SPACING := 32
 ## How large the reward cards are shown, so they can be read: larger on a
-## phone (MobileUi).
+## phone (MobileUi), as large as lets the dialog fit in the viewport.
 const REWARD_SCALE := 1.5
-const MOBILE_REWARD_SCALE := 2.0
+const MOBILE_REWARD_SCALE := 1.75
 ## The room the deck's cards take (CardGrid), DECK_PADDING around them: off
-## a phone 6 columns and 2 rows at DECK_CARD_SCALE, the rest scroll. On a
-## phone they are scaled between the two scales, and the dialog, padding
-## included, still fits in the viewport.
-const DECK_GRID_SIZE := Vector2(1040.0, 464.0)
+## a phone 6 columns and a row and a half at DECK_CARD_SCALE, the rest
+## scroll. On a phone they are scaled between the two scales. Either way the
+## dialog, padding included, still fits in the viewport.
+const DECK_GRID_SIZE := Vector2(1202.0, 530.0)
 const DECK_CARD_SCALE := 1.0
 const DECK_PADDING := 16
-const MOBILE_DECK_GRID_SIZE := Vector2(1728.0, 416.0)
+const MOBILE_DECK_GRID_SIZE := Vector2(1728.0, 540.0)
 const MOBILE_DECK_MIN_SCALE := 1.25
 const MOBILE_DECK_MAX_SCALE := 2.0
 

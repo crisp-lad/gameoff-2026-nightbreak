@@ -6,6 +6,6 @@
 script = ExtResource("1_gtu41")
 
 [node name="Panel" type="Panel" parent="." unique_id=14801853]
-offset_right = 1400.0
-offset_bottom = 316.0
+offset_right = 1300.0
+offset_bottom = 340.0
 mouse_filter = 2

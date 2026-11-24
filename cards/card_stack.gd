@@ -13,10 +13,10 @@ class_name CardStack extends Node
 
 ## How far each attached card sticks out above the card in front of it while
 ## the stack is spread out (hovered), so the top of every attached card shows.
-const ATTACHED_OFFSET := 40.0
+const ATTACHED_OFFSET := 47.0
 ## How far the whole stack sticks out above the card while it is squeezed
 ## together (not hovered), however many cards it holds (get_offset()).
-const MAX_ATTACHED_HEIGHT := 20.0
+const MAX_ATTACHED_HEIGHT := 23.0
 ## How long the stack takes to spread out or squeeze back.
 const EXPAND_DURATION := 0.15
 

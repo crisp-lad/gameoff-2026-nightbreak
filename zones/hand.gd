@@ -24,11 +24,11 @@ signal hand_size_changed(size: int)
 @export_group("Fan layout")
 ## Horizontal distance between card centres while the hand has room. Cards
 ## overlap more once the hand is wider than its Panel.
-@export var card_spacing : float = 120.0
+@export var card_spacing : float = 140.0
 ## Rotation between neighbouring cards, in degrees.
 @export var fan_angle : float = 4.0
 ## How far the outermost card sits below the middle one.
-@export var arc_height : float = 30.0
+@export var arc_height : float = 35.0
 ## Seconds a card takes to move to its new place.
 @export var move_duration : float = 0.15
 ## Seconds a card dropped outside the play area takes to fly back to its

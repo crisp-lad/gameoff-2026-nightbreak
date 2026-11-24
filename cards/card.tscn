@@ -19,17 +19,17 @@ border_width_left = 3
 border_width_top = 3
 border_width_right = 3
 border_width_bottom = 3
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
 shadow_color = Color(0, 0, 0, 0.45)
-shadow_size = 8
-shadow_offset = Vector2(3, 5)
+shadow_size = 9
+shadow_offset = Vector2(4, 6)
 
 [node name="Card" type="Panel" unique_id=837315095]
-offset_right = 160.0
-offset_bottom = 224.0
+offset_right = 187.0
+offset_bottom = 323.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_k7yv6")
 script = ExtResource("1_d81rb")
 
@@ -70,124 +70,124 @@ mouse_filter = 2
 script = ExtResource("4_face")
 
 [node name="Icon" type="Sprite2D" parent="Face" unique_id=534365394]
-position = Vector2(80, 105)
-scale = Vector2(0.4, 0.4)
+position = Vector2(93.5, 151.4)
+scale = Vector2(0.4675, 0.4675)
 
 [node name="DayStatIcon" type="TextureRect" parent="Face" unique_id=1813529665]
 layout_mode = 0
-offset_left = 8.0
-offset_top = 6.0
-offset_right = 28.0
-offset_bottom = 26.0
+offset_left = 9.0
+offset_top = 7.0
+offset_right = 32.0
+offset_bottom = 30.0
 mouse_filter = 2
 
 [node name="DayStat" type="Label" parent="Face" unique_id=1203948571]
 layout_mode = 0
-offset_left = 32.0
-offset_top = 4.0
-offset_right = 152.0
-offset_bottom = 28.0
-theme_override_font_sizes/font_size = 18
+offset_left = 37.0
+offset_top = 5.0
+offset_right = 177.0
+offset_bottom = 33.0
+theme_override_font_sizes/font_size = 21
 text = "0"
 
 [node name="DayThorns" type="Label" parent="Face"]
 visible = false
 layout_mode = 0
-offset_left = 96.0
-offset_top = 28.0
-offset_right = 108.0
-offset_bottom = 52.0
-theme_override_font_sizes/font_size = 18
+offset_left = 112.0
+offset_top = 33.0
+offset_right = 126.0
+offset_bottom = 61.0
+theme_override_font_sizes/font_size = 21
 text = "0"
 
 [node name="DayThornsIcon" type="TextureRect" parent="Face"]
 visible = false
 layout_mode = 0
-offset_left = 72.0
-offset_top = 30.0
-offset_right = 92.0
-offset_bottom = 50.0
+offset_left = 84.0
+offset_top = 35.0
+offset_right = 107.0
+offset_bottom = 58.0
 mouse_filter = 2
 texture = ExtResource("8_thorns")
 
 [node name="DayPoison" type="Label" parent="Face"]
 visible = false
 layout_mode = 0
-offset_left = 136.0
-offset_top = 28.0
-offset_right = 148.0
-offset_bottom = 52.0
-theme_override_font_sizes/font_size = 18
+offset_left = 159.0
+offset_top = 33.0
+offset_right = 173.0
+offset_bottom = 61.0
+theme_override_font_sizes/font_size = 21
 text = "0"
 
 [node name="DayPoisonIcon" type="TextureRect" parent="Face"]
 visible = false
 layout_mode = 0
-offset_left = 112.0
-offset_top = 30.0
-offset_right = 132.0
-offset_bottom = 50.0
+offset_left = 131.0
+offset_top = 35.0
+offset_right = 154.0
+offset_bottom = 58.0
 mouse_filter = 2
 texture = ExtResource("10_poison")
 
 [node name="DayBrittle" type="Label" parent="Face"]
 visible = false
 layout_mode = 0
-offset_left = 136.0
-offset_top = 28.0
-offset_right = 148.0
-offset_bottom = 52.0
-theme_override_font_sizes/font_size = 18
+offset_left = 159.0
+offset_top = 33.0
+offset_right = 173.0
+offset_bottom = 61.0
+theme_override_font_sizes/font_size = 21
 text = "0"
 
 [node name="DayBrittleIcon" type="TextureRect" parent="Face"]
 visible = false
 layout_mode = 0
-offset_left = 112.0
-offset_top = 30.0
-offset_right = 132.0
-offset_bottom = 50.0
+offset_left = 131.0
+offset_top = 35.0
+offset_right = 154.0
+offset_bottom = 58.0
 mouse_filter = 2
 texture = ExtResource("11_brittle")
 
 [node name="DayFrail" type="Label" parent="Face"]
 visible = false
 layout_mode = 0
-offset_left = 136.0
-offset_top = 28.0
-offset_right = 148.0
-offset_bottom = 52.0
-theme_override_font_sizes/font_size = 18
+offset_left = 159.0
+offset_top = 33.0
+offset_right = 173.0
+offset_bottom = 61.0
+theme_override_font_sizes/font_size = 21
 text = "0"
 
 [node name="DayFrailIcon" type="TextureRect" parent="Face"]
 visible = false
 layout_mode = 0
-offset_left = 112.0
-offset_top = 30.0
-offset_right = 132.0
-offset_bottom = 50.0
+offset_left = 131.0
+offset_top = 35.0
+offset_right = 154.0
+offset_bottom = 58.0
 mouse_filter = 2
 texture = ExtResource("12_frail")
 
 [node name="DayPierceIcon" type="TextureRect" parent="Face"]
 visible = false
 layout_mode = 0
-offset_left = 112.0
-offset_top = 30.0
-offset_right = 132.0
-offset_bottom = 50.0
+offset_left = 131.0
+offset_top = 35.0
+offset_right = 154.0
+offset_bottom = 58.0
 mouse_filter = 2
 texture = ExtResource("9_pierce")
 
 [node name="DayAbility" type="RichTextLabel" parent="Face" unique_id=1774920386]
 layout_mode = 0
-offset_left = 50.0
-offset_top = 4.0
-offset_right = 152.0
-offset_bottom = 28.0
+offset_left = 58.0
+offset_top = 5.0
+offset_right = 177.0
+offset_bottom = 33.0
 mouse_filter = 2
-theme_override_font_sizes/normal_font_size = 12
+theme_override_font_sizes/normal_font_size = 14
 bbcode_enabled = true
 text = "Day ability"
 scroll_active = false
@@ -196,42 +196,42 @@ vertical_alignment = 1
 
 [node name="Name" type="Label" parent="Face" unique_id=1460513822]
 layout_mode = 0
-offset_left = 8.0
-offset_top = 159.0
-offset_right = 152.0
-offset_bottom = 177.0
+offset_left = 9.0
+offset_top = 232.0
+offset_right = 177.0
+offset_bottom = 253.0
 theme_override_fonts/font = ExtResource("7_title")
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 15
 text = "Name"
 horizontal_alignment = 1
 text_overrun_behavior = 3
 
 [node name="LifeIcon" type="TextureRect" parent="Face"]
 layout_mode = 0
-offset_left = 62.0
-offset_top = 134.0
-offset_right = 82.0
-offset_bottom = 154.0
+offset_left = 72.0
+offset_top = 203.0
+offset_right = 95.0
+offset_bottom = 226.0
 mouse_filter = 2
 texture = ExtResource("13_life")
 
 [node name="Life" type="Label" parent="Face"]
 layout_mode = 0
-offset_left = 86.0
-offset_top = 132.0
-offset_right = 98.0
-offset_bottom = 156.0
-theme_override_font_sizes/font_size = 18
+offset_left = 101.0
+offset_top = 200.0
+offset_right = 115.0
+offset_bottom = 228.0
+theme_override_font_sizes/font_size = 21
 text = "1"
 
 [node name="NightAbility" type="RichTextLabel" parent="Face" unique_id=902736154]
 layout_mode = 0
-offset_left = 50.0
-offset_top = 196.0
-offset_right = 152.0
-offset_bottom = 220.0
+offset_left = 58.0
+offset_top = 290.0
+offset_right = 177.0
+offset_bottom = 318.0
 mouse_filter = 2
-theme_override_font_sizes/normal_font_size = 12
+theme_override_font_sizes/normal_font_size = 14
 bbcode_enabled = true
 text = "Night ability"
 scroll_active = false
@@ -240,113 +240,113 @@ vertical_alignment = 1
 
 [node name="NightStatIcon" type="TextureRect" parent="Face" unique_id=908698659]
 layout_mode = 0
-offset_left = 8.0
-offset_top = 198.0
-offset_right = 28.0
-offset_bottom = 218.0
+offset_left = 9.0
+offset_top = 293.0
+offset_right = 32.0
+offset_bottom = 316.0
 mouse_filter = 2
 
 [node name="NightStat" type="Label" parent="Face" unique_id=1588203467]
 layout_mode = 0
-offset_left = 32.0
-offset_top = 196.0
-offset_right = 152.0
-offset_bottom = 220.0
-theme_override_font_sizes/font_size = 18
+offset_left = 37.0
+offset_top = 290.0
+offset_right = 177.0
+offset_bottom = 318.0
+theme_override_font_sizes/font_size = 21
 text = "0"
 vertical_alignment = 2
 
 [node name="NightThorns" type="Label" parent="Face"]
 visible = false
 layout_mode = 0
-offset_left = 96.0
-offset_top = 172.0
-offset_right = 108.0
-offset_bottom = 196.0
-theme_override_font_sizes/font_size = 18
+offset_left = 112.0
+offset_top = 262.0
+offset_right = 126.0
+offset_bottom = 290.0
+theme_override_font_sizes/font_size = 21
 text = "0"
 vertical_alignment = 2
 
 [node name="NightThornsIcon" type="TextureRect" parent="Face"]
 visible = false
 layout_mode = 0
-offset_left = 72.0
-offset_top = 174.0
-offset_right = 92.0
-offset_bottom = 194.0
+offset_left = 84.0
+offset_top = 265.0
+offset_right = 107.0
+offset_bottom = 288.0
 mouse_filter = 2
 texture = ExtResource("8_thorns")
 
 [node name="NightPoison" type="Label" parent="Face"]
 visible = false
 layout_mode = 0
-offset_left = 136.0
-offset_top = 172.0
-offset_right = 148.0
-offset_bottom = 196.0
-theme_override_font_sizes/font_size = 18
+offset_left = 159.0
+offset_top = 262.0
+offset_right = 173.0
+offset_bottom = 290.0
+theme_override_font_sizes/font_size = 21
 text = "0"
 vertical_alignment = 2
 
 [node name="NightPoisonIcon" type="TextureRect" parent="Face"]
 visible = false
 layout_mode = 0
-offset_left = 112.0
-offset_top = 174.0
-offset_right = 132.0
-offset_bottom = 194.0
+offset_left = 131.0
+offset_top = 265.0
+offset_right = 154.0
+offset_bottom = 288.0
 mouse_filter = 2
 texture = ExtResource("10_poison")
 
 [node name="NightBrittle" type="Label" parent="Face"]
 visible = false
 layout_mode = 0
-offset_left = 136.0
-offset_top = 172.0
-offset_right = 148.0
-offset_bottom = 196.0
-theme_override_font_sizes/font_size = 18
+offset_left = 159.0
+offset_top = 262.0
+offset_right = 173.0
+offset_bottom = 290.0
+theme_override_font_sizes/font_size = 21
 text = "0"
 vertical_alignment = 2
 
 [node name="NightBrittleIcon" type="TextureRect" parent="Face"]
 visible = false
 layout_mode = 0
-offset_left = 112.0
-offset_top = 174.0
-offset_right = 132.0
-offset_bottom = 194.0
+offset_left = 131.0
+offset_top = 265.0
+offset_right = 154.0
+offset_bottom = 288.0
 mouse_filter = 2
 texture = ExtResource("11_brittle")
 
 [node name="NightFrail" type="Label" parent="Face"]
 visible = false
 layout_mode = 0
-offset_left = 136.0
-offset_top = 172.0
-offset_right = 148.0
-offset_bottom = 196.0
-theme_override_font_sizes/font_size = 18
+offset_left = 159.0
+offset_top = 262.0
+offset_right = 173.0
+offset_bottom = 290.0
+theme_override_font_sizes/font_size = 21
 text = "0"
 vertical_alignment = 2
 
 [node name="NightFrailIcon" type="TextureRect" parent="Face"]
 visible = false
 layout_mode = 0
-offset_left = 112.0
-offset_top = 174.0
-offset_right = 132.0
-offset_bottom = 194.0
+offset_left = 131.0
+offset_top = 265.0
+offset_right = 154.0
+offset_bottom = 288.0
 mouse_filter = 2
 texture = ExtResource("12_frail")
 
 [node name="NightPierceIcon" type="TextureRect" parent="Face"]
 visible = false
 layout_mode = 0
-offset_left = 112.0
-offset_top = 174.0
-offset_right = 132.0
-offset_bottom = 194.0
+offset_left = 131.0
+offset_top = 265.0
+offset_right = 154.0
+offset_bottom = 288.0
 mouse_filter = 2
 texture = ExtResource("9_pierce")
 

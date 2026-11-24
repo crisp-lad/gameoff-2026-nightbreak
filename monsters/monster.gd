@@ -1,6 +1,7 @@
 ## The monster: plays its cards on game start (play_starting_cards()) and
-## ends its turns straight away. Next to its sprite it shows how many cards
-## its attack makes the player discard when they have no creature to block it
+## ends its turns straight away. It has no picture of its own: where it sits in
+## the scene (left of its play area) it shows how many cards its attack makes
+## the player discard when they have no creature to block it
 ## (get_direct_hit_discards()), with a discard icon, so they can plan for
 ## it.
 class_name Monster extends Node2D
@@ -22,13 +23,12 @@ const LAST_LIFE_GLOW := Color(1.0, 0.1, 0.1)
 const STARTING_CARD_ART : Texture2D = preload("res://assets/cards/art/generic_monster.jpg")
 ## Shown on the monster's face-down cards (Card.back_art).
 const CARD_BACK_ART : Texture2D = preload("res://assets/cards/art/monster_card_back.jpg")
-## The discard count shown next to the sprite: its icon (a card tossed away
-## with a red arrow down), font size (larger on a phone, MobileUi) and where
-## its top-left corner sits, right of the sprite.
+## The discard count: its icon (a card tossed away with a red arrow down)
+## and font size (larger on a phone, MobileUi). Its left edge is at the
+## monster's position, vertically centred on it.
 const DISCARD_ICON : Texture2D = preload("res://assets/icons/discard.svg")
 const DISCARD_FONT_SIZE := 48
 const MOBILE_DISCARD_FONT_SIZE := 64
-const DISCARD_OFFSET := Vector2(72.0, -36.0)
 
 # The discard icon and count, hidden while the monster has no creature.
 var _discard_display : HBoxContainer
@@ -134,7 +134,7 @@ func _build_discard_display() -> void:
 	var font_size := MOBILE_DISCARD_FONT_SIZE if MobileUi.enabled else DISCARD_FONT_SIZE
 	_discard_display = HBoxContainer.new()
 	_discard_display.name = "Discards"
-	_discard_display.position = DISCARD_OFFSET
+	_discard_display.position = Vector2(0.0, -font_size / 2.0)
 	_discard_display.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_discard_display.visible = false
 	var icon := TextureRect.new()

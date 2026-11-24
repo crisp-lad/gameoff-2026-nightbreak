@@ -8,7 +8,8 @@
 ## a row next to it, towards the middle, which the ability only makes room
 ## for if it wraps (_layout_shift_rows()). The name sits
 ## a quarter of the way up from the bottom, and the life, centred, just above
-## it (_layout_life()). Over art, the top text is dark
+## it (_layout_life()). The card is 187×323, the 11:19 ratio of a tarot card
+## (card.tscn). Over art, the top text is dark
 ## and the bottom text light (_art_top_theme). On the back: only
 ## Card.back_art, in Art. A child of Card (card.tscn) that owns the card's labels
 ## and icons, and sets its sibling Art (first in the card, so the highlight
@@ -40,7 +41,7 @@ const ARMOR_ICON : Texture2D = preload("res://assets/icons/armor.svg")
 ## thorns, poison, brittle and frail icons and their amounts, the pierce
 ## icon, and the life's icon and number. A hidden item leaves no gap:
 ## without the stat icon, the number moves left into its place.
-const STAT_ICON_GAP := 4.0
+const STAT_ICON_GAP := 5.0
 ## Background color of the card for each card type, and the tint of its art.
 ## Dark enough that the white text stays readable. The tint only takes the
 ## color's hue and saturation, not its lightness (art_tint.gdshaderinc).
@@ -73,9 +74,9 @@ const BACK_COLOR := Color(0.25, 0.12, 0.3)
 const BACK_BORDER_COLOR := Color(0.8, 0.8, 0.8)
 ## Space between the ability and the row it sits right of (the stat, or the
 ## thorns, statuses and pierce when it wraps).
-const ABILITY_GAP := 6.0
+const ABILITY_GAP := 7.0
 ## Space left free at the card's right edge, as at its left (the stat icon's x).
-const TEXT_MARGIN := 8.0
+const TEXT_MARGIN := 9.0
 
 ## Text colors on a card with art: card art is light at the top and dark at
 ## the bottom, so the day text (the top rows) is dark, and the name and the

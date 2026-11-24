@@ -10,7 +10,7 @@ class_name PlayArea extends CardZone
 
 ## Horizontal gap between neighbouring cards while the row fits in the Panel.
 ## Cards overlap once the row is wider than the Panel.
-@export var card_gap : float = 20.0
+@export var card_gap : float = 23.0
 ## Seconds the row takes to slide open where a dragged creature would go, or
 ## to close again (show_drop_gap()).
 @export var gap_slide_duration : float = 0.15

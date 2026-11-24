@@ -19,13 +19,13 @@ class_name CardHighlight extends Control
 ## The shader that draws the borders and the glow.
 const SHADER : Shader = preload("res://cards/shaders/card_highlight.gdshader")
 ## How far the glow reaches outside the card (the shader's `glow_width`).
-const GLOW_WIDTH := 12.0
+const GLOW_WIDTH := 14.0
 ## The glow's color while Card.highlight_now is set.
 const HIGHLIGHT_GLOW_COLOR := Color.WHITE
 ## How far a flash's glow reaches outside the card (the shader's
 ## `flash_width`), how strongly it washes over the card at its brightest (the
 ## shader's `flash_fill`), and how long it takes to fade out (flash()).
-const FLASH_WIDTH := 28.0
+const FLASH_WIDTH := 33.0
 const FLASH_FILL := 0.35
 const FLASH_DURATION := 0.45
 

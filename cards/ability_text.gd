@@ -36,7 +36,7 @@ class_name AbilityText extends RefCounted
 
 ## Height of an icon in a description: the height of its 12px text, which
 ## also keeps "{sides} +1 night armor" on one line.
-const ICON_SIZE := 12
+const ICON_SIZE := 14
 ## What the day and the night stat are, for the keywords and the face icons.
 const DAY_STAT_TEXT := "Deals damage in the day, and is the card's armor at night."
 const NIGHT_STAT_TEXT := "Deals damage at night, and is the card's armor in the day."

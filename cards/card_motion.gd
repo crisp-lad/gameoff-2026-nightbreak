@@ -62,8 +62,8 @@ const SHINE_FADE_SPEED := 4.0
 ## The shadow of a picked-up card (lift 1): further away, wider and fainter
 ## than the scene's shadow of a card on the table. Lifts in between blend the
 ## two.
-const LIFTED_SHADOW_OFFSET := Vector2(14.0, 24.0)
-const LIFTED_SHADOW_SIZE := 22.0
+const LIFTED_SHADOW_OFFSET := Vector2(16.0, 28.0)
+const LIFTED_SHADOW_SIZE := 26.0
 const LIFTED_SHADOW_ALPHA := 0.25
 ## Seconds a card takes to rise when it is picked up.
 const PICK_UP_DURATION := 0.12

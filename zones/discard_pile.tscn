@@ -9,5 +9,5 @@ back_art = ExtResource("2_3ocai")
 view_title = "Discard Pile"
 
 [node name="Panel" type="Panel" parent="." unique_id=1533638026]
-offset_right = 160.0
-offset_bottom = 224.0
+offset_right = 187.0
+offset_bottom = 323.0

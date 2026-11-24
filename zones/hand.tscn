@@ -6,6 +6,6 @@
 script = ExtResource("1_eyfoh")
 
 [node name="Panel" type="Panel" parent="." unique_id=699149361]
-offset_right = 1744.0
-offset_bottom = 224.0
+offset_right = 1300.0
+offset_bottom = 323.0
 mouse_filter = 2

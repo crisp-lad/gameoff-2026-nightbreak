@@ -12,8 +12,8 @@
 ## The cards are shown in a CardGrid, as large as fits in the grid's room, up
 ## to the largest scale, in as many columns as fit. When even the smallest
 ## scale doesn't fit them all, the grid scrolls. Elsewhere cards are shown at
-## CARD_SCALE, up to 6 columns and 2 rows; on a phone (MobileUi) they are
-## enlarged further, a single card to 3x.
+## CARD_SCALE, up to 6 columns and one and a half rows; on a phone (MobileUi)
+## they are enlarged further, a single card to MOBILE_MAX_CARD_SCALE.
 ##
 ## A single card comes with two columns of panels outside the dialog, one
 ## on each side, so the dialog stays centered. They explain, one panel each,
@@ -50,13 +50,15 @@ class_name CardViewer extends AcceptDialog
 
 ## Off a phone, how large every card is shown.
 const CARD_SCALE := 1.5
-## The most room the grid of cards takes: 6 columns and 2 rows of cards at
-## CARD_SCALE.
-const GRID_SIZE := Vector2(1520.0, 688.0)
+## The most room the grid of cards takes: 6 columns of cards at CARD_SCALE,
+## and as high as fits on screen, which shows a row and part of the next, so
+## the player sees that the rest scrolls.
+const GRID_SIZE := Vector2(1763.0, 688.0)
 ## On a phone: the rest of the dialog (title bar, note, button) fits around
-## it in the 1920x1080 viewport. Cards are scaled between the two scales.
+## it in the 1920x1080 viewport. Cards are scaled between the two scales; the
+## largest is a single card as tall as the grid.
 const MOBILE_GRID_SIZE := Vector2(1760.0, 720.0)
-const MOBILE_MAX_CARD_SCALE := 3.0
+const MOBILE_MAX_CARD_SCALE := 2.2
 const MOBILE_MIN_CARD_SCALE := 1.25
 const EMPTY_TEXT := "No cards."
 const TITLE_FORMAT := "%s (%d)"
