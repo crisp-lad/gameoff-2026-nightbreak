@@ -236,7 +236,7 @@ func _keep_counting(card: Card, target: Card, modifier: StatModifier, per_count:
 		var current : Card = target_ref.get_ref()
 		if current != null and current.is_inside_tree():
 			modifier.amount = per_count * get_count()
-			current.update_labels()
+			current.queue_labels()
 	zone.child_order_changed.connect(recount)
 	var zone_ref : WeakRef = weakref(zone)
 	var stop := func() -> void:

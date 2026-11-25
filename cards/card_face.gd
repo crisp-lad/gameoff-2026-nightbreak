@@ -17,10 +17,18 @@
 ## borders draw over it). The art draws with its own copy of the card's shader
 ## (CardMotion.SHADER), which tints it (art_tint.gdshaderinc) and moves it
 ## with the card. It only reads the card's state and changes nothing on it except
-## the colors of the card's panel stylebox. Card calls update_face() and
-## update_labels() whenever something shown changes. The face refreshes itself
-## on shifts, which change what is dimmed, and when the cards an ability
-## counts change, which change the amount it shows (_watch_counted_zones()).
+## the colors of the card's panel stylebox. Card calls update_face() when
+## what the card looks like changes, and queue_labels() whenever something
+## the labels show changes. The face also queues a label refresh on shifts,
+## which change what is dimmed, and when the cards an ability counts change,
+## which change the amount it shows (_watch_counted_zones()).
+## Label refreshes are queued to the end of the frame, so a card whose
+## modifiers, damage and shift all change in one action (a shift, a hit)
+## rebuilds its labels once: in simulated games, about a third of the
+## refreshes were left once repeats in the same frame were dropped. Deferred
+## calls run before the frame is drawn, so the player never sees a stale face.
+## Code that reads the labels right after a change calls flush_labels()
+## (Card.flush_face()) first.
 class_name CardFace extends Control
 
 ## Stat label colors when modifiers raise or lower a stat from its base value.
@@ -115,7 +123,8 @@ const ABILITY_OUTLINE_SIZE := 3
 static var _dark_outline_theme := _text_theme(Color.WHITE, Color.BLACK)
 static var _light_outline_theme := _text_theme(Color.BLACK, Color.WHITE)
 
-## False skips every face update (update_face(), update_labels()), so a card
+## False skips every face update (update_face(), update_labels(),
+## queue_labels()), so a card
 ## keeps whatever its face showed before. The simulation (tools/) turns it
 ## off while it plays a game, like Animations.enabled: nothing is drawn
 ## headless, and the labels were about a third of a simulated game's time
@@ -132,6 +141,9 @@ var _counts_zone := false
 # A used-up card's ability text for each shift, as it was when the card
 # resolved (_get_ability_text()).
 var _frozen_ability_texts : Dictionary[Shift.Type, String] = {}
+# True while a label refresh is queued for the end of the frame
+# (queue_labels()).
+var _labels_queued := false
 
 @onready var _card := get_parent() as Card
 @onready var _art : TextureRect = _card.get_node(^"Art")
@@ -152,12 +164,12 @@ var _frozen_ability_texts : Dictionary[Shift.Type, String] = {}
 # (_watch_counted_zones()).
 func _enter_tree() -> void:
 	if _counts_zone and is_node_ready():
-		update_labels()
+		queue_labels()
 
 func _ready() -> void:
 	# Every card, in play or not, dims the ability of the shift that won't
 	# trigger.
-	EventBus.shifted.connect(func(_shift: Shift.Type) -> void: update_labels())
+	EventBus.shifted.connect(func(_shift: Shift.Type) -> void: queue_labels())
 	# Before the card's _ready, which shows the face, and before CardMotion
 	# looks for the items with their own copy of its shader.
 	var art_material := ShaderMaterial.new()
@@ -252,13 +264,35 @@ static func _text_theme(color: Color, outline: Color) -> Theme:
 ## stat plus armor abilities, less brittleness), following the same shift as
 ## the dimmed ability (Card.is_inactive_shift()). Without either, it shows no
 ## icon, its number (with modifiers) takes the icon's place.
-## Does nothing while `enabled` is off.
+## Runs now, and drops a queued refresh (queue_labels()). Does nothing while
+## `enabled` is off.
 func update_labels() -> void:
 	if not enabled:
 		return
+	_labels_queued = false
 	for shift : Shift.Type in _shift_nodes:
 		_update_shift_labels(shift, _shift_nodes[shift])
 	_update_life()
+
+## Refreshes the labels (update_labels()) at the end of the frame, once
+## however many times it is called before then (see the class comment).
+## Does nothing while `enabled` is off.
+func queue_labels() -> void:
+	if enabled and not _labels_queued:
+		_labels_queued = true
+		_run_queued_labels.call_deferred()
+
+## Refreshes the labels now if a refresh is queued (queue_labels()), for code
+## that reads them right after a change.
+func flush_labels() -> void:
+	if _labels_queued:
+		update_labels()
+
+# Skipped if update_labels() already ran since the refresh was queued (an
+# update_face(), or flush_labels()).
+func _run_queued_labels() -> void:
+	if _labels_queued:
+		update_labels()
 
 # Refreshes the labels each time a card enters or leaves a zone one of the
 # card's abilities counts (Ability.get_counted_zone()), so a counted amount
@@ -274,8 +308,8 @@ func _watch_counted_zones() -> void:
 		if zone == null:
 			continue
 		_counts_zone = true
-		if not zone.child_order_changed.is_connected(update_labels):
-			zone.child_order_changed.connect(update_labels)
+		if not zone.child_order_changed.is_connected(queue_labels):
+			zone.child_order_changed.connect(queue_labels)
 
 func _update_shift_labels(shift: Shift.Type, nodes: ShiftNodes) -> void:
 	var stat_label := nodes.stat

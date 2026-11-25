@@ -133,7 +133,7 @@ var shows_current_shift := true
 var damage_taken := 0:
 	set(value):
 		damage_taken = value
-		update_labels()
+		queue_labels()
 
 ## Draw order of a card moving across the board (dragged, attacking, flying to
 ## or from a pile): above the cards around it and the play areas, which come
@@ -479,7 +479,7 @@ func decay_poison(amount: int) -> void:
 	var change := Poison.new(-decay)
 	for shift : Shift.Type in [Shift.Type.DAY, Shift.Type.NIGHT]:
 		_effects.add(change, shift)
-	update_labels()
+	queue_labels()
 
 ## The card's brittle stacks (Brittle) in `shift`: each lowers its armor then
 ## by 1 (get_armor()).
@@ -529,14 +529,14 @@ func add_modifier(modifier: StatModifier) -> void:
 ## unlike add_shift_modifier(), lasts until it is removed.
 func add_stat_modifier(modifier: StatModifier, shift: Shift.Type) -> void:
 	_effects.add(modifier, shift)
-	update_labels()
+	queue_labels()
 
 ## Adds a modifier that counts towards `stat`'s stat and is removed when this
 ## card leaves `scope`, the shift it was given in. Call it once per stat for
 ## a modifier that counts towards both.
 func add_shift_modifier(modifier: StatModifier, stat: Shift.Type, scope: Shift.Type) -> void:
 	_effects.add_scoped(modifier, stat, scope)
-	update_labels()
+	queue_labels()
 
 func remove_modifier(modifier: StatModifier) -> void:
 	remove_effect(modifier)
@@ -544,24 +544,24 @@ func remove_modifier(modifier: StatModifier) -> void:
 ## Adds `effect`, a Piercing, counting in `shift` until it is removed.
 func add_effect(effect: RefCounted, shift: Shift.Type) -> void:
 	_effects.add(effect, shift)
-	update_labels()
+	queue_labels()
 
 ## Adds `effect`, a Piercing, counting in `shift` until the card leaves that
 ## shift or `effect` is removed.
 func add_shift_effect(effect: RefCounted, shift: Shift.Type) -> void:
 	_effects.add_scoped(effect, shift, shift)
-	update_labels()
+	queue_labels()
 
 ## Removes `effect` (any modifier or Piercing).
 func remove_effect(effect: RefCounted) -> void:
 	_effects.erase(effect)
-	update_labels()
+	queue_labels()
 
 ## Removes every modifier (armor, thorns, on-hit effects and statuses
 ## included) and piercing.
 func clear_effects() -> void:
 	_effects.clear()
-	update_labels()
+	queue_labels()
 
 # --- Attack effects ---
 
@@ -585,7 +585,7 @@ func add_status(on_hit: OnHit, shift: Shift.Type) -> void:
 	var status := on_hit.create_status()
 	for status_shift in on_hit.get_status_shifts(shift):
 		_effects.add(status, status_shift)
-	update_labels()
+	queue_labels()
 
 # --- Abilities ---
 
@@ -659,12 +659,20 @@ func _update_face() -> void:
 	if is_node_ready():
 		_face.update_face()
 
-## Refreshes the face's labels (CardFace.update_labels()) whenever a modifier,
-## the damage, the shift or the attached cards change. Does nothing before the
-## card is ready, like _update_face().
-func update_labels() -> void:
+## Refreshes the face's labels at the end of the frame
+## (CardFace.queue_labels()) whenever a modifier, the damage, the shift or the
+## attached cards change, once however many change in the frame. Does nothing
+## before the card is ready, like _update_face().
+func queue_labels() -> void:
 	if is_node_ready():
-		_face.update_labels()
+		_face.queue_labels()
+
+## Refreshes the face's labels now if a refresh is queued
+## (CardFace.flush_labels()), for code that reads them right after a change
+## (e.g. tests).
+func flush_face() -> void:
+	if is_node_ready():
+		_face.flush_labels()
 
 ## What the face's row for `shift` shows (CardFace.get_shown_icons()), for
 ## the card viewer to explain.

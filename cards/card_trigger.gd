@@ -54,7 +54,7 @@ func trigger(shift: Shift.Type) -> bool:
 	_has_active_shift = true
 	_active_shift = shift
 	# After the active shift changes, which decides which stat shows as armor.
-	_card.update_labels()
+	_card.queue_labels()
 
 	var resolves := _card.data != null and not _card.data.is_persistent()
 	var ability := _card.get_ability(shift)
