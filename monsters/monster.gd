@@ -49,7 +49,8 @@ func _ready() -> void:
 ## Plays `data`'s starting card face up, STARTING_CARD_SCALE times as large,
 ## in CardFace.MONSTER_STARTING_COLOR (Card.type_color_override) with its
 ## art's light and dark swapped (Card.invert_art), then every card of its deck in a
-## random order, face down (showing CARD_BACK_ART), to its right. Face-down
+## random order, face down (showing CARD_BACK_ART), to its right, with
+## their art swapped like the starting card's once revealed. Face-down
 ## cards don't trigger their abilities until they are revealed
 ## (Card.revealed); a revealed card stays in its place in the row, but its
 ## effects go on the starting card (PlayArea.get_next_reveal(),
@@ -78,6 +79,7 @@ func play_starting_cards() -> void:
 		if MonsterData.is_valid_deck_card(card):
 			var face_down := play_area.play_new_card(card, false)
 			face_down.back_art = CARD_BACK_ART
+			face_down.invert_art = true
 			face_down.stays_when_resolved = true
 			face_down.turned_face_up.connect(_update_last_life_glow)
 		else:

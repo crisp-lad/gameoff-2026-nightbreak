@@ -51,6 +51,7 @@ func show_card(card: Card) -> void:
 	if not Animations.enabled:
 		return
 	var shown := Card.create(card.data)
+	shown.invert_art = card.invert_art
 	shown.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(shown)
 	var place := card.global_position
