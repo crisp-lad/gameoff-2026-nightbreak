@@ -1,5 +1,6 @@
 ## Owns the current shift (shift_type) and announces every change on
-## EventBus.shifted. Abilities find it with get_shift_token(). Its Icon sprite
+## EventBus.shifted, logging it first (EventBus.logged) so the combat log has
+## it before the lines of the abilities it triggers. Abilities find it with get_shift_token(). Its Icon sprite
 ## shows day_icon / night_icon, so build it from its scene in tests
 ## (GameTest.add_shift_token()).
 class_name ShiftToken extends Node2D
@@ -111,7 +112,13 @@ func _announce(shift: Shift.Type) -> void:
 		return
 	_announcing = true
 	while not _queue.is_empty():
-		EventBus.shifted.emit(_queue.pop_front())
+		var next : Shift.Type = _queue.pop_front()
+		# Logged here, not by a listener of `shifted`, so it always comes before
+		# the lines of the abilities the shift triggers: listeners are called in
+		# the order they connected, and PlayArea's static connection outlives
+		# the scene reload between fights.
+		EventBus.logged.emit("The shift is now %s" % Shift.Type.keys()[next])
+		EventBus.shifted.emit(next)
 	_announcing = false
 	_chained = false
 

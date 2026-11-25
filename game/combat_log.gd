@@ -4,12 +4,16 @@
 ## fight only. get_text() starts with a header (the game's version, the
 ## platform, the run's fight, the monster and the deck), then the lines:
 ## - from EventBus's own signals: each turn's start, each turn's end with a
-##   snapshot of the board (describe()), draws, discards, shifts and the
-##   game's end, with a last snapshot;
+##   snapshot of the board (describe()), draws, discards and the game's end,
+##   with a last snapshot;
 ## - EventBus.logged lines, which the code that did something emits with the
-##   details its other signals don't carry: plays (PlayArea), ability
-##   triggers (CardTrigger), hits, thorns, statuses, poison, fatigue and
-##   reveals (Combat) and kills (Card);
+##   details its other signals don't carry: plays (PlayArea), shifts
+##   (ShiftToken), ability triggers (CardTrigger), hits, thorns, statuses,
+##   poison, fatigue and reveals (Combat) and kills (Card). A line whose
+##   order against other listeners' lines matters is logged this way, before
+##   the signal is emitted: the order listeners are called in is the order
+##   they connected, which a static or autoload connection (e.g.
+##   PlayArea's on EventBus.shifted) keeps from one fight to the next;
 ## - every error and warning Godot logs, and printerr() messages, through a
 ##   Logger (_ErrorLogger), so a player's report shows the script errors they
 ##   never see.
@@ -70,7 +74,6 @@ func _ready() -> void:
 	EventBus.turn_ended.connect(_on_turn_ended)
 	EventBus.card_drawn.connect(_on_card_drawn)
 	EventBus.card_discarded.connect(_on_card_discarded)
-	EventBus.shifted.connect(_on_shifted)
 	EventBus.game_ended.connect(_on_game_ended)
 	EventBus.logged.connect(add)
 
@@ -181,9 +184,6 @@ func _on_turn_started(side: Side.Type) -> void:
 
 func _on_turn_ended(side: Side.Type) -> void:
 	add("%s ends the turn. Board:\n%s" % [side_name(side), describe_board()])
-
-func _on_shifted(shift: Shift.Type) -> void:
-	add("The shift is now %s" % Shift.Type.keys()[shift])
 
 func _on_game_ended(result: GameResult.Type) -> void:
 	add("Game over: %s. Board:\n%s" % [GameResult.Type.keys()[result], describe_board()])

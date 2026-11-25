@@ -7,7 +7,12 @@
 ## their turn starts with both their hand and deck empty
 ## (Hand.is_out_of_cards()) and no creature of theirs in play, and wins when
 ## the monster card is killed (Combat discards it once every monster card is
-## revealed). The player may end a turn without playing a card; a monster
+## revealed). A monster card killed while a turn is ending ends the game
+## only once the step that killed it (the fatigue, the combat or the poison)
+## is over: the creatures that step depletes on the player's side are killed
+## after the monster card, and the game's end must come after them, so
+## EventBus.game_ended (and the combat log's last board) comes last.
+## The player may end a turn without playing a card; a monster
 ## hitting them with no creature to block makes them discard instead
 ## (Combat). A player turn ended without playing a card brings fatigue
 ## (Combat.fatigue()) before the player's combat, so passing has a cost and
@@ -35,6 +40,13 @@ var _running := false
 var _game_over := false
 # True once the player has played a card in the current player turn.
 var _player_played := false
+# True from end_turn() until the next turn starts: a monster kill then ends
+# the game only after the current step (_on_killed(), _end_if_over()).
+var _ending := false
+# Whether a monster kill is waiting for the current step to end, and the
+# result it ends the game with.
+var _has_pending_result := false
+var _pending_result := GameResult.Type.MONSTER_DEFEATED
 
 # --- Lifecycle ---
 
@@ -78,27 +90,40 @@ func end_turn(side: Side.Type) -> void:
 		push_error("TurnManager: can't end %s's turn, it isn't running (not started, or already ending)." % side_name)
 		return
 	_running = false
+	_ending = true
 	EventBus.turn_ended.emit(side)
 	if will_fatigue(side):
 		combat.fatigue()
 		_check_out_of_cards()
-		if _game_over:
+		if _end_if_over():
 			return
 	if combat != null:
 		await combat.resolve(side)
-	if _game_over:
+	if _end_if_over():
 		return
 	if side == Side.Type.MONSTER:
 		if combat != null:
 			await combat.poison_tick()
-			if _game_over:
+			if _end_if_over():
 				return
 		var token := ShiftToken.get_shift_token()
 		if token != null:
 			token.toggle()
+			if _end_if_over():
+				return
 	_begin_turn(Side.opposite(side))
 
+# Called after each step of a turn's end: ends the game for a monster kill
+# that waited for the step (_on_killed()), and returns true if the game is
+# over.
+func _end_if_over() -> bool:
+	if _has_pending_result:
+		_has_pending_result = false
+		end_game(_pending_result)
+	return _game_over
+
 func _begin_turn(side: Side.Type) -> void:
+	_ending = false
 	current_side = side
 	_running = true
 	if side == Side.Type.PLAYER:
@@ -144,9 +169,15 @@ static func _player_has_creatures() -> bool:
 
 # The monster card is only killed (rather than healed) once every monster
 # card is revealed, so killing it wins the game, and the whole game if it is
-# the run's boss. Without a run (tests of turn order) it is no boss.
+# the run's boss. Without a run (tests of turn order) it is no boss. While a
+# turn is ending, the win waits for the current step (see the class comment).
 func _on_killed(side: Side.Type) -> void:
 	if side != Side.Type.MONSTER:
 		return
 	var is_boss := RunManager.run != null and RunManager.run.is_boss_fight()
-	end_game(GameResult.Type.BOSS_DEFEATED if is_boss else GameResult.Type.MONSTER_DEFEATED)
+	var result := GameResult.Type.BOSS_DEFEATED if is_boss else GameResult.Type.MONSTER_DEFEATED
+	if _ending and not _game_over:
+		_has_pending_result = true
+		_pending_result = result
+	else:
+		end_game(result)
