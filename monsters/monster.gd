@@ -53,7 +53,8 @@ func _ready() -> void:
 ## cards don't trigger their abilities until they are revealed
 ## (Card.revealed); a revealed card stays in its place in the row, but its
 ## effects go on the starting card (PlayArea.get_next_reveal(),
-## Card.get_ability_anchor()). Runs on
+## Card.get_ability_anchor()). A revealed INSTANCE stays too, used up
+## (Card.stays_when_resolved), so the monster has no discard pile. Runs on
 ## EventBus.game_started, so every card is in play before the first turn
 ## starts. The monster has no Deck node: it plays its whole deck at once.
 ## A card of the wrong type, or with a player-only ability (see MonsterData),
@@ -77,6 +78,7 @@ func play_starting_cards() -> void:
 		if MonsterData.is_valid_deck_card(card):
 			var face_down := play_area.play_new_card(card, false)
 			face_down.back_art = CARD_BACK_ART
+			face_down.stays_when_resolved = true
 			face_down.turned_face_up.connect(_update_last_life_glow)
 		else:
 			push_error("Monster: deck cards must be MODIFIER or INSTANCE with no player-only ability, not played: %s" % _describe(card))

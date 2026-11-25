@@ -9,7 +9,8 @@
 ## discard(). What it shows (its face, stats and ability text) is drawn by its
 ## CardFace child, its highlight by its CardHighlight child. Its tilt, height
 ## off the table and flight into play are drawn by its CardMotion child, and
-## the cards attached to it are stacked by its CardStack child.
+## the cards attached to it are stacked by its CardStack child. When its
+## abilities trigger, and whether it is used up, is kept by its CardTrigger.
 class_name Card extends Panel
 
 ## Emitted when the mouse starts or stops pointing at the card.
@@ -78,6 +79,12 @@ var invert_art := false:
 	set(value):
 		invert_art = value
 		_update_face()
+## A non-persistent card (INSTANCE) in play that resolves stays where it is,
+## used up (is_used_up()), instead of being discarded (apply_shift()): it
+## never triggers again, and it is drawn greyed out (CardFace). E.g. the
+## monster's deck cards (Monster). Set by whoever creates the card, like
+## default_art.
+var stays_when_resolved := false
 
 ## The shifts in which a dragged card's ability would change this card, in
 ## Shift.Type order. A border in each shift's color is drawn for each one,
@@ -161,16 +168,9 @@ var _effects := CardEffects.new()
 # is_hovered().
 var _hovered := false
 
-# The shift this card's abilities were last applied for.
-var _has_active_shift := false
-var _active_shift : Shift.Type = Shift.Type.DAY
-# True while a non-persistent card (INSTANCE) is triggering its ability, before
-# it resolves (apply_shift()).
-var _resolving := false
-# What the ability triggered for the active shift does when the row changes
-# (react_to_row(), on_row_changed()). Cleared when the next shift is applied
-# and when the card leaves play.
-var _row_reactions : Array[Callable] = []
+# When the card's abilities trigger: its active shift, its row reactions,
+# and whether it is resolving or used up.
+var _trigger := CardTrigger.new(self)
 
 # --- Lifecycle ---
 
@@ -219,8 +219,7 @@ func create_copy() -> Card:
 		if pierces_armor(shift):
 			copy.add_effect(Piercing.new(), shift)
 	copy.damage_taken = damage_taken
-	copy._has_active_shift = _has_active_shift
-	copy._active_shift = _active_shift
+	copy._trigger.copy_active_shift(_trigger)
 	copy.shows_current_shift = shows_current_shift
 	return copy
 
@@ -233,6 +232,7 @@ func _ready() -> void:
 	mouse_exited.connect(hover_ended.emit)
 	hover_started.connect(_set_hovered.bind(true))
 	hover_ended.connect(_set_hovered.bind(false))
+	_trigger.used_up.connect(_update_face)
 
 # Runs while the card is still a child of its play area. Leaving play (e.g.
 # returning to the hand) drops every modifier and piercing on the card,
@@ -244,11 +244,8 @@ func _exit_tree() -> void:
 	# creature must start out stacked behind it.
 	_hovered = false
 	if is_in_play():
-		if _has_active_shift:
-			trigger_ended.emit()
 		# First, so the label refreshes below already see the card out of play.
-		_has_active_shift = false
-		_row_reactions.clear()
+		_trigger.leave_play()
 		clear_effects()
 		damage_taken = 0
 
@@ -595,37 +592,17 @@ func get_ability(shift: Shift.Type) -> Ability:
 	return data.get_ability(shift) if data != null else null
 
 ## Switches the card to the given shift: removes the modifiers and
-## piercings scoped to every other shift, then triggers this shift's ability. Does nothing if the card is
-## already in this shift, so modifiers never stack, or if it is face down
-## (see revealed). A non-persistent card (INSTANCE) in play then resolves: it
-## is discarded. It triggers only once: while its ability runs it ignores
-## further shifts. Otherwise an INSTANCE that shifts (ShiftAbility) would
-## react to its own shift, which is announced before it is discarded, and its
-## other shift's ability would shift straight back. Returns true if an
-## ability triggered and acted (Ability.would_act()).
+## piercings scoped to every other shift, then triggers this shift's ability
+## (CardTrigger.trigger(): an INSTANCE then resolves, discarded or, with
+## stays_when_resolved, used up). Does nothing if the card is face down (see
+## revealed), or if it can't trigger for it (CardTrigger.can_trigger(): it is
+## already in this shift, resolving or used up). Returns true if an ability
+## triggered and acted (Ability.would_act()).
 func apply_shift(shift: Shift.Type) -> bool:
-	if not revealed or _resolving or (_has_active_shift and _active_shift == shift):
+	if not revealed or not _trigger.can_trigger(shift):
 		return false
 	_effects.clear_scopes_except(shift)
-	_row_reactions.clear()
-	if _has_active_shift:
-		trigger_ended.emit()
-	_has_active_shift = true
-	_active_shift = shift
-	# After the active shift changes, which decides which stat shows as armor.
-	update_labels()
-
-	var resolves := data != null and not data.is_persistent()
-	var ability := get_ability(shift)
-	# Before it triggers, which may change what it would do (a shift).
-	var acts := ability != null and ability.would_act(self, shift)
-	if ability != null:
-		_resolving = resolves
-		ability.trigger_ability(self, shift)
-		_resolving = false
-	if resolves and is_in_play():
-		discard()
-	return acts
+	return _trigger.trigger(shift)
 
 ## Applies the shift token's current shift (apply_shift()). Does nothing if
 ## there is no shift token.
@@ -640,39 +617,29 @@ func apply_current_shift() -> void:
 ## holds what this trigger has done (Ability._affect_targets()); the card
 ## doesn't know what it does.
 func react_to_row(reaction: Callable) -> void:
-	_row_reactions.append(reaction)
+	_trigger.react_to_row(reaction)
 
 ## Runs the reactions of the ability triggered for the active shift
 ## (react_to_row()) after a change in this card's play area's row; PlayArea
-## calls it. Does nothing while a non-persistent card resolves, or while a
-## shift is being applied and this card hasn't switched to the shift token's
-## new shift yet.
+## calls it (CardTrigger.on_row_changed()).
 func on_row_changed() -> void:
-	if not _has_active_shift or _resolving:
-		return
-	var token := ShiftToken.get_shift_token()
-	if token != null and token.shift_type != _active_shift:
-		return
-	for reaction in _row_reactions.duplicate():
-		reaction.call()
+	_trigger.on_row_changed()
 
 ## True if the card's abilities were applied for a shift (apply_shift()) since
 ## it entered play.
 func has_active_shift() -> bool:
-	return _has_active_shift
+	return _trigger.has_active_shift()
 
-## True if this card's ability for `shift` won't trigger: a card in play
-## triggers for its active shift, any other card for the shift token's current
-## shift once it is played (unless shows_current_shift is off). Nothing is
-## inactive without either. Its ability text and defense icons for that shift
-## are dimmed, and its stat for it shows its armor (CardFace).
+## True once the card has resolved and stayed in play (stays_when_resolved):
+## it never triggers again.
+func is_used_up() -> bool:
+	return _trigger.is_used_up()
+
+## True if this card's ability for `shift` won't trigger
+## (CardTrigger.is_inactive_shift()). Its ability text and defense icons for
+## that shift are dimmed, and its stat for it shows its armor (CardFace).
 func is_inactive_shift(shift: Shift.Type) -> bool:
-	if _has_active_shift:
-		return shift != _active_shift
-	if not shows_current_shift:
-		return false
-	var token := ShiftToken.get_shift_token()
-	return token != null and shift != token.shift_type
+	return _trigger.is_inactive_shift(shift)
 
 ## True if the card, played now, goes on a creature: CardData.is_played_on_creature()
 ## for the shift token's current shift, or for DAY (the shift a game starts

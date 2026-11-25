@@ -178,12 +178,13 @@ func is_growing() -> bool:
 ## (PlayArea.get_creatures(), the card itself included if it is one), or 0
 ## without a hand or play area. Always the player's, whichever side has the
 ## card: the monster has no hand, and only one creature.
-## Counted when a target gets its change (_affect()), then kept up to date
-## for as long as the change lasts: it is counted again each time a card
-## enters or leaves the counted zone (_keep_counting()), e.g. when the player
-## plays or draws a card. That holds for an INSTANCE's permanent change too,
-## after the INSTANCE itself is gone. A player card played from the hand has
-## already left it when it counts.
+## Counted when a target gets its change (_affect()). A persistent card's
+## (CREATURE or MODIFIER) change is then kept up to date for as long as it
+## lasts: it is counted again each time a card enters or leaves the counted
+## zone (_keep_counting()), e.g. when the player plays or draws a card. An
+## INSTANCE's change is counted once, when it resolves, and keeps that amount
+## for good, like its face (CardFace freezes a used-up card's text). A player
+## card played from the hand has already left it when it counts.
 func get_count() -> int:
 	if count == Count.NONE:
 		return 1
@@ -218,13 +219,11 @@ func get_counted_zone() -> CardZone:
 		Count.CREATURES: return PlayArea.get_for_side(Side.Type.PLAYER)
 	return null
 
-## Counts `modifier`, which `card` gave `target`, again (get_count(),
-## `per_count` each) each time a card enters or leaves the counted zone
-## (get_counted_zone()), for as long as the change lasts: from a persistent
-## card until its trigger ends (Card.trigger_ended: it switches shift or
-## leaves play), from an INSTANCE, whose change is permanent, until `target`
-## leaves play (which drops its modifiers). A persistent card's change that
-## has been removed before that (its target left play or switched shift) may
+## Counts `modifier`, which persistent `card` gave `target`, again
+## (get_count(), `per_count` each) each time a card enters or leaves the
+## counted zone (get_counted_zone()), until `card`'s trigger ends
+## (Card.trigger_ended: it switches shift or leaves play). A change that has
+## been removed before that (its target left play or switched shift) may
 ## still be counted, which does nothing since no card holds it. The target
 ## and zone are held as WeakRefs, like Ability._on_card_leaves().
 func _keep_counting(card: Card, target: Card, modifier: StatModifier, per_count: int) -> void:
@@ -243,19 +242,19 @@ func _keep_counting(card: Card, target: Card, modifier: StatModifier, per_count:
 		var current_zone : CardZone = zone_ref.get_ref()
 		if current_zone != null and current_zone.child_order_changed.is_connected(recount):
 			current_zone.child_order_changed.disconnect(recount)
-	var ended := card.trigger_ended if card.data.is_persistent() else target.tree_exiting
-	ended.connect(stop, CONNECT_ONE_SHOT)
+	card.trigger_ended.connect(stop, CONNECT_ONE_SHOT)
 
 # --- Modifiers ---
 
 ## Gives `target` a new modifier (_create_modifier(), _add_modifier()),
-## counted (get_count()) and kept counted (_keep_counting()).
+## counted (get_count()) and, from a persistent card, kept counted
+## (_keep_counting()); an INSTANCE's is counted once.
 func _affect(card: Card, target: Card, shift: Shift.Type) -> void:
 	var modifier := _create_modifier()
 	var per_count := modifier.amount
 	modifier.amount = per_count * get_count()
 	_add_modifier(card, target, modifier, shift)
-	if count != Count.NONE:
+	if count != Count.NONE and card.data.is_persistent():
 		_keep_counting(card, target, modifier, per_count)
 	# A card leaving play drops its own modifiers, so only modifiers on
 	# other cards need removing when `card` leaves.

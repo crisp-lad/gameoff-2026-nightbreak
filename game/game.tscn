@@ -7,7 +7,6 @@
 [ext_resource type="PackedScene" uid="uid://cc5boi68aoaj4" path="res://zones/play_area.tscn" id="5_vtaks"]
 [ext_resource type="PackedScene" uid="uid://y0j10nsc311u" path="res://shift/shift_token.tscn" id="6_kvpfn"]
 [ext_resource type="PackedScene" uid="uid://bnlakpbt7jtx5" path="res://zones/discard_pile.tscn" id="7_dpile"]
-[ext_resource type="Texture2D" uid="uid://cl2yujxpp187u" path="res://assets/cards/art/monster_card_back.jpg" id="9_5newe"]
 [ext_resource type="Script" uid="uid://drafjwi8xf1rg" path="res://game/turn_manager.gd" id="14_turnm"]
 [ext_resource type="Script" uid="uid://bva8v6alqg8r" path="res://ui/end_turn_button.gd" id="15_endtb"]
 [ext_resource type="Script" uid="uid://pabw5kjjccgm" path="res://game/combat.gd" id="16_combt"]
@@ -30,7 +29,7 @@ script = ExtResource("16_combt")
 reveal_display = NodePath("../RevealDisplay")
 
 [node name="ShiftToken" parent="." unique_id=1243493791 instance=ExtResource("6_kvpfn")]
-position = Vector2(1583, 188)
+position = Vector2(1690, 188)
 
 [node name="MonsterSide" type="Node" parent="." unique_id=95467142]
 
@@ -44,12 +43,8 @@ position = Vector2(160, 8)
 viewer = NodePath("../../HUD/CardViewer")
 side = 1
 
-[node name="MonsterDiscardPile" parent="MonsterSide" unique_id=558317105 node_paths=PackedStringArray("viewer") instance=ExtResource("7_dpile")]
-position = Vector2(1703, 27)
-back_art = ExtResource("9_5newe")
-viewer = NodePath("../../HUD/CardViewer")
-view_title = "Monster's Discard Pile"
-side = 1
+[node name="Panel" parent="MonsterSide/MonsterPlayArea" index="0" unique_id=14801853]
+offset_bottom = 360.0
 
 [node name="PlayerSide" type="Node" parent="." unique_id=1581439149]
 
@@ -98,3 +93,5 @@ script = ExtResource("22_pview")
 [node name="RevealDisplay" type="CanvasLayer" parent="." unique_id=1208183375]
 layer = 4
 script = ExtResource("21_rvdsp")
+
+[editable path="MonsterSide/MonsterPlayArea"]

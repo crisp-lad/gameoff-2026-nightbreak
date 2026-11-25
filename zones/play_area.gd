@@ -81,7 +81,9 @@ func has_face_down_card() -> bool:
 ## ability for the current shift (Combat shows it first). A revealed MODIFIER
 ## stays in its place in the row and acts from the row's first creature (for
 ## the monster, its starting card; Card.get_ability_anchor()); a revealed
-## INSTANCE resolves the same way and is discarded.
+## INSTANCE resolves the same way, then is discarded, or stays used up if
+## the card stays when resolved (Card.stays_when_resolved, as the monster's
+## cards do).
 func get_next_reveal() -> Card:
 	for card in get_cards():
 		if not card.revealed:

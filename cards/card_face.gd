@@ -69,6 +69,12 @@ const RARITY_COLORS : Dictionary[CardData.Rarity, Color] = {
 	CardData.Rarity.LEGENDARY: Color(1.0, 0.55, 0.1),
 	CardData.Rarity.BOSS: Color(0.9, 0.1, 0.25),
 }
+## A used-up card (Card.is_used_up()) is greyed out: its background and art
+## tint (grey, so the art loses its colors), its border, and everything on
+## its face, which is drawn in USED_UP_MODULATE.
+const USED_UP_COLOR := Color(0.3, 0.3, 0.3)
+const USED_UP_BORDER_COLOR := Color(0.45, 0.45, 0.45)
+const USED_UP_MODULATE := Color(0.6, 0.6, 0.6)
 ## Background color of a face-down card.
 const BACK_COLOR := Color(0.25, 0.12, 0.3)
 ## Border color of a face-down card, which hides its rarity.
@@ -99,6 +105,9 @@ static var _light_outline_theme := _text_theme(Color.BLACK, Color.WHITE)
 # True if one of the card's abilities counts the cards in a zone, whose
 # changes then refresh the labels (_watch_counted_zones()).
 var _counts_zone := false
+# A used-up card's ability text for each shift, as it was when the card
+# resolved (_get_ability_text()).
+var _frozen_ability_texts : Dictionary[Shift.Type, String] = {}
 
 @onready var _card := get_parent() as Card
 @onready var _art : TextureRect = _card.get_node(^"Art")
@@ -155,9 +164,9 @@ func update_face() -> void:
 		style.border_color = BACK_BORDER_COLOR
 	elif data != null:
 		_art.texture = data.art if data.art != null else _card.default_art
-		tint = _type_color()
+		tint = USED_UP_COLOR if _card.is_used_up() else _type_color()
 		style.bg_color = tint
-		style.border_color = RARITY_COLORS[data.rarity]
+		style.border_color = USED_UP_BORDER_COLOR if _card.is_used_up() else RARITY_COLORS[data.rarity]
 		if _art.texture == null:
 			_type_icon.texture = TYPE_ICONS[data.type]
 	var art_material := _art.material as ShaderMaterial
@@ -165,6 +174,7 @@ func update_face() -> void:
 	art_material.set_shader_parameter(&"invert", _card.revealed and _card.invert_art)
 	_art.visible = _art.texture != null
 	_type_icon.visible = _type_icon.texture != null
+	modulate = USED_UP_MODULATE if _card.is_used_up() else Color.WHITE
 	_set_text_style(_art.visible)
 	_watch_counted_zones()
 	update_labels()
@@ -270,11 +280,23 @@ func _update_shift_labels(shift: Shift.Type, nodes: ShiftNodes) -> void:
 	var shown := _card.get_armor(Shift.opposite(shift)) if inactive else _card.get_damage(shift)
 	stat_label.text = str(shown)
 	_set_stat_color(stat_label, shown, _card.get_base_stat(shift))
-	var ability := _card.get_ability(shift)
-	ability_label.text = AbilityText.to_bbcode(ability.get_face_description(_card, shift)) \
-			if ability != null else ""
+	ability_label.text = _get_ability_text(shift)
 	ability_label.modulate.a = alpha
 	_layout_shift_rows(nodes)
+
+# The card's ability text for `shift` (Ability.get_face_description()). A
+# used-up card's stays as it was when the card resolved, its counted amount
+# (Stash, Pack) included: its change was counted once and no longer changes
+# (StatModifierAbility.get_count()).
+func _get_ability_text(shift: Shift.Type) -> String:
+	if _frozen_ability_texts.has(shift):
+		return _frozen_ability_texts[shift]
+	var ability := _card.get_ability(shift)
+	var text := AbilityText.to_bbcode(ability.get_face_description(_card, shift)) \
+			if ability != null else ""
+	if _card.is_used_up():
+		_frozen_ability_texts[shift] = text
+	return text
 
 # Colors `label`, which shows `shown`, by how it compares with `base`:
 # BUFFED_STAT_COLOR above it, DEBUFFED_STAT_COLOR below it, else the plain
