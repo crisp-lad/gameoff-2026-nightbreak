@@ -39,7 +39,8 @@
 ## - A monster card with no life left is fully healed, and the monster reveals
 ##   one face-down card for each full life's worth of damage it took (twice its
 ##   life reveals two), left to right. Each is first shown large in the middle
-##   of the screen (RevealDisplay), then triggers its ability.
+##   of the screen (RevealDisplay), then flies back to its place in the row and
+##   triggers its ability there.
 ##   If every card was already revealed, the monster card is discarded
 ##   instead, which wins the game (TurnManager).
 ## A card discarded this way is killed (Card.kill()), which emits
@@ -121,6 +122,11 @@ const DAMAGE_RISE := 80.0
 # Damage the next fatigue deals. The scene is reloaded for every game, so it
 # starts over each fight.
 var _fatigue_damage := FATIGUE_START
+# Where each attacker in the middle of a lunge rests (_lunge()). Thorns shake
+# an attacker while it is lunging (_hit_back()); its shake settles here, not
+# at the far end of the lunge, where it would otherwise leave the card once
+# the lunge's shorter return has ended.
+var _rest_positions : Dictionary[Card, Vector2] = {}
 
 # --- Resolution ---
 
@@ -234,7 +240,7 @@ func _defeat(card: Card, play_area: PlayArea) -> void:
 	var reveals := card.damage_taken / life
 	card.heal()
 	for i in reveals:
-		var revealed := play_area.place_next_reveal()
+		var revealed := play_area.get_next_reveal()
 		if revealed == null:
 			return
 		if reveal_display != null:
@@ -314,6 +320,7 @@ func _lunge(attacker: Card, target: Vector2, on_hit: Callable) -> void:
 		on_hit.call()
 		return
 	var start := attacker.position
+	_rest_positions[attacker] = start
 	var play_area := attacker.get_parent() as PlayArea
 	var reach := (play_area.to_local(target) - start) * LUNGE_REACH
 	var z := attacker.z_index
@@ -324,6 +331,7 @@ func _lunge(attacker: Card, target: Vector2, on_hit: Callable) -> void:
 	tween.tween_callback(on_hit)
 	tween.tween_property(attacker, "position", start, half).set_ease(Tween.EASE_OUT)
 	await tween.finished
+	_rest_positions.erase(attacker)
 	attacker.z_index = z
 	await _pause()
 
@@ -336,7 +344,8 @@ func _play_hit_effect(target: Card, amount: int) -> void:
 	target.modulate = HIT_COLOR
 	target.create_tween().tween_property(target, "modulate", Color.WHITE, hit_duration)
 	var shake := target.create_tween()
-	var start_x := target.position.x
+	var rest : Vector2 = _rest_positions.get(target, target.position)
+	var start_x := rest.x
 	for offset in SHAKE_OFFSETS:
 		shake.tween_property(target, "position:x", start_x + offset, hit_duration / SHAKE_OFFSETS.size())
 	_float_over_card(target, "-%d" % amount)
