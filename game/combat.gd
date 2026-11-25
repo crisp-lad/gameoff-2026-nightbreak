@@ -351,6 +351,10 @@ func poison_tick() -> void:
 
 # --- Fatigue ---
 
+## Damage the next fatigue will deal to each player creature.
+func get_next_fatigue() -> int:
+	return _fatigue_damage
+
 ## Deals the next fatigue's damage to every player creature, kills those it
 ## depletes, and adds 1 to the damage of the next one (see the class comment).
 ## Call it when a player turn ends without a card played. Not a coroutine: its

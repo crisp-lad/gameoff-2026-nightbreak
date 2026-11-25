@@ -55,6 +55,12 @@ func start(side: Side.Type) -> void:
 func can_end_turn(side: Side.Type) -> bool:
 	return side == current_side and _running
 
+## True if ending `side`'s turn now would bring fatigue (Combat.fatigue()):
+## it is the player's turn and they haven't played a card in it. Always
+## false without a combat.
+func will_fatigue(side: Side.Type) -> bool:
+	return side == Side.Type.PLAYER and side == current_side and not _player_played and combat != null
+
 ## Ends `side`'s turn: emits turn_ended, so nothing more can be played, then
 ## resolves combat (await-ed, it is animated), then, after the monster's turn,
 ## ends the round: poison hurts (Combat.poison_tick()) and the shift changes,
@@ -73,7 +79,7 @@ func end_turn(side: Side.Type) -> void:
 		return
 	_running = false
 	EventBus.turn_ended.emit(side)
-	if side == Side.Type.PLAYER and not _player_played and combat != null:
+	if will_fatigue(side):
 		combat.fatigue()
 		_check_out_of_cards()
 		if _game_over:
