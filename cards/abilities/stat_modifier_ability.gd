@@ -128,7 +128,8 @@ static func get_stat_shifts(affected_stat: Stat) -> Array[Shift.Type]:
 ## StatModifier.counts_in_its_shift_only()), anything else by name in its
 ## shift(s) (get_shift_effect_text()). The amount is counted `times` (the amount per
 ## count by default; get_face_description() passes the count now), and
-## wrapped in a BBCode `color` tag unless `color` is transparent.
+## shown in `color`, outlined like a changed stat (CardFace.get_changed_bbcode()),
+## unless `color` is transparent.
 func get_amount_text(card: CardData, shift: Shift.Type, times := 1,
 		color := Color.TRANSPARENT) -> String:
 	var modifier := _create_modifier()
@@ -136,7 +137,7 @@ func get_amount_text(card: CardData, shift: Shift.Type, times := 1,
 	var effect := modifier.get_effect_name()
 	var number := ("%d" if modifier is OnHit else "%+d") % (modifier.amount * times)
 	if color.a > 0.0:
-		number = "[color=#%s]%s[/color]" % [color.to_html(false), number]
+		number = CardFace.get_changed_bbcode(number, color)
 	var amount_text : String
 	if modifier is OnHit:
 		amount_text = "Apply %s %s %s" % [(modifier as OnHit).get_token(), effect, number]

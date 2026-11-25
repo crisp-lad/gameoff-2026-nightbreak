@@ -29,6 +29,11 @@ const DEBUFFED_STAT_COLOR := Color.RED
 ## Color of the life label while the card is damaged. It then shows the
 ## remaining life over the full life.
 const DAMAGED_STAT_COLOR := Color.ORANGE
+## Outline of a stat or life shown in one of the colors above, whatever the
+## card's text style: green, red and orange don't stand out against a white
+## outline (_light_outline_theme, e.g. the bottom row of the monster's
+## starting card, on its art's light half).
+const CHANGED_OUTLINE_COLOR := Color.BLACK
 ## Opacity of the ability label, thorns, statuses and pierce icon for the
 ## shift that won't trigger (Card.is_inactive_shift()), so the player sees
 ## which ability, thorns, statuses and piercing apply now.
@@ -279,7 +284,7 @@ func _update_shift_labels(shift: Shift.Type, nodes: ShiftNodes) -> void:
 	# shows as buffed and brittleness or frailty as debuffed.
 	var shown := _card.get_armor(Shift.opposite(shift)) if inactive else _card.get_damage(shift)
 	stat_label.text = str(shown)
-	_set_stat_color(stat_label, shown, _card.get_base_stat(shift))
+	_set_label_color(stat_label, get_change_color(shown, _card.get_base_stat(shift)))
 	ability_label.text = _get_ability_text(shift)
 	ability_label.modulate.a = alpha
 	_layout_shift_rows(nodes)
@@ -298,15 +303,15 @@ func _get_ability_text(shift: Shift.Type) -> String:
 		_frozen_ability_texts[shift] = text
 	return text
 
-# Colors `label`, which shows `shown`, by how it compares with `base`:
-# BUFFED_STAT_COLOR above it, DEBUFFED_STAT_COLOR below it, else the plain
-# text color (get_change_color()).
-static func _set_stat_color(label: Label, shown: int, base: int) -> void:
-	var color := get_change_color(shown, base)
+# Shows `label` in `color` outlined in CHANGED_OUTLINE_COLOR, or in its
+# text style's plain color and outline while `color` is transparent.
+static func _set_label_color(label: Label, color: Color) -> void:
 	if color.a > 0.0:
 		label.add_theme_color_override("font_color", color)
+		label.add_theme_color_override("font_outline_color", CHANGED_OUTLINE_COLOR)
 	else:
 		label.remove_theme_color_override("font_color")
+		label.remove_theme_color_override("font_outline_color")
 
 ## The color of a number that shows `shown` in place of `base`:
 ## BUFFED_STAT_COLOR above it, DEBUFFED_STAT_COLOR below it, or transparent
@@ -319,8 +324,16 @@ static func get_change_color(shown: int, base: int) -> Color:
 		return DEBUFFED_STAT_COLOR
 	return Color.TRANSPARENT
 
+## `text` in `color` outlined in CHANGED_OUTLINE_COLOR, as BBCode for an
+## ability label: a counted amount (StatModifierAbility.get_amount_text())
+## colored like a stat (get_change_color()) and outlined the same way.
+static func get_changed_bbcode(text: String, color: Color) -> String:
+	return "[outline_color=#%s][color=#%s]%s[/color][/outline_color]" % [
+			CHANGED_OUTLINE_COLOR.to_html(false), color.to_html(false), text]
+
 # Shows the card's full life (Card.get_max_life()), or while it is damaged
-# its remaining life over its full life in DAMAGED_STAT_COLOR, with the life
+# its remaining life over its full life in DAMAGED_STAT_COLOR outlined in
+# CHANGED_OUTLINE_COLOR, with the life
 # icon. Hidden on a face-down card and one without stats. Life is the same in
 # both shifts, so it is never dimmed.
 func _update_life() -> void:
@@ -330,10 +343,10 @@ func _update_life() -> void:
 	var full := _card.get_max_life()
 	if _card.damage_taken > 0:
 		_life.text = "%d/%d" % [full - _card.damage_taken, full]
-		_life.add_theme_color_override("font_color", DAMAGED_STAT_COLOR)
+		_set_label_color(_life, DAMAGED_STAT_COLOR)
 	else:
 		_life.text = str(full)
-		_life.remove_theme_color_override("font_color")
+		_set_label_color(_life, Color.TRANSPARENT)
 	_layout_life()
 
 ## True if the face shows the card's life (_update_life()), for the card
