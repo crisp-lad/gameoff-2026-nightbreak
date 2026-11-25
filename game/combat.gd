@@ -112,6 +112,13 @@ const DAMAGE_RISE := 80.0
 @export var hit_duration : float = 0.4
 ## Seconds of pause after each hit and after each revealed card.
 @export var pause : float = 0.6
+## Most seconds a side's attacks take in all: each attacker's lunge and the
+## pause after it, the hit effects sped up with them. A side whose attacks
+## would take longer (one attack of lunge_duration + pause per attacker)
+## plays them faster, all by the same factor, so they end in this time
+## (_attack_speed). The defeats and the monster's reveals after them keep
+## their own timing: a revealed card is there to be read.
+@export var max_attacks_duration : float = 2.0
 ## Seconds the text of a direct hit on the player floats and fades, long
 ## enough to read. It stays on into the player's turn.
 @export var direct_hit_text_duration : float = 2.0
@@ -127,6 +134,10 @@ var _fatigue_damage := FATIGUE_START
 # at the far end of the lunge, where it would otherwise leave the card once
 # the lunge's shorter return has ended.
 var _rest_positions : Dictionary[Card, Vector2] = {}
+# How many times faster than normal the attacks being resolved play (1 or
+# more, see max_attacks_duration): every lunge, hit effect and pause after a
+# lunge is divided by it (_attack_seconds()). 1 outside a side's attacks.
+var _attack_speed := 1.0
 
 # --- Resolution ---
 
@@ -144,17 +155,33 @@ func resolve(side: Side.Type) -> void:
 	if attackers.is_empty():
 		return
 	var defenders := defending.get_creatures()
+	_attack_speed = get_attack_speed(attackers.size())
 	if defenders.is_empty():
 		for attacker in attackers:
 			await _attack_directly(attacker, defending)
+		_attack_speed = 1.0
 		return
 	# The creatures a hit can reach: down the row for the player, only the
 	# monster card for the monster.
 	var targets : Array[Card] = defenders if defending.side == Side.Type.PLAYER else defenders.slice(0, 1)
 	for attacker in attackers:
 		await _attack(attacker, targets, _first_alive(targets), shift)
+	_attack_speed = 1.0
 	await _defeat_depleted(targets, defending)
 	await _defeat_depleted(attackers, attacking)
+
+## How many times faster than normal `attackers` attacks play: 1 while
+## they fit in max_attacks_duration, else as much faster as makes them fit.
+func get_attack_speed(attackers: int) -> float:
+	var normal := attackers * (lunge_duration + pause)
+	if max_attacks_duration <= 0.0 or normal <= max_attacks_duration:
+		return 1.0
+	return normal / max_attacks_duration
+
+# `seconds` of an attack's animation, sped up for the attacks being resolved
+# (_attack_speed).
+func _attack_seconds(seconds: float) -> float:
+	return seconds / _attack_speed
 
 func _attack(attacker: Card, targets: Array[Card], index: int, shift: Shift.Type) -> void:
 	await _lunge(attacker, targets[index].global_position,
@@ -314,7 +341,8 @@ func fatigue() -> void:
 
 # Lunges `attacker` towards `target` (where its top-left corner would be on
 # the target, in global coordinates) and back, calls `on_hit` at the far end,
-# then pauses. While animations are off (Animations), only calls `on_hit`.
+# then pauses, all sped up with the attacks (_attack_seconds()). While
+# animations are off (Animations), only calls `on_hit`.
 func _lunge(attacker: Card, target: Vector2, on_hit: Callable) -> void:
 	if not Animations.enabled:
 		on_hit.call()
@@ -325,7 +353,7 @@ func _lunge(attacker: Card, target: Vector2, on_hit: Callable) -> void:
 	var reach := (play_area.to_local(target) - start) * LUNGE_REACH
 	var z := attacker.z_index
 	attacker.z_index = Card.MOVING_Z_INDEX
-	var half := lunge_duration / 2.0
+	var half := _attack_seconds(lunge_duration) / 2.0
 	var tween := attacker.create_tween().set_trans(Tween.TRANS_QUAD)
 	tween.tween_property(attacker, "position", start + reach, half).set_ease(Tween.EASE_IN)
 	tween.tween_callback(on_hit)
@@ -333,32 +361,29 @@ func _lunge(attacker: Card, target: Vector2, on_hit: Callable) -> void:
 	await tween.finished
 	_rest_positions.erase(attacker)
 	attacker.z_index = z
-	await _pause()
+	await Animations.wait(self, _attack_seconds(pause))
 
-# Flashes and shakes `target` and floats its damage number up from it. Not
-# awaited: the attack continues while it plays. Skipped while animations are
-# off (Animations).
+# Flashes and shakes `target` and floats its damage number up from it, sped
+# up with the attacks (_attack_seconds()). Not awaited: the attack continues
+# while it plays. Skipped while animations are off (Animations).
 func _play_hit_effect(target: Card, amount: int) -> void:
 	if not Animations.enabled:
 		return
+	var duration := _attack_seconds(hit_duration)
 	target.modulate = HIT_COLOR
-	target.create_tween().tween_property(target, "modulate", Color.WHITE, hit_duration)
+	target.create_tween().tween_property(target, "modulate", Color.WHITE, duration)
 	var shake := target.create_tween()
 	var rest : Vector2 = _rest_positions.get(target, target.position)
 	var start_x := rest.x
 	for offset in SHAKE_OFFSETS:
-		shake.tween_property(target, "position:x", start_x + offset, hit_duration / SHAKE_OFFSETS.size())
-	_float_over_card(target, "-%d" % amount)
+		shake.tween_property(target, "position:x", start_x + offset, duration / SHAKE_OFFSETS.size())
+	_float_text(target, "-%d" % amount, Vector2(0.0, target.size.y / 3.0), target.size.x, duration * 2.0)
 
 # Where text floated over `play_area` as a whole starts, in its local
 # coordinates: centred, DIRECT_HIT_TEXT_WIDTH wide.
 static func _play_area_text_position(play_area: PlayArea) -> Vector2:
 	return play_area.to_local(play_area.get_global_center()) \
 			- Vector2(DIRECT_HIT_TEXT_WIDTH / 2.0, DAMAGE_FONT_SIZE)
-
-# Floats `text` up from `card` (_float_text()) over twice hit_duration.
-func _float_over_card(card: Card, text: String) -> void:
-	_float_text(card, text, Vector2(0.0, card.size.y / 3.0), card.size.x, hit_duration * 2.0)
 
 # Floats `text` up from `local_position` in `parent`, centred in `width`, in
 # HIT_COLOR, while it fades over `duration` seconds. Not awaited. Skipped
