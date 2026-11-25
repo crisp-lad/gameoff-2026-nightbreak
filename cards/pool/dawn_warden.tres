@@ -1,9 +1,9 @@
 [gd_resource type="Resource" script_class="CardData" format=3 uid="uid://c5bsj5juwdury"]
 
-[ext_resource type="Script" path="res://cards/card_data.gd" id="1_s"]
-[ext_resource type="Script" path="res://cards/abilities/adjacent_armor_ability.gd" id="2_s"]
-[ext_resource type="Script" path="res://cards/abilities/player_draw_ability.gd" id="3_s"]
-[ext_resource type="Texture2D" uid="uid://nntd762o08ku" path="res://assets/cards/art/elder.jpg" id="1_q87vd"]
+[ext_resource type="Texture2D" uid="uid://11g6lbntoidm" path="res://assets/cards/art/grove_warden.png" id="1_68h8q"]
+[ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://cards/card_data.gd" id="1_s"]
+[ext_resource type="Script" uid="uid://4msfgg3uwav6" path="res://cards/abilities/adjacent_armor_ability.gd" id="2_s"]
+[ext_resource type="Script" uid="uid://dvv8vxvcv2713" path="res://cards/abilities/player_draw_ability.gd" id="3_s"]
 
 [sub_resource type="Resource" id="Resource_day"]
 script = ExtResource("2_s")
@@ -11,12 +11,10 @@ amount = 3
 
 [sub_resource type="Resource" id="Resource_night"]
 script = ExtResource("3_s")
-amount = 1
 
 [resource]
 script = ExtResource("1_s")
 display_name = "Dawn Warden"
-art = ExtResource("1_q87vd")
 life = 2
 day_stat = 1
 day_ability = SubResource("Resource_day")

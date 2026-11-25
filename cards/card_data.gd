@@ -23,8 +23,8 @@ enum Rarity { COMMON, UNCOMMON, RARE, LEGENDARY, BOSS }
 		notify_property_list_changed()
 @export var rarity : Rarity = Rarity.COMMON
 ## Picture filling the card's front behind its text, in the card's 11:19
-## ratio (tools/crop_cards.gd makes it). The card's type icon then hides.
-## Optional: without it, the card shows its type color and icon.
+## ratio (tools/crop_cards.gd makes it). Optional: without it, the card
+## shows Card.default_art, or else its type's CardFace.DEFAULT_ARTS.
 @export var art : Texture2D
 ## The damage the card can take before it dies, the same in both shifts
 ## (Card.get_max_life()). The day and night stats are its damage and armor

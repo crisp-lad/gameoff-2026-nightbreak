@@ -1,12 +1,12 @@
 [gd_resource type="Resource" script_class="CardData" format=3 uid="uid://ppc4ui4rddt"]
 
-[ext_resource type="Script" path="res://cards/card_data.gd" id="1_data"]
-[ext_resource type="Script" path="res://cards/abilities/player_discard_ability.gd" id="2_ab"]
-[ext_resource type="Script" path="res://cards/abilities/pierce_ability.gd" id="3_ab"]
+[ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://cards/card_data.gd" id="1_data"]
+[ext_resource type="Texture2D" uid="uid://cw5gy45ifunu0" path="res://assets/cards/art/generic_monster.png" id="1_dk4g3"]
+[ext_resource type="Script" uid="uid://cp1yk5rminrol" path="res://cards/abilities/player_discard_ability.gd" id="2_ab"]
+[ext_resource type="Script" uid="uid://dkgx1knrd6mcw" path="res://cards/abilities/pierce_ability.gd" id="3_ab"]
 
 [sub_resource type="Resource" id="Resource_day"]
 script = ExtResource("2_ab")
-amount = 1
 
 [sub_resource type="Resource" id="Resource_night"]
 script = ExtResource("3_ab")
@@ -14,8 +14,9 @@ script = ExtResource("3_ab")
 [resource]
 script = ExtResource("1_data")
 display_name = "Reckless Brute"
+art = ExtResource("1_dk4g3")
 life = 2
 day_stat = 3
-night_stat = 2
 day_ability = SubResource("Resource_day")
+night_stat = 2
 night_ability = SubResource("Resource_night")

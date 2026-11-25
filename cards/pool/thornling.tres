@@ -1,20 +1,20 @@
-[gd_resource type="Resource" script_class="CardData" format=3]
+[gd_resource type="Resource" script_class="CardData" format=3 uid="uid://citep46qj734q"]
 
-[ext_resource type="Script" path="res://cards/card_data.gd" id="1_s"]
-[ext_resource type="Script" path="res://cards/abilities/adjacent_growing_thorns_ability.gd" id="2_s"]
-[ext_resource type="Script" path="res://cards/abilities/brittle_ability.gd" id="3_s"]
+[ext_resource type="Texture2D" uid="uid://bajmayju40ben" path="res://assets/cards/art/famine_fawn.png" id="1_eu56r"]
+[ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://cards/card_data.gd" id="1_s"]
+[ext_resource type="Script" uid="uid://cigxbgqwed20a" path="res://cards/abilities/adjacent_growing_thorns_ability.gd" id="2_s"]
+[ext_resource type="Script" uid="uid://0gx57x5nfdb8" path="res://cards/abilities/brittle_ability.gd" id="3_s"]
 
 [sub_resource type="Resource" id="Resource_day"]
 script = ExtResource("2_s")
-amount = 1
 
 [sub_resource type="Resource" id="Resource_night"]
 script = ExtResource("3_s")
-amount = 1
 
 [resource]
 script = ExtResource("1_s")
 display_name = "Thornling"
+art = ExtResource("1_eu56r")
 day_stat = 1
 day_ability = SubResource("Resource_day")
 night_stat = 1

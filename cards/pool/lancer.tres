@@ -1,8 +1,9 @@
-[gd_resource type="Resource" script_class="CardData" format=3]
+[gd_resource type="Resource" script_class="CardData" format=3 uid="uid://c0xil5bd6sll8"]
 
-[ext_resource type="Script" path="res://cards/card_data.gd" id="1_data"]
-[ext_resource type="Script" path="res://cards/abilities/pierce_ability.gd" id="2_ab"]
-[ext_resource type="Script" path="res://cards/abilities/adjacent_growing_thorns_ability.gd" id="3_ab"]
+[ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://cards/card_data.gd" id="1_data"]
+[ext_resource type="Texture2D" uid="uid://bda5lgcdljldf" path="res://assets/cards/art/gloam_sentry.png" id="1_tucyp"]
+[ext_resource type="Script" uid="uid://dkgx1knrd6mcw" path="res://cards/abilities/pierce_ability.gd" id="2_ab"]
+[ext_resource type="Script" uid="uid://cigxbgqwed20a" path="res://cards/abilities/adjacent_growing_thorns_ability.gd" id="3_ab"]
 
 [sub_resource type="Resource" id="Resource_day"]
 script = ExtResource("2_ab")
@@ -15,8 +16,9 @@ amount = 2
 script = ExtResource("1_data")
 display_name = "Lancer"
 rarity = 2
+art = ExtResource("1_tucyp")
 life = 3
 day_stat = 4
-night_stat = 3
 day_ability = SubResource("Resource_day")
+night_stat = 3
 night_ability = SubResource("Resource_night")

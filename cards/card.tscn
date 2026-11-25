@@ -69,10 +69,6 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("4_face")
 
-[node name="Icon" type="Sprite2D" parent="Face" unique_id=534365394]
-position = Vector2(93.5, 151.4)
-scale = Vector2(0.4675, 0.4675)
-
 [node name="DayStatIcon" type="TextureRect" parent="Face" unique_id=1813529665]
 layout_mode = 0
 offset_left = 9.0

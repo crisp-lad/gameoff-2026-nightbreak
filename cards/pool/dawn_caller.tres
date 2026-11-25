@@ -1,13 +1,12 @@
 [gd_resource type="Resource" script_class="CardData" format=3 uid="uid://dy245vkmhc1ir"]
 
-[ext_resource type="Script" path="res://cards/card_data.gd" id="1_data"]
-[ext_resource type="Texture2D" uid="uid://bq6t105d65dci" path="res://assets/cards/art/dawn_caller.jpg" id="1_pc15v"]
-[ext_resource type="Script" path="res://cards/abilities/player_hand_size_ability.gd" id="2_ab"]
-[ext_resource type="Script" path="res://cards/abilities/shift_ability.gd" id="3_ab"]
+[ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://cards/card_data.gd" id="1_data"]
+[ext_resource type="Texture2D" uid="uid://daird7kq6pvk3" path="res://assets/cards/art/dawn_caller.png" id="1_pc15v"]
+[ext_resource type="Script" uid="uid://dxujxiwshetjm" path="res://cards/abilities/player_hand_size_ability.gd" id="2_ab"]
+[ext_resource type="Script" uid="uid://dyihai0ioujei" path="res://cards/abilities/shift_ability.gd" id="3_ab"]
 
 [sub_resource type="Resource" id="Resource_day"]
 script = ExtResource("2_ab")
-amount = 1
 
 [sub_resource type="Resource" id="Resource_night"]
 script = ExtResource("3_ab")
@@ -18,6 +17,6 @@ display_name = "Dawn Caller"
 art = ExtResource("1_pc15v")
 life = 2
 day_stat = 2
-night_stat = 3
 day_ability = SubResource("Resource_day")
+night_stat = 3
 night_ability = SubResource("Resource_night")

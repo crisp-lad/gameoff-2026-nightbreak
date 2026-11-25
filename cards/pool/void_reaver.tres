@@ -1,8 +1,9 @@
-[gd_resource type="Resource" script_class="CardData" format=3]
+[gd_resource type="Resource" script_class="CardData" format=3 uid="uid://c34fp60qwnidq"]
 
-[ext_resource type="Script" path="res://cards/card_data.gd" id="1_data"]
-[ext_resource type="Script" path="res://cards/abilities/adjacent_poison_ability.gd" id="3_ab"]
-[ext_resource type="Script" path="res://cards/abilities/player_kill_ability.gd" id="1_set"]
+[ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://cards/card_data.gd" id="1_data"]
+[ext_resource type="Texture2D" uid="uid://cw5gy45ifunu0" path="res://assets/cards/art/generic_monster.png" id="1_lf8sp"]
+[ext_resource type="Script" uid="uid://6yh3tgcmjrup" path="res://cards/abilities/player_kill_ability.gd" id="1_set"]
+[ext_resource type="Script" uid="uid://dywnfiqngsip3" path="res://cards/abilities/adjacent_poison_ability.gd" id="3_ab"]
 
 [sub_resource type="Resource" id="Resource_day"]
 script = ExtResource("1_set")
@@ -15,8 +16,9 @@ amount = 2
 script = ExtResource("1_data")
 display_name = "Void Reaver"
 rarity = 3
+art = ExtResource("1_lf8sp")
 life = 5
 day_stat = 6
-night_stat = 5
 day_ability = SubResource("Resource_day")
+night_stat = 5
 night_ability = SubResource("Resource_night")

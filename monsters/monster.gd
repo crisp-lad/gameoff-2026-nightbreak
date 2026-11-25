@@ -20,12 +20,12 @@ class_name Monster extends Node2D
 const LAST_LIFE_GLOW := Color(1.0, 0.1, 0.1)
 ## Shown on the monster's starting card when it has no art of its own
 ## (Card.default_art).
-const STARTING_CARD_ART : Texture2D = preload("res://assets/cards/art/generic_monster.jpg")
+const STARTING_CARD_ART : Texture2D = preload("res://assets/cards/art/generic_monster.png")
 ## How much larger the starting card is drawn than the other cards, so it
 ## stands out as the monster itself. PlayArea lays it out at that size.
 const STARTING_CARD_SCALE := 1.1
 ## Shown on the monster's face-down cards (Card.back_art).
-const CARD_BACK_ART : Texture2D = preload("res://assets/cards/art/monster_card_back.jpg")
+const CARD_BACK_ART : Texture2D = preload("res://assets/cards/art/monster_deck.png")
 ## The discard count: its icon (a card tossed away with a red arrow down)
 ## and font size (larger on a phone, MobileUi). Its left edge is at the
 ## monster's position, vertically centred on it.

@@ -58,8 +58,9 @@ var back_art : Texture2D:
 		back_art = value
 		_update_face()
 ## Shown face up in place of CardData.art when the card has none, e.g. the
-## generic art on the monster's starting card (Monster). Set by whoever creates the card,
-## since CardData is shared and doesn't know whose card it is.
+## generic art on the monster's starting card (Monster), instead of its type's
+## CardFace.DEFAULT_ARTS. Set by whoever creates the card, since CardData is
+## shared and doesn't know whose card it is.
 var default_art : Texture2D:
 	set(value):
 		default_art = value

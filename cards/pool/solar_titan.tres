@@ -1,8 +1,9 @@
-[gd_resource type="Resource" script_class="CardData" format=3]
+[gd_resource type="Resource" script_class="CardData" format=3 uid="uid://yjb3od0x12of"]
 
-[ext_resource type="Script" path="res://cards/card_data.gd" id="1_s"]
-[ext_resource type="Script" path="res://cards/abilities/pierce_ability.gd" id="2_s"]
-[ext_resource type="Script" path="res://cards/abilities/shift_ability.gd" id="3_s"]
+[ext_resource type="Texture2D" uid="uid://b22qxxwbc8exr" path="res://assets/cards/art/centicreed.png" id="1_hrawt"]
+[ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://cards/card_data.gd" id="1_s"]
+[ext_resource type="Script" uid="uid://dkgx1knrd6mcw" path="res://cards/abilities/pierce_ability.gd" id="2_s"]
+[ext_resource type="Script" uid="uid://dyihai0ioujei" path="res://cards/abilities/shift_ability.gd" id="3_s"]
 
 [sub_resource type="Resource" id="Resource_day"]
 script = ExtResource("2_s")
@@ -14,6 +15,7 @@ script = ExtResource("3_s")
 script = ExtResource("1_s")
 display_name = "Solar Titan"
 rarity = 3
+art = ExtResource("1_hrawt")
 life = 5
 day_stat = 5
 day_ability = SubResource("Resource_day")

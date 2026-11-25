@@ -1,38 +1,19 @@
-[gd_resource type="Resource" script_class="MonsterData" format=3]
+[gd_resource type="Resource" script_class="MonsterData" format=3 uid="uid://b67hpuobw1ki0"]
 
-[ext_resource type="Script" path="res://monsters/monster_data.gd" id="1_s"]
-[ext_resource type="Script" path="res://cards/card_data.gd" id="2_s"]
-[ext_resource type="Script" path="res://cards/abilities/thorns_ability.gd" id="3_s"]
-[ext_resource type="Script" path="res://cards/abilities/armor_ability.gd" id="4_s"]
-[ext_resource type="Script" path="res://cards/abilities/frail_ability.gd" id="5_s"]
-[ext_resource type="Script" path="res://cards/abilities/player_discard_ability.gd" id="6_s"]
-[ext_resource type="Script" path="res://cards/abilities/player_hand_size_ability.gd" id="7_s"]
-
-[sub_resource type="Resource" id="Resource_c0_day"]
-script = ExtResource("3_s")
-amount = 1
-
-[sub_resource type="Resource" id="Resource_c0_night"]
-script = ExtResource("4_s")
-amount = 1
-
-[sub_resource type="Resource" id="Resource_c0"]
-script = ExtResource("2_s")
-display_name = "Iron Golem"
-rarity = 1
-life = 3
-day_stat = 1
-day_ability = SubResource("Resource_c0_day")
-night_stat = 2
-night_ability = SubResource("Resource_c0_night")
+[ext_resource type="Script" uid="uid://boa142oo1db3b" path="res://monsters/monster_data.gd" id="1_s"]
+[ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://cards/card_data.gd" id="2_s"]
+[ext_resource type="Script" uid="uid://c0th8y4wumuds" path="res://cards/abilities/thorns_ability.gd" id="3_s"]
+[ext_resource type="Script" uid="uid://bsyoyv2mcs0wa" path="res://cards/abilities/armor_ability.gd" id="4_s"]
+[ext_resource type="Script" uid="uid://br44emvhjhxhn" path="res://cards/abilities/frail_ability.gd" id="5_s"]
+[ext_resource type="Script" uid="uid://cp1yk5rminrol" path="res://cards/abilities/player_discard_ability.gd" id="6_s"]
+[ext_resource type="Script" uid="uid://dxujxiwshetjm" path="res://cards/abilities/player_hand_size_ability.gd" id="7_s"]
+[ext_resource type="Texture2D" uid="uid://bp2rcw5v30fvy" path="res://assets/cards/art/tryhard_imp.png" id="7_xc6rq"]
 
 [sub_resource type="Resource" id="Resource_c1_day"]
 script = ExtResource("5_s")
-amount = 1
 
 [sub_resource type="Resource" id="Resource_c1_night"]
 script = ExtResource("3_s")
-amount = 1
 
 [sub_resource type="Resource" id="Resource_c1"]
 script = ExtResource("2_s")
@@ -48,7 +29,6 @@ amount = 2
 
 [sub_resource type="Resource" id="Resource_c2_night"]
 script = ExtResource("7_s")
-amount = 1
 
 [sub_resource type="Resource" id="Resource_c2"]
 script = ExtResource("2_s")
@@ -57,6 +37,23 @@ type = 2
 rarity = 2
 day_ability = SubResource("Resource_c2_day")
 night_ability = SubResource("Resource_c2_night")
+
+[sub_resource type="Resource" id="Resource_c0_day"]
+script = ExtResource("3_s")
+
+[sub_resource type="Resource" id="Resource_c0_night"]
+script = ExtResource("4_s")
+
+[sub_resource type="Resource" id="Resource_c0"]
+script = ExtResource("2_s")
+display_name = "Iron Golem"
+rarity = 1
+art = ExtResource("7_xc6rq")
+life = 3
+day_stat = 1
+day_ability = SubResource("Resource_c0_day")
+night_stat = 2
+night_ability = SubResource("Resource_c0_night")
 
 [resource]
 script = ExtResource("1_s")

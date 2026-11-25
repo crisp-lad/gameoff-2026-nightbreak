@@ -1,7 +1,7 @@
 ## What its card shows. On the front: its name, its background tinted by card
-## type, or CardData.art (or Card.default_art) over it, tinted in the same
-## color (_type_color()), its border by rarity,
-## its type's icon (hidden by art), its life, and for each shift its stat, stat icon, thorns, statuses (poison, brittle, frail), pierce and ability text. Each shift has a row
+## type, and its art over it (CardData.art, or else Card.default_art, or else
+## its type's DEFAULT_ARTS), tinted in the same color (_type_color()), its
+## border by rarity, its life, and for each shift its stat, stat icon, thorns, statuses (poison, brittle, frail), pierce and ability text. Each shift has a row
 ## at its edge of the card (day at the top, night at the bottom): the stat
 ## and, on the same row right of it, the ability, right-aligned on one line
 ## with its icons (AbilityText.to_bbcode()); the thorns, statuses and pierce go on
@@ -59,11 +59,19 @@ const TYPE_COLORS : Dictionary[CardData.Type, Color] = {
 ## Used in place of TYPE_COLORS on the monster's starting card
 ## (Card.type_color_override, set by Monster).
 const MONSTER_STARTING_COLOR := Color(1.0, 1.0, 1.0, 1.0)
-## Icon shown in the middle of the card for each card type.
+## Icon for each card type, shown in the card type's explanation
+## (AbilityText).
 const TYPE_ICONS : Dictionary[CardData.Type, Texture2D] = {
 	CardData.Type.CREATURE: preload("res://assets/icons/creature.svg"),
 	CardData.Type.MODIFIER: preload("res://assets/icons/modifier.svg"),
 	CardData.Type.INSTANCE: preload("res://assets/icons/instance.svg"),
+}
+## Art shown face up for each card type when the card has none of its own
+## (CardData.art) and no Card.default_art, so every front has art.
+const DEFAULT_ARTS : Dictionary[CardData.Type, Texture2D] = {
+	CardData.Type.CREATURE: preload("res://assets/cards/art/grove_warden.png"),
+	CardData.Type.MODIFIER: preload("res://assets/cards/art/generic_equip.png"),
+	CardData.Type.INSTANCE: preload("res://assets/cards/art/generic_spell.png"),
 }
 ## Border color of the card for each rarity. Kept clear of Shift.COLORS, which
 ## the highlight borders use.
@@ -123,8 +131,6 @@ var _frozen_ability_texts : Dictionary[Shift.Type, String] = {}
 	Shift.Type.DAY: ShiftNodes.new(self, "Day"),
 	Shift.Type.NIGHT: ShiftNodes.new(self, "Night"),
 }
-# The card type's icon (TYPE_ICONS), in the middle of the card.
-@onready var _type_icon : Sprite2D = $Icon
 # The card's life (Card.get_life()) and its heart icon, above the name.
 @onready var _life : Label = $Life
 @onready var _life_icon : TextureRect = $LifeIcon
@@ -150,10 +156,10 @@ func _ready() -> void:
 # --- Face ---
 
 ## Shows the card's front: its name, its background tinted by card type, its
-## art (CardData.art, or else Card.default_art) if it has any, tinted in the
-## same color, its border by rarity and its icon picked by card type (unless
-## it has art), the art's light and dark swapped if Card.invert_art. Or,
-## while it is face down, its back with no text or icon and only
+## art (CardData.art, or else Card.default_art, or else its type's
+## DEFAULT_ARTS), tinted in the same color, and its border by rarity, the
+## art's light and dark swapped if Card.invert_art. Or, while it is face
+## down, its back with no text and only
 ## Card.back_art, untinted and unswapped, in place of the art. Then updates the labels
 ## (update_labels()).
 func update_face() -> void:
@@ -161,7 +167,6 @@ func update_face() -> void:
 	var style := _card.get_theme_stylebox(&"panel") as StyleBoxFlat
 	_name_label.text = data.display_name if _card.revealed and data != null else ""
 	_art.texture = null
-	_type_icon.texture = null
 	var tint := Color.TRANSPARENT
 	if not _card.revealed:
 		_art.texture = _card.back_art
@@ -169,16 +174,15 @@ func update_face() -> void:
 		style.border_color = BACK_BORDER_COLOR
 	elif data != null:
 		_art.texture = data.art if data.art != null else _card.default_art
+		if _art.texture == null:
+			_art.texture = DEFAULT_ARTS[data.type]
 		tint = USED_UP_COLOR if _card.is_used_up() else _type_color()
 		style.bg_color = tint
 		style.border_color = USED_UP_BORDER_COLOR if _card.is_used_up() else RARITY_COLORS[data.rarity]
-		if _art.texture == null:
-			_type_icon.texture = TYPE_ICONS[data.type]
 	var art_material := _art.material as ShaderMaterial
 	art_material.set_shader_parameter(&"tint_color", tint)
 	art_material.set_shader_parameter(&"invert", _card.revealed and _card.invert_art)
 	_art.visible = _art.texture != null
-	_type_icon.visible = _type_icon.texture != null
 	modulate = USED_UP_MODULATE if _card.is_used_up() else Color.WHITE
 	_set_text_style(_art.visible)
 	_watch_counted_zones()

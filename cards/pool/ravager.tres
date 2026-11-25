@@ -1,23 +1,23 @@
-[gd_resource type="Resource" script_class="CardData" format=3]
+[gd_resource type="Resource" script_class="CardData" format=3 uid="uid://bxgkeqrby76du"]
 
-[ext_resource type="Script" path="res://cards/card_data.gd" id="1_data"]
-[ext_resource type="Script" path="res://cards/abilities/frail_ability.gd" id="1_set"]
-[ext_resource type="Script" path="res://cards/abilities/player_discard_ability.gd" id="2_set"]
+[ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://cards/card_data.gd" id="1_data"]
+[ext_resource type="Texture2D" uid="uid://cwgikea8mu3id" path="res://assets/cards/art/Parahelion.png" id="1_j4u8n"]
+[ext_resource type="Script" uid="uid://br44emvhjhxhn" path="res://cards/abilities/frail_ability.gd" id="1_set"]
+[ext_resource type="Script" uid="uid://cp1yk5rminrol" path="res://cards/abilities/player_discard_ability.gd" id="2_set"]
 
 [sub_resource type="Resource" id="Resource_day"]
 script = ExtResource("1_set")
-amount = 1
 
 [sub_resource type="Resource" id="Resource_night"]
 script = ExtResource("2_set")
-amount = 1
 
 [resource]
 script = ExtResource("1_data")
 display_name = "Ravager"
 rarity = 2
+art = ExtResource("1_j4u8n")
 life = 4
 day_stat = 5
-night_stat = 4
 day_ability = SubResource("Resource_day")
+night_stat = 4
 night_ability = SubResource("Resource_night")

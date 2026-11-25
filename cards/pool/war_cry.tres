@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="CardData" format=3]
+[gd_resource type="Resource" script_class="CardData" format=3 uid="uid://cptuvwyo1ka0h"]
 
-[ext_resource type="Script" path="res://cards/card_data.gd" id="1_data"]
-[ext_resource type="Script" path="res://cards/abilities/adjacent_stat_modifier_ability.gd" id="2_ab"]
-[ext_resource type="Script" path="res://cards/abilities/player_draw_ability.gd" id="3_ab"]
+[ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://cards/card_data.gd" id="1_data"]
+[ext_resource type="Script" uid="uid://bqgv7sgfmw8gv" path="res://cards/abilities/adjacent_stat_modifier_ability.gd" id="2_ab"]
+[ext_resource type="Script" uid="uid://dvv8vxvcv2713" path="res://cards/abilities/player_draw_ability.gd" id="3_ab"]
 
 [sub_resource type="Resource" id="Resource_day"]
 script = ExtResource("2_ab")
@@ -10,7 +10,6 @@ amount = 3
 
 [sub_resource type="Resource" id="Resource_night"]
 script = ExtResource("3_ab")
-amount = 1
 
 [resource]
 script = ExtResource("1_data")

@@ -1,11 +1,11 @@
 [gd_scene format=3 uid="uid://bnlakpbt7jtx5"]
 
 [ext_resource type="Script" uid="uid://cjgfjqwff2dm2" path="res://zones/discard_pile.gd" id="1_dpile"]
-[ext_resource type="Texture2D" uid="uid://vvhlc7enu64i" path="res://assets/cards/art/card_back.jpg" id="2_3ocai"]
+[ext_resource type="Texture2D" uid="uid://bheft5wi3dayq" path="res://assets/cards/art/player_deck.png" id="2_2ggsc"]
 
 [node name="DiscardPile" type="Node2D" unique_id=421461799]
 script = ExtResource("1_dpile")
-back_art = ExtResource("2_3ocai")
+back_art = ExtResource("2_2ggsc")
 view_title = "Discard Pile"
 
 [node name="Panel" type="Panel" parent="." unique_id=1533638026]
