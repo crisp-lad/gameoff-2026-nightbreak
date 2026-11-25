@@ -11,6 +11,9 @@
 [ext_resource type="Texture2D" path="res://assets/icons/poison.svg" id="10_poison"]
 [ext_resource type="Texture2D" path="res://assets/icons/brittle.svg" id="11_brittle"]
 [ext_resource type="Texture2D" path="res://assets/icons/frail.svg" id="12_frail"]
+[ext_resource type="Texture2D" path="res://assets/icons/poison_hit.svg" id="15_poison_hit"]
+[ext_resource type="Texture2D" path="res://assets/icons/brittle_hit.svg" id="16_brittle_hit"]
+[ext_resource type="Texture2D" path="res://assets/icons/frail_hit.svg" id="17_frail_hit"]
 [ext_resource type="FontFile" uid="uid://0hbb8u8nqhum" path="res://assets/fonts/title/PirataOne-Regular.ttf" id="7_title"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_k7yv6"]
@@ -165,6 +168,66 @@ offset_right = 154.0
 offset_bottom = 58.0
 mouse_filter = 2
 texture = ExtResource("12_frail")
+
+[node name="DayPoisonHit" type="Label" parent="Face"]
+visible = false
+layout_mode = 0
+offset_left = 159.0
+offset_top = 33.0
+offset_right = 173.0
+offset_bottom = 61.0
+theme_override_font_sizes/font_size = 21
+text = "0"
+
+[node name="DayPoisonHitIcon" type="TextureRect" parent="Face"]
+visible = false
+layout_mode = 0
+offset_left = 131.0
+offset_top = 35.0
+offset_right = 154.0
+offset_bottom = 58.0
+mouse_filter = 2
+texture = ExtResource("15_poison_hit")
+
+[node name="DayBrittleHit" type="Label" parent="Face"]
+visible = false
+layout_mode = 0
+offset_left = 159.0
+offset_top = 33.0
+offset_right = 173.0
+offset_bottom = 61.0
+theme_override_font_sizes/font_size = 21
+text = "0"
+
+[node name="DayBrittleHitIcon" type="TextureRect" parent="Face"]
+visible = false
+layout_mode = 0
+offset_left = 131.0
+offset_top = 35.0
+offset_right = 154.0
+offset_bottom = 58.0
+mouse_filter = 2
+texture = ExtResource("16_brittle_hit")
+
+[node name="DayFrailHit" type="Label" parent="Face"]
+visible = false
+layout_mode = 0
+offset_left = 159.0
+offset_top = 33.0
+offset_right = 173.0
+offset_bottom = 61.0
+theme_override_font_sizes/font_size = 21
+text = "0"
+
+[node name="DayFrailHitIcon" type="TextureRect" parent="Face"]
+visible = false
+layout_mode = 0
+offset_left = 131.0
+offset_top = 35.0
+offset_right = 154.0
+offset_bottom = 58.0
+mouse_filter = 2
+texture = ExtResource("17_frail_hit")
 
 [node name="DayPierceIcon" type="TextureRect" parent="Face"]
 visible = false
@@ -335,6 +398,69 @@ offset_right = 154.0
 offset_bottom = 288.0
 mouse_filter = 2
 texture = ExtResource("12_frail")
+
+[node name="NightPoisonHit" type="Label" parent="Face"]
+visible = false
+layout_mode = 0
+offset_left = 159.0
+offset_top = 262.0
+offset_right = 173.0
+offset_bottom = 290.0
+theme_override_font_sizes/font_size = 21
+text = "0"
+vertical_alignment = 2
+
+[node name="NightPoisonHitIcon" type="TextureRect" parent="Face"]
+visible = false
+layout_mode = 0
+offset_left = 131.0
+offset_top = 265.0
+offset_right = 154.0
+offset_bottom = 288.0
+mouse_filter = 2
+texture = ExtResource("15_poison_hit")
+
+[node name="NightBrittleHit" type="Label" parent="Face"]
+visible = false
+layout_mode = 0
+offset_left = 159.0
+offset_top = 262.0
+offset_right = 173.0
+offset_bottom = 290.0
+theme_override_font_sizes/font_size = 21
+text = "0"
+vertical_alignment = 2
+
+[node name="NightBrittleHitIcon" type="TextureRect" parent="Face"]
+visible = false
+layout_mode = 0
+offset_left = 131.0
+offset_top = 265.0
+offset_right = 154.0
+offset_bottom = 288.0
+mouse_filter = 2
+texture = ExtResource("16_brittle_hit")
+
+[node name="NightFrailHit" type="Label" parent="Face"]
+visible = false
+layout_mode = 0
+offset_left = 159.0
+offset_top = 262.0
+offset_right = 173.0
+offset_bottom = 290.0
+theme_override_font_sizes/font_size = 21
+text = "0"
+vertical_alignment = 2
+
+[node name="NightFrailHitIcon" type="TextureRect" parent="Face"]
+visible = false
+layout_mode = 0
+offset_left = 131.0
+offset_top = 265.0
+offset_right = 154.0
+offset_bottom = 288.0
+mouse_filter = 2
+texture = ExtResource("17_frail_hit")
 
 [node name="NightPierceIcon" type="TextureRect" parent="Face"]
 visible = false

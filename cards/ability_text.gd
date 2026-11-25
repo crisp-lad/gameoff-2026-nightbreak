@@ -16,18 +16,19 @@
 ##   tools can print it as a word and one icon is never drawn two ways.
 ## - A new icon gets its file in assets/icons and its token in TOKEN_ICONS.
 ##   An icon the card face also shows (damage, life, armor, thorns, poison,
-##   brittle, frail, pierce) uses
+##   brittle, frail, their on-hit icons, pierce) uses
 ##   the face's file, so the explanation shows what the player sees.
 ## - A description uses a token only for what reads clearly as an icon in a
 ##   short line: the day and night stat ({day}, {night}, "{day}{night}" for
 ##   both), the creatures it affects ({sides}, {all}) and an on-hit status
 ##   ({poison_hit}, {brittle_hit}, {frail_hit}: the status's face icon on an
-##   impact burst, so it doesn't read as stacks on the card). Everything else is
+##   impact burst, so it doesn't read as stacks on the card; the face shows
+##   it too, on a creature whose attacks give the status). Everything else is
 ##   a word or a keyword: "+2 day armor", "Pierce". The armor, thorns,
 ##   poison, brittle, frail and pierce tokens are for explanation names; in a description they would look
 ##   like the card's own armor, statuses and pierce. An on-hit keyword is
 ##   named with its on-hit icon, as the description shows it, and shares its
-##   text with the status's face icon.
+##   name and text with that on-hit face icon, and its text with the status's.
 ## - An explanation's name starts with the token of the icon it explains, if
 ##   any ("{armor} Armor"), and the same thing is explained with the same
 ##   name and text wherever it shows: a keyword and a face icon share their
@@ -132,8 +133,10 @@ const TYPE_NAMES : Dictionary[CardData.Type, String] = {
 ## on a shift's row, its stat as damage or armor (with their icons; as armor
 ## it is the whole armor, after brittleness), or as the day or night stat
 ## (without an icon, on a card no shift triggers for yet), its thorns, its
-## statuses (poison, brittle, frail) and its pierce; above its name, its life.
-enum FaceIcon { DAMAGE, LIFE, DAY_STAT, NIGHT_STAT, ARMOR, THORNS, PIERCE, POISON, BRITTLE, FRAIL }
+## statuses (poison, brittle, frail), the on-hit statuses its attacks give
+## (with their on-hit icons) and its pierce; above its name, its life.
+enum FaceIcon { DAMAGE, LIFE, DAY_STAT, NIGHT_STAT, ARMOR, THORNS, PIERCE, POISON, BRITTLE, FRAIL,
+		POISON_HIT, BRITTLE_HIT, FRAIL_HIT }
 ## Each face icon's name as shown (with its icon's token, as the card face
 ## shows it) and what it means. Named like the keyword explaining the same.
 const FACE_ICONS : Dictionary[FaceIcon, Dictionary] = {
@@ -147,6 +150,9 @@ const FACE_ICONS : Dictionary[FaceIcon, Dictionary] = {
 	FaceIcon.POISON: {"name": "{poison} Poison", "text": POISON_TEXT},
 	FaceIcon.BRITTLE: {"name": "{brittle} Brittle", "text": BRITTLE_TEXT},
 	FaceIcon.FRAIL: {"name": "{frail} Frail", "text": FRAIL_TEXT},
+	FaceIcon.POISON_HIT: {"name": "{poison_hit} Poison", "text": POISON_TEXT},
+	FaceIcon.BRITTLE_HIT: {"name": "{brittle_hit} Brittle", "text": BRITTLE_TEXT},
+	FaceIcon.FRAIL_HIT: {"name": "{frail_hit} Frail", "text": FRAIL_TEXT},
 }
 
 static var _token_pattern := RegEx.create_from_string("\\{(\\w+)\\}")

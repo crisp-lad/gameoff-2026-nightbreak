@@ -194,7 +194,8 @@ static func create_for_display(p_data: CardData) -> Card:
 
 ## Returns a new card, not yet in the tree, that looks like this one does
 ## now: the same face, its current stats, armor, thorns, statuses (poison,
-## brittle, frail), its piercing, damage taken and dimmed shift. It
+## brittle, frail), on-hit effects, its piercing, damage taken and dimmed
+## shift. It
 ## is only for showing (CardViewer): it isn't in play, so it never triggers
 ## or reacts to shifts.
 func create_copy() -> Card:
@@ -214,6 +215,8 @@ func create_copy() -> Card:
 		var copied : Array[StatModifier] = [Armor.new(_effects.get_sum(Armor, shift)),
 				Thorns.new(get_thorns(shift)), Poison.new(get_poison(shift)),
 				Brittle.new(get_brittle(shift)), Frail.new(get_frail(shift))]
+		for on_hit in get_on_hit(shift):
+			copied.append(OnHit.new(on_hit.status, on_hit.amount))
 		for modifier in copied:
 			if modifier.amount != 0:
 				copy.add_stat_modifier(modifier, shift)
@@ -577,6 +580,16 @@ func get_on_hit(shift: Shift.Type) -> Array[OnHit]:
 	for effect in _effects.get_all(OnHit, shift):
 		on_hit.append(effect as OnHit)
 	return on_hit
+
+## The stacks of `status` each hit of this card's attacks in `shift` gives
+## the defender: the sum of its on-hit effects of that status (get_on_hit()).
+## The card face and the combat log show it.
+func get_on_hit_amount(status: OnHit.Status, shift: Shift.Type) -> int:
+	var total := 0
+	for effect in get_on_hit(shift):
+		if effect.status == status:
+			total += effect.amount
+	return total
 
 ## Gives this card the status of one hit by an attacker with `on_hit` landed
 ## in `shift` (OnHit.create_status()), until it leaves play: stacks from
