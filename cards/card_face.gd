@@ -115,6 +115,17 @@ const ABILITY_OUTLINE_SIZE := 3
 static var _dark_outline_theme := _text_theme(Color.WHITE, Color.BLACK)
 static var _light_outline_theme := _text_theme(Color.BLACK, Color.WHITE)
 
+## False skips every face update (update_face(), update_labels()), so a card
+## keeps whatever its face showed before. The simulation (tools/) turns it
+## off while it plays a game, like Animations.enabled: nothing is drawn
+## headless, and the labels were about a third of a simulated game's time
+## (every modifier, damage and shift change rebuilds both shifts' text and
+## layout). Nothing in the game logic reads the face; get_shown_icons() and
+## shows_life() read the card, not the labels. A card made while it is off
+## shows a blank face until its next update after it is turned back on.
+## Global: whoever turns it off turns it back on.
+static var enabled := true
+
 # True if one of the card's abilities counts the cards in a zone, whose
 # changes then refresh the labels (_watch_counted_zones()).
 var _counts_zone := false
@@ -161,8 +172,10 @@ func _ready() -> void:
 ## art's light and dark swapped if Card.invert_art. Or, while it is face
 ## down, its back with no text and only
 ## Card.back_art, untinted and unswapped, in place of the art. Then updates the labels
-## (update_labels()).
+## (update_labels()). Does nothing while `enabled` is off.
 func update_face() -> void:
+	if not enabled:
+		return
 	var data := _card.data
 	var style := _card.get_theme_stylebox(&"panel") as StyleBoxFlat
 	_name_label.text = data.display_name if _card.revealed and data != null else ""
@@ -239,7 +252,10 @@ static func _text_theme(color: Color, outline: Color) -> Theme:
 ## stat plus armor abilities, less brittleness), following the same shift as
 ## the dimmed ability (Card.is_inactive_shift()). Without either, it shows no
 ## icon, its number (with modifiers) takes the icon's place.
+## Does nothing while `enabled` is off.
 func update_labels() -> void:
+	if not enabled:
+		return
 	for shift : Shift.Type in _shift_nodes:
 		_update_shift_labels(shift, _shift_nodes[shift])
 	_update_life()
