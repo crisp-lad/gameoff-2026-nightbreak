@@ -43,8 +43,8 @@ func _ready() -> void:
 func get_duration() -> float:
 	return appear_duration + hold_duration + fly_duration
 
-## A coroutine: shows `card` (a card in play, already where it goes once
-## revealed, PlayArea.place_next_reveal()) face up in the middle of the
+## A coroutine: shows `card` (a face-down card in play, revealed where it is,
+## PlayArea.get_next_reveal()) face up in the middle of the
 ## screen, then flies it to its place. Returns once it has landed. Does nothing
 ## while animations are off (Animations).
 func show_card(card: Card) -> void:

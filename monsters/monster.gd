@@ -21,6 +21,9 @@ const LAST_LIFE_GLOW := Color(1.0, 0.1, 0.1)
 ## Shown on the monster's starting card when it has no art of its own
 ## (Card.default_art).
 const STARTING_CARD_ART : Texture2D = preload("res://assets/cards/art/generic_monster.jpg")
+## How much larger the starting card is drawn than the other cards, so it
+## stands out as the monster itself. PlayArea lays it out at that size.
+const STARTING_CARD_SCALE := 1.1
 ## Shown on the monster's face-down cards (Card.back_art).
 const CARD_BACK_ART : Texture2D = preload("res://assets/cards/art/monster_card_back.jpg")
 ## The discard count: its icon (a card tossed away with a red arrow down)
@@ -43,13 +46,14 @@ func _ready() -> void:
 
 # --- Starting cards ---
 
-## Plays `data`'s starting card face up, in CardFace.MONSTER_STARTING_COLOR
-## (Card.type_color_override) with its art's light and dark swapped
-## (Card.invert_art), then every card of its deck in a
+## Plays `data`'s starting card face up, STARTING_CARD_SCALE times as large,
+## in CardFace.MONSTER_STARTING_COLOR (Card.type_color_override) with its
+## art's light and dark swapped (Card.invert_art), then every card of its deck in a
 ## random order, face down (showing CARD_BACK_ART), to its right. Face-down
 ## cards don't trigger their abilities until they are revealed
-## (Card.revealed); a revealed card is attached to the starting card, so its
-## effects always go on it (PlayArea.place_next_reveal()). Runs on
+## (Card.revealed); a revealed card stays in its place in the row, but its
+## effects go on the starting card (PlayArea.get_next_reveal(),
+## Card.get_ability_anchor()). Runs on
 ## EventBus.game_started, so every card is in play before the first turn
 ## starts. The monster has no Deck node: it plays its whole deck at once.
 ## A card of the wrong type, or with a player-only ability (see MonsterData),
@@ -62,6 +66,7 @@ func play_starting_cards() -> void:
 		starting.default_art = STARTING_CARD_ART
 		starting.type_color_override = CardFace.MONSTER_STARTING_COLOR
 		starting.invert_art = true
+		starting.scale = Vector2.ONE * STARTING_CARD_SCALE
 	else:
 		push_error("Monster: the starting card must be a CREATURE with no player-only ability, not played: %s" % _describe(data.starting_card))
 	# A copy, because MonsterData is shared and must not change.

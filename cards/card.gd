@@ -302,12 +302,25 @@ func get_play_area() -> PlayArea:
 		return host.get_play_area()
 	return get_parent() as PlayArea
 
-## The card this card's abilities act from: the creature it is attached to,
-## or the card itself if it isn't attached. A MODIFIER's "own stat" is its
-## creature's, and its neighbours are its creature's neighbours.
+## The card this card's abilities act from: the creature it is attached to;
+## for a card that goes on a creature (is_played_on_creature()) but sits in a
+## row instead, the row's first creature; else the card itself. A MODIFIER's
+## "own stat" is its creature's, and its neighbours are its creature's
+## neighbours. Only a monster's revealed card sits in a row while going on a
+## creature: it stays where it was face down (PlayArea.get_next_reveal()) and
+## acts on the starting card. The player's cards that go on a creature are
+## always attached, and the ones played into the row (e.g. a kill) act from
+## themselves.
 func get_ability_anchor() -> Card:
 	var host := get_host()
-	return host if host != null else self
+	if host != null:
+		return host
+	var play_area := get_parent() as PlayArea
+	if play_area != null and data != null and is_played_on_creature():
+		var creatures := play_area.get_creatures()
+		if not creatures.is_empty():
+			return creatures[0]
+	return self
 
 ## Moves the card to its side's discard pile, where it flies onto the pile and
 ## is freed (DiscardPile.discard()). Used when an INSTANCE resolves and when a
@@ -392,7 +405,8 @@ func is_hovered() -> bool:
 # own) that its hover changed.
 func _set_hovered(hovered: bool) -> void:
 	_hovered = hovered
-	get_ability_anchor()._stack.on_hover_changed()
+	var host := get_host()
+	(host if host != null else self)._stack.on_hover_changed()
 
 # An attached card stacked behind its creature only takes the mouse on the
 # strip of it that shows above the card in front (get_attached_offset()

@@ -76,20 +76,15 @@ func get_creatures() -> Array[Card]:
 func has_face_down_card() -> bool:
 	return get_cards().any(func(card: Card) -> bool: return not card.revealed)
 
-## Moves the leftmost face-down card to where it goes once revealed, and
-## returns it, still face down: a MODIFIER or INSTANCE is attached to the
-## leftmost creature (for the monster, its starting card). Setting its
-## `revealed` then triggers its ability for the current shift (Combat shows it
-## first). Returns null if every card is face up.
-func place_next_reveal() -> Card:
+## Returns the leftmost face-down card, still face down, or null if every card
+## is face up. It is revealed where it is: setting its `revealed` triggers its
+## ability for the current shift (Combat shows it first). A revealed MODIFIER
+## stays in its place in the row and acts from the row's first creature (for
+## the monster, its starting card; Card.get_ability_anchor()); a revealed
+## INSTANCE resolves the same way and is discarded.
+func get_next_reveal() -> Card:
 	for card in get_cards():
 		if not card.revealed:
-			var creatures := get_creatures()
-			# Every non-creature, unlike Card.is_played_on_creature(): the monster
-			# applies all its revealed cards to its starting card.
-			if not card.data.has_stats() and not creatures.is_empty():
-				card.reparent(creatures[0], false)
-				react_to_row_change()
 			return card
 	return null
 
@@ -384,11 +379,15 @@ func _set_gap_index(index: int) -> void:
 	_slide_next_layout = true
 	_queue_layout()
 
-# Places the cards in one row centred in the Panel, in child order, with a
-# free slot at _gap_index if there is one (a dragged creature's place, laid
-# out as if it were already in the row). Slides them there when the gap
-# changed (_set_gap_index()), else places them at once: the simulation and
-# the tests read the positions right after a layout.
+# Places the cards in one row centred in the Panel, in child order, each
+# centred vertically, with a free slot at _gap_index if there is one (a
+# dragged creature's place, laid out as if it were already in the row).
+# Cards may differ in size: a card is as wide as it is drawn (its size times
+# its scale, e.g. the monster's larger starting card, Monster). card_gap
+# apart while the row fits, else the gaps shrink, below zero to overlap, so
+# it fits. Slides them there when the gap changed (_set_gap_index()), else
+# places them at once: the simulation and the tests read the positions right
+# after a layout.
 func _layout_cards() -> void:
 	var slide := _slide_next_layout and Animations.enabled
 	_slide_next_layout = false
@@ -396,15 +395,28 @@ func _layout_cards() -> void:
 	if cards.is_empty():
 		return
 	var gap := clampi(_gap_index, -1, cards.size())
-	var slots := cards.size() + (1 if gap >= 0 else 0)
-	var area := _panel.size
-	var card_size := cards[0].size
-	var spacing := _fit_spacing(card_size.x + card_gap, card_size.x, slots)
-	var row_width := card_size.x + spacing * (slots - 1)
-	var left := (area.x - row_width) / 2.0
-	for i in cards.size():
-		var slot := i + 1 if gap >= 0 and i >= gap else i
-		_move_card(cards[i], Vector2(left + slot * spacing, (area.y - card_size.y) / 2.0), slide)
+	var widths : Array[float] = []
+	for card in cards:
+		widths.append(card.size.x * card.scale.x)
+	if gap >= 0:
+		# A dragged creature is drawn at its plain size.
+		widths.insert(gap, cards[0].size.x)
+	var total := 0.0
+	for width in widths:
+		total += width
+	var spacing := card_gap
+	if widths.size() > 1:
+		spacing = minf(card_gap, (_panel.size.x - total) / (widths.size() - 1))
+	var x := (_panel.size.x - total - spacing * (widths.size() - 1)) / 2.0
+	var slot := 0
+	for card in cards:
+		if slot == gap:
+			x += widths[slot] + spacing
+			slot += 1
+		var height := card.size.y * card.scale.y
+		_move_card(card, Vector2(x, (_panel.size.y - height) / 2.0), slide)
+		x += widths[slot] + spacing
+		slot += 1
 
 # Moves `card` to `target`, sliding it there over gap_slide_duration if
 # `slide`, else at once. Either way stops the slide it was already in.
