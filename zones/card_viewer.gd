@@ -18,16 +18,22 @@
 ## A single card comes with two columns of panels outside the dialog, one
 ## on each side, so the dialog stays centered. They explain, one panel each,
 ## what the card shows, so a player can look it up, on a phone too:
-## - Right: the keywords and icons its abilities use
-##   (AbilityText.get_keywords()); a keyword both abilities use is in both.
-## - Left: its type (AbilityText.get_type_text()) and its life
-##   (Card.shows_life()) at the top, then the icons and stats on its face's
-##   rows (Card.get_shown_icons(), AbilityText.get_face_text()): damage,
-##   armor, thorns, poison, pierce. Each is explained once, on the first row
-##   showing it.
-## Like the card, each column has what its day row (the top) shows at the top,
-## from the top of the dialog's frame (with its title bar) down, and what its
-## night row shows at the bottom, up to the frame's bottom (get_frame_rect()).
+## - The keywords and icons each ability uses (AbilityText.get_keywords());
+##   a keyword both abilities use is explained for both.
+## - The icons and stats of each shift on its face (Card.get_shown_icons(),
+##   AbilityText.get_face_text()): damage, armor, thorns, statuses, on-hit
+##   statuses, pierce, in the order they read down the card (the night's
+##   reversed, as its column goes up). Each is explained once, for the first
+##   shift showing it.
+## - Its type (AbilityText.get_type_text()) and its life (Card.shows_life()),
+##   at the top of the left column.
+## Each panel is on the side of the card where what it explains is, as the
+## card face lays it out (CardFace): the day stat and icons on the left with
+## the day ability on the right, the night stat and icons on the right with
+## the night ability on the left (_face_on_left()). Like the card, each
+## column has what the day shows at the top, from the top of the dialog's
+## frame (with its title bar) down, and what the night shows at the bottom,
+## up to the frame's bottom (get_frame_rect()).
 ## When they don't fit beside the dialog a column grows down to the screen's
 ## edge, then scrolls (by dragging on a phone). Both are hidden with more
 ## cards (a whole pile would list nearly every keyword), and a column is
@@ -87,12 +93,11 @@ const CLICK_SLOP := 12.0
 
 var _note : Label
 var _grid : CardGrid
-# The overlay (see the class comment) with its columns: the keywords, right
-# of the dialog, and the card's type and face, left of it. Null until the
-# dialog is first shown.
+# The overlay (see the class comment) with its columns, left and right of the
+# dialog. Null until the dialog is first shown.
 var _overlay : CanvasLayer
-var _keywords : PanelColumn
-var _card_info : PanelColumn
+var _left : PanelColumn
+var _right : PanelColumn
 # Where the last press on a column was, for telling a click from a drag.
 var _column_press := Vector2.INF
 
@@ -185,12 +190,16 @@ func _on_card_clicked(card: Card) -> void:
 ## The keywords explained for the ability of `shift`, as BBCode
 ## (AbilityText.get_keywords()), in order, or none while the column is hidden.
 func get_shown_keywords(shift: Shift.Type) -> PackedStringArray:
-	return _keywords.get_texts(_keywords.groups[shift]) if _keywords != null else PackedStringArray()
+	return _get_group_texts(not _face_on_left(shift), shift)
 
-## The keyword column, right of the dialog (see the class comment), or null
-## before the dialog was first shown.
-func get_keyword_column() -> Control:
-	return _keywords.scroll if _keywords != null else null
+## The column left of the dialog (see the class comment), or null before the
+## dialog was first shown.
+func get_left_column() -> Control:
+	return _left.scroll if _left != null else null
+
+## The column right of the dialog, or null before the dialog was first shown.
+func get_right_column() -> Control:
+	return _right.scroll if _right != null else null
 
 ## The single card's type explained, as BBCode (AbilityText.get_type_text()),
 ## or "" while more cards are shown.
@@ -198,20 +207,27 @@ func get_shown_type_text() -> String:
 	var texts := get_shown_head_texts()
 	return texts[0] if not texts.is_empty() else ""
 
-## Everything the card info column explains above the rows, as BBCode: the
+## Everything the left column explains above the shifts, as BBCode: the
 ## type, then the life if the card shows one. None while more cards are shown.
 func get_shown_head_texts() -> PackedStringArray:
-	return _card_info.get_texts(_card_info.head) if _card_info != null else PackedStringArray()
+	return _left.get_texts(_left.head) if _left != null else PackedStringArray()
 
-## What the card's face shows on the row of `shift` explained, as BBCode
-## (AbilityText.get_face_text()), in order, or none while more cards are shown.
+## What the card's face shows for `shift` explained, as BBCode
+## (AbilityText.get_face_text()), top to bottom, or none while more cards are
+## shown.
 func get_shown_face_texts(shift: Shift.Type) -> PackedStringArray:
-	return _card_info.get_texts(_card_info.groups[shift]) if _card_info != null else PackedStringArray()
+	return _get_group_texts(_face_on_left(shift), shift)
 
-## The column explaining the single card's type and face, left of the dialog,
-## or null before the dialog was first shown.
-func get_card_info_column() -> Control:
-	return _card_info.scroll if _card_info != null else null
+# True if the stat and icons of `shift` are explained in the left column, and
+# so its ability's keywords in the right one: as on the card face, true for
+# the day, false for the night.
+static func _face_on_left(shift: Shift.Type) -> bool:
+	return shift == Shift.Type.DAY
+
+# The texts of the group of `shift` in the left or right column.
+func _get_group_texts(left: bool, shift: Shift.Type) -> PackedStringArray:
+	var column := _left if left else _right
+	return column.get_texts(column.groups[shift]) if column != null else PackedStringArray()
 
 # Shows the overlay with the dialog, and in it, for `card` (a single card;
 # null with more cards), the columns explaining it on both sides.
@@ -219,13 +235,13 @@ func _show_overlay(card: Card) -> void:
 	if _overlay == null:
 		_create_overlay()
 	_overlay.visible = true
-	var screen := _keywords.scroll.get_viewport_rect().size
+	var screen := _right.scroll.get_viewport_rect().size
 	var frame := get_frame_rect()
 	var font_size := get_theme_font_size(&"normal_font_size", &"RichTextLabel")
 	var max_width := MOBILE_KEYWORDS_WIDTH if MobileUi.enabled else KEYWORDS_WIDTH
 	var head := PackedStringArray()
-	var keywords : Dictionary[Shift.Type, PackedStringArray] = {}
-	var face : Dictionary[Shift.Type, PackedStringArray] = {}
+	var left_groups : Dictionary[Shift.Type, PackedStringArray] = {}
+	var right_groups : Dictionary[Shift.Type, PackedStringArray] = {}
 	if card != null:
 		head.append(AbilityText.get_type_text(card.data.type, font_size))
 		# The life is the same in both shifts, so it goes with the type, not
@@ -235,20 +251,26 @@ func _show_overlay(card: Card) -> void:
 		# Face icons explained so far: a repeat on the night row is skipped.
 		var shown_icons : Array[AbilityText.FaceIcon] = []
 		for shift : Shift.Type in Shift.Type.values():
-			keywords[shift] = AbilityText.get_keywords(card.data, shift, font_size)
+			var face_groups := left_groups if _face_on_left(shift) else right_groups
+			var keyword_groups := right_groups if _face_on_left(shift) else left_groups
+			keyword_groups[shift] = AbilityText.get_keywords(card.data, shift, font_size)
 			var texts := PackedStringArray()
 			for icon in card.get_shown_icons(shift):
 				if icon in shown_icons:
 					continue
 				shown_icons.append(icon)
 				texts.append(AbilityText.get_face_text(icon, font_size))
-			face[shift] = texts
+			# The night's stat and icons go up the card from its bottom edge:
+			# listed top to bottom, as they read beside the card.
+			if shift == Shift.Type.NIGHT:
+				texts.reverse()
+			face_groups[shift] = texts
 	# Never past the screen's edge, should the dialog be wider than planned.
 	var left_width := minf(max_width, frame.position.x - KEYWORDS_GAP * 2)
-	_fill_column(_card_info, head, face, Rect2(frame.position.x - KEYWORDS_GAP - left_width,
+	_fill_column(_left, head, left_groups, Rect2(frame.position.x - KEYWORDS_GAP - left_width,
 			frame.position.y, left_width, frame.size.y))
 	var left := frame.end.x + KEYWORDS_GAP
-	_fill_column(_keywords, PackedStringArray(), keywords, Rect2(left, frame.position.y,
+	_fill_column(_right, PackedStringArray(), right_groups, Rect2(left, frame.position.y,
 			minf(max_width, screen.x - left - KEYWORDS_GAP), frame.size.y))
 
 # Fills `column` with a panel for each text: `head` above the rest, then
@@ -314,9 +336,9 @@ func _create_overlay() -> void:
 		if button != null and button.pressed:
 			hide())
 	_overlay.add_child(backdrop)
-	_card_info = PanelColumn.new("CardInfo")
-	_keywords = PanelColumn.new("Keywords")
-	for column : PanelColumn in [_card_info, _keywords]:
+	_left = PanelColumn.new("Left")
+	_right = PanelColumn.new("Right")
+	for column : PanelColumn in [_left, _right]:
 		_overlay.add_child(column.scroll)
 		column.scroll.gui_input.connect(_on_column_input)
 	get_parent().add_child(_overlay)

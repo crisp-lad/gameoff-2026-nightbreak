@@ -3,11 +3,15 @@
 ## its type's DEFAULT_ARTS), tinted in the same color (_type_color()), its
 ## border by rarity, its life, and for each shift its stat, stat icon, thorns,
 ## statuses (poison, brittle, frail), on-hit statuses, pierce and ability text.
-## Each shift has a row at its edge of the card (day at the top, night at the
-## bottom): the stat and, on the same row right of it, the ability,
-## right-aligned on one line with its icons (AbilityText.to_bbcode()); the
-## thorns, statuses, on-hit statuses and pierce (AMOUNT_ROW) go on a row next to it, towards the middle, which the ability only makes room
-## for if it wraps (_layout_shift_rows()). The name sits
+## Each shift has a row at its edge of the card, laid out from its own side
+## so that the card reads the same turned upside down: at the top, the day
+## stat on the left with the day ability right of it, right-aligned; at the
+## bottom, the night stat on the right with the night ability left of it,
+## left-aligned; each ability on one line with its icons
+## (AbilityText.to_bbcode()). The thorns, statuses, on-hit statuses and
+## pierce (AMOUNT_ROW) go in a column on the stat's side, towards the middle:
+## the day's down the left edge, the night's up the right edge
+## (_layout_shift_rows()). The name sits
 ## a quarter of the way up from the bottom, and the life, centred, just above
 ## it (_layout_life()). The card is 187×323, the 11:19 ratio of a tarot card
 ## (card.tscn). Every text has an outline: white letters outlined in black,
@@ -52,8 +56,8 @@ const INACTIVE_SHIFT_ALPHA := 0.35
 ## Card.get_armor()).
 const DAMAGE_ICON : Texture2D = preload("res://assets/icons/damage.svg")
 const ARMOR_ICON : Texture2D = preload("res://assets/icons/armor.svg")
-## Space between the items of a row: a stat's icon and its number, the
-## icons of AMOUNT_ROW and their amounts, the pierce icon, and the life's icon and number. A hidden item leaves no gap:
+## Space between the items of a row: a stat's icon and its number, an
+## AMOUNT_ROW icon and its amount, and the life's icon and number. A hidden item leaves no gap:
 ## without the stat icon, the number moves left into its place.
 const STAT_ICON_GAP := 5.0
 ## Background color of the card for each card type, and the tint of its art.
@@ -100,11 +104,11 @@ const USED_UP_MODULATE := Color(0.6, 0.6, 0.6)
 const BACK_COLOR := Color(0.25, 0.12, 0.3)
 ## Border color of a face-down card, which hides its rarity.
 const BACK_BORDER_COLOR := Color(0.8, 0.8, 0.8)
-## Space between the ability and the row it sits right of (the stat, or the
-## defense row when it wraps).
+## Space between the ability and the stat beside it (or the column's first
+## entry when the ability wraps).
 const ABILITY_GAP := 7.0
-## The amounts on each shift's defense row, left to right, before the pierce
-## icon: the card's thorns, the statuses on it (Card.get_poison(),
+## The amounts in each shift's icon column, from the stat towards the middle
+## of the card, before the pierce icon: the card's thorns, the statuses on it (Card.get_poison(),
 ## get_brittle(), get_frail()), then the on-hit statuses its attacks give
 ## (Card.get_on_hit_amount()), next to the pierce icon, the other effect on
 ## its attacks. Each is hidden at 0. "node" is the name of its label in
@@ -119,8 +123,10 @@ const AMOUNT_ROW : Array[Dictionary] = [
 	{"node": "BrittleHit", "icon": AbilityText.FaceIcon.BRITTLE_HIT},
 	{"node": "FrailHit", "icon": AbilityText.FaceIcon.FRAIL_HIT},
 ]
-## Space left free at the card's right edge, as at its left (the stat icon's x).
+## Space left free at the card's left and right edges.
 const TEXT_MARGIN := 9.0
+## Distance between two slots of a shift's icon column: a row's height.
+const COLUMN_STEP := 28.0
 
 ## Thickness of the outline around every text on the card: the stats, life
 ## and name (Labels), and the smaller ability text (RichTextLabels).
@@ -167,8 +173,8 @@ var _labels_queued := false
 # Each shift's labels and icons: the day ones on top, the night ones at the
 # bottom.
 @onready var _shift_nodes : Dictionary[Shift.Type, ShiftNodes] = {
-	Shift.Type.DAY: ShiftNodes.new(self, "Day"),
-	Shift.Type.NIGHT: ShiftNodes.new(self, "Night"),
+	Shift.Type.DAY: ShiftNodes.new(self, "Day", false),
+	Shift.Type.NIGHT: ShiftNodes.new(self, "Night", true),
 }
 # The card's life (Card.get_life()) and its heart icon, above the name.
 @onready var _life : Label = $Life
@@ -437,9 +443,9 @@ static func _show_amount(icon: TextureRect, label: Label, amount: int, alpha: fl
 	label.modulate.a = alpha
 
 ## What the card's row for `shift` shows, for the card viewer to explain
-## (AbilityText.get_face_text()), left to right: its stat as damage or armor,
-## or as the day or night stat when it shows no stat icon, then its thorns,
-## statuses and on-hit statuses (AMOUNT_ROW) and its pierce. None for a
+## (AbilityText.get_face_text()), from the card's edge: its stat as damage or
+## armor, or as the day or night stat when it shows no stat icon, then its
+## icon column: thorns, statuses and on-hit statuses (AMOUNT_ROW) and pierce. None for a
 ## face-down card or one without stats, any of those and pierce. The life isn't on a row (shows_life()).
 func get_shown_icons(shift: Shift.Type) -> Array[AbilityText.FaceIcon]:
 	var nodes := _shift_nodes[shift]
@@ -465,25 +471,44 @@ func _has_current_shift() -> bool:
 
 # --- Layout ---
 
-# Lays out one shift's two rows from the card's left edge (the stat icon's x),
-# each item after the visible ones before it: the stat row (icon, number) and,
-# below the day stat or above the night one (card.tscn), the defense row
-# (AMOUNT_ROW, each icon then amount, then the pierce icon). The ability sits on the
-# stat's row, right of the stat, and wraps away from the card's edge. Only if
-# it wraps does it reach the defense row's line, so only then does it move
-# right of the defense row too: a full defense row
-# would otherwise squeeze a one-line ability until it wraps.
+# Lays out one shift's stat row and icon column (see the class comment),
+# from the shift's own side of the card: the day's from the left edge
+# downwards, the night's from the right edge upwards, so a card reads the same
+# turned upside down. The stat row is the stat icon on the edge, then its
+# number. The column holds AMOUNT_ROW and the pierce icon, each visible one in
+# the next slot from the stat (COLUMN_STEP apart), its icon on the edge and its
+# amount towards the middle. A long night column covers the name, which spans
+# the card: kept tight, the column reads as one group. The ability fills the stat row's other side and wraps
+# away from the card's edge. Only if it wraps does it reach the first slot's
+# line, so only then does it also make room for the first entry when that is
+# wider than the stat: a wide entry would otherwise squeeze a one-line
+# ability until it wraps.
 func _layout_shift_rows(nodes: ShiftNodes) -> void:
-	var left := nodes.stat_icon.position.x
-	var stat_end := _layout_row([nodes.stat_icon, nodes.stat], left)
-	var defense_row : Array[Control] = []
+	var edge := size.x - TEXT_MARGIN if nodes.from_right else TEXT_MARGIN
+	var stat_end := _layout_row([nodes.stat_icon, nodes.stat], edge, nodes.from_right)
+	var entries : Array[Array] = []
 	for i in nodes.amounts.size():
-		defense_row.append_array([nodes.amount_icons[i], nodes.amounts[i]])
-	defense_row.append(nodes.pierce_icon)
-	var defense_end := _layout_row(defense_row, left)
-	_place_ability(nodes.ability, stat_end, left)
-	if defense_end > stat_end and nodes.ability.get_line_count() > 1:
-		_place_ability(nodes.ability, defense_end, left)
+		var amount_entry : Array[Control] = [nodes.amount_icons[i], nodes.amounts[i]]
+		entries.append(amount_entry)
+	var pierce_entry : Array[Control] = [nodes.pierce_icon]
+	entries.append(pierce_entry)
+	var first_end := edge
+	var first := true
+	var offset := 0.0
+	for entry : Array[Control] in entries:
+		if not entry[0].visible:
+			continue
+		for item in entry:
+			item.position.y = nodes.column_y[item] + offset
+		var entry_end := _layout_row(entry, edge, nodes.from_right)
+		if first:
+			first_end = entry_end
+			first = false
+		offset += -COLUMN_STEP if nodes.from_right else COLUMN_STEP
+	_place_ability(nodes, stat_end, edge)
+	var wider := first_end < stat_end if nodes.from_right else first_end > stat_end
+	if wider and nodes.ability.get_line_count() > 1:
+		_place_ability(nodes, first_end, edge)
 
 # Centres the life's icon and number across the card, on their row above the
 # name (card.tscn).
@@ -491,44 +516,63 @@ func _layout_life() -> void:
 	var width := _life_icon.size.x + STAT_ICON_GAP + _life.get_minimum_size().x
 	_layout_row([_life_icon, _life], (size.x - width) / 2.0)
 
-# Places `ability` ABILITY_GAP right of `row_end` (at `left` if the row is
-# empty), stretching to TEXT_MARGIN from the card's right edge.
-func _place_ability(ability: RichTextLabel, row_end: float, left: float) -> void:
-	ability.position.x = row_end + ABILITY_GAP if row_end > left else left
-	ability.size.x = size.x - TEXT_MARGIN - ability.position.x
+# Places the shift's ability ABILITY_GAP past `row_end` (the stat row's, or
+# the first column entry's, inner end; at `edge` if the row is empty),
+# stretching to TEXT_MARGIN from the card's other edge: right of the day stat,
+# left of the night stat.
+func _place_ability(nodes: ShiftNodes, row_end: float, edge: float) -> void:
+	var ability := nodes.ability
+	var direction := -1.0 if nodes.from_right else 1.0
+	var inner := row_end + ABILITY_GAP * direction if row_end != edge else edge
+	var outer := TEXT_MARGIN if nodes.from_right else size.x - TEXT_MARGIN
+	ability.position.x = minf(inner, outer)
+	ability.size.x = absf(outer - inner)
 
-# Places the visible `items` left to right from `left`, STAT_ICON_GAP apart,
-# each label as wide as its text. Returns where the last one ends, or `left`
-# if none is visible.
-func _layout_row(items: Array[Control], left: float) -> float:
-	var x := left
+# Places the visible `items` in a row from `start`, STAT_ICON_GAP apart, each
+# label as wide as its text: left to right, or right to left (the first item
+# ending at `start`) if `from_right`. Returns where the last one ends (its
+# left side from the right), or `start` if none is visible.
+func _layout_row(items: Array[Control], start: float, from_right := false) -> float:
+	var x := start
 	for item in items:
 		if not item.visible:
 			continue
-		item.position.x = x
 		if item is Label:
 			item.size.x = item.get_minimum_size().x
-		x += item.size.x + STAT_ICON_GAP
-	return x - STAT_ICON_GAP if x > left else left
+		if from_right:
+			item.position.x = x - item.size.x
+			x -= item.size.x + STAT_ICON_GAP
+		else:
+			item.position.x = x
+			x += item.size.x + STAT_ICON_GAP
+	if x == start:
+		return start
+	return x + STAT_ICON_GAP if from_right else x - STAT_ICON_GAP
 
 ## One shift's labels and icons, found by their names in card.tscn (e.g.
 ## "DayStat", "NightStat").
 class ShiftNodes extends RefCounted:
 	## The damage, or the armor in the other shift (update_labels()).
 	var stat : Label
-	## DAMAGE_ICON or ARMOR_ICON, left of the stat.
+	## DAMAGE_ICON or ARMOR_ICON, on the card's edge beside the stat.
 	var stat_icon : TextureRect
-	## The labels of the defense row's amounts and their icons, in
+	## The labels of the icon column's amounts and their icons, in
 	## AMOUNT_ROW's order.
 	var amounts : Array[Label] = []
 	var amount_icons : Array[TextureRect] = []
-	## An arrow through a shield, right of the amounts, shown while the card
-	## pierces armor in this shift (Card.pierces_armor()).
+	## An arrow through a shield, after the amounts in the column, shown while
+	## the card pierces armor in this shift (Card.pierces_armor()).
 	var pierce_icon : TextureRect
 	## The ability's description, with its icons (AbilityText.to_bbcode()).
 	var ability : RichTextLabel
+	## True for the night: its row and column start from the card's right
+	## edge, and the column goes up (_layout_shift_rows()).
+	var from_right : bool
+	## Each column item's y in its first slot (card.tscn).
+	var column_y : Dictionary[Control, float] = {}
 
-	func _init(face: Node, prefix: String) -> void:
+	func _init(face: Node, prefix: String, p_from_right: bool) -> void:
+		from_right = p_from_right
 		stat = face.get_node(prefix + "Stat") as Label
 		stat_icon = face.get_node(prefix + "StatIcon") as TextureRect
 		for entry in AMOUNT_ROW:
@@ -537,3 +581,8 @@ class ShiftNodes extends RefCounted:
 			amount_icons.append(face.get_node(node_name + "Icon") as TextureRect)
 		pierce_icon = face.get_node(prefix + "PierceIcon") as TextureRect
 		ability = face.get_node(prefix + "Ability") as RichTextLabel
+		var column : Array[Control] = [pierce_icon]
+		column.append_array(amounts)
+		column.append_array(amount_icons)
+		for item in column:
+			column_y[item] = item.position.y
