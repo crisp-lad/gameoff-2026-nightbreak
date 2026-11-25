@@ -25,6 +25,11 @@
 ## either will do (get_status_text()): take the picked reward or skip it, and
 ## remove the chosen card.
 ##
+## Its Combat Log button opens the fight's combat log (combat_log_dialog), so
+## the player can still copy or save it for a bug report once the game is
+## over. That log window is this dialog's own child: this dialog is
+## exclusive, and only a window inside it can open over it.
+##
 ## Its content (the Message label, the Tabs and the Status label) is built in
 ## code: an AcceptDialog lays every child over its own dialog_text label, so
 ## the text is in Message instead.
@@ -47,6 +52,9 @@ const MESSAGES : Dictionary[GameResult.Type, String] = {
 const FIGHT_BOSS_TEXT := "FIGHT BOSS"
 ## The custom action of the Fight Boss button.
 const FIGHT_BOSS_ACTION := &"fight_boss"
+const COMBAT_LOG_TEXT := "Combat Log"
+## The custom action of the Combat Log button.
+const COMBAT_LOG_ACTION := &"combat_log"
 ## The Fight Boss button's look: dark blood red per state, a border and a
 ## pulsing glow in the BOSS rarity's border color (CardFace.RARITY_COLORS),
 ## bone-white outlined letters and the red-eyed horned skull of a monster's
@@ -115,6 +123,10 @@ const MOBILE_DECK_GRID_SIZE := Vector2(1728.0, 540.0)
 const MOBILE_DECK_MIN_SCALE := 1.25
 const MOBILE_DECK_MAX_SCALE := 2.0
 
+## The combat log window the Combat Log button opens, a child of this
+## dialog. Set in the scene.
+@export var combat_log_dialog : CombatLogDialog
+
 var _message : Label
 var _tabs : TabContainer
 var _reward_note : Label
@@ -124,6 +136,7 @@ var _deck : CardGrid
 var _status : Label
 var _boss_note : Label
 var _boss_button : Button
+var _log_button : Button
 # Whether the run goes on after the game shown (GameResult.continues_run()).
 var _continues := false
 # The reward card the player picked, null until they pick one.
@@ -144,9 +157,9 @@ func _ready() -> void:
 	_boss_button = add_button(FIGHT_BOSS_TEXT, false, FIGHT_BOSS_ACTION)
 	_boss_button.name = "FightBossButton"
 	_style_boss_button()
-	custom_action.connect(func(action: StringName) -> void:
-		if action == FIGHT_BOSS_ACTION:
-			_move_on(true))
+	_log_button = add_button(COMBAT_LOG_TEXT, false, COMBAT_LOG_ACTION)
+	_log_button.name = "CombatLogButton"
+	custom_action.connect(_on_custom_action)
 	_build_content()
 
 func _build_content() -> void:
@@ -222,6 +235,13 @@ func show_result(result: GameResult.Type) -> void:
 		_update_choices()
 	popup_centered()
 
+func _on_custom_action(action: StringName) -> void:
+	match action:
+		FIGHT_BOSS_ACTION:
+			_move_on(true)
+		COMBAT_LOG_ACTION:
+			combat_log_dialog.open()
+
 # Moves the run on with the player's choices, to the boss if `fight_boss`,
 # or ends it if it doesn't go on.
 func _move_on(fight_boss: bool) -> void:
@@ -260,6 +280,10 @@ func get_status_text() -> String:
 ## The Fight Boss button, shown once the boss can be fought.
 func get_fight_boss_button() -> Button:
 	return _boss_button
+
+## The button that opens the combat log (combat_log_dialog).
+func get_combat_log_button() -> Button:
+	return _log_button
 
 # Gives the Fight Boss button its look (BOSS_BUTTON_COLORS).
 func _style_boss_button() -> void:

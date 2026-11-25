@@ -12,9 +12,7 @@ class_name EndTurnButton extends Button
 # --- Lifecycle ---
 
 func _ready() -> void:
-	if MobileUi.enabled:
-		position = mobile_rect.position
-		size = mobile_rect.size
+	MobileUi.place(self, mobile_rect)
 	# Disabled until the player's first turn starts.
 	disabled = true
 	EventBus.turn_started.connect(_queue_refresh.unbind(1))

@@ -20,3 +20,9 @@ signal hit(side: Side.Type)
 signal killed(side: Side.Type)
 
 signal shifted(shift: Shift.Type)
+
+## A line for the combat log (CombatLog), emitted by the code that did
+## something, with the details the other signals don't carry (who hit whom,
+## for how much). Name cards with CombatLog.name_of(), which keeps face-down
+## cards hidden.
+signal logged(text: String)

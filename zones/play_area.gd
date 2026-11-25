@@ -226,13 +226,15 @@ func play_new_card(data: CardData, revealed: bool) -> Card:
 	_on_played(card)
 	return card
 
-# Emits EventBus.card_played for `card`, which was just put in play, then
-# triggers its ability for the current shift.
+# Logs `card`, which was just put in play, and where it went
+# (EventBus.logged), emits EventBus.card_played for it, then triggers its
+# ability for the current shift.
 func _on_played(card: Card) -> void:
 	# The drop closed the gap (clear_highlights()), but the row isn't slid
 	# shut: the card fills it, and its flight (Card.land_from()) already
 	# draws it moving into place.
 	_slide_next_layout = false
+	EventBus.logged.emit("%s plays %s" % [CombatLog.side_name(side), CombatLog.name_of(card)])
 	EventBus.card_played.emit(side, card.data)
 	# Last, because an INSTANCE is freed once it resolves.
 	card.apply_current_shift()

@@ -30,3 +30,10 @@ static func apply_theme() -> void:
 		return
 	_theme_applied = true
 	ThemeDB.get_default_theme().merge_with(load(THEME_PATH) as Theme)
+
+## Moves and sizes `control` to `rect` while `enabled`, e.g. a button's
+## phone rect (EndTurnButton.mobile_rect), big enough to tap.
+static func place(control: Control, rect: Rect2) -> void:
+	if enabled:
+		control.position = rect.position
+		control.size = rect.size

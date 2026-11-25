@@ -13,6 +13,9 @@
 [ext_resource type="Script" uid="uid://dp37clpftqan3" path="res://ui/game_over_dialog.gd" id="18_gover"]
 [ext_resource type="Script" uid="uid://chyirywyavlbh" path="res://game/reveal_display.gd" id="21_rvdsp"]
 [ext_resource type="Script" uid="uid://cckwg0suwl7j5" path="res://zones/card_viewer.gd" id="22_pview"]
+[ext_resource type="Script" uid="uid://0qgeoxser14k" path="res://game/combat_log.gd" id="23_clog"]
+[ext_resource type="Script" uid="uid://b1wpwyjvhcr4f" path="res://ui/combat_log_button.gd" id="24_clbtn"]
+[ext_resource type="Script" uid="uid://e4f0w7204omp" path="res://ui/combat_log_dialog.gd" id="25_cldlg"]
 
 [node name="Game" type="Node2D" unique_id=1197141448 node_paths=PackedStringArray("turn_manager", "deck", "monster")]
 script = ExtResource("1_p57ef")
@@ -27,6 +30,9 @@ combat = NodePath("../Combat")
 [node name="Combat" type="Node" parent="." unique_id=439499306 node_paths=PackedStringArray("reveal_display")]
 script = ExtResource("16_combt")
 reveal_display = NodePath("../RevealDisplay")
+
+[node name="CombatLog" type="Node" parent="." unique_id=1602799329]
+script = ExtResource("23_clog")
 
 [node name="ShiftToken" parent="." unique_id=1243493791 instance=ExtResource("6_kvpfn")]
 position = Vector2(1690, 188)
@@ -82,13 +88,32 @@ script = ExtResource("15_endtb")
 turn_manager = NodePath("../../TurnManager")
 mobile_rect = Rect2(1518, 505, 345, 82)
 
-[node name="GameOverDialog" type="AcceptDialog" parent="HUD" unique_id=1354452012]
+[node name="CombatLogButton" type="Button" parent="HUD" unique_id=1772488075 node_paths=PackedStringArray("dialog")]
+offset_left = 16.0
+offset_top = 1004.0
+offset_right = 136.0
+offset_bottom = 1060.0
+text = "Log"
+script = ExtResource("24_clbtn")
+dialog = NodePath("../CombatLogDialog")
+mobile_rect = Rect2(8, 986, 146, 82)
+
+[node name="GameOverDialog" type="AcceptDialog" parent="HUD" unique_id=1354452012 node_paths=PackedStringArray("combat_log_dialog")]
 unresizable = true
 script = ExtResource("18_gover")
+combat_log_dialog = NodePath("CombatLogDialog")
+
+[node name="CombatLogDialog" type="AcceptDialog" parent="HUD/GameOverDialog" unique_id=1078821622 node_paths=PackedStringArray("combat_log")]
+script = ExtResource("25_cldlg")
+combat_log = NodePath("../../../CombatLog")
 
 [node name="CardViewer" type="AcceptDialog" parent="HUD" unique_id=1138834747]
 unresizable = true
 script = ExtResource("22_pview")
+
+[node name="CombatLogDialog" type="AcceptDialog" parent="HUD" unique_id=699292115 node_paths=PackedStringArray("combat_log")]
+script = ExtResource("25_cldlg")
+combat_log = NodePath("../../CombatLog")
 
 [node name="RevealDisplay" type="CanvasLayer" parent="." unique_id=1208183375]
 layer = 4

@@ -73,6 +73,10 @@
 ## high-life creatures can't hold out for long either. It isn't an attack:
 ## armor doesn't block it and no EventBus.hit is emitted. A creature it
 ## depletes is killed as in combat. "Fatigue" floats up over the play area.
+##
+## Every hit, thorns, poison and fatigue damage, the statuses a hit gives and
+## each reveal is logged for the combat log (EventBus.logged, CombatLog),
+## with the numbers that went into it.
 class_name Combat extends Node
 
 ## How far an attacker lunges, as a fraction of the distance to its target.
@@ -210,29 +214,54 @@ static func get_direct_hit_discards(attacker: Card) -> int:
 func _hit_directly(attacker: Card, play_area: PlayArea) -> void:
 	EventBus.hit.emit(play_area.side)
 	var hand := Hand.get_player_hand()
+	var who := CombatLog.side_name(play_area.side).to_lower()
 	if play_area.side != Side.Type.PLAYER or hand == null:
+		EventBus.logged.emit("%s hits the %s directly" % [CombatLog.name_of(attacker), who])
 		return
 	var amount := get_direct_hit_discards(attacker)
+	EventBus.logged.emit("%s hits the %s directly: discard %s" % [CombatLog.name_of(attacker), who,
+			Ability.count_text(amount, "card")])
 	hand.discard_random(amount)
 	_float_text(play_area, "Hit! Discard %s" % Ability.count_text(amount, "card"),
 			_play_area_text_position(play_area), DIRECT_HIT_TEXT_WIDTH, direct_hit_text_duration)
 
 # Hits targets[index] with `damage` from `attacker`. Unless it is the last
 # target, damage past its remaining life spills over to the next one (see
-# the class comment), each one a hit of its own (EventBus.hit, effect).
-func _hit(attacker: Card, targets: Array[Card], index: int, damage: int, shift: Shift.Type) -> void:
+# the class comment), each one a hit of its own (EventBus.hit, effect), and
+# `spilled` for the ones after the first.
+func _hit(attacker: Card, targets: Array[Card], index: int, damage: int, shift: Shift.Type,
+		spilled := false) -> void:
 	var target := targets[index]
-	var amount := target.get_hit_damage(damage, shift, attacker.pierces_armor(shift))
+	var piercing := attacker.pierces_armor(shift)
+	# Before the hit's own statuses, which don't change it (e.g. Brittle).
+	var armor := target.get_armor(shift)
+	var amount := target.get_hit_damage(damage, shift, piercing)
 	_apply_on_hit(attacker, target, shift)
 	var spill := 0
 	if index + 1 < targets.size():
 		spill = maxi(0, amount - maxi(0, target.get_life()))
 	target.take_damage(amount - spill)
+	_log_hit(attacker, target, damage, "pierces armor" if piercing else "armor %d" % armor,
+			amount, spill, spilled, shift)
 	EventBus.hit.emit((target.get_parent() as PlayArea).side)
 	_play_hit_effect(target, amount - spill)
 	_hit_back(attacker, target, shift)
 	if spill > 0:
-		_hit(attacker, targets, index + 1, spill, shift)
+		_hit(attacker, targets, index + 1, spill, shift, true)
+
+# Logs a hit (_hit()) of `damage` against `armor_text`, for `amount`, of
+# which `spill` spills on, and the statuses it leaves the target with if the
+# attacker gives any.
+static func _log_hit(attacker: Card, target: Card, damage: int, armor_text: String,
+		amount: int, spill: int, spilled: bool, shift: Shift.Type) -> void:
+	var text := "%s hits %s%s: %d damage, %s → %d" % [CombatLog.name_of(attacker),
+			CombatLog.name_of(target), " (spilled on)" if spilled else "", damage, armor_text, amount]
+	if spill > 0:
+		text += " (%d spills on)" % spill
+	text += ", life %d/%d" % [target.get_life(), target.get_max_life()]
+	if not attacker.get_on_hit(shift).is_empty():
+		text += ", now " + CombatLog.statuses_of(target, shift)
+	EventBus.logged.emit(text)
 
 # `target`'s thorns in `shift` damage `attacker`, whatever the hit did to
 # `target` (see the class comment).
@@ -240,6 +269,8 @@ func _hit_back(attacker: Card, target: Card, shift: Shift.Type) -> void:
 	var thorns := target.get_thorns(shift)
 	if thorns > 0:
 		attacker.take_damage(thorns)
+		EventBus.logged.emit("%s's thorns deal %d back to %s, life %d/%d" % [CombatLog.name_of(target),
+				thorns, CombatLog.name_of(attacker), attacker.get_life(), attacker.get_max_life()])
 		_play_hit_effect(attacker, thorns)
 
 # Gives `target` the status of each of `attacker`'s on-hit effects in
@@ -265,6 +296,8 @@ func _defeat(card: Card, play_area: PlayArea) -> void:
 	var life := card.get_max_life()
 	@warning_ignore("integer_division")
 	var reveals := card.damage_taken / life
+	EventBus.logged.emit("%s is out of life (%d damage taken): heals and reveals %s" % [
+			CombatLog.name_of(card), card.damage_taken, Ability.count_text(reveals, "card")])
 	card.heal()
 	for i in reveals:
 		var revealed := play_area.get_next_reveal()
@@ -272,6 +305,7 @@ func _defeat(card: Card, play_area: PlayArea) -> void:
 			return
 		if reveal_display != null:
 			await reveal_display.show_card(revealed)
+		EventBus.logged.emit("Reveals %s" % CombatLog.name_of(revealed, true))
 		revealed.revealed = true
 		await _pause()
 
@@ -304,6 +338,9 @@ func poison_tick() -> void:
 				creature.take_damage(poison)
 				_play_hit_effect(creature, poison)
 				creature.decay_poison(POISON_DECAY)
+				EventBus.logged.emit("Poison deals %d to %s, life %d/%d, poison left %d" % [poison,
+						CombatLog.name_of(creature), creature.get_life(), creature.get_max_life(),
+						creature.get_poison(shift)])
 	if not poisoned:
 		return
 	await _pause()
@@ -326,6 +363,8 @@ func fatigue() -> void:
 	var amount := _fatigue_damage
 	_fatigue_damage += 1
 	var creatures := play_area.get_creatures()
+	EventBus.logged.emit("No card played: fatigue deals %d to each player creature%s" % [amount,
+			" (none in play)" if creatures.is_empty() else ""])
 	if creatures.is_empty():
 		return
 	_float_text(play_area, FATIGUE_TEXT % amount, _play_area_text_position(play_area),

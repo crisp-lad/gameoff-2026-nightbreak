@@ -45,7 +45,8 @@ func can_trigger(shift: Shift.Type) -> bool:
 ## that shifts (ShiftAbility) would react to its own shift, which is
 ## announced before it is discarded, and its other shift's ability would
 ## shift straight back. Returns true if an ability triggered and acted
-## (Ability.would_act()).
+## (Ability.would_act()). An ability that acts is logged first, with its
+## text (EventBus.logged), so the lines of what it does follow it.
 func trigger(shift: Shift.Type) -> bool:
 	_row_reactions.clear()
 	if _has_active_shift:
@@ -59,6 +60,9 @@ func trigger(shift: Shift.Type) -> bool:
 	var ability := _card.get_ability(shift)
 	# Before it triggers, which may change what it would do (a shift).
 	var acts := ability != null and ability.would_act(_card, shift)
+	if acts:
+		EventBus.logged.emit("%s's %s ability: %s" % [CombatLog.name_of(_card), Shift.Type.keys()[shift],
+				AbilityText.to_plain(ability.get_description(_card.data, shift))])
 	if ability != null:
 		_resolving = resolves
 		ability.trigger_ability(_card, shift)
