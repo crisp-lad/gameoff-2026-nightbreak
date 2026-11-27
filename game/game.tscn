@@ -62,10 +62,11 @@ offset_bottom = 360.0
 [node name="HandLayer" type="CanvasLayer" parent="PlayerSide" unique_id=656773325]
 layer = 3
 
-[node name="PlayerHand" parent="PlayerSide/HandLayer" unique_id=1778114301 node_paths=PackedStringArray("deck", "play_area", "viewer") instance=ExtResource("3_gee14")]
+[node name="PlayerHand" parent="PlayerSide/HandLayer" unique_id=1778114301 node_paths=PackedStringArray("deck", "play_area", "discard_pile", "viewer") instance=ExtResource("3_gee14")]
 position = Vector2(160, 712)
 deck = NodePath("../../PlayerDeck")
 play_area = NodePath("../../PlayerPlayArea")
+discard_pile = NodePath("../../PlayerDiscardPile")
 viewer = NodePath("../../../HUD/CardViewer")
 
 [node name="PlayerDeck" parent="PlayerSide" unique_id=1347499130 node_paths=PackedStringArray("viewer") instance=ExtResource("4_0tnpc")]

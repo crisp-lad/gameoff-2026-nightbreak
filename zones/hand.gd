@@ -2,8 +2,11 @@
 ## draws from `deck` up to get_hand_size() (draw_card()). The hand size caps
 ## every draw except a draw ability's, which can exceed it. During
 ## its own turn a card can be dragged out and dropped on `play_area`
-## (PlayArea.can_play() / play_card()), a creature anywhere in the row;
-## dropped anywhere else it flies back.
+## (PlayArea.can_play() / play_card()), a creature anywhere in the row,
+## or dropped on `discard_pile` to discard it, once per turn
+## (can_discard()), so a dead card makes room for a draw next turn; dropped
+## anywhere else, or on the pile once the turn's discard is used, it flies
+## back.
 ## Outside its turn cards can be hovered but not picked up. Right-clicking a
 ## card, or long-pressing it without dragging it away, shows it large
 ## (CardZone); a card picked up by that press goes back to its place first.
@@ -21,6 +24,9 @@ signal hand_size_changed(size: int)
 @export var deck : Deck
 ## Where cards dragged out of this hand are played. Set in the scene.
 @export var play_area : PlayArea
+## Where a card dragged out of this hand is dropped to discard it
+## (can_discard()). Set in the scene; without one the player can't discard.
+@export var discard_pile : DiscardPile
 
 @export_group("Fan layout")
 ## Horizontal distance between card centres while the hand has room. Cards
@@ -63,6 +69,8 @@ var _flying_cards : Dictionary[Card, float] = {}
 # True during this side's turn, until it ends. Cards can only be picked up
 # (and so played) then, not while the turn's combat resolves.
 var _is_turn := false
+# True once the player has discarded a card this turn (can_discard()).
+var _has_discarded := false
 # Shows how many cards the hand holds over its size, above the Panel's right
 # end.
 var _count_label : OutlinedLabel
@@ -84,19 +92,10 @@ func _ready() -> void:
 	hand_size_changed.connect(_update_count.unbind(1))
 	_update_count()
 
-# Only runs while a card is dragged. Keeps the card centred on the mouse and,
-# while it is over the play area, highlights the cards in play its abilities
-# would change if dropped there and, for a creature, opens a gap in the row
-# where it would go.
+# Only runs while a card is dragged. Keeps the card centred on the mouse and
+# shows what dropping it there would do (_show_drop_hints()).
 func _process(_delta: float) -> void:
-	var point := _follow_mouse()
-	if play_area == null:
-		return
-	if play_area.has_point(point):
-		play_area.highlight_targets_of(_dragged_card, point)
-		play_area.show_drop_gap(_dragged_card, point)
-	else:
-		_clear_highlights()
+	_show_drop_hints(_follow_mouse())
 
 # --- Lookup ---
 
@@ -110,6 +109,7 @@ static func get_player_hand() -> Hand:
 func _on_turn_started(p_side: Side.Type) -> void:
 	_is_turn = p_side == side
 	if _is_turn:
+		_has_discarded = false
 		draw_to_hand_size()
 
 func _on_turn_ended(p_side: Side.Type) -> void:
@@ -159,6 +159,26 @@ func discard_random(amount: int) -> void:
 			return
 		(cards.pick_random() as Card).discard()
 
+## True if the player can still discard a card this turn by dropping it on
+## `discard_pile` (drop_card()): during this side's turn, before its one
+## discard. Discarding frees a slot in the hand, which the next turn's refill
+## draws into (draw_to_hand_size()).
+func can_discard() -> bool:
+	return _is_turn and not _has_discarded and discard_pile != null
+
+# True if a card dropped with the mouse at `global_point` would land on
+# `discard_pile`, whether or not it can still be discarded (can_discard()).
+func _is_over_discard_pile(global_point: Vector2) -> bool:
+	return discard_pile != null and discard_pile.has_point(global_point)
+
+# Discards `card`, dropped on `discard_pile`, as this turn's discard: it is
+# lowered as it flies onto the pile (Card.discard()), and logged.
+func _discard_dropped(card: Card) -> void:
+	_has_discarded = true
+	EventBus.logged.emit("You discard %s from your hand" % CombatLog.name_of(card))
+	card.put_down(discard_pile.discard_duration)
+	card.discard()
+
 # --- Hand size ---
 
 ## True if the hand holds get_hand_size() cards or more. It can hold more
@@ -200,13 +220,20 @@ func _update_count() -> void:
 
 # --- Playing ---
 
-## Ends a drag of `card` at `global_point`: plays the card if it can be
-## played there (PlayArea.can_play(): over `play_area`, and over a creature
-## for a card played on one), otherwise returns it to its place in the hand.
-## Returns true if the card was played.
+## Ends a drag of `card` at `global_point`: discards the card if it is over
+## `discard_pile` and the turn's discard isn't used yet (can_discard()),
+## plays it if it can be played there (PlayArea.can_play(): over
+## `play_area`, and over a creature for a card played on one), otherwise
+## returns it to its place in the hand. Returns true if the card was
+## discarded or played. The simulator and the game driver drop cards
+## through here too.
 func drop_card(card: Card, global_point: Vector2) -> bool:
 	_stop_drag()
-	if play_area != null and play_area.can_play(card, global_point):
+	if _is_over_discard_pile(global_point):
+		if can_discard():
+			_discard_dropped(card)
+			return true
+	elif play_area != null and play_area.can_play(card, global_point):
 		play_area.play_card(card, global_point)
 		return true
 	_return_card(card)
@@ -311,9 +338,35 @@ func _stop_drag() -> void:
 	_dragged_card = null
 	set_process(false)
 
+# --- Drag highlights ---
+
+# Shows what dropping the dragged card with the mouse at `point` would do.
+# Over the play area, it highlights the cards in play the card's abilities
+# would change and, for a creature, opens a gap in the row where it would go.
+# Over the discard pile, the pile shows whether it would be discarded there
+# (DiscardPile.drop_hint).
+func _show_drop_hints(point: Vector2) -> void:
+	var over_pile := _is_over_discard_pile(point)
+	if over_pile:
+		discard_pile.drop_hint = DiscardPile.DropHint.ALLOWED if can_discard() else DiscardPile.DropHint.REFUSED
+	elif discard_pile != null:
+		discard_pile.drop_hint = DiscardPile.DropHint.NONE
+	if play_area != null and play_area.has_point(point) and not over_pile:
+		play_area.highlight_targets_of(_dragged_card, point)
+		play_area.show_drop_gap(_dragged_card, point)
+	else:
+		_clear_play_highlights()
+
+# Clears every highlight of the drag: the discard pile's (_show_drop_hints()) and
+# the play area's (_clear_play_highlights()).
+func _clear_highlights() -> void:
+	if discard_pile != null:
+		discard_pile.drop_hint = DiscardPile.DropHint.NONE
+	_clear_play_highlights()
+
 # Clears the highlights of the cards in play and of the dragged card, which is
 # highlighted when its ability affects it.
-func _clear_highlights() -> void:
+func _clear_play_highlights() -> void:
 	if _dragged_card != null:
 		_dragged_card.clear_highlight()
 	if play_area != null:
