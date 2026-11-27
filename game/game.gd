@@ -17,6 +17,9 @@ func _init() -> void:
 # the monster's cards) is done before the first turn starts.
 func _ready() -> void:
 	var run := RunManager.get_run()
+	# Before game_started, whose listeners shuffle the deck and the
+	# monster's cards: a resumed fight deals as it did the first time.
+	RunManager.seed_fight()
 	# A copy: the Deck shuffles and draws from its own cards.
 	deck.cards = run.deck.duplicate()
 	monster.data = run.monster

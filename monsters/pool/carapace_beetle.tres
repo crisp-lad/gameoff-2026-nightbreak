@@ -2,14 +2,14 @@
 
 [ext_resource type="Script" uid="uid://boa142oo1db3b" path="res://monsters/monster_data.gd" id="1_s"]
 [ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://cards/card_data.gd" id="2_s"]
-[ext_resource type="Script" path="res://cards/abilities/heal_ability.gd" id="3_s"]
+[ext_resource type="Script" uid="uid://b7jpqoudn54h0" path="res://cards/abilities/heal_ability.gd" id="3_s"]
 [ext_resource type="Script" uid="uid://c0th8y4wumuds" path="res://cards/abilities/thorns_ability.gd" id="5_s"]
 [ext_resource type="Script" uid="uid://0gx57x5nfdb8" path="res://cards/abilities/brittle_ability.gd" id="6_s"]
 [ext_resource type="Script" uid="uid://dyihai0ioujei" path="res://cards/abilities/shift_ability.gd" id="7_s"]
 [ext_resource type="Script" uid="uid://dxujxiwshetjm" path="res://cards/abilities/player_hand_size_ability.gd" id="8_s"]
 [ext_resource type="Texture2D" uid="uid://b22qxxwbc8exr" path="res://assets/cards/art/centicreed.png" id="8_s351q"]
 [ext_resource type="Script" uid="uid://dvv8vxvcv2713" path="res://cards/abilities/player_draw_ability.gd" id="9_s"]
-[ext_resource type="Script" path="res://cards/abilities/growing_stat_ability.gd" id="20_grow"]
+[ext_resource type="Script" uid="uid://dhgn5lbjo6k4u" path="res://cards/abilities/growing_stat_ability.gd" id="20_grow"]
 
 [sub_resource type="Resource" id="Resource_c1_day"]
 script = ExtResource("5_s")

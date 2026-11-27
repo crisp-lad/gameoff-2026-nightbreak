@@ -1,31 +1,12 @@
-[gd_resource type="Resource" script_class="MonsterData" format=3]
+[gd_resource type="Resource" script_class="MonsterData" format=3 uid="uid://c8ihf4mxg2mur"]
 
-[ext_resource type="Script" path="res://monsters/monster_data.gd" id="1_s"]
-[ext_resource type="Script" path="res://cards/card_data.gd" id="2_s"]
-[ext_resource type="Script" path="res://cards/abilities/stat_modifier_ability.gd" id="3_s"]
-[ext_resource type="Script" path="res://cards/abilities/growing_stat_ability.gd" id="4_s"]
-[ext_resource type="Script" path="res://cards/abilities/player_discard_ability.gd" id="5_s"]
-[ext_resource type="Script" path="res://cards/abilities/pierce_ability.gd" id="6_s"]
-[ext_resource type="Script" path="res://cards/abilities/brittle_ability.gd" id="7_s"]
-
-[sub_resource type="Resource" id="Resource_c0_day"]
-script = ExtResource("3_s")
-amount = -1
-
-[sub_resource type="Resource" id="Resource_c0_night"]
-script = ExtResource("4_s")
-amount = 1
-stat = 1
-
-[sub_resource type="Resource" id="Resource_c0"]
-script = ExtResource("2_s")
-display_name = "Stone Troll"
-rarity = 1
-life = 10
-day_stat = 1
-day_ability = SubResource("Resource_c0_day")
-night_stat = 3
-night_ability = SubResource("Resource_c0_night")
+[ext_resource type="Script" uid="uid://boa142oo1db3b" path="res://monsters/monster_data.gd" id="1_s"]
+[ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://cards/card_data.gd" id="2_s"]
+[ext_resource type="Script" uid="uid://o1fl8pvxfe76" path="res://cards/abilities/stat_modifier_ability.gd" id="3_s"]
+[ext_resource type="Script" uid="uid://dhgn5lbjo6k4u" path="res://cards/abilities/growing_stat_ability.gd" id="4_s"]
+[ext_resource type="Script" uid="uid://cp1yk5rminrol" path="res://cards/abilities/player_discard_ability.gd" id="5_s"]
+[ext_resource type="Script" uid="uid://dkgx1knrd6mcw" path="res://cards/abilities/pierce_ability.gd" id="6_s"]
+[ext_resource type="Script" uid="uid://0gx57x5nfdb8" path="res://cards/abilities/brittle_ability.gd" id="7_s"]
 
 [sub_resource type="Resource" id="Resource_c1_day"]
 script = ExtResource("5_s")
@@ -45,11 +26,9 @@ night_ability = SubResource("Resource_c1_night")
 
 [sub_resource type="Resource" id="Resource_c2_day"]
 script = ExtResource("4_s")
-amount = 1
 
 [sub_resource type="Resource" id="Resource_c2_night"]
 script = ExtResource("7_s")
-amount = 1
 
 [sub_resource type="Resource" id="Resource_c2"]
 script = ExtResource("2_s")
@@ -58,6 +37,24 @@ type = 1
 rarity = 1
 day_ability = SubResource("Resource_c2_day")
 night_ability = SubResource("Resource_c2_night")
+
+[sub_resource type="Resource" id="Resource_c0_day"]
+script = ExtResource("3_s")
+amount = -1
+
+[sub_resource type="Resource" id="Resource_c0_night"]
+script = ExtResource("4_s")
+stat = 1
+
+[sub_resource type="Resource" id="Resource_c0"]
+script = ExtResource("2_s")
+display_name = "Stone Troll"
+rarity = 1
+life = 10
+day_stat = 1
+day_ability = SubResource("Resource_c0_day")
+night_stat = 3
+night_ability = SubResource("Resource_c0_night")
 
 [resource]
 script = ExtResource("1_s")

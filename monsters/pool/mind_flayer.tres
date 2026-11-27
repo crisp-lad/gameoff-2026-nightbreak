@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" uid="uid://boa142oo1db3b" path="res://monsters/monster_data.gd" id="1_s"]
 [ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://cards/card_data.gd" id="2_s"]
-[ext_resource type="Texture2D" uid="uid://11g6lbntoidm" path="res://assets/cards/art/grove_warden.png" id="2_wtlcg"]
 [ext_resource type="Script" uid="uid://dxujxiwshetjm" path="res://cards/abilities/player_hand_size_ability.gd" id="3_s"]
 [ext_resource type="Script" uid="uid://o1fl8pvxfe76" path="res://cards/abilities/stat_modifier_ability.gd" id="4_s"]
 [ext_resource type="Script" uid="uid://cp1yk5rminrol" path="res://cards/abilities/player_discard_ability.gd" id="5_s"]

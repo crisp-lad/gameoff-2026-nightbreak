@@ -1,33 +1,15 @@
-[gd_resource type="Resource" script_class="MonsterData" format=3]
+[gd_resource type="Resource" script_class="MonsterData" format=3 uid="uid://diu4weo64ym5j"]
 
-[ext_resource type="Script" path="res://monsters/monster_data.gd" id="1_s"]
-[ext_resource type="Script" path="res://cards/card_data.gd" id="2_s"]
-[ext_resource type="Script" path="res://cards/abilities/pierce_ability.gd" id="3_s"]
-[ext_resource type="Script" path="res://cards/abilities/stat_modifier_ability.gd" id="4_s"]
-[ext_resource type="Script" path="res://cards/abilities/shift_ability.gd" id="5_s"]
-[ext_resource type="Script" path="res://cards/abilities/player_discard_ability.gd" id="6_s"]
-[ext_resource type="Script" path="res://cards/abilities/thorns_ability.gd" id="7_s"]
-[ext_resource type="Script" path="res://cards/abilities/heal_ability.gd" id="8_s"]
-[ext_resource type="Script" path="res://cards/abilities/brittle_ability.gd" id="9_s"]
-[ext_resource type="Script" path="res://cards/abilities/player_hand_size_ability.gd" id="10_s"]
-
-[sub_resource type="Resource" id="Resource_c0_day"]
-script = ExtResource("3_s")
-amount = 4
-
-[sub_resource type="Resource" id="Resource_c0_night"]
-script = ExtResource("4_s")
-amount = 1
-
-[sub_resource type="Resource" id="Resource_c0"]
-script = ExtResource("2_s")
-display_name = "Thunder Roc"
-rarity = 3
-life = 10
-day_stat = 4
-day_ability = SubResource("Resource_c0_day")
-night_stat = 2
-night_ability = SubResource("Resource_c0_night")
+[ext_resource type="Script" uid="uid://boa142oo1db3b" path="res://monsters/monster_data.gd" id="1_s"]
+[ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://cards/card_data.gd" id="2_s"]
+[ext_resource type="Script" uid="uid://dkgx1knrd6mcw" path="res://cards/abilities/pierce_ability.gd" id="3_s"]
+[ext_resource type="Script" uid="uid://o1fl8pvxfe76" path="res://cards/abilities/stat_modifier_ability.gd" id="4_s"]
+[ext_resource type="Script" uid="uid://dyihai0ioujei" path="res://cards/abilities/shift_ability.gd" id="5_s"]
+[ext_resource type="Script" uid="uid://cp1yk5rminrol" path="res://cards/abilities/player_discard_ability.gd" id="6_s"]
+[ext_resource type="Script" uid="uid://c0th8y4wumuds" path="res://cards/abilities/thorns_ability.gd" id="7_s"]
+[ext_resource type="Script" uid="uid://b7jpqoudn54h0" path="res://cards/abilities/heal_ability.gd" id="8_s"]
+[ext_resource type="Script" uid="uid://0gx57x5nfdb8" path="res://cards/abilities/brittle_ability.gd" id="9_s"]
+[ext_resource type="Script" uid="uid://dxujxiwshetjm" path="res://cards/abilities/player_hand_size_ability.gd" id="10_s"]
 
 [sub_resource type="Resource" id="Resource_c1_day"]
 script = ExtResource("5_s")
@@ -46,11 +28,9 @@ night_ability = SubResource("Resource_c1_night")
 
 [sub_resource type="Resource" id="Resource_c2_day"]
 script = ExtResource("4_s")
-amount = 1
 
 [sub_resource type="Resource" id="Resource_c2_night"]
 script = ExtResource("7_s")
-amount = 1
 
 [sub_resource type="Resource" id="Resource_c2"]
 script = ExtResource("2_s")
@@ -65,7 +45,6 @@ script = ExtResource("8_s")
 
 [sub_resource type="Resource" id="Resource_c3_night"]
 script = ExtResource("9_s")
-amount = 1
 
 [sub_resource type="Resource" id="Resource_c3"]
 script = ExtResource("2_s")
@@ -90,6 +69,23 @@ type = 2
 rarity = 3
 day_ability = SubResource("Resource_c4_day")
 night_ability = SubResource("Resource_c4_night")
+
+[sub_resource type="Resource" id="Resource_c0_day"]
+script = ExtResource("3_s")
+amount = 4
+
+[sub_resource type="Resource" id="Resource_c0_night"]
+script = ExtResource("4_s")
+
+[sub_resource type="Resource" id="Resource_c0"]
+script = ExtResource("2_s")
+display_name = "Thunder Roc"
+rarity = 3
+life = 10
+day_stat = 4
+day_ability = SubResource("Resource_c0_day")
+night_stat = 2
+night_ability = SubResource("Resource_c0_night")
 
 [resource]
 script = ExtResource("1_s")

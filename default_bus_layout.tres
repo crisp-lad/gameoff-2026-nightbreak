@@ -1,4 +1,4 @@
-[gd_resource type="AudioBusLayout" format=3]
+[gd_resource type="AudioBusLayout" format=3 uid="uid://d3p1mt6w6k010"]
 
 [resource]
 bus/1/name = &"Music"

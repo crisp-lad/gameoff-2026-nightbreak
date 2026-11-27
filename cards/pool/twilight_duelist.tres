@@ -1,15 +1,14 @@
-[gd_resource type="Resource" script_class="CardData" format=3]
+[gd_resource type="Resource" script_class="CardData" format=3 uid="uid://dgo875ygjf5u1"]
 
-[ext_resource type="Script" path="res://cards/card_data.gd" id="1_data"]
-[ext_resource type="Script" path="res://cards/abilities/adjacent_heal_ability.gd" id="2_ab"]
-[ext_resource type="Script" path="res://cards/abilities/player_hand_size_ability.gd" id="3_ab"]
+[ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://cards/card_data.gd" id="1_data"]
+[ext_resource type="Script" uid="uid://0mjieybhycpv" path="res://cards/abilities/adjacent_heal_ability.gd" id="2_ab"]
+[ext_resource type="Script" uid="uid://dxujxiwshetjm" path="res://cards/abilities/player_hand_size_ability.gd" id="3_ab"]
 
 [sub_resource type="Resource" id="Resource_day"]
 script = ExtResource("2_ab")
 
 [sub_resource type="Resource" id="Resource_night"]
 script = ExtResource("3_ab")
-amount = 1
 
 [resource]
 script = ExtResource("1_data")
@@ -17,6 +16,6 @@ display_name = "Twilight Duelist"
 rarity = 2
 life = 3
 day_stat = 4
-night_stat = 3
 day_ability = SubResource("Resource_day")
+night_stat = 3
 night_ability = SubResource("Resource_night")

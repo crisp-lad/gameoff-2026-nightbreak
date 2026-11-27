@@ -2,19 +2,19 @@
 
 [ext_resource type="Script" uid="uid://o1xodma4scn4" path="res://cards/card.gd" id="1_d81rb"]
 [ext_resource type="Script" uid="uid://jiit8i2wjyd0" path="res://cards/card_motion.gd" id="3_motion"]
-[ext_resource type="Script" path="res://cards/card_stack.gd" id="14_stack"]
 [ext_resource type="Script" uid="uid://cstfincg3rytu" path="res://cards/card_face.gd" id="4_face"]
 [ext_resource type="Script" uid="uid://kq22gptr8r6w" path="res://cards/card_highlight.gd" id="5_highlight"]
-[ext_resource type="Texture2D" path="res://assets/icons/life.svg" id="13_life"]
-[ext_resource type="Texture2D" path="res://assets/icons/thorns.svg" id="8_thorns"]
-[ext_resource type="Texture2D" path="res://assets/icons/pierce.svg" id="9_pierce"]
-[ext_resource type="Texture2D" path="res://assets/icons/poison.svg" id="10_poison"]
-[ext_resource type="Texture2D" path="res://assets/icons/brittle.svg" id="11_brittle"]
-[ext_resource type="Texture2D" path="res://assets/icons/frail.svg" id="12_frail"]
-[ext_resource type="Texture2D" path="res://assets/icons/poison_hit.svg" id="15_poison_hit"]
-[ext_resource type="Texture2D" path="res://assets/icons/brittle_hit.svg" id="16_brittle_hit"]
-[ext_resource type="Texture2D" path="res://assets/icons/frail_hit.svg" id="17_frail_hit"]
 [ext_resource type="FontFile" uid="uid://0hbb8u8nqhum" path="res://assets/fonts/title/PirataOne-Regular.ttf" id="7_title"]
+[ext_resource type="Texture2D" uid="uid://bxnxcsas6dv1e" path="res://assets/icons/thorns.svg" id="8_thorns"]
+[ext_resource type="Texture2D" uid="uid://d0qdd6nldmkfi" path="res://assets/icons/pierce.svg" id="9_pierce"]
+[ext_resource type="Texture2D" uid="uid://b36ucxxecdqtx" path="res://assets/icons/poison.svg" id="10_poison"]
+[ext_resource type="Texture2D" uid="uid://b7sjg2gut12vc" path="res://assets/icons/brittle.svg" id="11_brittle"]
+[ext_resource type="Texture2D" uid="uid://lxndbo2hbrhy" path="res://assets/icons/frail.svg" id="12_frail"]
+[ext_resource type="Texture2D" uid="uid://gdgbthg4dq24" path="res://assets/icons/life.svg" id="13_life"]
+[ext_resource type="Script" uid="uid://yijpude27ayf" path="res://cards/card_stack.gd" id="14_stack"]
+[ext_resource type="Texture2D" uid="uid://c46eosu6wag60" path="res://assets/icons/poison_hit.svg" id="15_poison_hit"]
+[ext_resource type="Texture2D" uid="uid://bijdwytu35uo" path="res://assets/icons/brittle_hit.svg" id="16_brittle_hit"]
+[ext_resource type="Texture2D" uid="uid://8n7kutpaf4hk" path="res://assets/icons/frail_hit.svg" id="17_frail_hit"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_k7yv6"]
 bg_color = Color(0.3019608, 0.34509805, 0.5019608, 1)
@@ -89,7 +89,7 @@ offset_bottom = 35.0
 theme_override_font_sizes/font_size = 22
 text = "0"
 
-[node name="DayThorns" type="Label" parent="Face"]
+[node name="DayThorns" type="Label" parent="Face" unique_id=107513867]
 visible = false
 layout_mode = 0
 offset_left = 37.0
@@ -99,7 +99,7 @@ offset_bottom = 63.0
 theme_override_font_sizes/font_size = 22
 text = "0"
 
-[node name="DayThornsIcon" type="TextureRect" parent="Face"]
+[node name="DayThornsIcon" type="TextureRect" parent="Face" unique_id=1960126416]
 visible = false
 layout_mode = 0
 offset_left = 9.0
@@ -109,7 +109,7 @@ offset_bottom = 58.0
 mouse_filter = 2
 texture = ExtResource("8_thorns")
 
-[node name="DayPoison" type="Label" parent="Face"]
+[node name="DayPoison" type="Label" parent="Face" unique_id=688959328]
 visible = false
 layout_mode = 0
 offset_left = 37.0
@@ -119,7 +119,7 @@ offset_bottom = 63.0
 theme_override_font_sizes/font_size = 22
 text = "0"
 
-[node name="DayPoisonIcon" type="TextureRect" parent="Face"]
+[node name="DayPoisonIcon" type="TextureRect" parent="Face" unique_id=1019098878]
 visible = false
 layout_mode = 0
 offset_left = 9.0
@@ -129,7 +129,7 @@ offset_bottom = 58.0
 mouse_filter = 2
 texture = ExtResource("10_poison")
 
-[node name="DayBrittle" type="Label" parent="Face"]
+[node name="DayBrittle" type="Label" parent="Face" unique_id=292881452]
 visible = false
 layout_mode = 0
 offset_left = 37.0
@@ -139,7 +139,7 @@ offset_bottom = 63.0
 theme_override_font_sizes/font_size = 22
 text = "0"
 
-[node name="DayBrittleIcon" type="TextureRect" parent="Face"]
+[node name="DayBrittleIcon" type="TextureRect" parent="Face" unique_id=232192251]
 visible = false
 layout_mode = 0
 offset_left = 9.0
@@ -149,7 +149,7 @@ offset_bottom = 58.0
 mouse_filter = 2
 texture = ExtResource("11_brittle")
 
-[node name="DayFrail" type="Label" parent="Face"]
+[node name="DayFrail" type="Label" parent="Face" unique_id=731814087]
 visible = false
 layout_mode = 0
 offset_left = 37.0
@@ -159,7 +159,7 @@ offset_bottom = 63.0
 theme_override_font_sizes/font_size = 22
 text = "0"
 
-[node name="DayFrailIcon" type="TextureRect" parent="Face"]
+[node name="DayFrailIcon" type="TextureRect" parent="Face" unique_id=1747312887]
 visible = false
 layout_mode = 0
 offset_left = 9.0
@@ -169,7 +169,7 @@ offset_bottom = 58.0
 mouse_filter = 2
 texture = ExtResource("12_frail")
 
-[node name="DayPoisonHit" type="Label" parent="Face"]
+[node name="DayPoisonHit" type="Label" parent="Face" unique_id=1875210229]
 visible = false
 layout_mode = 0
 offset_left = 37.0
@@ -179,7 +179,7 @@ offset_bottom = 63.0
 theme_override_font_sizes/font_size = 22
 text = "0"
 
-[node name="DayPoisonHitIcon" type="TextureRect" parent="Face"]
+[node name="DayPoisonHitIcon" type="TextureRect" parent="Face" unique_id=880110229]
 visible = false
 layout_mode = 0
 offset_left = 9.0
@@ -189,7 +189,7 @@ offset_bottom = 58.0
 mouse_filter = 2
 texture = ExtResource("15_poison_hit")
 
-[node name="DayBrittleHit" type="Label" parent="Face"]
+[node name="DayBrittleHit" type="Label" parent="Face" unique_id=933953476]
 visible = false
 layout_mode = 0
 offset_left = 37.0
@@ -199,7 +199,7 @@ offset_bottom = 63.0
 theme_override_font_sizes/font_size = 22
 text = "0"
 
-[node name="DayBrittleHitIcon" type="TextureRect" parent="Face"]
+[node name="DayBrittleHitIcon" type="TextureRect" parent="Face" unique_id=1560625197]
 visible = false
 layout_mode = 0
 offset_left = 9.0
@@ -209,7 +209,7 @@ offset_bottom = 58.0
 mouse_filter = 2
 texture = ExtResource("16_brittle_hit")
 
-[node name="DayFrailHit" type="Label" parent="Face"]
+[node name="DayFrailHit" type="Label" parent="Face" unique_id=238606897]
 visible = false
 layout_mode = 0
 offset_left = 37.0
@@ -219,7 +219,7 @@ offset_bottom = 63.0
 theme_override_font_sizes/font_size = 22
 text = "0"
 
-[node name="DayFrailHitIcon" type="TextureRect" parent="Face"]
+[node name="DayFrailHitIcon" type="TextureRect" parent="Face" unique_id=681358247]
 visible = false
 layout_mode = 0
 offset_left = 9.0
@@ -229,7 +229,7 @@ offset_bottom = 58.0
 mouse_filter = 2
 texture = ExtResource("17_frail_hit")
 
-[node name="DayPierce" type="Label" parent="Face"]
+[node name="DayPierce" type="Label" parent="Face" unique_id=1095060946]
 visible = false
 layout_mode = 0
 offset_left = 37.0
@@ -239,7 +239,7 @@ offset_bottom = 63.0
 theme_override_font_sizes/font_size = 22
 text = "0"
 
-[node name="DayPierceIcon" type="TextureRect" parent="Face"]
+[node name="DayPierceIcon" type="TextureRect" parent="Face" unique_id=447844190]
 visible = false
 layout_mode = 0
 offset_left = 9.0
@@ -275,7 +275,7 @@ text = "Name"
 horizontal_alignment = 1
 text_overrun_behavior = 3
 
-[node name="LifeIcon" type="TextureRect" parent="Face"]
+[node name="LifeIcon" type="TextureRect" parent="Face" unique_id=1076478459]
 layout_mode = 0
 offset_left = 72.0
 offset_top = 242.0
@@ -284,7 +284,7 @@ offset_bottom = 265.0
 mouse_filter = 2
 texture = ExtResource("13_life")
 
-[node name="Life" type="Label" parent="Face"]
+[node name="Life" type="Label" parent="Face" unique_id=1923217968]
 layout_mode = 0
 offset_left = 101.0
 offset_top = 238.0
@@ -324,7 +324,7 @@ theme_override_font_sizes/font_size = 22
 text = "0"
 vertical_alignment = 2
 
-[node name="NightThorns" type="Label" parent="Face"]
+[node name="NightThorns" type="Label" parent="Face" unique_id=1320997816]
 visible = false
 layout_mode = 0
 offset_left = 136.0
@@ -335,7 +335,7 @@ theme_override_font_sizes/font_size = 22
 text = "0"
 vertical_alignment = 2
 
-[node name="NightThornsIcon" type="TextureRect" parent="Face"]
+[node name="NightThornsIcon" type="TextureRect" parent="Face" unique_id=591905802]
 visible = false
 layout_mode = 0
 offset_left = 155.0
@@ -345,7 +345,7 @@ offset_bottom = 288.0
 mouse_filter = 2
 texture = ExtResource("8_thorns")
 
-[node name="NightPoison" type="Label" parent="Face"]
+[node name="NightPoison" type="Label" parent="Face" unique_id=1965411312]
 visible = false
 layout_mode = 0
 offset_left = 136.0
@@ -356,7 +356,7 @@ theme_override_font_sizes/font_size = 22
 text = "0"
 vertical_alignment = 2
 
-[node name="NightPoisonIcon" type="TextureRect" parent="Face"]
+[node name="NightPoisonIcon" type="TextureRect" parent="Face" unique_id=1362282587]
 visible = false
 layout_mode = 0
 offset_left = 155.0
@@ -366,7 +366,7 @@ offset_bottom = 288.0
 mouse_filter = 2
 texture = ExtResource("10_poison")
 
-[node name="NightBrittle" type="Label" parent="Face"]
+[node name="NightBrittle" type="Label" parent="Face" unique_id=559527506]
 visible = false
 layout_mode = 0
 offset_left = 136.0
@@ -377,7 +377,7 @@ theme_override_font_sizes/font_size = 22
 text = "0"
 vertical_alignment = 2
 
-[node name="NightBrittleIcon" type="TextureRect" parent="Face"]
+[node name="NightBrittleIcon" type="TextureRect" parent="Face" unique_id=1270299235]
 visible = false
 layout_mode = 0
 offset_left = 155.0
@@ -387,7 +387,7 @@ offset_bottom = 288.0
 mouse_filter = 2
 texture = ExtResource("11_brittle")
 
-[node name="NightFrail" type="Label" parent="Face"]
+[node name="NightFrail" type="Label" parent="Face" unique_id=985130884]
 visible = false
 layout_mode = 0
 offset_left = 136.0
@@ -398,7 +398,7 @@ theme_override_font_sizes/font_size = 22
 text = "0"
 vertical_alignment = 2
 
-[node name="NightFrailIcon" type="TextureRect" parent="Face"]
+[node name="NightFrailIcon" type="TextureRect" parent="Face" unique_id=599892322]
 visible = false
 layout_mode = 0
 offset_left = 155.0
@@ -408,7 +408,7 @@ offset_bottom = 288.0
 mouse_filter = 2
 texture = ExtResource("12_frail")
 
-[node name="NightPoisonHit" type="Label" parent="Face"]
+[node name="NightPoisonHit" type="Label" parent="Face" unique_id=1918040432]
 visible = false
 layout_mode = 0
 offset_left = 136.0
@@ -419,7 +419,7 @@ theme_override_font_sizes/font_size = 22
 text = "0"
 vertical_alignment = 2
 
-[node name="NightPoisonHitIcon" type="TextureRect" parent="Face"]
+[node name="NightPoisonHitIcon" type="TextureRect" parent="Face" unique_id=52105859]
 visible = false
 layout_mode = 0
 offset_left = 155.0
@@ -429,7 +429,7 @@ offset_bottom = 288.0
 mouse_filter = 2
 texture = ExtResource("15_poison_hit")
 
-[node name="NightBrittleHit" type="Label" parent="Face"]
+[node name="NightBrittleHit" type="Label" parent="Face" unique_id=820569861]
 visible = false
 layout_mode = 0
 offset_left = 136.0
@@ -440,7 +440,7 @@ theme_override_font_sizes/font_size = 22
 text = "0"
 vertical_alignment = 2
 
-[node name="NightBrittleHitIcon" type="TextureRect" parent="Face"]
+[node name="NightBrittleHitIcon" type="TextureRect" parent="Face" unique_id=1807880094]
 visible = false
 layout_mode = 0
 offset_left = 155.0
@@ -450,7 +450,7 @@ offset_bottom = 288.0
 mouse_filter = 2
 texture = ExtResource("16_brittle_hit")
 
-[node name="NightFrailHit" type="Label" parent="Face"]
+[node name="NightFrailHit" type="Label" parent="Face" unique_id=1480510683]
 visible = false
 layout_mode = 0
 offset_left = 136.0
@@ -461,7 +461,7 @@ theme_override_font_sizes/font_size = 22
 text = "0"
 vertical_alignment = 2
 
-[node name="NightFrailHitIcon" type="TextureRect" parent="Face"]
+[node name="NightFrailHitIcon" type="TextureRect" parent="Face" unique_id=1048347855]
 visible = false
 layout_mode = 0
 offset_left = 155.0
@@ -471,7 +471,7 @@ offset_bottom = 288.0
 mouse_filter = 2
 texture = ExtResource("17_frail_hit")
 
-[node name="NightPierce" type="Label" parent="Face"]
+[node name="NightPierce" type="Label" parent="Face" unique_id=589070359]
 visible = false
 layout_mode = 0
 offset_left = 136.0
@@ -482,7 +482,7 @@ theme_override_font_sizes/font_size = 22
 text = "0"
 vertical_alignment = 2
 
-[node name="NightPierceIcon" type="TextureRect" parent="Face"]
+[node name="NightPierceIcon" type="TextureRect" parent="Face" unique_id=922349972]
 visible = false
 layout_mode = 0
 offset_left = 155.0
@@ -496,5 +496,5 @@ texture = ExtResource("9_pierce")
 script = ExtResource("3_motion")
 highlight = NodePath("../Highlight")
 
-[node name="Stack" type="Node" parent="."]
+[node name="Stack" type="Node" parent="." unique_id=1483770047]
 script = ExtResource("14_stack")

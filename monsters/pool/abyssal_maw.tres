@@ -7,7 +7,7 @@
 [ext_resource type="Script" uid="uid://c0th8y4wumuds" path="res://cards/abilities/thorns_ability.gd" id="5_s"]
 [ext_resource type="Script" uid="uid://dkgx1knrd6mcw" path="res://cards/abilities/pierce_ability.gd" id="6_s"]
 [ext_resource type="Script" uid="uid://cm7tl35i70846" path="res://cards/abilities/poison_ability.gd" id="7_s"]
-[ext_resource type="Script" path="res://cards/abilities/heal_ability.gd" id="8_s"]
+[ext_resource type="Script" uid="uid://b7jpqoudn54h0" path="res://cards/abilities/heal_ability.gd" id="8_s"]
 [ext_resource type="Script" uid="uid://cp1yk5rminrol" path="res://cards/abilities/player_discard_ability.gd" id="9_s"]
 [ext_resource type="Texture2D" uid="uid://ctq5tjcdpxtmi" path="res://assets/cards/art/abyssal_maw.png" id="10_6flp8"]
 [ext_resource type="Script" uid="uid://dxujxiwshetjm" path="res://cards/abilities/player_hand_size_ability.gd" id="10_s"]

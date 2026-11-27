@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="CardData" format=3]
+[gd_resource type="Resource" script_class="CardData" format=3 uid="uid://pi137ot08y8m"]
 
-[ext_resource type="Script" path="res://cards/card_data.gd" id="1_s"]
-[ext_resource type="Script" path="res://cards/abilities/player_mill_ability.gd" id="2_s"]
-[ext_resource type="Script" path="res://cards/abilities/adjacent_poison_ability.gd" id="3_s"]
+[ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://cards/card_data.gd" id="1_s"]
+[ext_resource type="Script" uid="uid://jy7ykx27ysp" path="res://cards/abilities/player_mill_ability.gd" id="2_s"]
+[ext_resource type="Script" uid="uid://dywnfiqngsip3" path="res://cards/abilities/adjacent_poison_ability.gd" id="3_s"]
 
 [sub_resource type="Resource" id="Resource_day"]
 script = ExtResource("2_s")

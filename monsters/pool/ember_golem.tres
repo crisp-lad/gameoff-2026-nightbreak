@@ -1,33 +1,15 @@
-[gd_resource type="Resource" script_class="MonsterData" format=3]
+[gd_resource type="Resource" script_class="MonsterData" format=3 uid="uid://dewwndwiby3iq"]
 
-[ext_resource type="Script" path="res://monsters/monster_data.gd" id="1_s"]
-[ext_resource type="Script" path="res://cards/card_data.gd" id="2_s"]
-[ext_resource type="Script" path="res://cards/abilities/thorns_ability.gd" id="3_s"]
-[ext_resource type="Script" path="res://cards/abilities/frail_ability.gd" id="4_s"]
-[ext_resource type="Script" path="res://cards/abilities/stat_modifier_ability.gd" id="5_s"]
-[ext_resource type="Script" path="res://cards/abilities/poison_ability.gd" id="6_s"]
-[ext_resource type="Script" path="res://cards/abilities/player_discard_ability.gd" id="7_s"]
-[ext_resource type="Script" path="res://cards/abilities/player_mill_ability.gd" id="8_s"]
-[ext_resource type="Script" path="res://cards/abilities/pierce_ability.gd" id="9_s"]
-[ext_resource type="Script" path="res://cards/abilities/heal_ability.gd" id="10_s"]
-
-[sub_resource type="Resource" id="Resource_c0_day"]
-script = ExtResource("3_s")
-amount = 1
-
-[sub_resource type="Resource" id="Resource_c0_night"]
-script = ExtResource("4_s")
-amount = 1
-
-[sub_resource type="Resource" id="Resource_c0"]
-script = ExtResource("2_s")
-display_name = "Ember Golem"
-rarity = 2
-life = 6
-day_stat = 3
-day_ability = SubResource("Resource_c0_day")
-night_stat = 2
-night_ability = SubResource("Resource_c0_night")
+[ext_resource type="Script" uid="uid://boa142oo1db3b" path="res://monsters/monster_data.gd" id="1_s"]
+[ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://cards/card_data.gd" id="2_s"]
+[ext_resource type="Script" uid="uid://c0th8y4wumuds" path="res://cards/abilities/thorns_ability.gd" id="3_s"]
+[ext_resource type="Script" uid="uid://br44emvhjhxhn" path="res://cards/abilities/frail_ability.gd" id="4_s"]
+[ext_resource type="Script" uid="uid://o1fl8pvxfe76" path="res://cards/abilities/stat_modifier_ability.gd" id="5_s"]
+[ext_resource type="Script" uid="uid://cm7tl35i70846" path="res://cards/abilities/poison_ability.gd" id="6_s"]
+[ext_resource type="Script" uid="uid://cp1yk5rminrol" path="res://cards/abilities/player_discard_ability.gd" id="7_s"]
+[ext_resource type="Script" uid="uid://jy7ykx27ysp" path="res://cards/abilities/player_mill_ability.gd" id="8_s"]
+[ext_resource type="Script" uid="uid://dkgx1knrd6mcw" path="res://cards/abilities/pierce_ability.gd" id="9_s"]
+[ext_resource type="Script" uid="uid://b7jpqoudn54h0" path="res://cards/abilities/heal_ability.gd" id="10_s"]
 
 [sub_resource type="Resource" id="Resource_c1_day"]
 script = ExtResource("5_s")
@@ -35,7 +17,6 @@ amount = -1
 
 [sub_resource type="Resource" id="Resource_c1_night"]
 script = ExtResource("6_s")
-amount = 1
 
 [sub_resource type="Resource" id="Resource_c1"]
 script = ExtResource("2_s")
@@ -51,7 +32,6 @@ amount = 2
 
 [sub_resource type="Resource" id="Resource_c2_night"]
 script = ExtResource("8_s")
-amount = 1
 
 [sub_resource type="Resource" id="Resource_c2"]
 script = ExtResource("2_s")
@@ -75,6 +55,22 @@ type = 1
 rarity = 2
 day_ability = SubResource("Resource_c3_day")
 night_ability = SubResource("Resource_c3_night")
+
+[sub_resource type="Resource" id="Resource_c0_day"]
+script = ExtResource("3_s")
+
+[sub_resource type="Resource" id="Resource_c0_night"]
+script = ExtResource("4_s")
+
+[sub_resource type="Resource" id="Resource_c0"]
+script = ExtResource("2_s")
+display_name = "Ember Golem"
+rarity = 2
+life = 6
+day_stat = 3
+day_ability = SubResource("Resource_c0_day")
+night_stat = 2
+night_ability = SubResource("Resource_c0_night")
 
 [resource]
 script = ExtResource("1_s")

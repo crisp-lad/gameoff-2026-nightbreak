@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="CardData" format=3]
+[gd_resource type="Resource" script_class="CardData" format=3 uid="uid://waa5noibhjj3"]
 
-[ext_resource type="Script" path="res://cards/card_data.gd" id="1_data"]
-[ext_resource type="Script" path="res://cards/abilities/growing_stat_ability.gd" id="2_ab"]
-[ext_resource type="Script" path="res://cards/abilities/player_draw_ability.gd" id="3_ab"]
+[ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://cards/card_data.gd" id="1_data"]
+[ext_resource type="Script" uid="uid://dhgn5lbjo6k4u" path="res://cards/abilities/growing_stat_ability.gd" id="2_ab"]
+[ext_resource type="Script" uid="uid://dvv8vxvcv2713" path="res://cards/abilities/player_draw_ability.gd" id="3_ab"]
 
 [sub_resource type="Resource" id="Resource_day"]
 script = ExtResource("2_ab")
@@ -11,13 +11,12 @@ stat = 0
 
 [sub_resource type="Resource" id="Resource_night"]
 script = ExtResource("3_ab")
-amount = 1
 
 [resource]
 script = ExtResource("1_data")
 display_name = "Torchbearer"
 life = 2
 day_stat = 4
-night_stat = 2
 day_ability = SubResource("Resource_day")
+night_stat = 2
 night_ability = SubResource("Resource_night")
