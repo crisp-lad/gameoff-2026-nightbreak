@@ -446,9 +446,11 @@ static func get_changed_bbcode(text: String, color: Color) -> String:
 	return "[outline_color=#%s][color=#%s]%s[/color][/outline_color]" % [
 			CHANGED_OUTLINE_COLOR.to_html(false), color.to_html(false), text]
 
-# Shows the card's full life (Card.get_max_life()), or while it is damaged
-# its remaining life over its full life in DAMAGED_STAT_COLOR outlined in
-# CHANGED_OUTLINE_COLOR, with the life
+# Shows the card's full life (Card.get_max_life()), colored like a stat
+# (get_change_color()) against its base life
+# (CreatureStats.get_base_max_life()), so a life gain (Life) shows as
+# buffed, or while it is damaged its remaining life over its full life in
+# DAMAGED_STAT_COLOR outlined in CHANGED_OUTLINE_COLOR, with the life
 # icon. Hidden on a face-down card and one without stats. Life is the same in
 # both shifts, so it is never dimmed.
 func _update_life() -> void:
@@ -462,7 +464,7 @@ func _update_life() -> void:
 		_set_label_color(_life, DAMAGED_STAT_COLOR)
 	else:
 		_life.text = str(full)
-		_set_label_color(_life, Color.TRANSPARENT)
+		_set_label_color(_life, get_change_color(full, stats.get_base_max_life()))
 	_layout_life()
 
 # The card's amounts in `shift`, in AMOUNT_ROW's order.

@@ -11,6 +11,7 @@
 [ext_resource type="Script" uid="uid://o1fl8pvxfe76" path="res://cards/abilities/stat_modifier_ability.gd" id="10_s"]
 [ext_resource type="Texture2D" uid="uid://b22qxxwbc8exr" path="res://assets/cards/art/centicreed.png" id="11_80kh1"]
 [ext_resource type="Script" uid="uid://dxujxiwshetjm" path="res://cards/abilities/player_hand_size_ability.gd" id="11_s"]
+[ext_resource type="Script" uid="uid://cd0d5ovypbcdt" path="res://cards/abilities/life_ability.gd" id="life_s"]
 
 [sub_resource type="Resource" id="Resource_c1_day"]
 script = ExtResource("10_s")
@@ -44,7 +45,8 @@ day_ability = SubResource("Resource_c2_day")
 night_ability = SubResource("Resource_c2_night")
 
 [sub_resource type="Resource" id="Resource_c3_day"]
-script = ExtResource("3_s")
+script = ExtResource("life_s")
+amount = 4
 
 [sub_resource type="Resource" id="Resource_c3_night"]
 script = ExtResource("9_s")

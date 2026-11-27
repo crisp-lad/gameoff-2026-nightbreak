@@ -1,6 +1,6 @@
-## Every effect (StatModifier, Thorns, OnHit, Poison, Brittle, Frail,
+## Every effect (StatModifier, Life, Thorns, OnHit, Poison, Brittle, Frail,
 ## Piercing) on one Card, by how long it lasts and the shift it counts in: a
-## modifier's stat, or the shift thorns hit back in, an on-hit gives statuses in, a Brittle or Frail lowers armor or damage
+## modifier's stat (a Life counts in both), or the shift thorns hit back in, an on-hit gives statuses in, a Brittle or Frail lowers armor or damage
 ## in, a Poison hurts in, or a piercing lets the card's attacks ignore armor
 ## in. An effect lasts until it is removed (add()), or is also
 ## removed when the card leaves the shift it was given in, its scope

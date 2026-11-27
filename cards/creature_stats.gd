@@ -1,5 +1,5 @@
 ## A card's combat state and the rules that read it: its definition's base
-## stats and life (`data`), its effects (CardEffects: stat modifiers,
+## stats and life (`data`), its effects (CardEffects: stat modifiers, life,
 ## thorns, on-hit effects, statuses and piercings) and the damage it has
 ## taken. Card owns one and forwards its stat, damage and effect functions to
 ## it, where their rules are documented.
@@ -28,10 +28,11 @@ var data : CardData
 
 ## Damage taken since the card was last healed. It counts against the card's
 ## life (get_life()), which is the same in both shifts, so it is a plain
-## count rather than a StatModifier: a modifier sits on one shift's stat, and
-## nothing changes life. It stays from turn to turn: only leaving play and
-## heal abilities (HealAbility, heal()) heal, and the monster card heals when
-## it reveals a card (Combat).
+## count rather than a StatModifier: a modifier sits on one shift's stat. It
+## stays from turn to turn: only leaving play and heal abilities
+## (HealAbility, heal()) heal, the monster card heals when it reveals a card
+## (Combat), and losing a life gain removes as much damage
+## (_remove_lost_life()).
 var damage_taken := 0:
 	set(value):
 		damage_taken = value
@@ -68,11 +69,16 @@ func get_damage(shift: Shift.Type) -> int:
 	var stat := get_stat(shift)
 	return stat - clampi(get_frail(shift), 0, maxi(stat, 0))
 
-## The card's full life: CardData.life, the same in both shifts, never below
-## 1. Only damage kills a card (is_depleted()). Damage taken doesn't lower
-## it; see get_life().
-func get_max_life() -> int:
+## The card's full life without its life gains: CardData.life, never below 1.
+func get_base_max_life() -> int:
 	return maxi(1, data.get_life()) if data != null else 1
+
+## The card's full life: get_base_max_life() plus its life gains (Life), the
+## same in both shifts. Only damage kills a card (is_depleted()). Damage
+## taken doesn't lower it; see get_life(). A Life is always added for both
+## shifts (Life.counts_in_both_shifts()), so the day's sum is all of them.
+func get_max_life() -> int:
+	return get_base_max_life() + maxi(0, _effects.get_sum(Life, Shift.Type.DAY))
 
 ## The card's remaining life: get_max_life() minus damage_taken. Can be
 ## negative once more damage was taken than the card has life.
@@ -169,18 +175,37 @@ func add_scoped_effect(effect: RefCounted, shift: Shift.Type, scope: Shift.Type)
 
 ## Removes `effect` from every lifetime and shift it was added for.
 func remove_effect(effect: RefCounted) -> void:
+	var life := get_max_life()
 	_effects.erase(effect)
+	_remove_lost_life(life)
 	changed.emit()
 
 ## Removes every effect.
 func clear_effects() -> void:
+	var life := get_max_life()
 	_effects.clear()
+	_remove_lost_life(life)
 	changed.emit()
 
 ## Removes the effects scoped to every shift but `shift`, when the card
 ## switches to it.
 func clear_scopes_except(shift: Shift.Type) -> void:
+	var life := get_max_life()
 	_effects.clear_scopes_except(shift)
+	_remove_lost_life(life)
+
+## After effects were removed, removes as much damage as the full life went
+## down from `before` (get_max_life()), never below 0: a life gain (Life)
+## takes damage first, so losing it never kills. Every way an effect goes
+## (remove_effect(), clear_effects(), clear_scopes_except(),
+## remove_effects_from()) calls it, on a forecast's copy too, so a life gain
+## that ends with its shift or its source leaving play only takes away the
+## life it gave that the card still has. Life never changes in place: its
+## ability refuses a count (Life.is_gain_only()).
+func _remove_lost_life(before: int) -> void:
+	var lost := before - get_max_life()
+	if lost > 0 and damage_taken > 0:
+		damage_taken = maxi(0, damage_taken - lost)
 
 ## Notes that `effect` was given by `source`, a persistent card, so it goes
 ## when `source` leaves play (remove_effects_from()).
@@ -192,7 +217,9 @@ func set_effect_source(effect: RefCounted, source: Card) -> void:
 ## for the card's own stats when `source` leaves play (Ability), and for a
 ## copy's in a forecast (CombatForecast).
 func remove_effects_from(source: Card) -> void:
+	var life := get_max_life()
 	if _effects.erase_from(source.get_instance_id()):
+		_remove_lost_life(life)
 		changed.emit()
 
 ## Notes that `modifier` is a Pack amount of `per_creature` per player

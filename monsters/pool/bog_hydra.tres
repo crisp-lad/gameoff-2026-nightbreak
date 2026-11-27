@@ -3,13 +3,13 @@
 [ext_resource type="Script" uid="uid://boa142oo1db3b" path="res://monsters/monster_data.gd" id="1_s"]
 [ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://cards/card_data.gd" id="2_s"]
 [ext_resource type="Script" uid="uid://dhgn5lbjo6k4u" path="res://cards/abilities/growing_stat_ability.gd" id="3_s"]
-[ext_resource type="Script" uid="uid://b7jpqoudn54h0" path="res://cards/abilities/heal_ability.gd" id="4_s"]
 [ext_resource type="Script" uid="uid://cm7tl35i70846" path="res://cards/abilities/poison_ability.gd" id="5_s"]
 [ext_resource type="Script" uid="uid://jy7ykx27ysp" path="res://cards/abilities/player_mill_ability.gd" id="6_s"]
 [ext_resource type="Script" uid="uid://dkgx1knrd6mcw" path="res://cards/abilities/pierce_ability.gd" id="7_s"]
 [ext_resource type="Script" uid="uid://o1fl8pvxfe76" path="res://cards/abilities/stat_modifier_ability.gd" id="8_s"]
 [ext_resource type="Script" uid="uid://cp1yk5rminrol" path="res://cards/abilities/player_discard_ability.gd" id="9_s"]
 [ext_resource type="Texture2D" uid="uid://ba54ue6cfndm2" path="res://assets/cards/art/nocturn_nessie.png" id="9_yu3yd"]
+[ext_resource type="Script" uid="uid://cd0d5ovypbcdt" path="res://cards/abilities/life_ability.gd" id="life_s"]
 
 [sub_resource type="Resource" id="Resource_c1_day"]
 script = ExtResource("3_s")
@@ -62,7 +62,8 @@ script = ExtResource("3_s")
 stat = 0
 
 [sub_resource type="Resource" id="Resource_c0_night"]
-script = ExtResource("4_s")
+script = ExtResource("life_s")
+amount = 3
 
 [sub_resource type="Resource" id="Resource_c0"]
 script = ExtResource("2_s")

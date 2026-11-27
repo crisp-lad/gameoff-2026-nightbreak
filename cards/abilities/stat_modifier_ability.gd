@@ -14,7 +14,8 @@
 ## change by overriding only _create_modifier(): their descriptions name
 ## what the modifier changes (get_amount_text()). So do the pierce abilities
 ## (PierceAbility, GrowingPierceAbility), with a Piercing. The on-hit abilities (PoisonAbility, BrittleAbility,
-## FrailAbility and their neighbour versions) give an OnHit the same way.
+## FrailAbility and their neighbour versions) give an OnHit the same way,
+## and the life abilities (LifeAbility, AdjacentLifeAbility) a Life.
 class_name StatModifierAbility extends Ability
 
 ## Which stat(s) of each target change. AUTO picks per ability: see
@@ -42,26 +43,41 @@ const COUNT_EXPLANATIONS : Dictionary[Count, String] = {
 }
 
 ## Amount added to the stat when this ability triggers. Use a negative value
-## to reduce it.
-@export var amount : int = 1
+## to reduce it, except for a gain-only change (StatModifier.is_gain_only():
+## life), where a negative amount is an error and leaves it as it was.
+@export var amount : int = 1:
+	set(value):
+		if value < 0 and _create_modifier().is_gain_only():
+			_refuse("a gain-only ability can't be negative (%d)" % value)
+			return
+		amount = value
 ## Which stat(s) of each target change, whichever shift the ability triggers
 ## in. AUTO: the triggering shift's stat for a CREATURE or MODIFIER, both for
 ## an INSTANCE (both for the growing abilities). Ignored by thorns, pierce
-## and on-hit abilities, which always pick the triggering shift's
-## (get_affected_stat()).
+## and on-hit abilities, which always pick the triggering shift's, and by
+## the life abilities, which always pick both (get_affected_stat()).
 @export var stat : Stat = Stat.AUTO
 ## What `amount` is counted per: NONE for a flat amount, HAND or CREATURES
 ## to multiply it (get_count(), kept up to date). A growing
 ## ability (is_growing()) never counts: Stash and Pack never go with Grow, so
 ## setting either on one (in its card's file too, which sets it on load) is
-## an error and leaves it NONE.
+## an error and leaves it NONE. Nor does a gain-only one
+## (StatModifier.is_gain_only(): life), whose recount could lower it.
 @export var count : Count = Count.NONE:
 	set(value):
 		if value != Count.NONE and is_growing():
-			push_error("StatModifierAbility: a growing ability can't count (%s)%s"
-					% [COUNT_KEYWORDS[value], "" if resource_path.is_empty() else ", in " + resource_path])
+			_refuse("a growing ability can't count (%s)" % COUNT_KEYWORDS[value])
+			return
+		if value != Count.NONE and _create_modifier().is_gain_only():
+			_refuse("a gain-only ability can't count (%s)" % COUNT_KEYWORDS[value])
 			return
 		count = value
+
+## Logs why a setting was refused (amount, count), naming the card file it
+## was loaded from, if any.
+func _refuse(reason: String) -> void:
+	push_error("StatModifierAbility: %s%s" % [reason,
+			"" if resource_path.is_empty() else ", in " + resource_path])
 
 ## Triggered by a card attached to a creature (a MODIFIER or an INSTANCE),
 ## it acts from that creature: "its own stat" is the creature's.
@@ -135,10 +151,14 @@ func is_drawback_for(_side: Side.Type) -> bool:
 ## in `shift`: `stat`, or for AUTO, _get_auto_stat(). Never AUTO. A modifier
 ## that counts only in its shift (StatModifier.counts_in_its_shift_only():
 ## Thorns, OnHit, Piercing) always picks `shift`'s, whatever `stat`, the card type or
-## Grow.
+## Grow. One that counts in both (StatModifier.counts_in_both_shifts(): Life)
+## always picks both.
 func get_affected_stat(card: CardData, shift: Shift.Type) -> Stat:
-	if _create_modifier().counts_in_its_shift_only():
+	var modifier := _create_modifier()
+	if modifier.counts_in_its_shift_only():
 		return _get_shift_stat(shift)
+	if modifier.counts_in_both_shifts():
+		return Stat.BOTH
 	return _get_auto_stat(card, shift) if stat == Stat.AUTO else stat
 
 ## What AUTO means for this ability: a persistent card's change counts only

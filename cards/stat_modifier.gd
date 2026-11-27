@@ -28,3 +28,16 @@ func get_effect_name() -> String:
 ## Their descriptions needn't name another shift.
 func counts_in_its_shift_only() -> bool:
 	return false
+
+## True for a modifier that always counts in both shifts, whatever the
+## ability's `stat` or card type (StatModifierAbility.get_affected_stat()):
+## Life, since life is the same in both shifts.
+func counts_in_both_shifts() -> bool:
+	return false
+
+## True for a modifier that may only add: its ability refuses a negative
+## amount and a count (StatModifierAbility.amount, count), whose recount
+## changes the amount in place and could lower it. Life, whose loss removes
+## damage only when the modifier itself goes (CreatureStats).
+func is_gain_only() -> bool:
+	return false

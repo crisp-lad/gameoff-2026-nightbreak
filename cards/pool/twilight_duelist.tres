@@ -1,11 +1,11 @@
 [gd_resource type="Resource" script_class="CardData" format=3 uid="uid://dgo875ygjf5u1"]
 
 [ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://cards/card_data.gd" id="1_data"]
-[ext_resource type="Script" uid="uid://0mjieybhycpv" path="res://cards/abilities/adjacent_heal_ability.gd" id="2_ab"]
 [ext_resource type="Script" uid="uid://dxujxiwshetjm" path="res://cards/abilities/player_hand_size_ability.gd" id="3_ab"]
+[ext_resource type="Script" uid="uid://ch2unpsew3lyc" path="res://cards/abilities/adjacent_life_ability.gd" id="adjlife_s"]
 
 [sub_resource type="Resource" id="Resource_day"]
-script = ExtResource("2_ab")
+script = ExtResource("adjlife_s")
 
 [sub_resource type="Resource" id="Resource_night"]
 script = ExtResource("3_ab")
