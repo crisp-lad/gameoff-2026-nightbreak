@@ -113,10 +113,11 @@ offset_bottom = 96.0
 mouse_filter = 2
 script = ExtResource("26_runct")
 
-[node name="GameOverDialog" type="AcceptDialog" parent="HUD" unique_id=1354452012 node_paths=PackedStringArray("combat_log_dialog")]
+[node name="GameOverDialog" type="AcceptDialog" parent="HUD" unique_id=1354452012 node_paths=PackedStringArray("combat_log_dialog", "viewer")]
 unresizable = true
 script = ExtResource("18_gover")
 combat_log_dialog = NodePath("CombatLogDialog")
+viewer = NodePath("../CardViewer")
 
 [node name="CombatLogDialog" type="AcceptDialog" parent="HUD/GameOverDialog" unique_id=1078821622 node_paths=PackedStringArray("combat_log")]
 script = ExtResource("25_cldlg")

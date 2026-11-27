@@ -1,30 +1,24 @@
 ## Base class for side nodes that hold cards as child Card nodes (Hand,
-## PlayArea). Clicking one of its face-up cards (a press and release close
-## together) shows it large in `viewer`, with the cards attached to it
-## (CardViewer.show_card()): on a phone nothing can be hovered and cards are
-## small, so this is how cards are read there. Clicking a card attached to
-## one of its cards shows that card alone: it has no cards attached itself.
-## A press a subclass has used for something else (_use_press(), e.g. a long
-## press in PlayArea) shows nothing on its release.
+## PlayArea). Right-clicking one of its face-up cards, or long-pressing it
+## (CardPress: on a phone, holding a finger on it), shows it large in
+## `viewer`, with the cards attached to it (CardViewer.show_card()): on a
+## phone nothing can be hovered and cards are small, so this is how cards are
+## read there. Doing so on a card attached to one of its cards shows that
+## card alone: it has no cards attached itself. A click (or tap) on a card is
+## the zone's own action (_on_card_clicked()), e.g. holding a creature back
+## in PlayArea; a drag is neither.
 class_name CardZone extends SideNode
 
-## Shows a clicked card. A fixed pairing set in the game scene; without one,
-## clicking a card shows nothing.
+## Shows a right-clicked or long-pressed card. A fixed pairing set in the
+## game scene; without one, nothing is shown.
 @export var viewer : CardViewer
-
-## How far the mouse may move between the press and the release for them to
-## still count as a click on a card, not a drag.
-const CLICK_DISTANCE := 16.0
 
 var _layout_queued := false
 # The running move of each card (_start_tween()), killed before starting a
 # new one so two tweens never fight over the same card.
 var _tweens : Dictionary[Card, Tween] = {}
-# Where the mouse was last pressed on one of the zone's cards.
-var _press_position := Vector2.ZERO
-# True once the last press on one of the zone's cards was used for something
-# else than viewing (_use_press()).
-var _press_used := false
+# The last press on one of the zone's cards: a click, a long press or a drag.
+var _press := CardPress.new(self)
 
 # The area the cards are laid out in. Every zone scene has a Panel child.
 @onready var _panel : Control = $Panel
@@ -47,8 +41,7 @@ func get_cards() -> Array[Card]:
 
 # --- Card connections ---
 
-# A subclass that connects its own card signals overrides these two (or
-# _connect_view() and _disconnect_view(), for attached cards too) and calls
+# A subclass that connects its own card signals overrides these two and calls
 # super(). The cards attached to a card are connected for viewing as they
 # enter it: a card's children enter the tree after it and leave before it, so
 # a card moving in or out with cards attached connects or disconnects them
@@ -69,40 +62,39 @@ func _on_child_exiting(node: Node) -> void:
 		card.child_entered_tree.disconnect(_connect_view)
 		card.child_exiting_tree.disconnect(_disconnect_view)
 
-# Lets `node`, if it is a card, be clicked to view it (_view_if_clicked()).
+# Lets `node`, if it is a card, be clicked, long-pressed or right-clicked
+# (see the class comment).
 func _connect_view(node: Node) -> void:
 	var card := node as Card
 	if card != null:
-		card.pressed.connect(_remember_press)
-		card.released.connect(_view_if_clicked.bind(card))
+		card.pressed.connect(_start_press.bind(card))
+		card.released.connect(_end_press.bind(card))
+		card.secondary_pressed.connect(_on_card_long_pressed.bind(card))
 
 func _disconnect_view(node: Node) -> void:
 	var card := node as Card
 	if card != null:
-		card.pressed.disconnect(_remember_press)
-		card.released.disconnect(_view_if_clicked)
+		card.pressed.disconnect(_start_press)
+		card.released.disconnect(_end_press)
+		card.secondary_pressed.disconnect(_on_card_long_pressed)
 
-# --- Viewing ---
+# --- Clicks ---
 
-func _remember_press() -> void:
-	_press_position = get_global_mouse_position()
-	_press_used = false
+func _start_press(card: Card) -> void:
+	_press.start(get_global_mouse_position(), _on_card_long_pressed.bind(card))
 
-# Keeps the release of the press going on from showing the card.
-func _use_press() -> void:
-	_press_used = true
+func _end_press(card: Card) -> void:
+	if _press.end(get_global_mouse_position()):
+		_on_card_clicked(card)
 
-# True while the mouse is still within CLICK_DISTANCE of where the last press
-# on a card was.
-func _is_near_press() -> bool:
-	return get_global_mouse_position().distance_to(_press_position) <= CLICK_DISTANCE
+# `card` was clicked (or tapped): nothing here, a subclass's own action.
+func _on_card_clicked(_card: Card) -> void:
+	pass
 
-# Shows `card` in the viewer if it was clicked rather than dragged, unless it
-# is face down or the press was used (_use_press()).
-func _view_if_clicked(card: Card) -> void:
-	if viewer == null or not card.revealed or _press_used:
-		return
-	if _is_near_press():
+# `card` was long-pressed or right-clicked: shows it in the viewer, unless it
+# is face down. A subclass overriding it calls super().
+func _on_card_long_pressed(card: Card) -> void:
+	if viewer != null and card.revealed:
 		viewer.show_card(card)
 
 # --- Layout ---

@@ -6,12 +6,15 @@
 ##
 ## The cards ignore the mouse, so the grid can be dragged to scroll over them.
 ## A click on a card is a press and release in about the same place
-## (CardZone.CLICK_DISTANCE), which a drag to scroll never is: it emits
-## card_clicked.
+## (CardPress), which a drag to scroll never is: it emits card_clicked. A
+## right-click or a long press on a card emits card_viewed.
 class_name CardGrid extends ScrollContainer
 
 ## Emitted when the player clicks (or taps) a shown card.
 signal card_clicked(card: Card)
+## Emitted when the player right-clicks or long-presses a shown card, to see
+## it large.
+signal card_viewed(card: Card)
 
 const CARD_SPACING := 16
 
@@ -25,8 +28,8 @@ var padding := 0:
 
 var _margin : MarginContainer
 var _grid : GridContainer
-# Where the last left press on the grid was, in global coordinates.
-var _press_position := Vector2.ZERO
+# The last left press on the grid: a click, a long press or a drag.
+var _press := CardPress.new(self)
 
 # --- Lifecycle ---
 
@@ -97,15 +100,25 @@ static func _fit_scale(count: int, length: float, room: float) -> float:
 
 func _on_grid_input(event: InputEvent) -> void:
 	var button := event as InputEventMouseButton
-	if button == null or button.button_index != MOUSE_BUTTON_LEFT:
+	if button == null:
+		return
+	var card := _card_at(button.position)
+	if button.button_index == MOUSE_BUTTON_RIGHT and button.pressed:
+		if card != null:
+			card_viewed.emit(card)
+		return
+	if button.button_index != MOUSE_BUTTON_LEFT:
 		return
 	if button.pressed:
-		_press_position = button.global_position
-		return
-	if button.global_position.distance_to(_press_position) > CardZone.CLICK_DISTANCE:
-		return
+		if card != null:
+			_press.start(button.global_position, card_viewed.emit.bind(card))
+	elif _press.end(button.global_position) and card != null:
+		card_clicked.emit(card)
+
+# The shown card at `point`, in the grid's own coordinates, or null if none.
+func _card_at(point: Vector2) -> Card:
 	for child in _grid.get_children():
 		var frame := child as Control
-		if frame.get_rect().has_point(button.position):
-			card_clicked.emit(Card.get_child_cards(frame)[0])
-			return
+		if frame.get_rect().has_point(point):
+			return Card.get_child_cards(frame)[0]
+	return null

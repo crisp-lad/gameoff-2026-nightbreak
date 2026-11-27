@@ -11,6 +11,10 @@
 ## looks menacing next to the plain Next Monster (_style_boss_button()).
 ##
 ## After a win against a monster other than the boss it also shows two tabs:
+## On either tab, right-clicking or long-pressing a card (CardPress) shows it
+## large in `viewer`, with its keywords: this dialog hides meanwhile, since
+## it is exclusive and the viewer couldn't open over it, and comes back as
+## it was once the viewer closes (_view()).
 ## - Reward: the reward cards (Run.pick_rewards()). The player clicks one to
 ##   pick it, which makes it glow; clicking it again picks none, which skips
 ##   the reward. While the deck has no room for another card
@@ -102,6 +106,9 @@ const SKIP_FULL_TEXT := "skip the reward (your deck is full)"
 const REMOVE_FORMAT := "remove %s"
 const REMOVE_TEXT := "You may choose a card to remove from your deck:"
 const REMOVING_TEXT := "%s will be removed from your deck. Click it again to keep it."
+## Added to both tabs' notes: how to see a card large (_view()), by
+## right-click, or by long press on a phone (MobileUi).
+const VIEW_HINT := " %s a card to see it large."
 ## How a deck card chosen for removal, and a reward that can't be picked,
 ## are shown.
 const FADED_MODULATE := Color(1.0, 1.0, 1.0, 0.35)
@@ -126,6 +133,9 @@ const MOBILE_DECK_MAX_SCALE := 2.0
 ## The combat log window the Combat Log button opens, a child of this
 ## dialog. Set in the scene.
 @export var combat_log_dialog : CombatLogDialog
+## Shows a reward or deck card large (_view()). Set in the scene; without
+## one, cards can't be viewed.
+@export var viewer : CardViewer
 
 var _message : Label
 var _tabs : TabContainer
@@ -143,6 +153,10 @@ var _continues := false
 var _picked : CardData
 # The shown deck card the player chose to remove, null if none.
 var _removed : Card
+# The last press on a reward card: a click picks it, a long press shows it.
+var _press : CardPress
+# True while this dialog is hidden for the viewer (_view()).
+var _viewing := false
 
 # --- Lifecycle ---
 
@@ -162,6 +176,8 @@ func _ready() -> void:
 	for button : Button in [get_ok_button(), _boss_button, _log_button]:
 		Audio.bind_button(button)
 	custom_action.connect(_on_custom_action)
+	if viewer != null:
+		viewer.visibility_changed.connect(_on_viewer_visibility_changed)
 	_build_content()
 
 func _build_content() -> void:
@@ -182,12 +198,14 @@ func _build_content() -> void:
 	_rewards.alignment = BoxContainer.ALIGNMENT_CENTER
 	_rewards.add_theme_constant_override(&"separation", REWARD_SPACING)
 	reward_tab.add_child(_rewards)
+	_press = CardPress.new(_rewards)
 	var deck_tab := _add_tab("Deck")
 	_deck_note = _add_label(deck_tab, "Note", true)
 	_deck = CardGrid.new()
 	_deck.name = "Cards"
 	_deck.padding = DECK_PADDING
 	_deck.card_clicked.connect(_choose_removal)
+	_deck.card_viewed.connect(_view)
 	deck_tab.add_child(_deck)
 	_boss_note = _add_label(content, "BossNote", true)
 	_boss_note.text = BOSS_NOTE_TEXT
@@ -256,10 +274,11 @@ func _move_on(fight_boss: bool) -> void:
 # chosen.
 func _update_choices() -> void:
 	var has_room := RunManager.get_run().has_room(_get_removed_data())
-	_reward_note.text = REWARD_TEXT if has_room else DECK_FULL_TEXT % Run.MAX_DECK_SIZE
+	var hint := VIEW_HINT % ("Long-press" if MobileUi.enabled else "Right-click")
+	_reward_note.text = (REWARD_TEXT if has_room else DECK_FULL_TEXT % Run.MAX_DECK_SIZE) + hint
 	for card in get_reward_cards():
 		card.modulate = Color.WHITE if has_room else FADED_MODULATE
-	_deck_note.text = REMOVE_TEXT if _removed == null else REMOVING_TEXT % _removed.data.display_name
+	_deck_note.text = (REMOVE_TEXT if _removed == null else REMOVING_TEXT % _removed.data.display_name) + hint
 	_status.text = get_status_text()
 
 ## After a win the run goes on from, what either button will do: take the picked reward or skip it,
@@ -338,7 +357,12 @@ func _show_rewards(rewards: Array[CardData]) -> void:
 	var card_scale := MOBILE_REWARD_SCALE if MobileUi.enabled else REWARD_SCALE
 	for data in rewards:
 		var card := Card.create_for_display(data)
-		card.pressed.connect(_pick.bind(card))
+		card.pressed.connect(func() -> void:
+			_press.start(_rewards.get_global_mouse_position(), _view.bind(card)))
+		card.released.connect(func() -> void:
+			if _press.end(_rewards.get_global_mouse_position()):
+				_pick(card))
+		card.secondary_pressed.connect(_view.bind(card))
 		_rewards.add_child(CardFrame.create(card, card_scale))
 
 # Picks `card`'s reward and makes it glow instead of the one picked before,
@@ -355,6 +379,23 @@ func _set_picked(card: Card) -> void:
 	for shown in get_reward_cards():
 		shown.highlight_now = shown == card
 	_update_choices()
+
+# --- Viewing ---
+
+# Shows `card` large in the viewer, hiding this dialog until it closes
+# (_on_viewer_visibility_changed()). Nothing without a viewer.
+func _view(card: Card) -> void:
+	if viewer == null:
+		return
+	_viewing = true
+	hide()
+	viewer.show_card(card)
+
+# Brings this dialog back, as it was, once the viewer it hid for closes.
+func _on_viewer_visibility_changed() -> void:
+	if _viewing and not viewer.visible:
+		_viewing = false
+		popup_centered()
 
 # --- Deck ---
 

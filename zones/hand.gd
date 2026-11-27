@@ -4,9 +4,10 @@
 ## its own turn a card can be dragged out and dropped on `play_area`
 ## (PlayArea.can_play() / play_card()), a creature anywhere in the row;
 ## dropped anywhere else it flies back.
-## Outside its turn cards can be hovered but not picked up. Clicking a card
-## without dragging it away shows it large (CardZone). Only the player
-## has a hand (get_player_hand()).
+## Outside its turn cards can be hovered but not picked up. Right-clicking a
+## card, or long-pressing it without dragging it away, shows it large
+## (CardZone); a card picked up by that press goes back to its place first.
+## Only the player has a hand (get_player_hand()).
 class_name Hand extends CardZone
 
 ## Emitted when a modifier changes the hand size. `size` is the new value of
@@ -208,10 +209,22 @@ func drop_card(card: Card, global_point: Vector2) -> bool:
 	if play_area != null and play_area.can_play(card, global_point):
 		play_area.play_card(card, global_point)
 		return true
+	_return_card(card)
+	return false
+
+# Flies `card`, no longer dragged, back to its place in the hand.
+func _return_card(card: Card) -> void:
 	card.put_down(return_duration)
 	_flying_cards[card] = return_duration
 	_queue_layout()
-	return false
+
+# A long press that picked `card` up (_start_drag()) puts it back before it
+# is shown.
+func _on_card_long_pressed(card: Card) -> void:
+	if card == _dragged_card:
+		_stop_drag()
+		_return_card(card)
+	super(card)
 
 # --- Card connections ---
 

@@ -1,13 +1,14 @@
 ## Shows cards enlarged in a dialog, so they can be read, on a phone too: every
 ## card in a pile (CardPile) when the player clicks it (show_pile()), or a
 ## card in the hand or in play with the cards attached to it when the player
-## clicks that card (show_card(), CardZone); clicking an attached card shows
-## it alone. It shows a title, a note on how
+## right-clicks or long-presses that card (show_card(), CardZone); doing so
+## on an attached card shows it alone. GameOverDialog also shows its reward
+## and deck cards in it. It shows a title, a note on how
 ## the cards are ordered and a grid of the cards. A pile's cards are listed in
 ## the order and with the note the pile gives (CardPile.get_view_cards(),
 ## get_view_note()); the draw pile hides its real order. It shows the cards
-## as they were when opened. Clicking one of several shown cards shows it
-## alone, with its keywords, as clicking it on the board would.
+## as they were when opened. Clicking (or right-clicking, or long-pressing)
+## one of several shown cards shows it alone, with its keywords.
 ##
 ## The cards are shown in a CardGrid, as large as fits in the grid's room, up
 ## to the largest scale, in as many columns as fit. When even the smallest
@@ -72,8 +73,8 @@ const TITLE_FORMAT := "%s (%d)"
 ## The note under a card shown with show_card() that has cards attached.
 const ATTACHED_NOTE := "With its attached cards, oldest first."
 ## The note under a creature shown with show_card() that is held back
-## (Card.held_back), saying how to let it attack again (PlayArea): by
-## right-click, or by long press on a phone (MobileUi).
+## (Card.held_back), saying how to let it attack again (PlayArea): by a
+## click, or a tap on a phone (MobileUi).
 const HELD_NOTE := "Held back: it won't attack. %s it to let it attack again."
 ## Width of each column of panels beside the dialog. Wider on a phone, where
 ## the text is larger. Either fits beside a single card's dialog.
@@ -138,6 +139,7 @@ func _build_content() -> void:
 	_grid = CardGrid.new()
 	_grid.name = "Scroll"
 	_grid.card_clicked.connect(_on_card_clicked)
+	_grid.card_viewed.connect(_on_card_clicked)
 	content.add_child(_grid)
 
 # --- Showing ---
@@ -160,7 +162,7 @@ func show_card(card: Card) -> void:
 		shown.append(attached.create_copy())
 	var notes := PackedStringArray()
 	if card.held_back:
-		notes.append(HELD_NOTE % ("Long-press" if MobileUi.enabled else "Right-click"))
+		notes.append(HELD_NOTE % ("Tap" if MobileUi.enabled else "Click"))
 	if shown.size() > 1:
 		notes.append(ATTACHED_NOTE)
 	_show(card.data.display_name, " ".join(notes), shown)
@@ -189,7 +191,7 @@ func _show(p_title: String, note: String, cards: Array[Card]) -> void:
 	popup_centered()
 	_show_overlay(cards[0] if cards.size() == 1 else null)
 
-# One of several shown cards clicked: shows it alone, as it looks here, with
+# One of several shown cards clicked or viewed: shows it alone, as it looks here, with
 # its keywords. A single card shown is already alone.
 func _on_card_clicked(card: Card) -> void:
 	if get_shown_cards().size() > 1:
