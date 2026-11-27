@@ -257,8 +257,8 @@ static func describe(card: Card, shift: Shift.Type) -> String:
 	return text
 
 ## `card`'s thorns, statuses, on-hit statuses (Card.get_on_hit_amount()) and
-## piercing in `shift`, those it has, in the card face's order, e.g.
-## "thorns 2 poison 1 on-hit brittle 1 pierces"; empty if it has none.
+## pierce in `shift`, those it has, in the card face's order, e.g.
+## "thorns 2 poison 1 on-hit brittle 1 pierce 2"; empty if it has none.
 static func statuses_of(card: Card, shift: Shift.Type) -> String:
 	var parts : PackedStringArray = []
 	var counts : Dictionary[String, int] = {
@@ -269,11 +269,10 @@ static func statuses_of(card: Card, shift: Shift.Type) -> String:
 	}
 	for status : OnHit.Status in OnHit.STATUS_NAMES:
 		counts["on-hit " + OnHit.STATUS_NAMES[status].to_lower()] = card.get_on_hit_amount(status, shift)
+	counts["pierce"] = card.get_pierce(shift)
 	for status in counts:
 		if counts[status] > 0:
 			parts.append("%s %d" % [status, counts[status]])
-	if card.pierces_armor(shift):
-		parts.append("pierces")
 	return " ".join(parts)
 
 ## Every card in play and in the player's hand, one per line, indented

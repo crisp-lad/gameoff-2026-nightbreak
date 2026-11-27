@@ -123,15 +123,14 @@ func get_frail(shift: Shift.Type) -> int:
 ## `amount` minus its armor (get_armor()), but never below 1 (MIN_HIT_DAMAGE)
 ## for an attack that deals any damage, so armor lowers hits but never stops
 ## them: every attacker counts, and no stat or armor makes a card immune to
-## a weaker one. An attack dealing 0 or less does 0. A `piercing` attack
-## (pierces_armor()) ignores the armor. Only attacks are changed (Combat):
-## take_damage() itself ignores armor.
-func get_hit_damage(amount: int, shift: Shift.Type, piercing := false) -> int:
+## a weaker one. An attack dealing 0 or less does 0. An attack with `pierce`
+## (the attacker's get_pierce()) ignores up to that much of the armor, so
+## pierce at least as big as the armor ignores all of it. Only attacks are
+## changed (Combat): take_damage() itself ignores armor.
+func get_hit_damage(amount: int, shift: Shift.Type, pierce := 0) -> int:
 	if amount <= 0:
 		return 0
-	if piercing:
-		return amount
-	return maxi(MIN_HIT_DAMAGE, amount - get_armor(shift))
+	return maxi(MIN_HIT_DAMAGE, amount - maxi(0, get_armor(shift) - pierce))
 
 ## Adds `amount` to damage_taken.
 func take_damage(amount: int) -> void:
@@ -221,10 +220,11 @@ func recount_creatures(creatures: int) -> void:
 
 # --- Attack effects ---
 
-## True if the card's attacks in `shift` ignore the defender's armor
-## (get_hit_damage(), Combat): it has a Piercing for that shift.
-func pierces_armor(shift: Shift.Type) -> bool:
-	return _effects.has(Piercing, shift)
+## How much of the defender's armor the card's attacks in `shift` ignore
+## (get_hit_damage(), Combat): the sum of its Piercings for that shift, never
+## below 0.
+func get_pierce(shift: Shift.Type) -> int:
+	return maxi(0, _effects.get_sum(Piercing, shift))
 
 ## The on-hit effects the card's attacks in `shift` give the defender
 ## (Combat, add_status()).

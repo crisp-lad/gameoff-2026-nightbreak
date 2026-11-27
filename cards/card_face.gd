@@ -124,10 +124,10 @@ const BACK_BORDER_COLOR := Color(0.8, 0.8, 0.8)
 ## entry when the ability wraps).
 const ABILITY_GAP := 7.0
 ## The amounts in each shift's icon column, from the stat towards the middle
-## of the card, before the pierce icon: the card's thorns, the statuses on it (Card.get_poison(),
+## of the card: the card's thorns, the statuses on it (Card.get_poison(),
 ## get_brittle(), get_frail()), then the on-hit statuses its attacks give
-## (Card.get_on_hit_amount()), next to the pierce icon, the other effect on
-## its attacks. Each is hidden at 0. "node" is the name of its label in
+## (Card.get_on_hit_amount()), and last its pierce (Card.get_pierce()), the
+## other effect on its attacks. Each is hidden at 0. "node" is the name of its label in
 ## card.tscn after "Day" or "Night" (its icon's ends in "Icon"), "icon" the
 ## face icon explaining it. _get_amounts() reads them in this order.
 const AMOUNT_ROW : Array[Dictionary] = [
@@ -138,6 +138,7 @@ const AMOUNT_ROW : Array[Dictionary] = [
 	{"node": "PoisonHit", "icon": AbilityText.FaceIcon.POISON_HIT},
 	{"node": "BrittleHit", "icon": AbilityText.FaceIcon.BRITTLE_HIT},
 	{"node": "FrailHit", "icon": AbilityText.FaceIcon.FRAIL_HIT},
+	{"node": "Pierce", "icon": AbilityText.FaceIcon.PIERCE},
 ]
 ## Space left free at the card's left and right edges.
 const TEXT_MARGIN := 9.0
@@ -305,8 +306,8 @@ static func _text_theme(color: Color, outline: Color) -> Theme:
 
 # --- Labels ---
 
-## Shows each shift's stat, its thorns, statuses and on-hit statuses
-## (AMOUNT_ROW, each hidden at 0), the pierce icon (Card.pierces_armor()) and its ability text, with all but the stat
+## Shows each shift's stat, its thorns, statuses, on-hit statuses and pierce
+## (AMOUNT_ROW, each hidden at 0) and its ability text, with all but the stat
 ## dimmed for the inactive shift, and the card's life (_update_life()). The
 ## stats and life are hidden on cards without stats, and everything on a
 ## face-down card.
@@ -375,8 +376,6 @@ func _update_shift_labels(shift: Shift.Type, nodes: ShiftNodes) -> void:
 	stat_icon.texture = ARMOR_ICON if inactive else DAMAGE_ICON
 	var alpha := INACTIVE_SHIFT_ALPHA if inactive else 1.0
 	var stats := _shown_stats()
-	nodes.pierce_icon.visible = revealed and stats.pierces_armor(shift)
-	nodes.pierce_icon.modulate.a = alpha
 	var amounts := _get_amounts(shift)
 	for i in amounts.size():
 		_show_amount(nodes.amount_icons[i], nodes.amounts[i], amounts[i] if revealed else 0, alpha)
@@ -460,7 +459,7 @@ func _get_amounts(shift: Shift.Type) -> Array[int]:
 	return [stats.get_thorns(shift), stats.get_poison(shift), stats.get_brittle(shift),
 			stats.get_frail(shift), stats.get_on_hit_amount(OnHit.Status.POISON, shift),
 			stats.get_on_hit_amount(OnHit.Status.BRITTLE, shift),
-			stats.get_on_hit_amount(OnHit.Status.FRAIL, shift)]
+			stats.get_on_hit_amount(OnHit.Status.FRAIL, shift), stats.get_pierce(shift)]
 
 ## True if the face shows the card's life (_update_life()), for the card
 ## viewer to explain.
@@ -479,8 +478,8 @@ static func _show_amount(icon: TextureRect, label: Label, amount: int, alpha: fl
 ## What the card's row for `shift` shows, for the card viewer to explain
 ## (AbilityText.get_face_text()), from the card's edge: its stat as damage or
 ## armor, or as the day or night stat when it shows no stat icon, then its
-## icon column: thorns, statuses and on-hit statuses (AMOUNT_ROW) and pierce. None for a
-## face-down card or one without stats, any of those and pierce. The life isn't on a row (shows_life()).
+## icon column: thorns, statuses, on-hit statuses and pierce (AMOUNT_ROW). None for a
+## face-down card or one without stats, any of those. The life isn't on a row (shows_life()).
 func get_shown_icons(shift: Shift.Type) -> Array[AbilityText.FaceIcon]:
 	var nodes := _shift_nodes[shift]
 	var shown : Array[AbilityText.FaceIcon] = []
@@ -493,8 +492,6 @@ func get_shown_icons(shift: Shift.Type) -> Array[AbilityText.FaceIcon]:
 	for i in AMOUNT_ROW.size():
 		if nodes.amount_icons[i].visible:
 			shown.append(AMOUNT_ROW[i]["icon"] as AbilityText.FaceIcon)
-	if nodes.pierce_icon.visible:
-		shown.append(AbilityText.FaceIcon.PIERCE)
 	return shown
 
 # True if the card has a shift its ability triggers for: its active shift in
@@ -549,7 +546,7 @@ func _add_forecast_icon(icon_name: String, texture: Texture2D) -> TextureRect:
 # from the shift's own side of the card: the day's from the left edge
 # downwards, the night's from the right edge upwards, so a card reads the same
 # turned upside down. The stat row is the stat icon on the edge, then its
-# number. The column holds AMOUNT_ROW and the pierce icon, each visible one in
+# number. The column holds AMOUNT_ROW, each visible one in
 # the next slot from the stat (COLUMN_STEP apart), its icon on the edge and its
 # amount towards the middle. A long night column covers the name, which spans
 # the card: kept tight, the column reads as one group. The ability fills the stat row's other side and wraps
@@ -564,8 +561,6 @@ func _layout_shift_rows(nodes: ShiftNodes) -> void:
 	for i in nodes.amounts.size():
 		var amount_entry : Array[Control] = [nodes.amount_icons[i], nodes.amounts[i]]
 		entries.append(amount_entry)
-	var pierce_entry : Array[Control] = [nodes.pierce_icon]
-	entries.append(pierce_entry)
 	var first_end := edge
 	var first := true
 	var offset := 0.0
@@ -634,9 +629,6 @@ class ShiftNodes extends RefCounted:
 	## AMOUNT_ROW's order.
 	var amounts : Array[Label] = []
 	var amount_icons : Array[TextureRect] = []
-	## An arrow through a shield, after the amounts in the column, shown while
-	## the card pierces armor in this shift (Card.pierces_armor()).
-	var pierce_icon : TextureRect
 	## The ability's description, with its icons (AbilityText.to_bbcode()).
 	var ability : RichTextLabel
 	## True for the night: its row and column start from the card's right
@@ -653,9 +645,8 @@ class ShiftNodes extends RefCounted:
 			var node_name := prefix + (entry["node"] as String)
 			amounts.append(face.get_node(node_name) as Label)
 			amount_icons.append(face.get_node(node_name + "Icon") as TextureRect)
-		pierce_icon = face.get_node(prefix + "PierceIcon") as TextureRect
 		ability = face.get_node(prefix + "Ability") as RichTextLabel
-		var column : Array[Control] = [pierce_icon]
+		var column : Array[Control] = []
 		column.append_array(amounts)
 		column.append_array(amount_icons)
 		for item in column:

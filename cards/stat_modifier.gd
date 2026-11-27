@@ -17,14 +17,14 @@ func with_amount(p_amount: int) -> StatModifier:
 
 ## Names what this modifier changes, for descriptions
 ## (StatModifierAbility.get_amount_text()): "" for a stat change, which a
-## description names by its stat's icon instead. Thorns and OnHit override
-## it.
+## description names by its stat's icon instead. Thorns, OnHit and
+## Piercing override it.
 func get_effect_name() -> String:
 	return ""
 
 ## True for a modifier that counts only in the shift its ability triggered
 ## in, whatever the ability's `stat`, card type or Grow
-## (StatModifierAbility.get_affected_stat()): Thorns and OnHit. Their
-## descriptions needn't name another shift.
+## (StatModifierAbility.get_affected_stat()): Thorns, OnHit and Piercing.
+## Their descriptions needn't name another shift.
 func counts_in_its_shift_only() -> bool:
 	return false

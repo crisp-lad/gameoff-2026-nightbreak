@@ -25,7 +25,7 @@ var _scoped : Dictionary[Shift.Type, EffectSet] = {
 	Shift.Type.DAY: EffectSet.new(),
 	Shift.Type.NIGHT: EffectSet.new(),
 }
-# Every set above, built once: stats and piercing are read on every label
+# Every set above, built once: stats and pierce are read on every label
 # refresh, so the queries loop over this without building any arrays.
 var _all_sets : Array[EffectSet] = [_permanent, _scoped[Shift.Type.DAY], _scoped[Shift.Type.NIGHT]]
 # The instance id of the card that gave each effect it loses when that card
@@ -122,7 +122,8 @@ func recount(creatures: int) -> void:
 
 ## The sum of the amounts of the effects of exactly class `type` counting in
 ## `shift`: StatModifier for the change to `shift`'s stat, Thorns,
-## Poison, Brittle or Frail for the card's thorns or statuses then.
+## Poison, Brittle or Frail for the card's thorns or statuses then, Piercing
+## for its pierce.
 ## Can be negative. They are StatModifiers too, but only the exact class
 ## counts, so they never count towards a stat.
 func get_sum(type: Script, shift: Shift.Type) -> int:
@@ -130,13 +131,6 @@ func get_sum(type: Script, shift: Shift.Type) -> int:
 	for effects in _all_sets:
 		total += effects.get_sum(type, shift)
 	return total
-
-## True if an effect of class `type` (e.g. Piercing) counts in `shift`.
-func has(type: Script, shift: Shift.Type) -> bool:
-	for effects in _all_sets:
-		if effects.has(type, shift):
-			return true
-	return false
 
 ## Every effect that is a `type` (e.g. OnHit) counting in `shift`.
 func get_all(type: Script, shift: Shift.Type) -> Array[RefCounted]:
@@ -168,13 +162,6 @@ class EffectSet extends RefCounted:
 			if is_instance_of(effect, type):
 				found.append(effect)
 		return found
-
-	## True if an effect of class `type` counts in `shift`.
-	func has(type: Script, shift: Shift.Type) -> bool:
-		for effect : RefCounted in _by_shift[shift]:
-			if is_instance_of(effect, type):
-				return true
-		return false
 
 	func add(effect: RefCounted, shift: Shift.Type) -> void:
 		_by_shift[shift].append(effect)

@@ -6,6 +6,7 @@
 
 [sub_resource type="Resource" id="Resource_day"]
 script = ExtResource("2_ab")
+amount = 4
 
 [sub_resource type="Resource" id="Resource_night"]
 script = ExtResource("3_ab")

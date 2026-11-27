@@ -20,8 +20,8 @@
 ## count every full life's worth (below).
 ## A defender's armor in the current shift (Card.get_armor(): its other
 ## shift's stat, less its brittleness) lowers the damage of each hit by that much
-## (Card.get_hit_damage()), unless the attacker pierces armor then
-## (Card.pierces_armor(), PierceAbility), but never below 1
+## (Card.get_hit_damage()), less the attacker's pierce then: it ignores up
+## to that much armor (Card.get_pierce(), PierceAbility), but never below 1
 ## (CreatureStats.MIN_HIT_DAMAGE): armor lowers hits but never blocks them, so every
 ## attacker counts and no defender is immune to weaker ones.
 ## Every hit, a spilled one included, gives the defender the
@@ -272,7 +272,9 @@ func _hit(attacker: Card, targets: Array[Card], target_stats: Array[CreatureStat
 # what it did and spilled on, and the statuses it leaves the target with if
 # the attacker gives any.
 static func _log_hit(attacker: Card, target: Card, hit: AttackResolver.Hit, shift: Shift.Type) -> void:
-	var armor_text := "pierces armor" if hit.piercing else "armor %d" % hit.armor
+	var armor_text := "armor %d" % hit.armor
+	if hit.pierce > 0:
+		armor_text += ", pierce %d" % hit.pierce
 	var text := "%s hits %s%s: %d damage, %s → %d" % [CombatLog.name_of(attacker),
 			CombatLog.name_of(target), " (spilled on)" if hit.spilled else "", hit.damage, armor_text,
 			hit.amount]

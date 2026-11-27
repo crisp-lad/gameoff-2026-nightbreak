@@ -133,7 +133,7 @@ func _on_child_order_changed() -> void:
 ## Ability._affect_targets()), every card left to right and each creature
 ## before its attached cards. One pass is enough: an effect a later card
 ## gives an earlier one refreshes that card's labels itself
-## (Card.add_effect() etc.). Call it right after a change to
+## (Card.add_stat_modifier() etc.). Call it right after a change to
 ## the row; it does nothing if no change is waiting. A reaction that kills a
 ## card runs the reactions to that removal first (Card.discard()), which the
 ## rest of this pass then skips the removed card for. Not while the area is

@@ -12,7 +12,8 @@
 ## into reach later in the shift (Ability._affect_targets()). The thorns
 ## abilities (ThornsAbility and its siblings) give thorns instead of a stat
 ## change by overriding only _create_modifier(): their descriptions name
-## what the modifier changes (get_amount_text()). The on-hit abilities (PoisonAbility, BrittleAbility,
+## what the modifier changes (get_amount_text()). So do the pierce abilities
+## (PierceAbility, GrowingPierceAbility), with a Piercing. The on-hit abilities (PoisonAbility, BrittleAbility,
 ## FrailAbility and their neighbour versions) give an OnHit the same way.
 class_name StatModifierAbility extends Ability
 
@@ -45,8 +46,8 @@ const COUNT_EXPLANATIONS : Dictionary[Count, String] = {
 @export var amount : int = 1
 ## Which stat(s) of each target change, whichever shift the ability triggers
 ## in. AUTO: the triggering shift's stat for a CREATURE or MODIFIER, both for
-## an INSTANCE (both for the growing abilities). Ignored by thorns and
-## on-hit abilities, which always pick the triggering shift's
+## an INSTANCE (both for the growing abilities). Ignored by thorns, pierce
+## and on-hit abilities, which always pick the triggering shift's
 ## (get_affected_stat()).
 @export var stat : Stat = Stat.AUTO
 ## What `amount` is counted per: NONE for a flat amount, HAND or CREATURES
@@ -74,13 +75,16 @@ func get_description(card: CardData, shift: Shift.Type) -> String:
 ## (COUNT_EXPLANATIONS) and for how long (_get_lasting_text()): "Gives itself
 ## +1 day stat during the day.", "Makes the hits of every creature in its
 ## row give 1 poison during the day." (an OnHit, named by its hits,
-## _get_hits_text()).
+## _get_hits_text()), "Makes its hits ignore up to 2 armor during the day."
+## (a Piercing, also by its hits).
 func get_explanation(card: CardData, shift: Shift.Type) -> String:
 	var modifier := _create_modifier()
 	var effect := modifier.get_effect_name()
 	var change : String
 	if modifier is OnHit:
 		change = "Makes %s give %d %s" % [_get_hits_text(card, shift), amount, effect.to_lower()]
+	elif modifier is Piercing:
+		change = "Makes %s ignore up to %d armor" % [_get_hits_text(card, shift), amount]
 	elif effect.is_empty():
 		change = "Gives %s %+d %s" % [_get_targets_text(card, shift), amount,
 				get_stat_words(get_affected_stat(card, shift))]
@@ -96,7 +100,7 @@ func _get_lasting_text(card: CardData, shift: Shift.Type) -> String:
 		return "each time it triggers, adding up"
 	return get_lasting_text(card, shift, _create_modifier().counts_in_its_shift_only())
 
-## The hits an OnHit change is given to, for get_explanation(): "its hits",
+## The hits an OnHit or Piercing change is given to, for get_explanation(): "its hits",
 ## or "its creature's hits" from a card played on one. The neighbour
 ## abilities name their creatures' ("the hits of every creature in its row").
 func _get_hits_text(card: CardData, shift: Shift.Type) -> String:
@@ -130,7 +134,7 @@ func is_drawback_for(_side: Side.Type) -> bool:
 ## Which stat(s) of each target this ability changes when `card` triggers it
 ## in `shift`: `stat`, or for AUTO, _get_auto_stat(). Never AUTO. A modifier
 ## that counts only in its shift (StatModifier.counts_in_its_shift_only():
-## Thorns, OnHit) always picks `shift`'s, whatever `stat`, the card type or
+## Thorns, OnHit, Piercing) always picks `shift`'s, whatever `stat`, the card type or
 ## Grow.
 func get_affected_stat(card: CardData, shift: Shift.Type) -> Stat:
 	if _create_modifier().counts_in_its_shift_only():
@@ -155,13 +159,14 @@ static func get_stat_shifts(affected_stat: Stat) -> Array[Shift.Type]:
 	return [Shift.Type.DAY, Shift.Type.NIGHT]
 
 ## The amount and what it changes when `card` triggers it in `shift`, for
-## descriptions: "+1 {day}", "+1 thorns",
+## descriptions: "+1 {day}", "+1 thorns", "Pierce +2",
 ## "Apply {poison_hit} Poison 1", after the
 ## keyword of a counted amount (COUNT_KEYWORDS): "Stash +1 {day}". Named by the
 ## modifier this ability gives (_create_modifier(),
 ## StatModifier.get_effect_name()): a stat change by its stat's icon(s)
 ## (get_stat_text()), an on-hit by "Apply", its status's on-hit icon
-## (OnHit.get_token()) and keyword before the amount, thorns by name alone
+## (OnHit.get_token()) and keyword before the amount, pierce by its keyword
+## before the amount, thorns by name alone
 ## (the shift of both is their slot's, StatModifier.counts_in_its_shift_only()).
 ## The amount is counted `times` (the amount per
 ## count by default; get_face_description() passes the count now), and
@@ -178,6 +183,8 @@ func get_amount_text(card: CardData, shift: Shift.Type, times := 1,
 	var amount_text : String
 	if modifier is OnHit:
 		amount_text = "Apply %s %s %s" % [(modifier as OnHit).get_token(), effect, number]
+	elif modifier is Piercing:
+		amount_text = "%s %s" % [effect, number]
 	else:
 		amount_text = "%s %s" % [number, get_stat_text(affected_stat) if effect.is_empty() else effect]
 	return amount_text if count == Count.NONE else "%s %s" % [COUNT_KEYWORDS[count], amount_text]
@@ -312,9 +319,9 @@ func _give_effects(card: Card, target: CreatureStats, shift: Shift.Type,
 
 ## Creates the modifier one target gets each time the ability triggers. A new
 ## one per target, so removing it can't remove the same change given by
-## another card. A StatModifier of `amount`; the thorns and on-hit
-## abilities create a Thorns or an OnHit instead, which also names
-## what they change in descriptions (get_amount_text()).
+## another card. A StatModifier of `amount`; the thorns, pierce and on-hit
+## abilities create a Thorns, a Piercing or an OnHit instead, which also
+## names what they change in descriptions (get_amount_text()).
 func _create_modifier() -> StatModifier:
 	return StatModifier.new(amount)
 

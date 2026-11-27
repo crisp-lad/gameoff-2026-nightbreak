@@ -229,6 +229,16 @@ offset_bottom = 58.0
 mouse_filter = 2
 texture = ExtResource("17_frail_hit")
 
+[node name="DayPierce" type="Label" parent="Face"]
+visible = false
+layout_mode = 0
+offset_left = 37.0
+offset_top = 33.0
+offset_right = 51.0
+offset_bottom = 63.0
+theme_override_font_sizes/font_size = 22
+text = "0"
+
 [node name="DayPierceIcon" type="TextureRect" parent="Face"]
 visible = false
 layout_mode = 0
@@ -460,6 +470,17 @@ offset_right = 178.0
 offset_bottom = 288.0
 mouse_filter = 2
 texture = ExtResource("17_frail_hit")
+
+[node name="NightPierce" type="Label" parent="Face"]
+visible = false
+layout_mode = 0
+offset_left = 136.0
+offset_top = 260.0
+offset_right = 150.0
+offset_bottom = 290.0
+theme_override_font_sizes/font_size = 22
+text = "0"
+vertical_alignment = 2
 
 [node name="NightPierceIcon" type="TextureRect" parent="Face"]
 visible = false

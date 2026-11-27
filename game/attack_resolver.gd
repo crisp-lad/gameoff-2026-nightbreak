@@ -1,7 +1,7 @@
 ## The rules of one attack, on CreatureStats rather than cards, so the same
 ## code resolves a real attack (Combat, on the cards' own stats, as each
 ## lunge lands) and a forecast one (on copies, CreatureStats.copy()). How an
-## attack works is described in Combat's class comment: armor, piercing,
+## attack works is described in Combat's class comment: armor, pierce,
 ## spilling down the row, on-hit statuses and thorns. Combat decides who
 ## attacks and who is targeted, and plays, logs and announces the hits this
 ## returns.
@@ -25,17 +25,17 @@ static func attack(attacker: CreatureStats, targets: Array[CreatureStats], index
 		shift: Shift.Type) -> Array[Hit]:
 	var hits : Array[Hit] = []
 	var damage := attacker.get_damage(shift)
-	var piercing := attacker.pierces_armor(shift)
+	var pierce := attacker.get_pierce(shift)
 	while true:
 		var target := targets[index]
 		var hit := Hit.new()
 		hit.target = index
 		hit.damage = damage
-		hit.piercing = piercing
+		hit.pierce = pierce
 		hit.spilled = not hits.is_empty()
 		# Before the hit's own statuses, which don't change it (e.g. Brittle).
 		hit.armor = target.get_armor(shift)
-		hit.amount = target.get_hit_damage(damage, shift, piercing)
+		hit.amount = target.get_hit_damage(damage, shift, pierce)
 		for on_hit in attacker.get_on_hit(shift):
 			target.add_status(on_hit, shift)
 		if index + 1 < targets.size():
@@ -59,9 +59,10 @@ class Hit extends RefCounted:
 	var target := 0
 	## The damage the hit came with: the attacker's, or what spilled on.
 	var damage := 0
-	## The target's armor before the hit, and whether the attack ignored it.
+	## The target's armor before the hit, and how much of it the attack
+	## ignored at most (the attacker's pierce, 0 for none).
 	var armor := 0
-	var piercing := false
+	var pierce := 0
 	## The damage the hit did, armor applied, of which `spill` went on to the
 	## next target.
 	var amount := 0

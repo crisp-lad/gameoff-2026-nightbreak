@@ -199,7 +199,7 @@ static func create_for_display(p_data: CardData) -> Card:
 
 ## Returns a new card, not yet in the tree, that looks like this one does
 ## now: the same face, its current stats, thorns, statuses (poison,
-## brittle, frail), on-hit effects, its piercing, damage taken and dimmed
+## brittle, frail), on-hit effects, its pierce, damage taken and dimmed
 ## shift. It
 ## is only for showing (CardViewer): it isn't in play, so it never triggers
 ## or reacts to shifts.
@@ -216,14 +216,13 @@ func create_copy() -> Card:
 		if change != 0:
 			copy.add_stat_modifier(StatModifier.new(change), shift)
 		var copied : Array[StatModifier] = [Thorns.new(get_thorns(shift)), Poison.new(get_poison(shift)),
-				Brittle.new(get_brittle(shift)), Frail.new(get_frail(shift))]
+				Brittle.new(get_brittle(shift)), Frail.new(get_frail(shift)),
+				Piercing.new(get_pierce(shift))]
 		for on_hit in get_on_hit(shift):
 			copied.append(OnHit.new(on_hit.status, on_hit.amount))
 		for modifier in copied:
 			if modifier.amount != 0:
 				copy.add_stat_modifier(modifier, shift)
-		if pierces_armor(shift):
-			copy.add_effect(Piercing.new(), shift)
 	copy.damage_taken = damage_taken
 	copy._trigger.copy_active_shift(_trigger)
 	copy.shows_current_shift = shows_current_shift
@@ -476,8 +475,8 @@ func get_frail(shift: Shift.Type) -> int:
 
 ## The damage an attack dealing `amount` does to this card in `shift`
 ## (CreatureStats.get_hit_damage()).
-func get_hit_damage(amount: int, shift: Shift.Type, piercing := false) -> int:
-	return stats.get_hit_damage(amount, shift, piercing)
+func get_hit_damage(amount: int, shift: Shift.Type, pierce := 0) -> int:
+	return stats.get_hit_damage(amount, shift, pierce)
 
 ## Adds `amount` to damage_taken.
 func take_damage(amount: int) -> void:
@@ -489,10 +488,10 @@ func heal() -> void:
 
 # --- Modifiers ---
 
-# Every modifier primitive below also takes a Thorns, an OnHit or a
-# status (Poison, Brittle, Frail): it changes the card's armor (get_armor()),
-# thorns (get_thorns()), on-hit effects (get_on_hit()) or statuses for the
-# given shift instead of its stat.
+# Every modifier primitive below also takes a Thorns, an OnHit, a Piercing
+# or a status (Poison, Brittle, Frail): it changes the card's armor
+# (get_armor()), thorns (get_thorns()), on-hit effects (get_on_hit()), pierce
+# (get_pierce()) or statuses for the given shift instead of its stat.
 
 ## Adds a modifier that applies in both shifts until it is removed.
 func add_modifier(modifier: StatModifier) -> void:
@@ -511,32 +510,19 @@ func add_shift_modifier(modifier: StatModifier, stat: Shift.Type, scope: Shift.T
 	stats.add_scoped_effect(modifier, stat, scope)
 
 func remove_modifier(modifier: StatModifier) -> void:
-	remove_effect(modifier)
+	stats.remove_effect(modifier)
 
-## Adds `effect`, a Piercing, counting in `shift` until it is removed.
-func add_effect(effect: RefCounted, shift: Shift.Type) -> void:
-	stats.add_effect(effect, shift)
-
-## Adds `effect`, a Piercing, counting in `shift` until the card leaves that
-## shift or `effect` is removed.
-func add_shift_effect(effect: RefCounted, shift: Shift.Type) -> void:
-	stats.add_scoped_effect(effect, shift, shift)
-
-## Removes `effect` (any modifier or Piercing).
-func remove_effect(effect: RefCounted) -> void:
-	stats.remove_effect(effect)
-
-## Removes every modifier (armor, thorns, on-hit effects and statuses
-## included) and piercing.
+## Removes every modifier (armor, thorns, on-hit effects, pierce and statuses
+## included).
 func clear_effects() -> void:
 	stats.clear_effects()
 
 # --- Attack effects ---
 
-## True if this card's attacks in `shift` ignore the defender's armor
-## (CreatureStats.pierces_armor()).
-func pierces_armor(shift: Shift.Type) -> bool:
-	return stats.pierces_armor(shift)
+## How much of the defender's armor this card's attacks in `shift` ignore
+## (CreatureStats.get_pierce()).
+func get_pierce(shift: Shift.Type) -> int:
+	return stats.get_pierce(shift)
 
 ## The on-hit effects this card's attacks in `shift` give the defender
 ## (CreatureStats.get_on_hit()).

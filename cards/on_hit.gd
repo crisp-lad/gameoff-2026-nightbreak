@@ -40,7 +40,7 @@ func with_amount(p_amount: int) -> StatModifier:
 func get_effect_name() -> String:
 	return STATUS_NAMES[status]
 
-## An on-hit counts only in the shift its ability triggered in, like Pierce.
+## An on-hit counts only in the shift its ability triggered in, like Piercing.
 func counts_in_its_shift_only() -> bool:
 	return true
 

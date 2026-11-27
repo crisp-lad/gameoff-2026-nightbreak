@@ -63,6 +63,7 @@ night_ability = SubResource("Resource_c2_night")
 
 [sub_resource type="Resource" id="Resource_c3_day"]
 script = ExtResource("8_s")
+amount = 3
 
 [sub_resource type="Resource" id="Resource_c3_night"]
 script = ExtResource("9_s")
