@@ -3,9 +3,9 @@
 ##
 ## - In a web browser, fullscreen is only allowed in answer to a tap or click,
 ##   and only where the browser supports it for a page: iPhone browsers don't
-##   (only video goes fullscreen there), nor does a page in a frame that
-##   doesn't allow it. `supported` is false there, and the options show a hint
-##   instead of a switch that would do nothing.
+##   (only video goes fullscreen there). `supported` is false there
+##   (browser_allows()), and the options show a hint instead of a switch that
+##   would do nothing.
 ## - On a phone's web browser, entering fullscreen also turns the game to
 ##   landscape (LANDSCAPE_LOCK_JS), which a browser only allows in fullscreen,
 ##   so a phone held upright still shows the whole game.
@@ -47,7 +47,10 @@ static func set_on(on: bool) -> void:
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if on
 			else DisplayServer.WINDOW_MODE_WINDOWED)
 
-## False in a web browser that doesn't allow this page to go fullscreen,
-## true everywhere else.
+## False on an iPhone's browser, which doesn't allow this page to go
+## fullscreen, true everywhere else. The browser's own answer (SUPPORTED_JS)
+## is only asked on iOS, so that an answer that fails or misleads elsewhere
+## never hides a switch that works (it did on a desktop browser); iPads,
+## which do allow it, still get the switch.
 static func browser_allows() -> bool:
-	return not OS.has_feature("web") or JavaScriptBridge.eval(SUPPORTED_JS, true) == true
+	return not OS.has_feature("web_ios") or JavaScriptBridge.eval(SUPPORTED_JS, true) == true

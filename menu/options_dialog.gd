@@ -27,7 +27,7 @@ const SPACING := 24
 ## Shown instead of the fullscreen switch where the game can't go fullscreen
 ## (Fullscreen.supported), mostly iPhones, whose browsers only allow it for
 ## video. Safari can still hide its own toolbar.
-const FULLSCREEN_HINT := "Not available in this browser. In Safari, tap the page menu (aA) and choose Hide Toolbar."
+const FULLSCREEN_HINT := "Not available in this browser. In Safari, tap the page menu and choose Hide Toolbar."
 
 var _music : HSlider
 var _sfx : HSlider
