@@ -1,7 +1,6 @@
-## Every effect (StatModifier, Armor, Thorns, OnHit, Poison, Brittle, Frail,
+## Every effect (StatModifier, Thorns, OnHit, Poison, Brittle, Frail,
 ## Piercing) on one Card, by how long it lasts and the shift it counts in: a
-## modifier's stat, or the shift an armor lowers attacks in, thorns hit back
-## in, an on-hit gives statuses in, a Brittle or Frail lowers armor or damage
+## modifier's stat, or the shift thorns hit back in, an on-hit gives statuses in, a Brittle or Frail lowers armor or damage
 ## in, or a piercing lets the card's attacks ignore armor in. Poison counts in
 ## both. An effect lasts until it is removed (add()), or is also
 ## removed when the card leaves the shift it was given in, its scope
@@ -55,8 +54,8 @@ func clear_scopes_except(shift: Shift.Type) -> void:
 # --- Queries ---
 
 ## The sum of the amounts of the effects of exactly class `type` counting in
-## `shift`: StatModifier for the change to `shift`'s stat, Armor, Thorns,
-## Poison, Brittle or Frail for the card's armor, thorns or statuses then.
+## `shift`: StatModifier for the change to `shift`'s stat, Thorns,
+## Poison, Brittle or Frail for the card's thorns or statuses then.
 ## Can be negative. They are StatModifiers too, but only the exact class
 ## counts, so they never count towards a stat.
 func get_sum(type: Script, shift: Shift.Type) -> int:

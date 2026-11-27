@@ -24,7 +24,7 @@
 ##   ({poison_hit}, {brittle_hit}, {frail_hit}: the status's face icon on an
 ##   impact burst, so it doesn't read as stacks on the card; the face shows
 ##   it too, on a creature whose attacks give the status). Everything else is
-##   a word or a keyword: "+2 day armor", "Pierce". The armor, thorns,
+##   a word or a keyword: "+1 thorns", "Pierce", "Heal". The armor, thorns,
 ##   poison, brittle, frail and pierce tokens are for explanation names; in a description they would look
 ##   like the card's own armor, statuses and pierce. An on-hit keyword is
 ##   named with its on-hit icon, as the description shows it, and shares its
@@ -32,16 +32,16 @@
 ## - An explanation's name starts with the token of the icon it explains, if
 ##   any ("{armor} Armor"), and the same thing is explained with the same
 ##   name and text wherever it shows: a keyword and a face icon share their
-##   text constant (ARMOR_TEXT...).
+##   text constant (THORNS_TEXT...).
 class_name AbilityText extends RefCounted
 
 ## Height of an icon in a description: the height of its 12px text, which
-## also keeps "{sides} +1 night armor" on one line.
+## also keeps "{sides} Grow +1 thorns" on one line.
 const ICON_SIZE := 14
 ## What the day and the night stat are, for the keywords and the face icons.
 const DAY_STAT_TEXT := "Deals damage in the day, and is the card's armor at night."
 const NIGHT_STAT_TEXT := "Deals damage at night, and is the card's armor in the day."
-## What armor does, for the keyword and the face icon.
+## What armor does, for the face icon.
 const ARMOR_TEXT := "Attacks on it deal that much less damage, but at least 1, except a Pierce hit."
 ## What the on-hit statuses (OnHit) do, for the keywords (the on-hit
 ## abilities) and the face icons (the stacks on a card), which share them.
@@ -93,12 +93,13 @@ const KEYWORDS : Array[Dictionary] = [
 		"text": "Counts the amount once for each card in your hand, kept up to date."},
 	{"pattern": "\\bPack\\b", "name": "Pack",
 		"text": "Counts the amount once for each of your creatures in play, kept up to date."},
-	{"pattern": "\\barmor\\b", "name": "{armor} Armor", "text": ARMOR_TEXT},
 	{"pattern": "\\bthorns\\b", "name": "{thorns} Thorns", "text": THORNS_TEXT},
 	{"pattern": "\\bPoison\\b", "name": "{poison_hit} Poison", "text": POISON_TEXT},
 	{"pattern": "\\bBrittle\\b", "name": "{brittle_hit} Brittle", "text": BRITTLE_TEXT},
 	{"pattern": "\\bFrail\\b", "name": "{frail_hit} Frail", "text": FRAIL_TEXT},
 	{"pattern": "\\bPierce\\b", "name": "{pierce} Pierce", "text": PIERCE_TEXT},
+	{"pattern": "\\bHeal\\b", "name": "{life} Heal",
+		"text": "Removes all the damage it has taken, back to full life."},
 	{"pattern": "\\bMill\\b", "name": "Mill",
 		"text": "Discards that many cards from the top of your deck."},
 	{"pattern": "\\bKill\\b", "name": "Kill",

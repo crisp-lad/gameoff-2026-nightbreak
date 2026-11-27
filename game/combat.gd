@@ -7,8 +7,8 @@
 ## creature, so the player picks which creature takes the hits by the order
 ## they play them in.
 ## A creature's life (Card.get_life(), CardData.life) is the same in both
-## shifts. Its armor is its other shift's stat plus any armor abilities give
-## it (Card.get_armor()), so damage and armor swap every shift.
+## shifts. Its armor is its other shift's stat (Card.get_armor()), so damage
+## and armor swap every shift.
 ## A hit on a player creature that deals more than its remaining life spills
 ## over: the creature takes only its remaining life, and the rest carries on
 ## as the same hit to the next creature to its right, whose own armor
@@ -17,7 +17,7 @@
 ## alive. The monster card takes all the damage of a hit, since its reveals
 ## count every full life's worth (below).
 ## A defender's armor in the current shift (Card.get_armor(): its other
-## shift's stat, plus e.g. ArmorAbility) lowers the damage of each hit by that much
+## shift's stat, less its brittleness) lowers the damage of each hit by that much
 ## (Card.get_hit_damage()), unless the attacker pierces armor then
 ## (Card.pierces_armor(), PierceAbility), but never below 1
 ## (Card.MIN_HIT_DAMAGE): armor lowers hits but never blocks them, so every
@@ -52,8 +52,9 @@
 ## whose rarity is the monster's. A floating text over the play area says how
 ## many.
 ## Damage stays on a card that survives (Card.damage_taken) until it leaves
-## play: cards don't heal between turns. Only the monster card heals, fully,
-## when it runs out of life and reveals a card; its statuses stay.
+## play: cards don't heal between turns. Only a heal ability (HealAbility)
+## heals a card, fully, and the monster card heals fully when it runs out of
+## life and reveals a card; its statuses stay.
 ##
 ## Poison (poison_tick()) hurts at the end of every round, after the
 ## monster's attacks (TurnManager): every creature on both sides takes damage

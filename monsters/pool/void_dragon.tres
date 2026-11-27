@@ -5,7 +5,7 @@
 [ext_resource type="Script" path="res://cards/abilities/shift_ability.gd" id="3_s"]
 [ext_resource type="Script" path="res://cards/abilities/stat_modifier_ability.gd" id="4_s"]
 [ext_resource type="Script" path="res://cards/abilities/player_mill_ability.gd" id="5_s"]
-[ext_resource type="Script" path="res://cards/abilities/growing_armor_ability.gd" id="6_s"]
+[ext_resource type="Script" path="res://cards/abilities/heal_ability.gd" id="6_s"]
 [ext_resource type="Script" path="res://cards/abilities/pierce_ability.gd" id="7_s"]
 [ext_resource type="Script" path="res://cards/abilities/player_hand_size_ability.gd" id="8_s"]
 [ext_resource type="Script" path="res://cards/abilities/thorns_ability.gd" id="9_s"]
@@ -24,7 +24,7 @@ count = 1
 script = ExtResource("2_s")
 display_name = "Void Dragon"
 rarity = 3
-life = 7
+life = 8
 day_stat = 2
 day_ability = SubResource("Resource_c0_day")
 night_stat = 1
@@ -36,7 +36,6 @@ amount = 1
 
 [sub_resource type="Resource" id="Resource_c1_night"]
 script = ExtResource("6_s")
-amount = 1
 
 [sub_resource type="Resource" id="Resource_c1"]
 script = ExtResource("2_s")

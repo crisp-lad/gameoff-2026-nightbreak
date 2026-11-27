@@ -6,9 +6,8 @@
 [ext_resource type="Script" uid="uid://c0th8y4wumuds" path="res://cards/abilities/thorns_ability.gd" id="4_s"]
 [ext_resource type="Script" uid="uid://cp1yk5rminrol" path="res://cards/abilities/player_discard_ability.gd" id="5_s"]
 [ext_resource type="Script" uid="uid://dkgx1knrd6mcw" path="res://cards/abilities/pierce_ability.gd" id="6_s"]
-[ext_resource type="Script" uid="uid://54p2y4uo7vln" path="res://cards/abilities/growing_armor_ability.gd" id="7_s"]
+[ext_resource type="Script" path="res://cards/abilities/heal_ability.gd" id="7_s"]
 [ext_resource type="Script" uid="uid://0gx57x5nfdb8" path="res://cards/abilities/brittle_ability.gd" id="8_s"]
-[ext_resource type="Script" uid="uid://bsyoyv2mcs0wa" path="res://cards/abilities/armor_ability.gd" id="9_s"]
 [ext_resource type="Script" uid="uid://dyihai0ioujei" path="res://cards/abilities/shift_ability.gd" id="10_s"]
 [ext_resource type="Texture2D" uid="uid://ba54ue6cfndm2" path="res://assets/cards/art/nocturn_nessie.png" id="11_6x8pw"]
 
@@ -45,7 +44,7 @@ night_ability = SubResource("Resource_c2_night")
 script = ExtResource("4_s")
 
 [sub_resource type="Resource" id="Resource_c3_night"]
-script = ExtResource("9_s")
+script = ExtResource("7_s")
 
 [sub_resource type="Resource" id="Resource_c3"]
 script = ExtResource("2_s")
@@ -83,7 +82,7 @@ script = ExtResource("2_s")
 display_name = "Behemoth"
 rarity = 3
 art = ExtResource("11_6x8pw")
-life = 6
+life = 7
 day_stat = 2
 day_ability = SubResource("Resource_c0_day")
 night_stat = 4

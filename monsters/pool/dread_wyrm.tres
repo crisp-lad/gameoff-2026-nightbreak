@@ -5,7 +5,7 @@
 [ext_resource type="Script" uid="uid://dyihai0ioujei" path="res://cards/abilities/shift_ability.gd" id="3_s"]
 [ext_resource type="Script" uid="uid://o1fl8pvxfe76" path="res://cards/abilities/stat_modifier_ability.gd" id="4_s"]
 [ext_resource type="Script" uid="uid://jy7ykx27ysp" path="res://cards/abilities/player_mill_ability.gd" id="5_s"]
-[ext_resource type="Script" uid="uid://54p2y4uo7vln" path="res://cards/abilities/growing_armor_ability.gd" id="6_s"]
+[ext_resource type="Script" path="res://cards/abilities/heal_ability.gd" id="6_s"]
 [ext_resource type="Script" uid="uid://cp1yk5rminrol" path="res://cards/abilities/player_discard_ability.gd" id="7_s"]
 [ext_resource type="Script" uid="uid://dkgx1knrd6mcw" path="res://cards/abilities/pierce_ability.gd" id="8_s"]
 [ext_resource type="Script" uid="uid://dxujxiwshetjm" path="res://cards/abilities/player_hand_size_ability.gd" id="9_s"]
@@ -82,7 +82,7 @@ script = ExtResource("2_s")
 display_name = "Dread Wyrm"
 rarity = 3
 art = ExtResource("10_0vfig")
-life = 6
+life = 7
 day_stat = 2
 day_ability = SubResource("Resource_c0_day")
 night_stat = 2

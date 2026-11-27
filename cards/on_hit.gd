@@ -2,7 +2,7 @@
 ## hit the card's attacks land in that shift gives the defender `amount`
 ## stacks of `status` (create_status(), Card.add_status(), Combat), even a
 ## hit its armor blocks. The on-hit abilities (PoisonAbility, BrittleAbility,
-## FrailAbility and their neighbour versions) give it. Like Armor, it is a
+## FrailAbility and their neighbour versions) give it. Like Thorns, it is a
 ## StatModifier so that those abilities can add and remove it exactly like
 ## stat changes (StatModifierAbility), but it never counts towards a stat
 ## (CardEffects).

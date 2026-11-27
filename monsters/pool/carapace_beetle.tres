@@ -2,14 +2,14 @@
 
 [ext_resource type="Script" uid="uid://boa142oo1db3b" path="res://monsters/monster_data.gd" id="1_s"]
 [ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://cards/card_data.gd" id="2_s"]
-[ext_resource type="Script" uid="uid://54p2y4uo7vln" path="res://cards/abilities/growing_armor_ability.gd" id="3_s"]
-[ext_resource type="Script" uid="uid://bsyoyv2mcs0wa" path="res://cards/abilities/armor_ability.gd" id="4_s"]
+[ext_resource type="Script" path="res://cards/abilities/heal_ability.gd" id="3_s"]
 [ext_resource type="Script" uid="uid://c0th8y4wumuds" path="res://cards/abilities/thorns_ability.gd" id="5_s"]
 [ext_resource type="Script" uid="uid://0gx57x5nfdb8" path="res://cards/abilities/brittle_ability.gd" id="6_s"]
 [ext_resource type="Script" uid="uid://dyihai0ioujei" path="res://cards/abilities/shift_ability.gd" id="7_s"]
 [ext_resource type="Script" uid="uid://dxujxiwshetjm" path="res://cards/abilities/player_hand_size_ability.gd" id="8_s"]
 [ext_resource type="Texture2D" uid="uid://b22qxxwbc8exr" path="res://assets/cards/art/centicreed.png" id="8_s351q"]
 [ext_resource type="Script" uid="uid://dvv8vxvcv2713" path="res://cards/abilities/player_draw_ability.gd" id="9_s"]
+[ext_resource type="Script" path="res://cards/abilities/growing_stat_ability.gd" id="20_grow"]
 
 [sub_resource type="Resource" id="Resource_c1_day"]
 script = ExtResource("5_s")
@@ -55,17 +55,18 @@ day_ability = SubResource("Resource_c3_day")
 night_ability = SubResource("Resource_c3_night")
 
 [sub_resource type="Resource" id="Resource_c0_day"]
-script = ExtResource("3_s")
+script = ExtResource("20_grow")
+stat = 1
 
 [sub_resource type="Resource" id="Resource_c0_night"]
-script = ExtResource("4_s")
+script = ExtResource("3_s")
 
 [sub_resource type="Resource" id="Resource_c0"]
 script = ExtResource("2_s")
 display_name = "Carapace Beetle"
 rarity = 2
 art = ExtResource("8_s351q")
-life = 5
+life = 6
 day_stat = 1
 day_ability = SubResource("Resource_c0_day")
 night_stat = 2

@@ -283,7 +283,7 @@ static func _text_theme(color: Color, outline: Color) -> Theme:
 ## The stat of the shift that triggers shows DAMAGE_ICON and the damage it
 ## deals (Card.get_damage(), less its frailty); the other shows ARMOR_ICON and
 ## the card's whole armor in the shift that triggers (Card.get_armor(): that
-## stat plus armor abilities, less brittleness), following the same shift as
+## stat less brittleness), following the same shift as
 ## the dimmed ability (Card.is_inactive_shift()). Without either, it shows no
 ## icon, its number (with modifiers) takes the icon's place.
 ## Runs now, and drops a queued refresh (queue_labels()). Does nothing while
@@ -351,8 +351,8 @@ func _update_shift_labels(shift: Shift.Type, nodes: ShiftNodes) -> void:
 		_show_amount(nodes.amount_icons[i], nodes.amounts[i], amounts[i] if revealed else 0, alpha)
 	ability_label.visible = revealed
 	# As armor, the stat shows the whole armor in the shift that triggers,
-	# armor abilities and brittleness included; as damage, frailty included.
-	# The color compares what it shows with the base stat, so extra armor
+	# brittleness included; as damage, frailty included.
+	# The color compares what it shows with the base stat, so a buffed stat
 	# shows as buffed and brittleness or frailty as debuffed.
 	var shown := _card.get_armor(Shift.opposite(shift)) if inactive else _card.get_damage(shift)
 	stat_label.text = str(shown)

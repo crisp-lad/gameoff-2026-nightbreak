@@ -6,7 +6,7 @@
 [ext_resource type="Script" uid="uid://cp1yk5rminrol" path="res://cards/abilities/player_discard_ability.gd" id="4_s"]
 [ext_resource type="Script" uid="uid://jy7ykx27ysp" path="res://cards/abilities/player_mill_ability.gd" id="5_s"]
 [ext_resource type="Script" uid="uid://br44emvhjhxhn" path="res://cards/abilities/frail_ability.gd" id="6_s"]
-[ext_resource type="Script" uid="uid://54p2y4uo7vln" path="res://cards/abilities/growing_armor_ability.gd" id="7_s"]
+[ext_resource type="Script" path="res://cards/abilities/heal_ability.gd" id="7_s"]
 [ext_resource type="Script" uid="uid://c0th8y4wumuds" path="res://cards/abilities/thorns_ability.gd" id="8_s"]
 [ext_resource type="Script" uid="uid://dxujxiwshetjm" path="res://cards/abilities/player_hand_size_ability.gd" id="9_s"]
 [ext_resource type="Texture2D" uid="uid://b22qxxwbc8exr" path="res://assets/cards/art/centicreed.png" id="9_vpten"]

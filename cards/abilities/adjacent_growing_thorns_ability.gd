@@ -1,6 +1,6 @@
 ## Grows the thorns of the creatures next to this one in its play area (or of
 ## every creature in its row, itself included) by `amount` every time it
-## triggers, like AdjacentGrowingArmorAbility does for armor: the thorns are
+## triggers, like AdjacentGrowingStatAbility does for their stats: the thorns are
 ## kept across shifts, so each trigger adds to the last. `direction` picks the
 ## creatures. Only the thorns of the shift it triggers in grow
 ## (Thorns.counts_in_its_shift_only()). If

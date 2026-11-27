@@ -11,8 +11,8 @@ func _init(p_amount: int) -> void:
 
 ## Names what this modifier changes, for descriptions
 ## (StatModifierAbility.get_amount_text()): "" for a stat change, which a
-## description names by its stat's icon instead. Armor, Thorns and OnHit
-## override it.
+## description names by its stat's icon instead. Thorns and OnHit override
+## it.
 func get_effect_name() -> String:
 	return ""
 

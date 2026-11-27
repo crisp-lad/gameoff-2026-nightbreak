@@ -128,8 +128,9 @@ var shows_current_shift := true
 ## Damage taken since the card was last healed. It counts against the card's
 ## life (get_life()), which is the same in both shifts, so it is a plain
 ## count rather than a StatModifier: a modifier sits on one shift's stat, and
-## nothing changes life. It stays from turn to turn: only leaving play heals,
-## and the monster card heals when it reveals a card (Combat).
+## nothing changes life. It stays from turn to turn: only leaving play and
+## heal abilities (HealAbility, heal()) heal, and the monster card heals when
+## it reveals a card (Combat).
 var damage_taken := 0:
 	set(value):
 		damage_taken = value
@@ -161,7 +162,7 @@ static var _scene : PackedScene
 # Stacks the cards attached to this one behind it.
 @onready var _stack : CardStack = $Stack
 
-# Every StatModifier, Armor, Thorns, OnHit, status (Poison, Brittle, Frail)
+# Every StatModifier, Thorns, OnHit, status (Poison, Brittle, Frail)
 # and Piercing on the card, by lifetime and shift.
 var _effects := CardEffects.new()
 
@@ -193,7 +194,7 @@ static func create_for_display(p_data: CardData) -> Card:
 	return card
 
 ## Returns a new card, not yet in the tree, that looks like this one does
-## now: the same face, its current stats, armor, thorns, statuses (poison,
+## now: the same face, its current stats, thorns, statuses (poison,
 ## brittle, frail), on-hit effects, its piercing, damage taken and dimmed
 ## shift. It
 ## is only for showing (CardViewer): it isn't in play, so it never triggers
@@ -210,10 +211,7 @@ func create_copy() -> Card:
 		var change := get_stat(shift) - get_base_stat(shift)
 		if change != 0:
 			copy.add_stat_modifier(StatModifier.new(change), shift)
-		# The armor before brittleness, so that the copy's Brittle lowers it
-		# the same way.
-		var copied : Array[StatModifier] = [Armor.new(_effects.get_sum(Armor, shift)),
-				Thorns.new(get_thorns(shift)), Poison.new(get_poison(shift)),
+		var copied : Array[StatModifier] = [Thorns.new(get_thorns(shift)), Poison.new(get_poison(shift)),
 				Brittle.new(get_brittle(shift)), Frail.new(get_frail(shift))]
 		for on_hit in get_on_hit(shift):
 			copied.append(OnHit.new(on_hit.status, on_hit.amount))
@@ -453,14 +451,13 @@ func get_life() -> int:
 func is_depleted() -> bool:
 	return get_life() < 1
 
-## The card's armor in `shift`: its other shift's stat (with modifiers), plus
-## the sum of its Armors for `shift`, less its brittleness then
-## (get_brittle()), never below 0. So damage and armor swap every shift: the
+## The card's armor in `shift`: its other shift's stat (with modifiers), less
+## its brittleness then (get_brittle()), never below 0. So damage and armor swap every shift: the
 ## day stat deals damage by day and is armor at night, and the night stat the
 ## other way round. A lowered stat (e.g. a drawback) lowers it too. Each
 ## attack on the card then deals that much less (get_hit_damage()).
 func get_armor(shift: Shift.Type) -> int:
-	return maxi(0, get_stat(Shift.opposite(shift)) + _effects.get_sum(Armor, shift) - get_brittle(shift))
+	return maxi(0, get_stat(Shift.opposite(shift)) - get_brittle(shift))
 
 ## The card's thorns in `shift`: the sum of its Thorns for that shift, never
 ## below 0. Each attack that damages it then deals that much back to the
@@ -518,7 +515,7 @@ func heal() -> void:
 
 # --- Modifiers ---
 
-# Every modifier primitive below also takes an Armor, a Thorns, an OnHit or a
+# Every modifier primitive below also takes a Thorns, an OnHit or a
 # status (Poison, Brittle, Frail): it changes the card's armor (get_armor()),
 # thorns (get_thorns()), on-hit effects (get_on_hit()) or statuses for the
 # given shift instead of its stat.

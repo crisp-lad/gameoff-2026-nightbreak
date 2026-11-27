@@ -8,7 +8,7 @@
 [ext_resource type="Script" uid="uid://dxujxiwshetjm" path="res://cards/abilities/player_hand_size_ability.gd" id="6_s"]
 [ext_resource type="Script" uid="uid://cp1yk5rminrol" path="res://cards/abilities/player_discard_ability.gd" id="7_s"]
 [ext_resource type="Texture2D" uid="uid://bxy0pcjqjxtxm" path="res://assets/cards/art/rat_king.png" id="8_aikdt"]
-[ext_resource type="Script" uid="uid://bsyoyv2mcs0wa" path="res://cards/abilities/armor_ability.gd" id="8_s"]
+[ext_resource type="Script" path="res://cards/abilities/heal_ability.gd" id="8_s"]
 
 [sub_resource type="Resource" id="Resource_c1_day"]
 script = ExtResource("4_s")

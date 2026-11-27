@@ -9,11 +9,10 @@
 ## affected by overriding get_targets() and how long the change lasts by
 ## overriding _add_modifier(); trigger_ability() itself stays shared. Like
 ## every ability that changes creatures, it also affects creatures that come
-## into reach later in the shift (Ability._affect_targets()). The armor and
-## thorns abilities (ArmorAbility, ThornsAbility and their siblings) give
-## armor or thorns instead of a stat change by overriding only
-## _create_modifier(): their descriptions name what the modifier changes
-## (get_amount_text()). The on-hit abilities (PoisonAbility, BrittleAbility,
+## into reach later in the shift (Ability._affect_targets()). The thorns
+## abilities (ThornsAbility and its siblings) give thorns instead of a stat
+## change by overriding only _create_modifier(): their descriptions name
+## what the modifier changes (get_amount_text()). The on-hit abilities (PoisonAbility, BrittleAbility,
 ## FrailAbility and their neighbour versions) give an OnHit the same way.
 class_name StatModifierAbility extends Ability
 
@@ -117,16 +116,15 @@ static func get_stat_shifts(affected_stat: Stat) -> Array[Shift.Type]:
 	return [Shift.Type.DAY, Shift.Type.NIGHT]
 
 ## The amount and what it changes when `card` triggers it in `shift`, for
-## descriptions: "+1 {day}", "+2 day armor", "+1 thorns",
+## descriptions: "+1 {day}", "+1 thorns",
 ## "Apply {poison_hit} Poison 1", after the
 ## keyword of a counted amount (COUNT_KEYWORDS): "Stash +1 {day}". Named by the
 ## modifier this ability gives (_create_modifier(),
 ## StatModifier.get_effect_name()): a stat change by its stat's icon(s)
 ## (get_stat_text()), an on-hit by "Apply", its status's on-hit icon
-## (OnHit.get_token()) and keyword before the amount (its shift is its
-## slot's), thorns by name alone (their shift is their slot's too,
-## StatModifier.counts_in_its_shift_only()), anything else by name in its
-## shift(s) (get_shift_effect_text()). The amount is counted `times` (the amount per
+## (OnHit.get_token()) and keyword before the amount, thorns by name alone
+## (the shift of both is their slot's, StatModifier.counts_in_its_shift_only()).
+## The amount is counted `times` (the amount per
 ## count by default; get_face_description() passes the count now), and
 ## shown in `color`, outlined like a changed stat (CardFace.get_changed_bbcode()),
 ## unless `color` is transparent.
@@ -142,12 +140,7 @@ func get_amount_text(card: CardData, shift: Shift.Type, times := 1,
 	if modifier is OnHit:
 		amount_text = "Apply %s %s %s" % [(modifier as OnHit).get_token(), effect, number]
 	else:
-		var target := effect
-		if effect.is_empty():
-			target = get_stat_text(affected_stat)
-		elif not modifier.counts_in_its_shift_only():
-			target = get_shift_effect_text(affected_stat, effect)
-		amount_text = "%s %s" % [number, target]
+		amount_text = "%s %s" % [number, get_stat_text(affected_stat) if effect.is_empty() else effect]
 	return amount_text if count == Count.NONE else "%s %s" % [COUNT_KEYWORDS[count], amount_text]
 
 ## Names the stat(s) `affected_stat` picks, for descriptions: the {day} or
@@ -157,14 +150,6 @@ static func get_stat_text(affected_stat: Stat) -> String:
 		Stat.DAY: return "{day}"
 		Stat.NIGHT: return "{night}"
 	return "{day}{night}"
-
-## Names `effect` (e.g. "armor", "thorns") in the shift(s) `affected_stat`
-## picks, for descriptions: "day armor", "night armor", or "armor" for both.
-static func get_shift_effect_text(affected_stat: Stat, effect: String) -> String:
-	match affected_stat:
-		Stat.DAY: return "day " + effect
-		Stat.NIGHT: return "night " + effect
-	return effect
 
 # --- Counting ---
 
@@ -265,8 +250,8 @@ func _affect(card: Card, target: Card, shift: Shift.Type) -> void:
 
 ## Creates the modifier one target gets each time the ability triggers. A new
 ## one per target, so removing it can't remove the same change given by
-## another card. A StatModifier of `amount`; the armor, thorns and on-hit
-## abilities create an Armor, a Thorns or an OnHit instead, which also names
+## another card. A StatModifier of `amount`; the thorns and on-hit
+## abilities create a Thorns or an OnHit instead, which also names
 ## what they change in descriptions (get_amount_text()).
 func _create_modifier() -> StatModifier:
 	return StatModifier.new(amount)
