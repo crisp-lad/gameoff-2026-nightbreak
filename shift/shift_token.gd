@@ -3,11 +3,19 @@
 ## it before the lines of the abilities it triggers. Abilities find it with get_shift_token(). Its Icon sprite
 ## shows day_icon / night_icon, so build it from its scene in tests
 ## (GameTest.add_shift_token()).
+##
+## A number on the icon shows the current round (TurnManager.round_number),
+## updated as each turn starts. It is hidden until the first round starts and
+## when there is no TurnManager (tests).
 class_name ShiftToken extends Node2D
 
 ## The shift token joins this group so abilities can look it up with
 ## get_shift_token().
 const GROUP := &"shift_token"
+
+## Font size of the round number on the icon, on desktop and on a phone.
+const ROUND_FONT_SIZE := 48
+const MOBILE_ROUND_FONT_SIZE := 64
 
 ## Icons the token shows for each shift. Set in the scene.
 @export var day_icon : Texture2D
@@ -22,6 +30,7 @@ var shift_type : Shift.Type = Shift.Type.DAY:
 			_update_icon()
 
 @onready var _icon : Sprite2D = $Icon
+var _round_label : OutlinedLabel
 
 var is_day: bool :
 	get():
@@ -49,7 +58,9 @@ func _init() -> void:
 
 func _ready() -> void:
 	_update_icon()
+	_add_round_label()
 	EventBus.game_started.connect(_on_game_started)
+	EventBus.turn_started.connect(_on_turn_started)
 
 # --- Lookup ---
 
@@ -126,3 +137,22 @@ func _announce(shift: Shift.Type) -> void:
 
 func _update_icon() -> void:
 	_icon.texture = day_icon if shift_type == Shift.Type.DAY else night_icon
+
+# --- Round ---
+
+# Centred on the icon, over it.
+func _add_round_label() -> void:
+	_round_label = OutlinedLabel.new(MOBILE_ROUND_FONT_SIZE if MobileUi.enabled else ROUND_FONT_SIZE)
+	_round_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_round_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var icon_size := _icon.get_rect().size * _icon.scale
+	_round_label.size = icon_size
+	_round_label.position = _icon.position - icon_size / 2
+	_round_label.visible = false
+	add_child(_round_label)
+
+func _on_turn_started(_side: Side.Type) -> void:
+	var turn_manager := TurnManager.get_turn_manager()
+	_round_label.visible = turn_manager != null and turn_manager.round_number > 0
+	if _round_label.visible:
+		_round_label.text = str(turn_manager.round_number)

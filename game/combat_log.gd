@@ -60,7 +60,6 @@ static var echo := EngineDebugger.is_active() or OS.get_cmdline_user_args().has(
 var _header : PackedStringArray = []
 var _lines : Array[String] = []
 var _start_msec := Time.get_ticks_msec()
-var _round := 0
 var _logger : _ErrorLogger
 
 # --- Lifecycle ---
@@ -178,15 +177,19 @@ static func _build_header() -> PackedStringArray:
 # --- Turns ---
 
 func _on_turn_started(side: Side.Type) -> void:
-	if side == Side.Type.PLAYER:
-		_round += 1
-	add("=== Round %d · %s · %s turn ===" % [_round, _shift_name(), side_name(side)])
+	add("=== Round %d · %s · %s turn ===" % [_round_number(), _shift_name(), side_name(side)])
 
 func _on_turn_ended(side: Side.Type) -> void:
 	add("%s ends the turn. Board:\n%s" % [side_name(side), describe_board()])
 
 func _on_game_ended(result: GameResult.Type) -> void:
 	add("Game over: %s. Board:\n%s" % [GameResult.Type.keys()[result], describe_board()])
+
+# The round TurnManager counts, or 0 without one (tests that emit turns
+# themselves).
+static func _round_number() -> int:
+	var turn_manager := TurnManager.get_turn_manager()
+	return 0 if turn_manager == null else turn_manager.round_number
 
 static func _shift_name() -> String:
 	var token := ShiftToken.get_shift_token()

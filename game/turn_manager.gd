@@ -23,7 +23,14 @@
 ## steps always run in the same order and nobody acts in between, so the
 ## order reads top to bottom. A flag tells a running turn from one that is
 ## ending.
+##
+## It counts the rounds (round_number): a round is a player turn and the
+## monster turn after it, played in one shift. The shift token shows the
+## count and the combat log names it. Find it with get_turn_manager().
 class_name TurnManager extends Node
+
+## The turn manager joins this group so get_turn_manager() can find it.
+const GROUP := &"turn_manager"
 
 ## Resolves the attacks at the end of each turn. Set in the scene. Without
 ## one, turns end right away with no combat.
@@ -32,6 +39,11 @@ class_name TurnManager extends Node
 ## The side whose turn it is. Only meaningful once start() was called. While
 ## a turn is ending it is still the ending side.
 var current_side : Side.Type = Side.Type.PLAYER
+
+## The current round, counted from 1 when the first player turn starts; 0
+## before that. It goes up as each player turn starts, before turn_started is
+## emitted, so its listeners read the new round.
+var round_number := 0
 
 # True while current_side's turn is running: from the turn starting until
 # end_turn(). False before start() and while combat and the shift resolve.
@@ -50,9 +62,20 @@ var _pending_result := GameResult.Type.MONSTER_DEFEATED
 
 # --- Lifecycle ---
 
+# Joined in _init, not _ready, so a subclass overriding _ready can't skip it.
+func _init() -> void:
+	add_to_group(GROUP)
+
 func _ready() -> void:
 	EventBus.killed.connect(_on_killed)
 	EventBus.card_played.connect(_on_card_played)
+
+# --- Lookup ---
+
+## Returns the turn manager, or null if there is none.
+static func get_turn_manager() -> TurnManager:
+	var tree := Engine.get_main_loop() as SceneTree
+	return tree.get_first_node_in_group(GROUP) as TurnManager
 
 # --- Turns ---
 
@@ -128,6 +151,7 @@ func _begin_turn(side: Side.Type) -> void:
 	_running = true
 	if side == Side.Type.PLAYER:
 		_player_played = false
+		round_number += 1
 	# The hand draws while turn_started is emitted, so it has drawn all it
 	# can by the time the loss is checked.
 	EventBus.turn_started.emit(current_side)
