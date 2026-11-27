@@ -41,6 +41,9 @@
 ## counts the player creatures expected to be left, a creature expected to
 ## die is greyed out like a used-up card with SKULL_ICON over its art, and a
 ## face-down card expected to be revealed shows EYE_ICON over its back.
+##
+## A creature the player holds back (Card.held_back) shows HOLD_ICON over its
+## art, except while the forecast's SKULL_ICON is shown there.
 class_name CardFace extends Control
 
 ## Stat label colors when modifiers raise or lower a stat from its base value.
@@ -116,6 +119,11 @@ const EYE_ICON : Texture2D = preload("res://assets/icons/eye.svg")
 ## The width of SKULL_ICON and EYE_ICON, as a fraction of the card's, so they
 ## scale with the card on a phone.
 const FORECAST_ICON_WIDTH := 0.6
+## Shown over the art of a creature held back (Card.held_back): a crossed-out
+## sword, it won't attack.
+const HOLD_ICON : Texture2D = preload("res://assets/icons/hold.svg")
+## The width of HOLD_ICON, as a fraction of the card's.
+const HOLD_ICON_WIDTH := 0.45
 ## Background color of a face-down card.
 const BACK_COLOR := Color(0.25, 0.12, 0.3)
 ## Border color of a face-down card, which hides its rarity.
@@ -188,6 +196,8 @@ var _forecast : CardForecast
 # SKULL_ICON and EYE_ICON, shown for a forecast's death and reveal.
 var _skull : TextureRect
 var _eye : TextureRect
+# HOLD_ICON, shown while the card is held back.
+var _hold : TextureRect
 
 @onready var _card := get_parent() as Card
 @onready var _art : TextureRect = _card.get_node(^"Art")
@@ -219,8 +229,9 @@ func _ready() -> void:
 	var art_material := ShaderMaterial.new()
 	art_material.shader = CardMotion.SHADER
 	_art.material = art_material
-	_skull = _add_forecast_icon("Skull", SKULL_ICON)
-	_eye = _add_forecast_icon("Eye", EYE_ICON)
+	_hold = _add_overlay_icon("Hold", HOLD_ICON, HOLD_ICON_WIDTH)
+	_skull = _add_overlay_icon("Skull", SKULL_ICON, FORECAST_ICON_WIDTH)
+	_eye = _add_overlay_icon("Eye", EYE_ICON, FORECAST_ICON_WIDTH)
 
 # --- Face ---
 
@@ -257,6 +268,7 @@ func update_face() -> void:
 	modulate = USED_UP_MODULATE if _is_greyed() else Color.WHITE
 	_skull.visible = _forecast != null and _forecast.killed and _card.revealed
 	_eye.visible = _forecast != null and _forecast.revealed and not _card.revealed
+	_hold.visible = _card.held_back and _card.revealed and not _skull.visible
 	_set_text_style(_art.visible)
 	_watch_counted_zones()
 	update_labels()
@@ -523,17 +535,17 @@ func shows_forecast() -> bool:
 func _shown_stats() -> CreatureStats:
 	return _forecast.stats if _forecast != null and _forecast.stats != null else _card.stats
 
-# Adds `texture` centred on the card, FORECAST_ICON_WIDTH of its width, over
-# the labels, hidden until a forecast shows it. It ignores the mouse, like
+# Adds `texture` centred on the card, `width` (a fraction) of its width, over
+# the labels, hidden until update_face() shows it. It ignores the mouse, like
 # the labels.
-func _add_forecast_icon(icon_name: String, texture: Texture2D) -> TextureRect:
+func _add_overlay_icon(icon_name: String, texture: Texture2D, width_fraction: float) -> TextureRect:
 	var icon := TextureRect.new()
 	icon.name = icon_name
 	icon.texture = texture
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var width := _card.size.x * FORECAST_ICON_WIDTH
+	var width := _card.size.x * width_fraction
 	icon.size = Vector2(width, width)
 	icon.position = (_card.size - icon.size) / 2.0
 	icon.visible = false

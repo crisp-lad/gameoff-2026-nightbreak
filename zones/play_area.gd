@@ -6,6 +6,14 @@
 ## creature (Card.is_played_on_creature()) is attached to it instead: it
 ## is a child of that Card, not part of the row. Clicking a face-up card
 ## shows it large with the cards attached to it (CardZone).
+## In their turn, the player holds one of their creatures back from attacking
+## (Card.held_back, Combat.get_attackers()), or lets it attack again, by
+## right-clicking it or, on a phone, long-pressing it (a press held for
+## long_press_duration without moving): a card attached to a creature stands
+## for it. A long press doesn't also show the card when it ends. A creature
+## held back sits HELD_BACK_OFFSET lower than the row, away from the monster
+## (_layout_cards()), with a badge on its face (CardFace). Holding lasts
+## until the player lets it go or the creature leaves play.
 class_name PlayArea extends CardZone
 
 ## Horizontal gap between neighbouring cards while the row fits in the Panel.
@@ -14,6 +22,9 @@ class_name PlayArea extends CardZone
 ## Seconds the row takes to slide open where a dragged creature would go, or
 ## to close again (show_drop_gap()).
 @export var gap_slide_duration : float = 0.15
+## Seconds a press on a creature must last to hold it back or let it attack
+## again (see the class comment).
+@export var long_press_duration : float = 0.5
 
 ## The order in which the sides' cards in play react to a shift, each side's
 ## left to right: the player's first, so where the player places a card
@@ -28,6 +39,9 @@ const SHIFT_ORDER : Array[Side.Type] = [Side.Type.PLAYER, Side.Type.MONSTER]
 ## Seconds between the flashes of two cards that triggered one after the
 ## other on a shift (_cue_triggers()), so the player sees the order.
 const TRIGGER_CUE_STAGGER := 0.15
+## How much lower than the row a creature held back sits: down, away from
+## the monster's row above, as if stepping back from the fight.
+const HELD_BACK_OFFSET := 40.0
 
 # The time (Time.get_ticks_msec(), in seconds) the last trigger cue has
 # faded by: the cues of a shift that follows straight away (a ShiftAbility's)
@@ -43,6 +57,9 @@ var _slide_next_layout := false
 # True while a change to the row waits for its cards to react to it
 # (_on_child_order_changed(), react_to_row_change()).
 var _row_changed := false
+# Counts the presses on the area's cards, so a long press's timer can tell
+# whether its press is still going on (_start_long_press()).
+var _press_count := 0
 
 # --- Lifecycle ---
 
@@ -284,6 +301,71 @@ static func _count_left_of(cards: Array[Card], global_point: Vector2) -> int:
 			count += 1
 	return count
 
+# --- Holding back ---
+
+## True if the player can hold `creature` back or let it attack again now:
+## it is one of this area's face-up creatures, this is the player's area, and
+## it is the player's turn and that turn isn't ending (without a
+## TurnManager, as in tests, any time).
+func can_hold_back(creature: Card) -> bool:
+	if side != Side.Type.PLAYER or not get_creatures().has(creature):
+		return false
+	var turn_manager := TurnManager.get_turn_manager()
+	return turn_manager == null or turn_manager.can_end_turn(Side.Type.PLAYER)
+
+## Holds `creature` back from attacking, or with `held` false lets it attack
+## again (Card.held_back; see the class comment), logs it and announces it
+## (EventBus.hold_changed). The one way to change it, for the player's input
+## and the simulator alike. Does nothing unless can_hold_back(), or if it is
+## already so.
+func set_held_back(creature: Card, held: bool) -> void:
+	if creature.held_back == held or not can_hold_back(creature):
+		return
+	creature.held_back = held
+	EventBus.logged.emit("%s %s" % [CombatLog.name_of(creature),
+			"is held back" if held else "will attack again"])
+	_slide_next_layout = true
+	_queue_layout()
+	EventBus.hold_changed.emit(side, creature.data)
+
+# Toggles holding back the creature `card` is, or is attached to, and returns
+# true if it could (can_hold_back()).
+func _toggle_held_back(card: Card) -> bool:
+	var creature := card.get_host() if card.get_host() != null else card
+	if not can_hold_back(creature):
+		return false
+	set_held_back(creature, not creature.held_back)
+	return true
+
+# Each press on a card starts a timer: if the press is still on and the mouse
+# hasn't moved off once it runs out, it is a long press.
+func _start_long_press(card: Card) -> void:
+	_press_count += 1
+	var press := _press_count
+	await get_tree().create_timer(long_press_duration).timeout
+	if press == _press_count and is_instance_valid(card) and _is_near_press() and _toggle_held_back(card):
+		_use_press()
+
+# A release ends the press, so its timer does nothing.
+func _end_long_press() -> void:
+	_press_count += 1
+
+func _connect_view(node: Node) -> void:
+	super(node)
+	var card := node as Card
+	if card != null:
+		card.pressed.connect(_start_long_press.bind(card))
+		card.released.connect(_end_long_press)
+		card.secondary_pressed.connect(_toggle_held_back.bind(card))
+
+func _disconnect_view(node: Node) -> void:
+	super(node)
+	var card := node as Card
+	if card != null:
+		card.pressed.disconnect(_start_long_press)
+		card.released.disconnect(_end_long_press)
+		card.secondary_pressed.disconnect(_toggle_held_back)
+
 # --- Highlight ---
 
 ## Returns the cards that `card`'s ability for `shift` would affect if `card`
@@ -418,7 +500,8 @@ func _layout_cards() -> void:
 			x += widths[slot] + spacing
 			slot += 1
 		var height := card.size.y * card.scale.y
-		_move_card(card, Vector2(x, (_panel.size.y - height) / 2.0), slide)
+		var y := (_panel.size.y - height) / 2.0 + (HELD_BACK_OFFSET if card.held_back else 0.0)
+		_move_card(card, Vector2(x, y), slide)
 		x += widths[slot] + spacing
 		slot += 1
 

@@ -23,6 +23,8 @@ signal hover_ended
 ## released, even if the mouse has left it, so a release always follows.
 signal pressed
 signal released
+## Emitted when the right mouse button is pressed on the card.
+signal secondary_pressed
 ## Emitted when a face-down card is revealed, after its ability has triggered
 ## (see revealed).
 signal turned_face_up
@@ -91,6 +93,15 @@ var invert_art := false:
 ## monster's deck cards (Monster). Set by whoever creates the card, like
 ## default_art.
 var stays_when_resolved := false
+## True for a player creature the player holds back: it skips its side's
+## attacks (Combat.get_attackers()) but still defends. Changed only through
+## PlayArea.set_held_back(); cleared when the card leaves play. Its face shows
+## a badge (CardFace) and its play area slides it back from the row.
+var held_back := false:
+	set(value):
+		if held_back != value:
+			held_back = value
+			_update_face()
 
 ## The shifts in which a dragged card's ability would change this card, in
 ## Shift.Type order. A border in each shift's color is drawn for each one,
@@ -199,8 +210,8 @@ static func create_for_display(p_data: CardData) -> Card:
 
 ## Returns a new card, not yet in the tree, that looks like this one does
 ## now: the same face, its current stats, thorns, statuses (poison,
-## brittle, frail), on-hit effects, its pierce, damage taken and dimmed
-## shift. It
+## brittle, frail), on-hit effects, its pierce, damage taken, dimmed shift
+## and whether it is held back. It
 ## is only for showing (CardViewer): it isn't in play, so it never triggers
 ## or reacts to shifts.
 func create_copy() -> Card:
@@ -211,6 +222,7 @@ func create_copy() -> Card:
 	copy.default_art = default_art
 	copy.type_color_override = type_color_override
 	copy.invert_art = invert_art
+	copy.held_back = held_back
 	for shift : Shift.Type in Shift.Type.values():
 		var change := get_stat(shift) - get_base_stat(shift)
 		if change != 0:
@@ -253,11 +265,15 @@ func _exit_tree() -> void:
 		_trigger.leave_play()
 		clear_effects()
 		damage_taken = 0
+		held_back = false
 
 # --- Input ---
 
 func _gui_input(event: InputEvent) -> void:
 	var button := event as InputEventMouseButton
+	if button != null and button.button_index == MOUSE_BUTTON_RIGHT and button.pressed:
+		secondary_pressed.emit()
+		accept_event()
 	if button == null or button.button_index != MOUSE_BUTTON_LEFT:
 		return
 	if button.pressed:
@@ -611,7 +627,7 @@ func is_played_on_creature() -> bool:
 # --- Face ---
 
 # Refreshes the whole face (CardFace.update_face()) when what the card looks
-# like changes: face up or down, or its icons. Does nothing before the card is
+# like changes: face up or down, held back, or its icons. Does nothing before the card is
 # ready (e.g. a copy being set up, create_copy()): _ready shows it.
 func _update_face() -> void:
 	if is_node_ready():

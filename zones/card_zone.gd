@@ -4,6 +4,8 @@
 ## (CardViewer.show_card()): on a phone nothing can be hovered and cards are
 ## small, so this is how cards are read there. Clicking a card attached to
 ## one of its cards shows that card alone: it has no cards attached itself.
+## A press a subclass has used for something else (_use_press(), e.g. a long
+## press in PlayArea) shows nothing on its release.
 class_name CardZone extends SideNode
 
 ## Shows a clicked card. A fixed pairing set in the game scene; without one,
@@ -20,6 +22,9 @@ var _layout_queued := false
 var _tweens : Dictionary[Card, Tween] = {}
 # Where the mouse was last pressed on one of the zone's cards.
 var _press_position := Vector2.ZERO
+# True once the last press on one of the zone's cards was used for something
+# else than viewing (_use_press()).
+var _press_used := false
 
 # The area the cards are laid out in. Every zone scene has a Panel child.
 @onready var _panel : Control = $Panel
@@ -42,7 +47,8 @@ func get_cards() -> Array[Card]:
 
 # --- Card connections ---
 
-# A subclass that connects its own card signals overrides these two and calls
+# A subclass that connects its own card signals overrides these two (or
+# _connect_view() and _disconnect_view(), for attached cards too) and calls
 # super(). The cards attached to a card are connected for viewing as they
 # enter it: a card's children enter the tree after it and leave before it, so
 # a card moving in or out with cards attached connects or disconnects them
@@ -80,13 +86,23 @@ func _disconnect_view(node: Node) -> void:
 
 func _remember_press() -> void:
 	_press_position = get_global_mouse_position()
+	_press_used = false
+
+# Keeps the release of the press going on from showing the card.
+func _use_press() -> void:
+	_press_used = true
+
+# True while the mouse is still within CLICK_DISTANCE of where the last press
+# on a card was.
+func _is_near_press() -> bool:
+	return get_global_mouse_position().distance_to(_press_position) <= CLICK_DISTANCE
 
 # Shows `card` in the viewer if it was clicked rather than dragged, unless it
-# is face down.
+# is face down or the press was used (_use_press()).
 func _view_if_clicked(card: Card) -> void:
-	if viewer == null or not card.revealed:
+	if viewer == null or not card.revealed or _press_used:
 		return
-	if get_global_mouse_position().distance_to(_press_position) <= CLICK_DISTANCE:
+	if _is_near_press():
 		viewer.show_card(card)
 
 # --- Layout ---

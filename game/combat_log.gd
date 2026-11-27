@@ -251,6 +251,8 @@ static func describe(card: Card, shift: Shift.Type) -> String:
 			text += " " + statuses
 	if card.is_used_up():
 		text += " (used up)"
+	if card.held_back:
+		text += " (held back)"
 	var ability := card.get_ability(shift)
 	if ability != null:
 		text += " | " + AbilityText.to_plain(ability.get_description(card.data, shift))

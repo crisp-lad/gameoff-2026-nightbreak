@@ -13,7 +13,7 @@
 ## player discard.
 ## It is forecast again at the end of each frame in which the board may have
 ## changed: a card played or drawn, a row or the hand changing (Stash counts
-## the hand), or a shift. A child of the ShiftToken (game.tscn).
+## the hand), a creature held back or let attack again, or a shift. A child of the ShiftToken (game.tscn).
 class_name ForecastDisplay extends Node2D
 
 ## The label's font size, on desktop and on a phone (MobileUi).
@@ -39,7 +39,7 @@ func _ready() -> void:
 	EventBus.turn_started.connect(_update_pulse.unbind(1))
 	EventBus.turn_ended.connect(_hide_forecast.unbind(1))
 	EventBus.game_ended.connect(_hide_forecast.unbind(1))
-	for event : Signal in [EventBus.card_played, EventBus.card_drawn]:
+	for event : Signal in [EventBus.card_played, EventBus.card_drawn, EventBus.hold_changed]:
 		event.connect(_queue_forecast.unbind(2))
 	EventBus.shifted.connect(_queue_forecast.unbind(1))
 

@@ -8,6 +8,10 @@
 ## hits the monster card, and the monster card hits only the player's leftmost
 ## creature, so the player picks which creature takes the hits by the order
 ## they play them in.
+## A player creature the player holds back (Card.held_back,
+## PlayArea.set_held_back()) doesn't attack (get_attackers()), e.g. to keep it
+## from dying to a thorny monster card; it still defends as usual. "Holds
+## back" floats up from it as its side's attacks start.
 ## A creature's life (Card.get_life(), CardData.life) is the same in both
 ## shifts. Its armor is its other shift's stat (Card.get_armor()), so damage
 ## and armor swap every shift.
@@ -114,6 +118,8 @@ const POISON_DECAY := 1
 ## Bonus the first fatigue gives each monster creature's stats; it grows by 1
 ## on each fatigue after that.
 const FATIGUE_START := 1
+## Floated up from each creature held back as its side's attacks start.
+const HELD_BACK_TEXT := "Holds back"
 ## Floated up over the monster's play area when fatigue strikes.
 const FATIGUE_TEXT := "Fatigue! Monster +%d"
 ## Width of the text a direct hit floats over the play area.
@@ -174,7 +180,13 @@ func _resolve_attacks(side: Side.Type) -> void:
 	if token == null or attacking == null or defending == null:
 		return
 	var shift := token.shift_type
-	var attackers := attacking.get_creatures()
+	var creatures := attacking.get_creatures()
+	var attackers := get_attackers(creatures)
+	for creature in creatures:
+		if not attackers.has(creature):
+			EventBus.logged.emit("%s holds back" % CombatLog.name_of(creature))
+			_float_text(creature, HELD_BACK_TEXT, Vector2(0.0, creature.size.y / 3.0), creature.size.x,
+					hit_duration * 2.0)
 	if attackers.is_empty():
 		return
 	var defenders := defending.get_creatures()
@@ -191,6 +203,14 @@ func _resolve_attacks(side: Side.Type) -> void:
 	_attack_speed = 1.0
 	await _defeat_depleted(targets, defending)
 	await _defeat_depleted(attackers, attacking)
+
+## The creatures of `creatures` (the face-up creatures of a side, left to
+## right) that attack: those not held back (Card.held_back). A creature in
+## `holds` counts as held back or not by its value there instead, for a
+## forecast weighing a hold (CombatForecast.predict()).
+static func get_attackers(creatures: Array[Card], holds: Dictionary[Card, bool] = {}) -> Array[Card]:
+	return creatures.filter(func(creature: Card) -> bool:
+		return not holds.get(creature, creature.held_back))
 
 ## The creatures of `defenders` (the face-up creatures of `side`, left to
 ## right) a hit can reach: down the row for the player, only the monster

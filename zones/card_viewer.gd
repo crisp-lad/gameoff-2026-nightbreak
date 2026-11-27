@@ -71,6 +71,10 @@ const EMPTY_TEXT := "No cards."
 const TITLE_FORMAT := "%s (%d)"
 ## The note under a card shown with show_card() that has cards attached.
 const ATTACHED_NOTE := "With its attached cards, oldest first."
+## The note under a creature shown with show_card() that is held back
+## (Card.held_back), saying how to let it attack again (PlayArea): by
+## right-click, or by long press on a phone (MobileUi).
+const HELD_NOTE := "Held back: it won't attack. %s it to let it attack again."
 ## Width of each column of panels beside the dialog. Wider on a phone, where
 ## the text is larger. Either fits beside a single card's dialog.
 const KEYWORDS_WIDTH := 380.0
@@ -154,7 +158,12 @@ func show_card(card: Card) -> void:
 	var shown : Array[Card] = [card.create_copy()]
 	for attached in card.get_attached_cards():
 		shown.append(attached.create_copy())
-	_show(card.data.display_name, ATTACHED_NOTE if shown.size() > 1 else "", shown)
+	var notes := PackedStringArray()
+	if card.held_back:
+		notes.append(HELD_NOTE % ("Long-press" if MobileUi.enabled else "Right-click"))
+	if shown.size() > 1:
+		notes.append(ATTACHED_NOTE)
+	_show(card.data.display_name, " ".join(notes), shown)
 
 ## The cards shown, in order.
 func get_shown_cards() -> Array[Card]:

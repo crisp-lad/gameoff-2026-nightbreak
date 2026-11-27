@@ -20,6 +20,9 @@ signal hit(side: Side.Type)
 signal killed(side: Side.Type)
 
 signal shifted(shift: Shift.Type)
+## The player held `card`, a creature of `side`, back from attacking or let it
+## attack again (PlayArea.set_held_back(), Card.held_back).
+signal hold_changed(side: Side.Type, card: CardData)
 
 ## A line for the combat log (CombatLog), emitted by the code that did
 ## something, with the details the other signals don't carry (who hit whom,

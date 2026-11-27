@@ -20,6 +20,10 @@
 ## Defeats are checked one creature at a time, in the order Combat checks
 ## them, so such a heal counts as it does in the game.
 ##
+## Creatures held back (Card.held_back) don't attack, as in Combat
+## (Combat.get_attackers()); predict() can also forecast as if others were,
+## or weren't, to weigh holding them back.
+##
 ## What the monster's face-down cards would do is never forecast: they are
 ## hidden. A monster card that runs out of life with cards still face down
 ## heals, and the forecast counts the cards it would reveal (reveals) but
@@ -55,18 +59,24 @@ var _face_down := 0
 # For each row reaction previewed, the creatures it was previewed to affect
 # (Ability.RowReaction.preview()).
 var _previewed : Dictionary[Ability.RowReaction, Array] = {}
+# Creatures forecast as if held back (true) or not (false), whatever they
+# are (predict()).
+var _holds : Dictionary[Card, bool] = {}
 
 # --- Forecast ---
 
 ## Forecasts the player's combat and then the monster's, from the board as it
-## is now. Null without a shift token or either play area.
-static func predict() -> CombatForecast:
+## is now, with each creature in `holds` held back (true) or not (false) in
+## place of what it is (Card.held_back), e.g. for the simulator to weigh
+## holding them back. Null without a shift token or either play area.
+static func predict(holds: Dictionary[Card, bool] = {}) -> CombatForecast:
 	var token := ShiftToken.get_shift_token()
 	var player := PlayArea.get_for_side(Side.Type.PLAYER)
 	var monster := PlayArea.get_for_side(Side.Type.MONSTER)
 	if token == null or player == null or monster == null:
 		return null
 	var forecast := CombatForecast.new(token.shift_type, player, monster)
+	forecast._holds = holds
 	forecast._fight(Side.Type.PLAYER)
 	if not forecast.wins:
 		forecast._fight(Side.Type.MONSTER)
@@ -124,7 +134,7 @@ func is_killed(creature: Card) -> bool:
 # `side`'s attacks, as Combat._resolve_attacks() resolves them.
 func _fight(side: Side.Type) -> void:
 	var other := Side.opposite(side)
-	var attackers := _row(side)
+	var attackers := Combat.get_attackers(_row(side), _holds)
 	var defenders := _row(other)
 	if attackers.is_empty():
 		return
