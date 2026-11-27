@@ -1,0 +1,86 @@
+[gd_scene format=3 uid="uid://cgrqrya7e2e70"]
+
+[ext_resource type="Script" uid="uid://c3hey8ovlf6k1" path="res://menu/main_menu.gd" id="1_menu"]
+[ext_resource type="Script" uid="uid://3weingcqxduv" path="res://menu/options_dialog.gd" id="2_opts"]
+[ext_resource type="FontFile" uid="uid://0hbb8u8nqhum" path="res://assets/fonts/title/PirataOne-Regular.ttf" id="3_title"]
+
+[node name="MainMenu" type="Control" unique_id=432497849 node_paths=PackedStringArray("continue_button", "new_game_button", "options_button", "credits_button", "options_dialog", "new_game_dialog")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_menu")
+continue_button = NodePath("Buttons/ContinueButton")
+new_game_button = NodePath("Buttons/NewGameButton")
+options_button = NodePath("Buttons/OptionsButton")
+credits_button = NodePath("Buttons/CreditsButton")
+options_dialog = NodePath("OptionsDialog")
+new_game_dialog = NodePath("NewGameDialog")
+
+[node name="Background" type="ColorRect" parent="." unique_id=2107228562]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.05, 0.06, 0.1, 1)
+
+[node name="Title" type="Label" parent="." unique_id=1337348516]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 90.0
+offset_bottom = 330.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.95, 0.8, 0.5, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 12
+theme_override_fonts/font = ExtResource("3_title")
+theme_override_font_sizes/font_size = 180
+text = "Nightbreak"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Buttons" type="VBoxContainer" parent="." unique_id=1327245229]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -280.0
+offset_top = -110.0
+offset_right = 280.0
+offset_bottom = 400.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 24
+
+[node name="ContinueButton" type="Button" parent="Buttons" unique_id=296144487]
+layout_mode = 2
+text = "Continue"
+
+[node name="NewGameButton" type="Button" parent="Buttons" unique_id=446442277]
+layout_mode = 2
+text = "New Game"
+
+[node name="OptionsButton" type="Button" parent="Buttons" unique_id=154289294]
+layout_mode = 2
+text = "Options"
+
+[node name="CreditsButton" type="Button" parent="Buttons" unique_id=1312969020]
+layout_mode = 2
+text = "Credits"
+
+[node name="OptionsDialog" type="AcceptDialog" parent="." unique_id=697365853]
+unresizable = true
+script = ExtResource("2_opts")
+
+[node name="NewGameDialog" type="ConfirmationDialog" parent="." unique_id=1966440254]
+title = "New Game"
+unresizable = true
+ok_button_text = "Start New Run"

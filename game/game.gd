@@ -1,4 +1,5 @@
-## The main scene. Each game is one fight of the current run
+## The game scene, opened from the main menu (MainMenu). Each game is one
+## fight of the current run
 ## (RunManager.get_run()): the player's deck gets the run's deck and the
 ## monster the run's monster, before the game starts.
 extends Node2D

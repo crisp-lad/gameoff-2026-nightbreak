@@ -24,6 +24,10 @@ func _ready() -> void:
 # On game start, not in _ready: Game gets the run in its own _ready, after
 # its children's.
 func _on_game_started() -> void:
-	var run := RunManager.run
-	if run != null:
-		_label.text = (BOSS_TEXT if run.is_boss_fight() else TEXT) % run.get_fight_number()
+	if RunManager.run != null:
+		_label.text = describe(RunManager.run)
+
+## How far `run` is, e.g. "Fight 3", or "Fight 11 · Boss". The main menu's
+## Continue button says it too.
+static func describe(run: Run) -> String:
+	return (BOSS_TEXT if run.is_boss_fight() else TEXT) % run.get_fight_number()

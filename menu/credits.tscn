@@ -1,0 +1,35 @@
+[gd_scene format=3 uid="uid://ccaad5sbrcco1"]
+
+[ext_resource type="Script" uid="uid://dqtp3iocmpdu1" path="res://menu/credits.gd" id="1_credits"]
+[ext_resource type="Script" uid="uid://dhfmvle3tqy4g" path="res://ui/hud_button.gd" id="2_hudbtn"]
+
+[node name="Credits" type="Control" unique_id=1550718686 node_paths=PackedStringArray("back_button")]
+clip_contents = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_credits")
+back_button = NodePath("BackButton")
+
+[node name="Background" type="ColorRect" parent="." unique_id=1562481566]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.05, 0.06, 0.1, 1)
+
+[node name="BackButton" type="Button" parent="." unique_id=641858144]
+layout_mode = 0
+offset_left = 1720.0
+offset_top = 1004.0
+offset_right = 1880.0
+offset_bottom = 1060.0
+text = "Back"
+script = ExtResource("2_hudbtn")
+mobile_rect = Rect2(1710, 978, 190, 90)

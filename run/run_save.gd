@@ -1,5 +1,5 @@
 ## The saved run (RunManager): what the game needs to resume a run after the
-## player quit or the game crashed. A run is saved between fights, so a
+## player quit or the game crashed, from the main menu's Continue (MainMenu). A run is saved between fights, so a
 ## resumed run starts again at the beginning of its current fight. That fight
 ## starts from `fight_seed` (RunManager.seed_fight()), so it deals the same
 ## cards in the same order as before, and quitting can't reroll a bad draw.

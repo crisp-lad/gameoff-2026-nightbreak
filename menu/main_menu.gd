@@ -1,0 +1,69 @@
+## The game's main scene, the first thing the player sees.
+## - Continue resumes the saved run (RunManager.resume_saved_run()) and says
+##   which fight it is on (RunCounter.describe()). It is disabled while there
+##   is no saved run, or the save can't be used (RunManager.read_save()).
+## - New Game starts a new run (RunManager.start_new_run()). If that abandons
+##   a saved run, `new_game_dialog` asks first.
+## - Both then open the game (RunManager.open_game()).
+## - Options opens `options_dialog`, Credits rolls the credits (Credits).
+##
+## The tools and tests never show it: they run as `-s` scripts, which never
+## load the main scene, and add the game scene themselves
+## (Simulation.GAME_SCENE, GameTest.add_game()).
+##
+## Its buttons and title are large enough to read and tap on a phone too
+## (MobileUi), so they have no separate phone sizes.
+class_name MainMenu extends Control
+
+const SCENE_PATH := "res://menu/main_menu.tscn"
+const CONTINUE_TEXT := "Continue (%s)"
+const ABANDON_TEXT := "Start a new run? Your current run (%s) will be lost."
+const BUTTON_SIZE := Vector2(560.0, 100.0)
+const BUTTON_FONT_SIZE := 44
+
+## Set in the scene.
+@export var continue_button : Button
+@export var new_game_button : Button
+@export var options_button : Button
+@export var credits_button : Button
+@export var options_dialog : OptionsDialog
+@export var new_game_dialog : ConfirmationDialog
+
+# Runs when the scene is created, before any of its UI is set up.
+func _init() -> void:
+	MobileUi.apply_theme()
+
+func _ready() -> void:
+	Audio.play_music(Audio.Music.DAY)
+	for button : Button in [continue_button, new_game_button, options_button, credits_button]:
+		button.custom_minimum_size = BUTTON_SIZE
+		button.add_theme_font_size_override(&"font_size", BUTTON_FONT_SIZE)
+		Audio.bind_button(button)
+	for button : Button in [new_game_dialog.get_ok_button(), new_game_dialog.get_cancel_button()]:
+		Audio.bind_button(button)
+	var save := RunManager.read_save()
+	continue_button.disabled = save == null
+	if save != null:
+		continue_button.text = CONTINUE_TEXT % RunCounter.describe(save.run)
+		new_game_dialog.dialog_text = ABANDON_TEXT % RunCounter.describe(save.run)
+	continue_button.pressed.connect(_continue_run)
+	new_game_button.pressed.connect(_on_new_game_pressed)
+	options_button.pressed.connect(options_dialog.popup_centered)
+	credits_button.pressed.connect(func() -> void: Credits.roll(get_tree(), false))
+	new_game_dialog.confirmed.connect(_start_new_run)
+	(new_game_button if continue_button.disabled else continue_button).grab_focus()
+
+func _continue_run() -> void:
+	if RunManager.resume_saved_run():
+		RunManager.open_game()
+
+# Asks first if a saved run would be abandoned (Continue is enabled).
+func _on_new_game_pressed() -> void:
+	if continue_button.disabled:
+		_start_new_run()
+	else:
+		new_game_dialog.popup_centered()
+
+func _start_new_run() -> void:
+	RunManager.start_new_run()
+	RunManager.open_game()

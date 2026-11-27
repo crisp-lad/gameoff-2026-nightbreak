@@ -2,8 +2,11 @@ extends Node
 
 ## Autoload: keeps the current Run across reloads of the game scene. Each
 ## game scene starts a game against the run's monster with the run's deck
-## (Game), and the game over dialog moves the run on (continue_run()) or
-## ends it (end_run()).
+## (Game), and the game over dialog moves the run on (continue_run()), ends
+## it after a loss (end_run()), or after the boss was defeated rolls the
+## credits (win_run()). The main menu (MainMenu) starts the game: with a new
+## run (start_new_run()) or the saved one (resume_saved_run()), then
+## open_game().
 ##
 ## It also saves the run (RunSave at `save_path`), so the player can resume
 ## it after quitting or a crash: a new run is saved as it starts, and the run
@@ -17,12 +20,15 @@ extends Node
 ## start games of their own, and must neither overwrite the player's run nor
 ## reseed the random numbers they seeded themselves.
 
+## The scene of one fight of the run (Game).
+const GAME_SCENE := "res://game/game.tscn"
 ## Where the run is saved.
 const SAVE_PATH := "user://run_save.json"
 
-## The current run. Null until a game asks for it (get_run()) and after the
-## run ended: the next game then resumes the saved run, or starts a new
-## random run if there is none.
+## The current run. Null until the main menu or a game asks for one, and
+## after the run ended. A game started without one (the game scene run on its
+## own, the tools) resumes the saved run, or starts a new random run if there
+## is none (get_run()).
 var run : Run
 ## Whether runs are saved and resumed, and each fight seeded
 ## (seed_fight()). On only in the game itself: off when a script runs as the
@@ -44,18 +50,31 @@ func _ready() -> void:
 # --- Run ---
 
 ## Returns the current run. If there is none, resumes the saved run
-## (RunSave), or starts a new random one (Run.new_random()) and saves it.
+## (resume_saved_run()), or starts a new random one (start_new_run()).
 func get_run() -> Run:
-	if run != null:
-		return run
-	var save := RunSave.read(save_path) if saving else null
-	if save != null:
-		run = save.run
-		_fight_seed = save.fight_seed
-	else:
-		run = Run.new_random()
-		_save_new_fight()
+	if run == null and not resume_saved_run():
+		start_new_run()
 	return run
+
+## Starts a new random run (Run.new_random()) and saves it, replacing any
+## saved run.
+func start_new_run() -> void:
+	run = Run.new_random()
+	_save_new_fight()
+
+## Makes the saved run (read_save()) the current run. Returns false, leaving
+## the current run as it was, if there is none.
+func resume_saved_run() -> bool:
+	var save := read_save()
+	if save == null:
+		return false
+	run = save.run
+	_fight_seed = save.fight_seed
+	return true
+
+## Switches to the game scene, which starts a game of the current run.
+func open_game() -> void:
+	get_tree().change_scene_to_file(GAME_SCENE)
 
 ## Moves the run on after a won game: on to the next monster, the boss if
 ## `fight_boss` (Run.can_fight_boss()), with the `reward` card the player
@@ -67,12 +86,19 @@ func continue_run(reward: CardData = null, removed: CardData = null, fight_boss:
 	_save_new_fight()
 	get_tree().reload_current_scene()
 
-## Ends the run, after a loss or after the boss was defeated, and reloads the
-## game scene, which starts a new random run.
+## Ends the run after a loss and reloads the game scene, which starts a new
+## random run.
 func end_run() -> void:
 	run = null
 	_clear_save()
 	get_tree().reload_current_scene()
+
+## Ends the run after the boss was defeated, which wins the game, and rolls
+## the credits (Credits), which go back to the main menu.
+func win_run() -> void:
+	run = null
+	_clear_save()
+	Credits.roll(get_tree(), true)
 
 # The run ends with the game unless the player won a fight that moves it on
 # (GameResult.continues_run()). The save goes now, not when the player
@@ -82,6 +108,11 @@ func _on_game_ended(result: GameResult.Type) -> void:
 		_clear_save()
 
 # --- Saving ---
+
+## The saved run, or null if there is none, it can't be used (RunSave.read())
+## or runs aren't saved (`saving`).
+func read_save() -> RunSave:
+	return RunSave.read(save_path) if saving else null
 
 ## Seeds the random numbers for the current fight from its saved seed, so a
 ## resumed fight deals the same cards and the monster plays the same order

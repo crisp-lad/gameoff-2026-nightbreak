@@ -1,8 +1,11 @@
 ## Tells the player the game is over, whether they won and why, and how many
 ## monsters they have defeated this run, when EventBus.game_ended is emitted.
 ## The button moves the run on: after a win, on to the next monster
-## (RunManager.continue_run()); after a loss, or after the boss was defeated,
-## which wins the whole game, to a new run (RunManager.end_run()).
+## (RunManager.continue_run()); after a loss, to a new run
+## (RunManager.end_run()).
+##
+## Defeating the boss wins the whole game: instead of this dialog, the
+## credits roll (RunManager.win_run()) after CREDITS_DELAY (_roll_credits()).
 ##
 ## Once the run's scheduled monsters are defeated (Run.can_fight_boss()), a
 ## win also shows a Fight Boss button and a note saying what it does: it
@@ -86,6 +89,9 @@ const BOSS_ICON_SCALE := 1.5
 const BOSS_GLOW_MIN := 4
 const BOSS_GLOW_MAX := 18
 const BOSS_GLOW_PERIOD := 1.6
+## How long the board stays on screen after the boss is defeated, before the
+## credits roll.
+const CREDITS_DELAY := 2.0
 const BOSS_NOTE_TEXT := "Fight the boss to win the game, or keep fighting legendary monsters to grow your deck."
 ## Follows the result's message: on the same line after a win, on its own
 ## line after a loss, whose message is too long for both to fit across a
@@ -231,8 +237,12 @@ func _add_label(parent: Node, label_name: String, centered := false) -> Label:
 
 # --- Result ---
 
-## Shows the dialog for a game that ended with `result`.
+## Shows the dialog for a game that ended with `result`, or rolls the
+## credits if it won the game.
 func show_result(result: GameResult.Type) -> void:
+	if result == GameResult.Type.BOSS_DEFEATED:
+		_roll_credits()
+		return
 	var winner := GameResult.winner(result)
 	_continues = GameResult.continues_run(result)
 	title = TITLES[winner]
@@ -297,6 +307,17 @@ func get_status_text() -> String:
 	return text.left(1).to_upper() + text.substr(1) + "."
 
 # --- Boss ---
+
+# Rolls the credits after CREDITS_DELAY, only while the game is the tree's
+# current scene, as in the game and the game driver. The simulator and the
+# tests add the game under a scene of their own and free it themselves, so
+# the scene must not change under them: there a boss win shows nothing.
+# Checked before waiting, so no wait outlives a freed game.
+func _roll_credits() -> void:
+	if get_tree().current_scene != owner:
+		return
+	await Animations.wait(self, CREDITS_DELAY)
+	RunManager.win_run()
 
 ## The Fight Boss button, shown once the boss can be fought.
 func get_fight_boss_button() -> Button:

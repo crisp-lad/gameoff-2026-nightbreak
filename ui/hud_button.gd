@@ -1,4 +1,5 @@
-## A button on the HUD (EndTurnButton, CombatLogButton). Its background is
+## A button on the HUD (EndTurnButton, CombatLogButton), or over a screen
+## such as the credits' Back button (Credits). Its background is
 ## less see-through than other buttons' (BACKGROUND_OPACITY), so it stands out
 ## over the board, and on a phone (MobileUi) it is larger, so it can be tapped
 ## (mobile_rect). A press plays the button sound (Audio.bind_button()).
