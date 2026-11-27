@@ -7,6 +7,8 @@
 ##   `new_game_dialog` asks first.
 ## - Continue then opens the game (RunManager.open_game()).
 ## - Options opens `options_dialog`, Credits rolls the credits (Credits).
+## - While it first shows, ShaderWarmup compiles the game's shaders out of
+##   sight, so the first fight doesn't stutter in a browser.
 ##
 ## As the first scene, it loads the player's saved options (Settings), and
 ## the first press of any of its buttons enters fullscreen if the player wants
@@ -42,6 +44,7 @@ func _init() -> void:
 	Settings.load_saved()
 
 func _ready() -> void:
+	ShaderWarmup.add_to(self)
 	Audio.play_music(Audio.Music.DAY)
 	for button : Button in [continue_button, new_game_button, options_button, credits_button]:
 		style_button(button)

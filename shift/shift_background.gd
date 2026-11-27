@@ -3,7 +3,8 @@
 ## shift's color (Shift.COLORS). The shader reads that color as the drawn rect's
 ## COLOR, so the grass fades with the shift like a plain color would. Shows
 ## `base_color` until the starting shift is announced. Lives in the shift token
-## scene's Underlay layer, so it draws below the board.
+## scene's Underlay layer, so it draws below the board. Its material is
+## grass_material.tres, which ShaderWarmup also draws on the main menu.
 class_name ShiftBackground extends ShiftTint
 
 ## The grass without any tint.
