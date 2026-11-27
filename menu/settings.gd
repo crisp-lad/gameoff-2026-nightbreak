@@ -1,6 +1,6 @@
 ## The player's options, changed in OptionsDialog: music and sound effects
 ## volume, fullscreen and animation speed. Each is applied as it changes
-## (apply()) and saved to `path` between sessions, as a ConfigFile. The main
+## (apply(), or Fullscreen.set_on() for fullscreen) and saved to `path` between sessions, as a ConfigFile. The main
 ## menu loads them as the game starts (load_saved()).
 ##
 ## - The volumes set the Music and SFX buses' volume (Audio.MUSIC_BUS,
@@ -9,10 +9,13 @@
 ##   TIME_SCALES), so every tween, timer and pause plays faster or slower,
 ##   also those that don't go through Animations. Timers that measure the
 ##   player's input (CardPress's long press) ignore it.
-## - Fullscreen is read back from the window when the options open
-##   (read_fullscreen()), since the player can also leave it another way
-##   (e.g. Escape in a browser). A browser only allows fullscreen in answer
-##   to a click, so a saved fullscreen isn't applied on load on the web.
+## - `fullscreen` is whether the player wants it, on by default on a phone's
+##   web browser. It changes only when the player flips the switch, not when
+##   the window leaves fullscreen another way (Escape, a phone's back
+##   gesture), so the next session still starts fullscreen. Switching the
+##   window is Fullscreen's job. A browser only allows fullscreen in answer
+##   to a tap, so on the web it isn't entered on load but on the session's
+##   first tap of a main menu button (restore_fullscreen()).
 ##
 ## Only the game itself loads and saves them (`saving`): the tests and tools
 ## run as `-s` scripts and keep the defaults, so a player's animation speed
@@ -39,11 +42,13 @@ static var saving := (Engine.get_main_loop() as SceneTree).get_script() == null
 static var path := PATH
 static var music_volume := DEFAULT_VOLUME
 static var sfx_volume := DEFAULT_VOLUME
-static var fullscreen := false
+static var fullscreen := MobileUi.is_mobile_web()
 static var animation_speed := AnimationSpeed.NORMAL
 
 # Whether load_saved() has run, so returning to the menu doesn't reload them.
 static var _loaded := false
+# Whether restore_fullscreen() has run, so it only happens once a session.
+static var _fullscreen_restored := false
 
 ## Loads the saved options and applies them, the first time it is called
 ## while `saving`. Missing or unreadable values keep their defaults.
@@ -55,13 +60,25 @@ static func load_saved() -> void:
 	if file.load(path) == OK:
 		music_volume = _read_volume(file, "music_volume", music_volume)
 		sfx_volume = _read_volume(file, "sfx_volume", sfx_volume)
-		fullscreen = _read(file, "fullscreen") == true
+		var saved_fullscreen : Variant = _read(file, "fullscreen")
+		if saved_fullscreen is bool:
+			fullscreen = saved_fullscreen as bool
 		var speed : Variant = _read(file, "animation_speed")
 		if speed is int and TIME_SCALES.has(speed as int):
 			animation_speed = speed as AnimationSpeed
-	if OS.has_feature("web"):
-		fullscreen = read_fullscreen()
 	apply()
+	if not OS.has_feature("web"):
+		Fullscreen.set_on(fullscreen)
+
+## Enters fullscreen if the player wants it, the first time it is called in a
+## session. The main menu calls it when one of its buttons is pressed: on
+## the web, the first moment a browser allows it.
+static func restore_fullscreen() -> void:
+	if _fullscreen_restored:
+		return
+	_fullscreen_restored = true
+	if fullscreen:
+		Fullscreen.set_on(true)
 
 ## Saves the options to `path`, while `saving`.
 static func save() -> void:
@@ -76,19 +93,14 @@ static func save() -> void:
 	if error != OK:
 		push_error("Settings: can't write %s (%s)" % [path, error_string(error)])
 
-## Applies the options to the audio buses, the game's clock and the window.
+## Applies the options to the audio buses and the game's clock. Fullscreen
+## is switched apart (Fullscreen.set_on()), only when the player asks, so
+## changing a volume never pulls a window the player left back into
+## fullscreen.
 static func apply() -> void:
 	_set_bus_volume(Audio.MUSIC_BUS, music_volume)
 	_set_bus_volume(Audio.SFX_BUS, sfx_volume)
 	Engine.time_scale = TIME_SCALES[animation_speed]
-	if fullscreen != read_fullscreen():
-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen
-				else DisplayServer.WINDOW_MODE_WINDOWED)
-
-## Whether the window is fullscreen now.
-static func read_fullscreen() -> bool:
-	var mode := DisplayServer.window_get_mode()
-	return mode == DisplayServer.WINDOW_MODE_FULLSCREEN or mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
 
 ## Puts the defaults back and applies them, unsaved, with `path` back to
 ## PATH. For tests, which may change them.
@@ -96,9 +108,10 @@ static func reset() -> void:
 	saving = false
 	path = PATH
 	_loaded = false
+	_fullscreen_restored = false
 	music_volume = DEFAULT_VOLUME
 	sfx_volume = DEFAULT_VOLUME
-	fullscreen = false
+	fullscreen = MobileUi.is_mobile_web()
 	animation_speed = AnimationSpeed.NORMAL
 	apply()
 

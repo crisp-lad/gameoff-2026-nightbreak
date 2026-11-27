@@ -11,6 +11,9 @@
 ## text and buttons, the sliders take MOBILE_SLIDER_SIZE, and every control
 ## is at least MOBILE_ROW_HEIGHT tall (the fullscreen switch's whole row
 ## takes the tap), so they can be used by touch.
+##
+## Where the game can't go fullscreen (Fullscreen.supported is false, e.g. an
+## iPhone), the fullscreen switch is replaced by a hint (FULLSCREEN_HINT).
 class_name OptionsDialog extends AcceptDialog
 
 const TITLE := "Options"
@@ -21,6 +24,10 @@ const SLIDER_SIZE := Vector2(480.0, 40.0)
 const MOBILE_ROW_HEIGHT := 90.0
 const MOBILE_SLIDER_SIZE := Vector2(720.0, MOBILE_ROW_HEIGHT)
 const SPACING := 24
+## Shown instead of the fullscreen switch where the game can't go fullscreen
+## (Fullscreen.supported), mostly iPhones, whose browsers only allow it for
+## video. Safari can still hide its own toolbar.
+const FULLSCREEN_HINT := "Not available in this browser. In Safari, tap the page menu (aA) and choose Hide Toolbar."
 
 var _music : HSlider
 var _sfx : HSlider
@@ -55,12 +62,7 @@ func _build_content() -> void:
 		Settings.apply())
 	_sfx.drag_ended.connect(func(_changed: bool) -> void: Audio.play_sfx(Audio.Sfx.BUTTON))
 	_add_row(grid, "Sound effects volume", _sfx)
-	_fullscreen = CheckButton.new()
-	_fullscreen.name = "Fullscreen"
-	_fullscreen.toggled.connect(func(on: bool) -> void:
-		Settings.fullscreen = on
-		Settings.apply())
-	_add_row(grid, "Fullscreen", _fullscreen)
+	_add_row(grid, "Fullscreen", _new_fullscreen_control())
 	_speed = OptionButton.new()
 	_speed.name = "AnimationSpeed"
 	for speed_name in ANIMATION_SPEEDS:
@@ -86,15 +88,34 @@ func _new_slider(slider_name: String) -> HSlider:
 	slider.custom_minimum_size = MOBILE_SLIDER_SIZE if MobileUi.enabled else SLIDER_SIZE
 	return slider
 
+# The fullscreen switch, or where the game can't go fullscreen
+# (Fullscreen.supported), a hint as wide as a slider.
+func _new_fullscreen_control() -> Control:
+	if not Fullscreen.supported:
+		var hint := Label.new()
+		hint.name = "FullscreenHint"
+		hint.text = FULLSCREEN_HINT
+		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		hint.custom_minimum_size.x = (MOBILE_SLIDER_SIZE if MobileUi.enabled else SLIDER_SIZE).x
+		return hint
+	_fullscreen = CheckButton.new()
+	_fullscreen.name = "Fullscreen"
+	_fullscreen.toggled.connect(func(on: bool) -> void:
+		Settings.fullscreen = on
+		Fullscreen.set_on(on))
+	return _fullscreen
+
 # --- Settings ---
 
 # Shows the current settings, without signals, so showing them applies
-# nothing. Fullscreen is read from the window (Settings.read_fullscreen()).
+# nothing. The fullscreen switch shows the window (Fullscreen.is_on()),
+# which the player may have left another way, without changing what the
+# player wants (Settings.fullscreen).
 func _show_settings() -> void:
-	Settings.fullscreen = Settings.read_fullscreen()
 	_music.set_value_no_signal(Settings.music_volume * _music.max_value)
 	_sfx.set_value_no_signal(Settings.sfx_volume * _sfx.max_value)
-	_fullscreen.set_pressed_no_signal(Settings.fullscreen)
+	if _fullscreen != null:
+		_fullscreen.set_pressed_no_signal(Fullscreen.is_on())
 	_speed.select(Settings.animation_speed)
 
 func _on_visibility_changed() -> void:
