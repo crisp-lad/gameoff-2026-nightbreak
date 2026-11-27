@@ -85,8 +85,8 @@ layout_mode = 0
 offset_left = 37.0
 offset_top = 5.0
 offset_right = 177.0
-offset_bottom = 33.0
-theme_override_font_sizes/font_size = 21
+offset_bottom = 35.0
+theme_override_font_sizes/font_size = 22
 text = "0"
 
 [node name="DayThorns" type="Label" parent="Face"]
@@ -95,8 +95,8 @@ layout_mode = 0
 offset_left = 37.0
 offset_top = 33.0
 offset_right = 51.0
-offset_bottom = 61.0
-theme_override_font_sizes/font_size = 21
+offset_bottom = 63.0
+theme_override_font_sizes/font_size = 22
 text = "0"
 
 [node name="DayThornsIcon" type="TextureRect" parent="Face"]
@@ -115,8 +115,8 @@ layout_mode = 0
 offset_left = 37.0
 offset_top = 33.0
 offset_right = 51.0
-offset_bottom = 61.0
-theme_override_font_sizes/font_size = 21
+offset_bottom = 63.0
+theme_override_font_sizes/font_size = 22
 text = "0"
 
 [node name="DayPoisonIcon" type="TextureRect" parent="Face"]
@@ -135,8 +135,8 @@ layout_mode = 0
 offset_left = 37.0
 offset_top = 33.0
 offset_right = 51.0
-offset_bottom = 61.0
-theme_override_font_sizes/font_size = 21
+offset_bottom = 63.0
+theme_override_font_sizes/font_size = 22
 text = "0"
 
 [node name="DayBrittleIcon" type="TextureRect" parent="Face"]
@@ -155,8 +155,8 @@ layout_mode = 0
 offset_left = 37.0
 offset_top = 33.0
 offset_right = 51.0
-offset_bottom = 61.0
-theme_override_font_sizes/font_size = 21
+offset_bottom = 63.0
+theme_override_font_sizes/font_size = 22
 text = "0"
 
 [node name="DayFrailIcon" type="TextureRect" parent="Face"]
@@ -175,8 +175,8 @@ layout_mode = 0
 offset_left = 37.0
 offset_top = 33.0
 offset_right = 51.0
-offset_bottom = 61.0
-theme_override_font_sizes/font_size = 21
+offset_bottom = 63.0
+theme_override_font_sizes/font_size = 22
 text = "0"
 
 [node name="DayPoisonHitIcon" type="TextureRect" parent="Face"]
@@ -195,8 +195,8 @@ layout_mode = 0
 offset_left = 37.0
 offset_top = 33.0
 offset_right = 51.0
-offset_bottom = 61.0
-theme_override_font_sizes/font_size = 21
+offset_bottom = 63.0
+theme_override_font_sizes/font_size = 22
 text = "0"
 
 [node name="DayBrittleHitIcon" type="TextureRect" parent="Face"]
@@ -215,8 +215,8 @@ layout_mode = 0
 offset_left = 37.0
 offset_top = 33.0
 offset_right = 51.0
-offset_bottom = 61.0
-theme_override_font_sizes/font_size = 21
+offset_bottom = 63.0
+theme_override_font_sizes/font_size = 22
 text = "0"
 
 [node name="DayFrailHitIcon" type="TextureRect" parent="Face"]
@@ -246,7 +246,7 @@ offset_top = 5.0
 offset_right = 177.0
 offset_bottom = 33.0
 mouse_filter = 2
-theme_override_font_sizes/normal_font_size = 14
+theme_override_font_sizes/normal_font_size = 15
 bbcode_enabled = true
 text = "Day ability"
 scroll_active = false
@@ -256,11 +256,11 @@ vertical_alignment = 1
 [node name="Name" type="Label" parent="Face" unique_id=1460513822]
 layout_mode = 0
 offset_left = 9.0
-offset_top = 232.0
+offset_top = 212.0
 offset_right = 177.0
-offset_bottom = 253.0
+offset_bottom = 237.0
 theme_override_fonts/font = ExtResource("7_title")
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 19
 text = "Name"
 horizontal_alignment = 1
 text_overrun_behavior = 3
@@ -268,19 +268,19 @@ text_overrun_behavior = 3
 [node name="LifeIcon" type="TextureRect" parent="Face"]
 layout_mode = 0
 offset_left = 72.0
-offset_top = 203.0
+offset_top = 242.0
 offset_right = 95.0
-offset_bottom = 226.0
+offset_bottom = 265.0
 mouse_filter = 2
 texture = ExtResource("13_life")
 
 [node name="Life" type="Label" parent="Face"]
 layout_mode = 0
 offset_left = 101.0
-offset_top = 200.0
+offset_top = 238.0
 offset_right = 115.0
-offset_bottom = 228.0
-theme_override_font_sizes/font_size = 21
+offset_bottom = 268.0
+theme_override_font_sizes/font_size = 22
 text = "1"
 
 [node name="NightAbility" type="RichTextLabel" parent="Face" unique_id=902736154]
@@ -290,7 +290,7 @@ offset_top = 290.0
 offset_right = 129.0
 offset_bottom = 318.0
 mouse_filter = 2
-theme_override_font_sizes/normal_font_size = 14
+theme_override_font_sizes/normal_font_size = 15
 bbcode_enabled = true
 text = "Night ability"
 scroll_active = false
@@ -307,10 +307,10 @@ mouse_filter = 2
 [node name="NightStat" type="Label" parent="Face" unique_id=1588203467]
 layout_mode = 0
 offset_left = 136.0
-offset_top = 290.0
+offset_top = 288.0
 offset_right = 150.0
 offset_bottom = 318.0
-theme_override_font_sizes/font_size = 21
+theme_override_font_sizes/font_size = 22
 text = "0"
 vertical_alignment = 2
 
@@ -318,10 +318,10 @@ vertical_alignment = 2
 visible = false
 layout_mode = 0
 offset_left = 136.0
-offset_top = 262.0
+offset_top = 260.0
 offset_right = 150.0
 offset_bottom = 290.0
-theme_override_font_sizes/font_size = 21
+theme_override_font_sizes/font_size = 22
 text = "0"
 vertical_alignment = 2
 
@@ -339,10 +339,10 @@ texture = ExtResource("8_thorns")
 visible = false
 layout_mode = 0
 offset_left = 136.0
-offset_top = 262.0
+offset_top = 260.0
 offset_right = 150.0
 offset_bottom = 290.0
-theme_override_font_sizes/font_size = 21
+theme_override_font_sizes/font_size = 22
 text = "0"
 vertical_alignment = 2
 
@@ -360,10 +360,10 @@ texture = ExtResource("10_poison")
 visible = false
 layout_mode = 0
 offset_left = 136.0
-offset_top = 262.0
+offset_top = 260.0
 offset_right = 150.0
 offset_bottom = 290.0
-theme_override_font_sizes/font_size = 21
+theme_override_font_sizes/font_size = 22
 text = "0"
 vertical_alignment = 2
 
@@ -381,10 +381,10 @@ texture = ExtResource("11_brittle")
 visible = false
 layout_mode = 0
 offset_left = 136.0
-offset_top = 262.0
+offset_top = 260.0
 offset_right = 150.0
 offset_bottom = 290.0
-theme_override_font_sizes/font_size = 21
+theme_override_font_sizes/font_size = 22
 text = "0"
 vertical_alignment = 2
 
@@ -402,10 +402,10 @@ texture = ExtResource("12_frail")
 visible = false
 layout_mode = 0
 offset_left = 136.0
-offset_top = 262.0
+offset_top = 260.0
 offset_right = 150.0
 offset_bottom = 290.0
-theme_override_font_sizes/font_size = 21
+theme_override_font_sizes/font_size = 22
 text = "0"
 vertical_alignment = 2
 
@@ -423,10 +423,10 @@ texture = ExtResource("15_poison_hit")
 visible = false
 layout_mode = 0
 offset_left = 136.0
-offset_top = 262.0
+offset_top = 260.0
 offset_right = 150.0
 offset_bottom = 290.0
-theme_override_font_sizes/font_size = 21
+theme_override_font_sizes/font_size = 22
 text = "0"
 vertical_alignment = 2
 
@@ -444,10 +444,10 @@ texture = ExtResource("16_brittle_hit")
 visible = false
 layout_mode = 0
 offset_left = 136.0
-offset_top = 262.0
+offset_top = 260.0
 offset_right = 150.0
 offset_bottom = 290.0
-theme_override_font_sizes/font_size = 21
+theme_override_font_sizes/font_size = 22
 text = "0"
 vertical_alignment = 2
 

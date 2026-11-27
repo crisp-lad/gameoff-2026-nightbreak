@@ -1,13 +1,13 @@
 ## Ends the player's turn when pressed. Enabled only while the player's turn
 ## can end (TurnManager.can_end_turn()): disabled outside it and while its
-## combat resolves. On a phone (MobileUi) it is larger, so it can be tapped.
+## combat resolves. Its look and phone size come from HudButton.
 ##
 ## A second line shows the bonus the next fatigue will give the monster
 ## (Combat.get_next_fatigue(), FATIGUE_TEXT). While ending the turn would
 ## bring that fatigue (TurnManager.will_fatigue(): no card played yet this
 ## turn), it warns instead, in WARNING_COLOR (FATIGUE_WARNING_TEXT). Without
 ## a combat there is no fatigue and only "End Turn" shows.
-class_name EndTurnButton extends Button
+class_name EndTurnButton extends HudButton
 
 const END_TURN_TEXT := "End Turn"
 ## Second line while a card has been played, or outside the player's turn.
@@ -22,14 +22,11 @@ const WARNING_COLOR_NAMES : Array[StringName] = [&"font_color", &"font_hover_col
 
 ## Set in the scene.
 @export var turn_manager : TurnManager
-## The button's position and size on a phone (MobileUi), where it must be
-## big enough to tap. Set in the scene.
-@export var mobile_rect : Rect2
 
 # --- Lifecycle ---
 
 func _ready() -> void:
-	MobileUi.place(self, mobile_rect)
+	super()
 	# Disabled until the player's first turn starts.
 	disabled = true
 	_refresh_text()

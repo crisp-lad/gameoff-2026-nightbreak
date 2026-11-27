@@ -12,7 +12,7 @@
 ## pierce (AMOUNT_ROW) go in a column on the stat's side, towards the middle:
 ## the day's down the left edge, the night's up the right edge
 ## (_layout_shift_rows()). The name sits
-## a quarter of the way up from the bottom, and the life, centred, just above
+## a third of the way up from the bottom, and the life, centred, just below
 ## it (_layout_life()). The card is 187×323, the 11:19 ratio of a tarot card
 ## (card.tscn). Every text has an outline: white letters outlined in black,
 ## except over art's light top the day text has black letters outlined in
@@ -76,8 +76,8 @@ const TYPE_COLORS : Dictionary[CardData.Type, Color] = {
 	CardData.Type.INSTANCE: Color(0.55, 0.48, 0.12),
 }
 ## Used in place of TYPE_COLORS on the monster's starting card
-## (Card.type_color_override, set by Monster).
-const MONSTER_STARTING_COLOR := Color(1.0, 1.0, 1.0, 1.0)
+## (Card.type_color_override, set by Monster): red, as dark as TYPE_COLORS.
+const MONSTER_STARTING_COLOR := Color(0.6, 0.14, 0.14)
 ## Icon for each card type, shown in the card type's explanation
 ## (AbilityText).
 const TYPE_ICONS : Dictionary[CardData.Type, Texture2D] = {
@@ -197,7 +197,7 @@ var _eye : TextureRect
 	Shift.Type.DAY: ShiftNodes.new(self, "Day", false),
 	Shift.Type.NIGHT: ShiftNodes.new(self, "Night", true),
 }
-# The card's life (Card.get_life()) and its heart icon, above the name.
+# The card's life (Card.get_life()) and its heart icon, below the name.
 @onready var _life : Label = $Life
 @onready var _life_icon : TextureRect = $LifeIcon
 
@@ -584,7 +584,7 @@ func _layout_shift_rows(nodes: ShiftNodes) -> void:
 	if wider and nodes.ability.get_line_count() > 1:
 		_place_ability(nodes, first_end, edge)
 
-# Centres the life's icon and number across the card, on their row above the
+# Centres the life's icon and number across the card, on their row below the
 # name (card.tscn).
 func _layout_life() -> void:
 	var width := _life_icon.size.x + STAT_ICON_GAP + _life.get_minimum_size().x

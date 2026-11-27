@@ -5,7 +5,7 @@
 ##
 ## The phone theme (THEME_PATH) is merged into Godot's default theme by
 ## apply_theme(), not set as the project theme, so desktop keeps the default
-## look. Nodes whose size isn't set by the theme (EndTurnButton, CardViewer,
+## look. Nodes whose size isn't set by the theme (HudButton, CardViewer,
 ## GameOverDialog's rewards and deck, Hand's count) check `enabled` when they are set
 ## up.
 class_name MobileUi extends RefCounted
@@ -32,7 +32,7 @@ static func apply_theme() -> void:
 	ThemeDB.get_default_theme().merge_with(load(THEME_PATH) as Theme)
 
 ## Moves and sizes `control` to `rect` while `enabled`, e.g. a button's
-## phone rect (EndTurnButton.mobile_rect), big enough to tap.
+## phone rect (HudButton.mobile_rect), big enough to tap.
 static func place(control: Control, rect: Rect2) -> void:
 	if enabled:
 		control.position = rect.position
