@@ -5,8 +5,10 @@
 ## of damage brings. It heals once per trigger: from a CREATURE or MODIFIER
 ## each time its shift comes, from an INSTANCE once, when it resolves. Like
 ## every ability that changes creatures it also reaches creatures that come
-## into reach later in the shift (Ability._affect_targets()), though a
-## creature entering play has no damage yet. A heal is never undone, so the
+## into reach later in the shift (Ability._affect_targets()): a creature
+## entering play has no damage yet, but a damaged one that comes next to a
+## neighbour heal when the creature between them dies is healed before
+## combat checks its life (Combat). A heal is never undone, so the
 ## card's type only changes how often it heals. A monster card's heal on an
 ## INSTANCE does nothing: the monster card has just healed to reveal it
 ## (Combat).
@@ -29,8 +31,16 @@ func trigger_ability(card: Card, shift: Shift.Type) -> void:
 	_affect_targets(card, shift)
 
 ## Heals `target` if it has damage, and logs how much (EventBus.logged).
-func _affect(_card: Card, target: Card, _shift: Shift.Type) -> void:
+# Logs the heal, then heals (_give_effects()).
+func _affect(card: Card, target: Card, shift: Shift.Type) -> void:
 	if target.damage_taken <= 0:
 		return
 	EventBus.logged.emit("%s heals %d damage" % [CombatLog.name_of(target), target.damage_taken])
+	give_effects(card, target.stats, shift)
+
+# Heals all of `target`'s damage. It gives no effect, so nothing goes when the
+# card leaves play.
+func _give_effects(_card: Card, target: CreatureStats, _shift: Shift.Type,
+		_creatures: int) -> Array[RefCounted]:
 	target.heal()
+	return []

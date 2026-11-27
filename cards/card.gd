@@ -1,6 +1,8 @@
 ## The one generic card scene. Its definition is `data` (a shared CardData);
-## the node holds only per-card runtime state: stat modifiers, armor, thorns,
-## on-hit effects, statuses (poison, brittle, frail), piercings, damage taken, the active shift and whether it is face up. It stays generic: it exposes
+## the node holds only per-card runtime state: its combat state (`stats`, a
+## CreatureStats: stat modifiers, armor, thorns, on-hit effects, statuses
+## (poison, brittle, frail), piercings and damage taken), the active shift and
+## whether it is face up. It stays generic: it exposes
 ## modifier primitives and signals and never knows about concrete abilities.
 ## In play it is a child of a PlayArea, or of a creature it is attached to
 ## (get_host(), get_attached_cards()); only cards in play react to shifts
@@ -33,7 +35,10 @@ signal trigger_ended
 
 ## The card's definition. Base stats and abilities are read from here; this
 ## node only holds runtime state.
-@export var data : CardData
+@export var data : CardData:
+	set(value):
+		data = value
+		stats.data = value
 
 ## False while the card is face down: only its back is shown, so its type,
 ## stats and abilities stay hidden, and its abilities don't trigger. Revealing
@@ -125,24 +130,17 @@ var glow_color := Color.TRANSPARENT:
 ## applies to it. Set it before the card is ready.
 var shows_current_shift := true
 
-## Damage taken since the card was last healed. It counts against the card's
-## life (get_life()), which is the same in both shifts, so it is a plain
-## count rather than a StatModifier: a modifier sits on one shift's stat, and
-## nothing changes life. It stays from turn to turn: only leaving play and
-## heal abilities (HealAbility, heal()) heal, and the monster card heals when
-## it reveals a card (Combat).
-var damage_taken := 0:
+## Damage taken since the card was last healed (CreatureStats.damage_taken).
+var damage_taken : int:
+	get:
+		return stats.damage_taken
 	set(value):
-		damage_taken = value
-		queue_labels()
+		stats.damage_taken = value
 
 ## Draw order of a card moving across the board (dragged, attacking, flying to
 ## or from a pile): above the cards around it and the play areas, which come
 ## later in the scene tree.
 const MOVING_Z_INDEX := 10
-## The least damage an attack that deals any damage does, however much armor
-## the card has (get_hit_damage()).
-const MIN_HIT_DAMAGE := 1
 ## The card scene, which create() instances.
 const SCENE_PATH := "res://cards/card.tscn"
 
@@ -162,9 +160,12 @@ static var _scene : PackedScene
 # Stacks the cards attached to this one behind it.
 @onready var _stack : CardStack = $Stack
 
-# Every StatModifier, Thorns, OnHit, status (Poison, Brittle, Frail)
-# and Piercing on the card, by lifetime and shift.
-var _effects := CardEffects.new()
+## The card's combat state and its rules: base stats from `data`, effects
+## (modifiers, thorns, on-hit effects, statuses, piercings) and damage taken.
+## The stat, damage and effect functions below forward to it. Combat resolves
+## hits on it (AttackResolver), and a forecast on a copy of it
+## (CreatureStats.copy()).
+var stats := CreatureStats.new()
 
 # True while the mouse is on this card (hover_started to hover_ended), see
 # is_hovered().
@@ -175,6 +176,9 @@ var _hovered := false
 var _trigger := CardTrigger.new(self)
 
 # --- Lifecycle ---
+
+func _init() -> void:
+	stats.changed.connect(queue_labels)
 
 ## Returns a new card made from the card scene for `p_data`, not yet in the
 ## tree. Loaded, not preloaded: the scene uses this script.
@@ -422,96 +426,65 @@ func _has_point(point: Vector2) -> bool:
 
 # --- Stats ---
 
+# Each of these forwards to `stats` (CreatureStats), where its rule is
+# documented.
+
 func get_base_stat(shift: Shift.Type) -> int:
-	return data.get_stat(shift) if data != null else 0
+	return stats.get_base_stat(shift)
 
 func get_stat(shift: Shift.Type) -> int:
-	return get_base_stat(shift) + _effects.get_sum(StatModifier, shift)
+	return stats.get_stat(shift)
 
-## The damage this card deals in `shift`: its stat for that shift, less its
-## frailty then (get_frail()), which never takes it below 0. A stat already
-## below 0 stays as it is (a hit deals no less than 0, Combat). Only CREATURE
-## cards have stats, so other cards deal 0.
+## The damage this card deals in `shift` (CreatureStats.get_damage()).
 func get_damage(shift: Shift.Type) -> int:
-	var stat := get_stat(shift)
-	return stat - clampi(get_frail(shift), 0, maxi(stat, 0))
+	return stats.get_damage(shift)
 
-## The card's full life: CardData.life, the same in both shifts, never below
-## 1. Only damage kills a card (is_depleted()). Damage taken doesn't lower
-## it; see get_life().
+## The card's full life (CreatureStats.get_max_life()).
 func get_max_life() -> int:
-	return maxi(1, data.get_life()) if data != null else 1
+	return stats.get_max_life()
 
-## The card's remaining life: get_max_life() minus damage_taken. Can be
-## negative once more damage was taken than the card has life.
+## The card's remaining life (CreatureStats.get_life()).
 func get_life() -> int:
-	return get_max_life() - damage_taken
+	return stats.get_life()
 
 ## True if the card has no life left (below 1).
 func is_depleted() -> bool:
-	return get_life() < 1
+	return stats.is_depleted()
 
-## The card's armor in `shift`: its other shift's stat (with modifiers), less
-## its brittleness then (get_brittle()), never below 0. So damage and armor swap every shift: the
-## day stat deals damage by day and is armor at night, and the night stat the
-## other way round. A lowered stat (e.g. a drawback) lowers it too. Each
-## attack on the card then deals that much less (get_hit_damage()).
+## The card's armor in `shift`: its other shift's stat, less its
+## brittleness then (CreatureStats.get_armor()).
 func get_armor(shift: Shift.Type) -> int:
-	return maxi(0, get_stat(Shift.opposite(shift)) - get_brittle(shift))
+	return stats.get_armor(shift)
 
-## The card's thorns in `shift`: the sum of its Thorns for that shift, never
-## below 0. Each attack that damages it then deals that much back to the
-## attacker (Combat).
+## The card's thorns in `shift` (CreatureStats.get_thorns()).
 func get_thorns(shift: Shift.Type) -> int:
-	return maxi(0, _effects.get_sum(Thorns, shift))
+	return stats.get_thorns(shift)
 
-## The card's poison stacks (Poison) in `shift`: the same in both shifts. At
-## the end of every round it takes that much damage (Combat.poison_tick()).
+## The card's poison stacks, the same in both shifts
+## (CreatureStats.get_poison()).
 func get_poison(shift: Shift.Type) -> int:
-	return _effects.get_sum(Poison, shift)
+	return stats.get_poison(shift)
 
-## Lowers the card's poison by `amount` stacks in both shifts, never below 0
-## (Combat.poison_tick(), after the poison has hurt).
-func decay_poison(amount: int) -> void:
-	var decay := mini(amount, get_poison(Shift.Type.DAY))
-	if decay <= 0:
-		return
-	var change := Poison.new(-decay)
-	for shift : Shift.Type in [Shift.Type.DAY, Shift.Type.NIGHT]:
-		_effects.add(change, shift)
-	queue_labels()
-
-## The card's brittle stacks (Brittle) in `shift`: each lowers its armor then
-## by 1 (get_armor()).
+## The card's brittle stacks in `shift` (CreatureStats.get_brittle()).
 func get_brittle(shift: Shift.Type) -> int:
-	return _effects.get_sum(Brittle, shift)
+	return stats.get_brittle(shift)
 
-## The card's frail stacks (Frail) in `shift`: each lowers its damage then by
-## 1 (get_damage()), not its armor.
+## The card's frail stacks in `shift` (CreatureStats.get_frail()).
 func get_frail(shift: Shift.Type) -> int:
-	return _effects.get_sum(Frail, shift)
+	return stats.get_frail(shift)
 
-## The damage an attack dealing `amount` does to this card in `shift`:
-## `amount` minus its armor (get_armor()), but never below 1 (MIN_HIT_DAMAGE)
-## for an attack that deals any damage, so armor lowers hits but never stops
-## them: every attacker counts, and no stat or armor makes a card immune to
-## a weaker one. An attack dealing 0 or less does 0. A `piercing` attack
-## (pierces_armor()) ignores the armor. Only attacks are changed (Combat):
-## take_damage() itself ignores armor.
+## The damage an attack dealing `amount` does to this card in `shift`
+## (CreatureStats.get_hit_damage()).
 func get_hit_damage(amount: int, shift: Shift.Type, piercing := false) -> int:
-	if amount <= 0:
-		return 0
-	if piercing:
-		return amount
-	return maxi(MIN_HIT_DAMAGE, amount - get_armor(shift))
+	return stats.get_hit_damage(amount, shift, piercing)
 
 ## Adds `amount` to damage_taken.
 func take_damage(amount: int) -> void:
-	damage_taken += amount
+	stats.take_damage(amount)
 
 ## Removes all damage taken.
 func heal() -> void:
-	damage_taken = 0
+	stats.heal()
 
 # --- Modifiers ---
 
@@ -528,74 +501,57 @@ func add_modifier(modifier: StatModifier) -> void:
 ## Adds a modifier that only counts towards the given shift's stat, and,
 ## unlike add_shift_modifier(), lasts until it is removed.
 func add_stat_modifier(modifier: StatModifier, shift: Shift.Type) -> void:
-	_effects.add(modifier, shift)
-	queue_labels()
+	stats.add_effect(modifier, shift)
 
 ## Adds a modifier that counts towards `stat`'s stat and is removed when this
 ## card leaves `scope`, the shift it was given in. Call it once per stat for
 ## a modifier that counts towards both.
 func add_shift_modifier(modifier: StatModifier, stat: Shift.Type, scope: Shift.Type) -> void:
-	_effects.add_scoped(modifier, stat, scope)
-	queue_labels()
+	stats.add_scoped_effect(modifier, stat, scope)
 
 func remove_modifier(modifier: StatModifier) -> void:
 	remove_effect(modifier)
 
 ## Adds `effect`, a Piercing, counting in `shift` until it is removed.
 func add_effect(effect: RefCounted, shift: Shift.Type) -> void:
-	_effects.add(effect, shift)
-	queue_labels()
+	stats.add_effect(effect, shift)
 
 ## Adds `effect`, a Piercing, counting in `shift` until the card leaves that
 ## shift or `effect` is removed.
 func add_shift_effect(effect: RefCounted, shift: Shift.Type) -> void:
-	_effects.add_scoped(effect, shift, shift)
-	queue_labels()
+	stats.add_scoped_effect(effect, shift, shift)
 
 ## Removes `effect` (any modifier or Piercing).
 func remove_effect(effect: RefCounted) -> void:
-	_effects.erase(effect)
-	queue_labels()
+	stats.remove_effect(effect)
 
 ## Removes every modifier (armor, thorns, on-hit effects and statuses
 ## included) and piercing.
 func clear_effects() -> void:
-	_effects.clear()
-	queue_labels()
+	stats.clear_effects()
 
 # --- Attack effects ---
 
 ## True if this card's attacks in `shift` ignore the defender's armor
-## (get_hit_damage(), Combat): it has a Piercing for that shift.
+## (CreatureStats.pierces_armor()).
 func pierces_armor(shift: Shift.Type) -> bool:
-	return _effects.has(Piercing, shift)
+	return stats.pierces_armor(shift)
 
 ## The on-hit effects this card's attacks in `shift` give the defender
-## (Combat, add_status()).
+## (CreatureStats.get_on_hit()).
 func get_on_hit(shift: Shift.Type) -> Array[OnHit]:
-	var on_hit : Array[OnHit] = []
-	for effect in _effects.get_all(OnHit, shift):
-		on_hit.append(effect as OnHit)
-	return on_hit
+	return stats.get_on_hit(shift)
 
 ## The stacks of `status` each hit of this card's attacks in `shift` gives
-## the defender: the sum of its on-hit effects of that status (get_on_hit()).
-## The card face and the combat log show it.
+## the defender (CreatureStats.get_on_hit_amount()). The card face and the
+## combat log show it.
 func get_on_hit_amount(status: OnHit.Status, shift: Shift.Type) -> int:
-	var total := 0
-	for effect in get_on_hit(shift):
-		if effect.status == status:
-			total += effect.amount
-	return total
+	return stats.get_on_hit_amount(status, shift)
 
 ## Gives this card the status of one hit by an attacker with `on_hit` landed
-## in `shift` (OnHit.create_status()), until it leaves play: stacks from
-## every hit add up.
+## in `shift` (CreatureStats.add_status()).
 func add_status(on_hit: OnHit, shift: Shift.Type) -> void:
-	var status := on_hit.create_status()
-	for status_shift in on_hit.get_status_shifts(shift):
-		_effects.add(status, status_shift)
-	queue_labels()
+	stats.add_status(on_hit, shift)
 
 # --- Abilities ---
 
@@ -613,7 +569,7 @@ func get_ability(shift: Shift.Type) -> Ability:
 func apply_shift(shift: Shift.Type) -> bool:
 	if not revealed or not _trigger.can_trigger(shift):
 		return false
-	_effects.clear_scopes_except(shift)
+	stats.clear_scopes_except(shift)
 	return _trigger.trigger(shift)
 
 ## Applies the shift token's current shift (apply_shift()). Does nothing if
@@ -623,13 +579,18 @@ func apply_current_shift() -> void:
 	if token != null:
 		apply_shift(token.shift_type)
 
-## Calls `reaction` each time this card's play area's row changes
+## Runs `reaction` each time this card's play area's row changes
 ## (on_row_changed()), until the next shift is applied to the card or it
-## leaves play. An ability calls it while it triggers, with a callable that
+## leaves play. An ability calls it while it triggers, with a reaction that
 ## holds what this trigger has done (Ability._affect_targets()); the card
 ## doesn't know what it does.
-func react_to_row(reaction: Callable) -> void:
+func react_to_row(reaction: Ability.RowReaction) -> void:
 	_trigger.react_to_row(reaction)
+
+## The row reactions of the ability triggered for the active shift
+## (react_to_row()), for a combat forecast to preview (CombatForecast).
+func get_row_reactions() -> Array[Ability.RowReaction]:
+	return _trigger.get_row_reactions()
 
 ## Runs the reactions of the ability triggered for the active shift
 ## (react_to_row()) after a change in this card's play area's row; PlayArea
@@ -683,6 +644,14 @@ func queue_labels() -> void:
 func flush_face() -> void:
 	if is_node_ready():
 		_face.flush_labels()
+
+## Shows what a combat forecast expects for this card on its face
+## (CardFace.show_forecast(), CardForecast), until clear_forecast().
+func show_forecast(forecast: CardForecast) -> void:
+	_face.show_forecast(forecast)
+
+func clear_forecast() -> void:
+	_face.clear_forecast()
 
 ## What the face's row for `shift` shows (CardFace.get_shown_icons()), for
 ## the card viewer to explain.

@@ -69,8 +69,8 @@ func get_description(card: CardData, shift: Shift.Type) -> String:
 ## "Stash +3 {day}" with the 3 green for +1 with three cards in the hand.
 ## The amount per count still shows out of the hand and out of play (e.g. in
 ## the card viewer), the plain description.
-func get_face_description(card: Card, shift: Shift.Type) -> String:
-	var face_count := _get_face_count(card)
+func get_face_description(card: Card, shift: Shift.Type, creatures := -1) -> String:
+	var face_count := _get_face_count(card, creatures)
 	if face_count < 0:
 		return get_description(card.data, shift)
 	var per_count := _create_modifier().amount
@@ -181,16 +181,22 @@ func get_count() -> int:
 		return zone.get_cards().size()
 	return (zone as PlayArea).get_creatures().size()
 
+## get_count(), but for Pack `creatures` player creatures when it isn't -1:
+## a combat forecast's count (CombatForecast, CardForecast).
+func _get_count_with(creatures: int) -> int:
+	return creatures if count == Count.CREATURES and creatures >= 0 else get_count()
+
 ## The count `card`'s face shows (get_face_description()), or -1 to show
 ## the amount per count: without a count, or for a card neither in play nor
 ## in the hand. In play, get_count(). In the hand, what it would count if
 ## played now: the hand without itself, the creatures with itself if it is
-## one.
-func _get_face_count(card: Card) -> int:
+## one. A Pack card in play counts `creatures` instead when it isn't -1 (a
+## forecast's count, get_face_description()).
+func _get_face_count(card: Card, creatures := -1) -> int:
 	if count == Count.NONE:
 		return -1
 	if card.is_in_play():
-		return get_count()
+		return _get_count_with(creatures)
 	if not (card.get_parent() is Hand):
 		return -1
 	if count == Count.HAND:
@@ -232,21 +238,30 @@ func _keep_counting(card: Card, target: Card, modifier: StatModifier, per_count:
 
 # --- Modifiers ---
 
-## Gives `target` a new modifier (_create_modifier(), _add_modifier()),
-## counted (get_count()) and, from a persistent card, kept counted
-## (_keep_counting()); an INSTANCE's is counted once.
+## Gives `target` a new modifier (give_effects()), kept counted
+## (_keep_counting()) from a persistent card; an INSTANCE's is counted once.
+## From a persistent card, its modifier on another creature goes when the
+## card leaves play.
 func _affect(card: Card, target: Card, shift: Shift.Type) -> void:
+	var modifier := give_effects(card, target.stats, shift)[0] as StatModifier
+	_remove_when_leaves(card, target)
+	if count != Count.NONE and card.data.is_persistent():
+		_keep_counting(card, target, modifier, _create_modifier().amount)
+
+## A new modifier (_create_modifier(), _add_modifier()), counted: times
+## get_count(), or for Pack times `creatures` when it isn't -1 (a forecast's
+## count, Ability.give_effects()). A persistent card's Pack modifier notes
+## its amount per creature, so a forecast's copy can be recounted
+## (CreatureStats.set_per_creature()).
+func _give_effects(card: Card, target: CreatureStats, shift: Shift.Type,
+		creatures: int) -> Array[RefCounted]:
 	var modifier := _create_modifier()
 	var per_count := modifier.amount
-	modifier.amount = per_count * get_count()
+	modifier.amount = per_count * _get_count_with(creatures)
 	_add_modifier(card, target, modifier, shift)
-	if count != Count.NONE and card.data.is_persistent():
-		_keep_counting(card, target, modifier, per_count)
-	# A card leaving play drops its own modifiers, so only modifiers on
-	# other cards need removing when `card` leaves.
-	if target != card and card.data.is_persistent():
-		_on_card_leaves(card, target,
-				func(current: Card) -> void: current.remove_modifier(modifier))
+	if count == Count.CREATURES and card.data.is_persistent():
+		target.set_per_creature(modifier, per_count)
+	return [modifier]
 
 ## Creates the modifier one target gets each time the ability triggers. A new
 ## one per target, so removing it can't remove the same change given by
@@ -259,16 +274,17 @@ func _create_modifier() -> StatModifier:
 ## Adds `modifier` to `target` for the affected stat(s). By default, if the
 ## source `card` is persistent (CREATURE or MODIFIER), it is removed when
 ## `target` leaves `shift`; if it is an INSTANCE, it is permanent.
-func _add_modifier(card: Card, target: Card, modifier: StatModifier, shift: Shift.Type) -> void:
+func _add_modifier(card: Card, target: CreatureStats, modifier: StatModifier, shift: Shift.Type) -> void:
 	var affected_stat := get_affected_stat(card.data, shift)
 	if not card.data.is_persistent():
 		add_permanent(target, modifier, affected_stat)
 		return
 	for stat_shift in get_stat_shifts(affected_stat):
-		target.add_shift_modifier(modifier, stat_shift, shift)
+		target.add_scoped_effect(modifier, stat_shift, shift)
 
-## Adds `modifier` to `target` for the `affected_stat`(s) until it is
-## removed. Also how the growing abilities add their growth.
-static func add_permanent(target: Card, modifier: StatModifier, affected_stat: Stat) -> void:
+## Adds `modifier` to `target` (a creature's stats) for the
+## `affected_stat`(s) until it is removed. Also how the growing abilities add
+## their growth.
+static func add_permanent(target: CreatureStats, modifier: StatModifier, affected_stat: Stat) -> void:
 	for stat_shift in get_stat_shifts(affected_stat):
-		target.add_stat_modifier(modifier, stat_shift)
+		target.add_effect(modifier, stat_shift)

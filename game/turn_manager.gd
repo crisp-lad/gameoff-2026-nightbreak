@@ -8,15 +8,15 @@
 ## (Hand.is_out_of_cards()) and no creature of theirs in play, and wins when
 ## the monster card is killed (Combat discards it once every monster card is
 ## revealed). A monster card killed while a turn is ending ends the game
-## only once the step that killed it (the combat or the poison)
+## only once the step that killed it (the combat, its poison included)
 ## is over: the creatures that step depletes on the player's side are killed
 ## after the monster card, and the game's end must come after them, so
 ## EventBus.game_ended (and the combat log's last board) comes last.
 ## The player may end a turn without playing a card; a monster
 ## hitting them with no creature to block makes them discard instead
 ## (Combat). A player turn ended without playing a card brings fatigue
-## (Combat.fatigue()): the monster's creatures get stronger at the end of the
-## monster's combat that round, after its attacks and before the poison, so
+## (Combat.fatigue()): the monster's creatures get stronger right after the
+## monster's combat that round (its attacks, then the poison), so
 ## passing has a cost and creatures can't hold out forever once the cards run
 ## out. A player out of cards loses when their next turn starts with no
 ## creature left.
@@ -95,18 +95,18 @@ func start(side: Side.Type) -> void:
 func can_end_turn(side: Side.Type) -> bool:
 	return side == current_side and _running
 
-## True if ending `side`'s turn now would bring fatigue (Combat.fatigue(), at
-## the end of the monster's combat that round):
+## True if ending `side`'s turn now would bring fatigue (Combat.fatigue(),
+## right after the monster's combat that round):
 ## it is the player's turn and they haven't played a card in it. Always
 ## false without a combat.
 func will_fatigue(side: Side.Type) -> bool:
 	return side == Side.Type.PLAYER and side == current_side and not _player_played and combat != null
 
 ## Ends `side`'s turn: emits turn_ended, so nothing more can be played, then
-## resolves combat (await-ed, it is animated), then, after the monster's turn,
-## ends the round: fatigue strikes if the player's turn brought it
-## (will_fatigue()), poison hurts (Combat.poison_tick()) and the shift
-## changes, and starts the other side's turn. A coroutine; await it
+## resolves combat (await-ed, it is animated; the monster's ends with the
+## poison, Combat.poison_tick()), then, after the monster's turn, ends the
+## round: fatigue strikes if the player's turn brought it (will_fatigue())
+## and the shift changes, and starts the other side's turn. A coroutine; await it
 ## to continue once the next turn has started. Ending a turn that can't end
 ## (the wrong side, or one that isn't running or is already ending) is an
 ## error and does nothing.
@@ -128,13 +128,9 @@ func end_turn(side: Side.Type) -> void:
 	if _end_if_over():
 		return
 	if side == Side.Type.MONSTER:
-		if combat != null:
-			if _fatigue_pending:
-				_fatigue_pending = false
-				combat.fatigue()
-			await combat.poison_tick()
-			if _end_if_over():
-				return
+		if combat != null and _fatigue_pending:
+			_fatigue_pending = false
+			combat.fatigue()
 		var token := ShiftToken.get_shift_token()
 		if token != null:
 			token.toggle()

@@ -34,6 +34,13 @@
 ## calls run before the frame is drawn, so the player never sees a stale face.
 ## Code that reads the labels right after a change calls flush_labels()
 ## (Card.flush_face()) first.
+##
+## While a combat forecast is shown (show_forecast(), a CardForecast from
+## ForecastDisplay), the stats, amounts and life show the creature's
+## forecast stats in place of its own, a Pack amount in the ability text
+## counts the player creatures expected to be left, a creature expected to
+## die is greyed out like a used-up card with SKULL_ICON over its art, and a
+## face-down card expected to be revealed shows EYE_ICON over its back.
 class_name CardFace extends Control
 
 ## Stat label colors when modifiers raise or lower a stat from its base value.
@@ -100,6 +107,15 @@ const RARITY_COLORS : Dictionary[CardData.Rarity, Color] = {
 const USED_UP_COLOR := Color(0.3, 0.3, 0.3)
 const USED_UP_BORDER_COLOR := Color(0.45, 0.45, 0.45)
 const USED_UP_MODULATE := Color(0.6, 0.6, 0.6)
+## Shown over the art of a creature a combat forecast expects to die
+## (show_forecast()): the monster's skull, as on its last life.
+const SKULL_ICON : Texture2D = preload("res://assets/cards/monster_card_last_life.svg")
+## Shown over the back of a face-down card a combat forecast expects to be
+## revealed (show_forecast()).
+const EYE_ICON : Texture2D = preload("res://assets/icons/eye.svg")
+## The width of SKULL_ICON and EYE_ICON, as a fraction of the card's, so they
+## scale with the card on a phone.
+const FORECAST_ICON_WIDTH := 0.6
 ## Background color of a face-down card.
 const BACK_COLOR := Color(0.25, 0.12, 0.3)
 ## Border color of a face-down card, which hides its rarity.
@@ -166,6 +182,11 @@ var _frozen_ability_texts : Dictionary[Shift.Type, String] = {}
 # True while a label refresh is queued for the end of the frame
 # (queue_labels()).
 var _labels_queued := false
+# What the card shows for the combat forecast shown, or null (show_forecast()).
+var _forecast : CardForecast
+# SKULL_ICON and EYE_ICON, shown for a forecast's death and reveal.
+var _skull : TextureRect
+var _eye : TextureRect
 
 @onready var _card := get_parent() as Card
 @onready var _art : TextureRect = _card.get_node(^"Art")
@@ -197,6 +218,8 @@ func _ready() -> void:
 	var art_material := ShaderMaterial.new()
 	art_material.shader = CardMotion.SHADER
 	_art.material = art_material
+	_skull = _add_forecast_icon("Skull", SKULL_ICON)
+	_eye = _add_forecast_icon("Eye", EYE_ICON)
 
 # --- Face ---
 
@@ -223,17 +246,24 @@ func update_face() -> void:
 		_art.texture = data.art if data.art != null else _card.default_art
 		if _art.texture == null:
 			_art.texture = DEFAULT_ARTS[data.type]
-		tint = USED_UP_COLOR if _card.is_used_up() else _type_color()
+		tint = USED_UP_COLOR if _is_greyed() else _type_color()
 		style.bg_color = tint
-		style.border_color = USED_UP_BORDER_COLOR if _card.is_used_up() else RARITY_COLORS[data.rarity]
+		style.border_color = USED_UP_BORDER_COLOR if _is_greyed() else RARITY_COLORS[data.rarity]
 	var art_material := _art.material as ShaderMaterial
 	art_material.set_shader_parameter(&"tint_color", tint)
 	art_material.set_shader_parameter(&"invert", _card.revealed and _card.invert_art)
 	_art.visible = _art.texture != null
-	modulate = USED_UP_MODULATE if _card.is_used_up() else Color.WHITE
+	modulate = USED_UP_MODULATE if _is_greyed() else Color.WHITE
+	_skull.visible = _forecast != null and _forecast.killed and _card.revealed
+	_eye.visible = _forecast != null and _forecast.revealed and not _card.revealed
 	_set_text_style(_art.visible)
 	_watch_counted_zones()
 	update_labels()
+
+# True if the card is drawn greyed out: used up, or expected to die in a
+# forecast.
+func _is_greyed() -> bool:
+	return _card.is_used_up() or (_forecast != null and _forecast.killed)
 
 # The face-up card's background and art tint: its type's color
 # (TYPE_COLORS), or Card.type_color_override if it has one.
@@ -344,7 +374,8 @@ func _update_shift_labels(shift: Shift.Type, nodes: ShiftNodes) -> void:
 	stat_icon.visible = stat_label.visible and _has_current_shift()
 	stat_icon.texture = ARMOR_ICON if inactive else DAMAGE_ICON
 	var alpha := INACTIVE_SHIFT_ALPHA if inactive else 1.0
-	nodes.pierce_icon.visible = revealed and _card.pierces_armor(shift)
+	var stats := _shown_stats()
+	nodes.pierce_icon.visible = revealed and stats.pierces_armor(shift)
 	nodes.pierce_icon.modulate.a = alpha
 	var amounts := _get_amounts(shift)
 	for i in amounts.size():
@@ -354,7 +385,7 @@ func _update_shift_labels(shift: Shift.Type, nodes: ShiftNodes) -> void:
 	# brittleness included; as damage, frailty included.
 	# The color compares what it shows with the base stat, so a buffed stat
 	# shows as buffed and brittleness or frailty as debuffed.
-	var shown := _card.get_armor(Shift.opposite(shift)) if inactive else _card.get_damage(shift)
+	var shown := stats.get_armor(Shift.opposite(shift)) if inactive else stats.get_damage(shift)
 	stat_label.text = str(shown)
 	_set_label_color(stat_label, get_change_color(shown, _card.get_base_stat(shift)))
 	ability_label.text = _get_ability_text(shift)
@@ -369,7 +400,8 @@ func _get_ability_text(shift: Shift.Type) -> String:
 	if _frozen_ability_texts.has(shift):
 		return _frozen_ability_texts[shift]
 	var ability := _card.get_ability(shift)
-	var text := AbilityText.to_bbcode(ability.get_face_description(_card, shift)) \
+	var creatures := _forecast.creatures if _forecast != null else -1
+	var text := AbilityText.to_bbcode(ability.get_face_description(_card, shift, creatures)) \
 			if ability != null else ""
 	if _card.is_used_up():
 		_frozen_ability_texts[shift] = text
@@ -412,9 +444,10 @@ func _update_life() -> void:
 	var data := _card.data
 	_life.visible = _card.revealed and data != null and data.has_stats()
 	_life_icon.visible = _life.visible
-	var full := _card.get_max_life()
-	if _card.damage_taken > 0:
-		_life.text = "%d/%d" % [full - _card.damage_taken, full]
+	var stats := _shown_stats()
+	var full := stats.get_max_life()
+	if stats.damage_taken > 0:
+		_life.text = "%d/%d" % [maxi(0, stats.get_life()), full]
 		_set_label_color(_life, DAMAGED_STAT_COLOR)
 	else:
 		_life.text = str(full)
@@ -423,10 +456,11 @@ func _update_life() -> void:
 
 # The card's amounts in `shift`, in AMOUNT_ROW's order.
 func _get_amounts(shift: Shift.Type) -> Array[int]:
-	return [_card.get_thorns(shift), _card.get_poison(shift), _card.get_brittle(shift),
-			_card.get_frail(shift), _card.get_on_hit_amount(OnHit.Status.POISON, shift),
-			_card.get_on_hit_amount(OnHit.Status.BRITTLE, shift),
-			_card.get_on_hit_amount(OnHit.Status.FRAIL, shift)]
+	var stats := _shown_stats()
+	return [stats.get_thorns(shift), stats.get_poison(shift), stats.get_brittle(shift),
+			stats.get_frail(shift), stats.get_on_hit_amount(OnHit.Status.POISON, shift),
+			stats.get_on_hit_amount(OnHit.Status.BRITTLE, shift),
+			stats.get_on_hit_amount(OnHit.Status.FRAIL, shift)]
 
 ## True if the face shows the card's life (_update_life()), for the card
 ## viewer to explain.
@@ -468,6 +502,46 @@ func get_shown_icons(shift: Shift.Type) -> Array[AbilityText.FaceIcon]:
 func _has_current_shift() -> bool:
 	return _card.has_active_shift() \
 			or (_card.shows_current_shift and ShiftToken.get_shift_token() != null)
+
+# --- Forecast ---
+
+## Shows `forecast` (see the class comment) until clear_forecast().
+func show_forecast(forecast: CardForecast) -> void:
+	_forecast = forecast
+	update_face()
+
+## Shows the card as it is again.
+func clear_forecast() -> void:
+	if _forecast == null:
+		return
+	_forecast = null
+	update_face()
+
+## True while a forecast is shown (show_forecast()).
+func shows_forecast() -> bool:
+	return _forecast != null
+
+# The stats the labels show: a creature's forecast stats while a forecast is
+# shown, else the card's own.
+func _shown_stats() -> CreatureStats:
+	return _forecast.stats if _forecast != null and _forecast.stats != null else _card.stats
+
+# Adds `texture` centred on the card, FORECAST_ICON_WIDTH of its width, over
+# the labels, hidden until a forecast shows it. It ignores the mouse, like
+# the labels.
+func _add_forecast_icon(icon_name: String, texture: Texture2D) -> TextureRect:
+	var icon := TextureRect.new()
+	icon.name = icon_name
+	icon.texture = texture
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var width := _card.size.x * FORECAST_ICON_WIDTH
+	icon.size = Vector2(width, width)
+	icon.position = (_card.size - icon.size) / 2.0
+	icon.visible = false
+	add_child(icon)
+	return icon
 
 # --- Layout ---
 

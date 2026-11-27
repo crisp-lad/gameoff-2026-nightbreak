@@ -7,11 +7,24 @@
 ## A number on the icon shows the current round (TurnManager.round_number),
 ## updated as each turn starts. It is hidden until the first round starts and
 ## when there is no TurnManager (tests).
+##
+## Clicking or tapping the icon emits `pressed` (a Control over the icon,
+## ClickArea), e.g. to show the combat forecast (ForecastDisplay). The token
+## itself does nothing with it. While `pulsing`, the icon swells and shrinks
+## back, to show it can be tapped.
 class_name ShiftToken extends Node2D
+
+## Emitted when the icon is clicked or tapped.
+signal pressed
 
 ## The shift token joins this group so abilities can look it up with
 ## get_shift_token().
 const GROUP := &"shift_token"
+
+## How much larger the icon gets at the top of a pulse, and how many
+## seconds one pulse takes (`pulsing`).
+const PULSE_SCALE := 0.08
+const PULSE_PERIOD := 1.6
 
 ## Font size of the round number on the icon, on desktop and on a phone.
 const ROUND_FONT_SIZE := 48
@@ -29,7 +42,20 @@ var shift_type : Shift.Type = Shift.Type.DAY:
 		if is_node_ready():
 			_update_icon()
 
+## True to pulse the icon (see the class comment); ForecastDisplay sets it
+## while a tap would show the forecast. A purely visual effect: it doesn't
+## pulse while animations are off (Animations).
+var pulsing := false:
+	set(value):
+		pulsing = value
+		if is_node_ready():
+			_update_pulse()
+
 @onready var _icon : Sprite2D = $Icon
+# The icon's scale at rest, which a pulse swells from.
+@onready var _icon_scale := _icon.scale
+# Seconds into the current pulse.
+var _pulse_time := 0.0
 var _round_label : OutlinedLabel
 
 var is_day: bool :
@@ -58,6 +84,8 @@ func _init() -> void:
 
 func _ready() -> void:
 	_update_icon()
+	_update_pulse()
+	_add_click_area()
 	_add_round_label()
 	EventBus.game_started.connect(_on_game_started)
 	EventBus.turn_started.connect(_on_turn_started)
@@ -137,6 +165,38 @@ func _announce(shift: Shift.Type) -> void:
 
 func _update_icon() -> void:
 	_icon.texture = day_icon if shift_type == Shift.Type.DAY else night_icon
+
+# Pulses only while `pulsing` and animations are on; at rest otherwise.
+func _update_pulse() -> void:
+	set_process(pulsing and Animations.enabled)
+	_pulse_time = 0.0
+	_icon.scale = _icon_scale
+
+# Swells the icon by up to PULSE_SCALE and back, once every PULSE_PERIOD.
+func _process(delta: float) -> void:
+	_pulse_time = fmod(_pulse_time + delta, PULSE_PERIOD)
+	var swell := 0.5 - 0.5 * cos(TAU * _pulse_time / PULSE_PERIOD)
+	_icon.scale = _icon_scale * (1.0 + PULSE_SCALE * swell)
+
+# --- Input ---
+
+# A Control over the icon that takes its clicks, like a Card does
+# (_gui_input), so a tap on a phone works too. Under the round label, which
+# ignores the mouse.
+func _add_click_area() -> void:
+	var area := Control.new()
+	area.name = "ClickArea"
+	var icon_size := _icon.get_rect().size * _icon.scale
+	area.size = icon_size
+	area.position = _icon.position - icon_size / 2
+	area.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	area.gui_input.connect(_on_click_area_input)
+	add_child(area)
+
+func _on_click_area_input(event: InputEvent) -> void:
+	var button := event as InputEventMouseButton
+	if button != null and button.button_index == MOUSE_BUTTON_LEFT and button.pressed:
+		pressed.emit()
 
 # --- Round ---
 

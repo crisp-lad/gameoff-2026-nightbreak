@@ -12,6 +12,12 @@
 ## to it: switching only clears the other scopes, so that buff survives. A
 ## scoped modifier may count towards the other shift's stat: a buff to the
 ## night stat given in the day is the day's armor and is gone at night.
+##
+## Two notes on effects are kept with them, so a copy (copy()) can follow
+## the rules a combat forecast needs without the card's signals: the card
+## that gave an effect it loses when that card leaves play (set_source(),
+## erase_from()), and the amount per player creature of a Pack effect,
+## recounted when creatures die (set_per_creature(), recount()).
 class_name CardEffects extends RefCounted
 
 var _permanent := EffectSet.new()
@@ -22,8 +28,24 @@ var _scoped : Dictionary[Shift.Type, EffectSet] = {
 # Every set above, built once: stats and piercing are read on every label
 # refresh, so the queries loop over this without building any arrays.
 var _all_sets : Array[EffectSet] = [_permanent, _scoped[Shift.Type.DAY], _scoped[Shift.Type.NIGHT]]
+# The instance id of the card that gave each effect it loses when that card
+# leaves play (set_source()).
+var _sources : Dictionary[RefCounted, int] = {}
+# The amount per player creature of each Pack effect (set_per_creature()).
+var _per_creature : Dictionary[RefCounted, int] = {}
 
 # --- Changes ---
+
+## A copy holding the same effects, by the same lifetimes and shifts, that
+## can gain or lose effects without changing this one. The effect objects
+## themselves are shared (CreatureStats.copy()).
+func copy() -> CardEffects:
+	var result := CardEffects.new()
+	for i in _all_sets.size():
+		result._all_sets[i].copy_from(_all_sets[i])
+	result._sources = _sources.duplicate()
+	result._per_creature = _per_creature.duplicate()
+	return result
 
 ## Adds `effect`, counting in `shift`, until it is removed.
 func add(effect: RefCounted, shift: Shift.Type) -> void:
@@ -38,11 +60,15 @@ func add_scoped(effect: RefCounted, shift: Shift.Type, scope: Shift.Type) -> voi
 func erase(effect: RefCounted) -> void:
 	for effects in _all_sets:
 		effects.erase(effect)
+	_sources.erase(effect)
+	_per_creature.erase(effect)
 
 ## Removes every effect.
 func clear() -> void:
 	for effects in _all_sets:
 		effects.clear()
+	_sources.clear()
+	_per_creature.clear()
 
 ## Removes the effects scoped to every shift but `shift`, when the card
 ## switches to it.
@@ -50,6 +76,47 @@ func clear_scopes_except(shift: Shift.Type) -> void:
 	for scope : Shift.Type in _scoped:
 		if scope != shift:
 			_scoped[scope].clear()
+
+# --- Sources and counts ---
+
+## Notes that `effect` was given by the card with instance id `source_id`
+## and goes when that card leaves play (erase_from()).
+func set_source(effect: RefCounted, source_id: int) -> void:
+	_sources[effect] = source_id
+
+## Removes every effect given by the card with instance id `source_id`
+## (set_source()). Returns true if any was removed.
+func erase_from(source_id: int) -> bool:
+	var given : Array[RefCounted] = []
+	for effect in _sources:
+		if _sources[effect] == source_id:
+			given.append(effect)
+	for effect in given:
+		erase(effect)
+	return not given.is_empty()
+
+## Notes that `modifier` is a Pack amount of `per_creature` per player
+## creature, for recount().
+func set_per_creature(modifier: StatModifier, per_creature: int) -> void:
+	_per_creature[modifier] = per_creature
+
+## Sets every Pack amount (set_per_creature()) to its amount per creature
+## times `creatures`. Each is replaced by a new modifier rather than changed,
+## since a copy shares its effect objects with its card: only call it on a
+## copy (copy()); the card's own are kept counted by their ability
+## (StatModifierAbility).
+func recount(creatures: int) -> void:
+	for effect : RefCounted in _per_creature.keys():
+		var modifier := effect as StatModifier
+		var per_creature := _per_creature[modifier]
+		var recounted := modifier.with_amount(per_creature * creatures)
+		for effects in _all_sets:
+			effects.replace(modifier, recounted)
+		_per_creature.erase(modifier)
+		_per_creature[recounted] = per_creature
+		if _sources.has(modifier):
+			_sources[recounted] = _sources[modifier]
+			_sources.erase(modifier)
 
 # --- Queries ---
 
@@ -111,6 +178,18 @@ class EffectSet extends RefCounted:
 
 	func add(effect: RefCounted, shift: Shift.Type) -> void:
 		_by_shift[shift].append(effect)
+
+	## Puts `new` in `old`'s place in every shift it counts in.
+	func replace(old: RefCounted, new: RefCounted) -> void:
+		for shift : Shift.Type in _by_shift:
+			var index := _by_shift[shift].find(old)
+			if index != -1:
+				_by_shift[shift][index] = new
+
+	## Replaces this set's effects with `other`'s (CardEffects.copy()).
+	func copy_from(other: EffectSet) -> void:
+		for shift : Shift.Type in _by_shift:
+			_by_shift[shift] = other._by_shift[shift].duplicate()
 
 	## Removes `effect` from every shift it counts in.
 	func erase(effect: RefCounted) -> void:

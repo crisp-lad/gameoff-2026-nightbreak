@@ -19,29 +19,57 @@ func would_act(_card: Card, _shift: Shift.Type) -> bool:
 ## every such ability treats the row alike: from a persistent card (CREATURE
 ## or MODIFIER) it keeps acting for the rest of the shift, and each time the
 ## row changes it affects the creatures that have come into reach, e.g. a
-## creature played next to a neighbour buff (Card.react_to_row()). Each
-## creature is affected once per trigger, however often the row changes, and
-## keeps the effect for the rest of the shift even if it leaves reach. An
-## INSTANCE resolves at once, so only the row it is played into counts.
-## The affected cards are kept by instance id in the callable, not in the
-## ability, which is shared between cards (see _on_card_leaves()).
+## creature played next to a neighbour buff (Card.react_to_row(),
+## RowReaction). Each creature is affected once per trigger, however often
+## the row changes, and keeps the effect for the rest of the shift even if
+## it leaves reach. An INSTANCE resolves at once, so only the row it is
+## played into counts.
 func _affect_targets(card: Card, shift: Shift.Type) -> void:
-	var affected : Array[int] = []
-	var affect_new := func() -> void:
-		var anchor := card.get_ability_anchor()
-		for target in get_targets(anchor, get_row(anchor), shift):
-			if not affected.has(target.get_instance_id()):
-				affected.append(target.get_instance_id())
-				_affect(card, target, shift)
-	affect_new.call()
+	var reaction := RowReaction.new(self, card, shift)
+	reaction.run()
 	if card.data.is_persistent():
-		card.react_to_row(affect_new)
+		card.react_to_row(reaction)
 
 ## Gives `target` this ability's effect from `card`, triggered in `shift`, for
-## _affect_targets(). Abilities that use it override this; does nothing by
-## default.
-func _affect(_card: Card, _target: Card, _shift: Shift.Type) -> void:
-	pass
+## _affect_targets(): give_effects() on its stats, then, from a persistent
+## card, its effects on another creature go when `card` leaves play
+## (_remove_when_leaves()).
+func _affect(card: Card, target: Card, shift: Shift.Type) -> void:
+	give_effects(card, target.stats, shift)
+	_remove_when_leaves(card, target)
+
+## Gives `target`, a creature's stats, this ability's effect from `card`,
+## triggered in `shift` (_give_effects()), and notes `card` as the source of
+## each effect on another creature from a persistent card, which goes when
+## `card` leaves play (CreatureStats.set_effect_source()). `target` is the
+## creature's own stats (_affect()) or a copy, for a combat forecast
+## (CombatForecast, RowReaction.preview()), which must change nothing else:
+## logging, signals and lifetimes stay in _affect(). `creatures` is the
+## number of player creatures to count Pack amounts with
+## (StatModifierAbility), or -1 to count the ones in play now. Returns the
+## effects given.
+func give_effects(card: Card, target: CreatureStats, shift: Shift.Type,
+		creatures := -1) -> Array[RefCounted]:
+	var given := _give_effects(card, target, shift, creatures)
+	for effect in given:
+		if card.data.is_persistent() and target != card.stats:
+			target.set_effect_source(effect, card)
+	return given
+
+## Gives `target` (a creature's stats) this ability's effects, for
+## give_effects(), and returns the effects given. Abilities that affect
+## creatures override it; gives nothing by default.
+func _give_effects(_card: Card, _target: CreatureStats, _shift: Shift.Type,
+		_creatures: int) -> Array[RefCounted]:
+	return []
+
+## From a persistent `card`, removes the effects it gave `target`
+## (CreatureStats.remove_effects_from()) when `card` leaves play. A card
+## leaving play drops its own effects, so only other creatures need it.
+static func _remove_when_leaves(card: Card, target: Card) -> void:
+	if target == card or not card.data.is_persistent():
+		return
+	_on_card_leaves(card, target, func(current: Card) -> void: current.stats.remove_effects_from(card))
 
 ## Calls `action` with `target` when `card` leaves play, unless `target` has
 ## been freed by then. Returns the callable that does it, so it can also be
@@ -62,17 +90,17 @@ static func _on_card_leaves(card: Card, target: Object, action: Callable) -> Cal
 	card.tree_exiting.connect(run, CONNECT_ONE_SHOT)
 	return run
 
-## Gives `target` a new `effect` (a Piercing) for `shift`,
+## Gives `target` (a creature's stats) `effect` (a Piercing) for `shift`,
 ## for as long as `card`'s type lasts (CardData.is_persistent()): for good
-## from an INSTANCE, otherwise for that shift and while `card` stays in play.
-static func _give_effect(card: Card, target: Card, effect: RefCounted, shift: Shift.Type) -> void:
-	if not card.data.is_persistent():
+## from an INSTANCE, otherwise for that shift and while `card` stays in play
+## (give_effects()). Returns it, for _give_effects().
+static func _give_effect(card: Card, target: CreatureStats, effect: RefCounted,
+		shift: Shift.Type) -> Array[RefCounted]:
+	if card.data.is_persistent():
+		target.add_scoped_effect(effect, shift, shift)
+	else:
 		target.add_effect(effect, shift)
-		return
-	target.add_shift_effect(effect, shift)
-	# A card leaving play drops its own effects.
-	if target != card:
-		_on_card_leaves(card, target, func(current: Card) -> void: current.remove_effect(effect))
+	return [effect]
 
 # --- Description ---
 
@@ -85,8 +113,10 @@ static func _give_effect(card: Card, target: Card, effect: RefCounted, shift: Sh
 
 ## The description `card`'s face shows for this ability in its `shift` slot:
 ## get_description() by default. An ability whose amount is counted from a
-## zone (get_counted_zone()) shows the amount it gives now instead.
-func get_face_description(card: Card, shift: Shift.Type) -> String:
+## zone (get_counted_zone()) shows the amount it gives now instead, or for
+## Pack, with `creatures` player creatures when that isn't -1 (a combat
+## forecast's count, CardForecast).
+func get_face_description(card: Card, shift: Shift.Type, _creatures := -1) -> String:
 	return get_description(card.data, shift)
 
 ## The zone whose cards this ability counts, or null if it counts none. The
@@ -153,3 +183,57 @@ func affects_creatures() -> bool:
 ## killing) overrides it.
 func acts_on_creatures() -> bool:
 	return affects_creatures()
+
+## What one trigger of an ability that affects creatures does when its
+## card's row changes (_affect_targets(), Card.react_to_row()): it affects
+## each creature that has come into reach (get_targets()), once. An object
+## rather than a lambda, so a combat forecast can ask what it would do in a
+## row the board doesn't have yet (preview()) without changing anything.
+## The affected creatures are kept by instance id, here rather than in the
+## ability, which is shared between cards.
+class RowReaction extends RefCounted:
+	## The shift the ability triggered in.
+	var shift : Shift.Type
+	var _ability : Ability
+	var _card : Card
+	var _affected : Array[int] = []
+
+	func _init(ability: Ability, card: Card, p_shift: Shift.Type) -> void:
+		_ability = ability
+		_card = card
+		shift = p_shift
+
+	## Affects each creature in the card's row it hasn't affected yet
+	## (Ability._affect()).
+	func run() -> void:
+		for target in get_new_targets(Ability.get_row(_card.get_ability_anchor()), []):
+			_affected.append(target.get_instance_id())
+			_ability._affect(_card, target, shift)
+
+	## The creatures of `row` (left to right) this reaction would affect now:
+	## those in reach of the card's anchor (Card.get_ability_anchor()) that it
+	## hasn't affected, nor any whose instance id is in `also_affected`.
+	func get_new_targets(row: Array[Card], also_affected: Array[int]) -> Array[Card]:
+		var targets : Array[Card] = []
+		for target in _ability.get_targets(_card.get_ability_anchor(), row, shift):
+			var id := target.get_instance_id()
+			if not _affected.has(id) and not also_affected.has(id):
+				targets.append(target)
+		return targets
+
+	## Gives the effect to the stats copies (`stats`) of the creatures this
+	## reaction would affect in `row` (get_new_targets()), counting Pack
+	## amounts with `creatures` (Ability.give_effects()), for a forecast
+	## (CombatForecast). Only creatures with a copy in `stats` are affected.
+	## The reaction itself doesn't change: the creatures previewed are added
+	## to `also_affected` instead, so a later preview skips them too.
+	func preview(row: Array[Card], stats: Dictionary[Card, CreatureStats], creatures: int,
+			also_affected: Array[int]) -> void:
+		for target in get_new_targets(row, also_affected):
+			if stats.has(target):
+				also_affected.append(target.get_instance_id())
+				_ability.give_effects(_card, stats[target], shift, creatures)
+
+	## The card whose ability this is.
+	func get_card() -> Card:
+		return _card

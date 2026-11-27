@@ -9,6 +9,12 @@ var amount : int
 func _init(p_amount: int) -> void:
 	amount = p_amount
 
+## A new modifier of the same class for `p_amount`, e.g. to recount a copy's
+## Pack amount (CardEffects.recount()). OnHit overrides it to keep its status.
+func with_amount(p_amount: int) -> StatModifier:
+	var script : GDScript = get_script()
+	return script.new(p_amount) as StatModifier
+
 ## Names what this modifier changes, for descriptions
 ## (StatModifierAbility.get_amount_text()): "" for a stat change, which a
 ## description names by its stat's icon instead. Thorns and OnHit override

@@ -33,6 +33,9 @@ func _init(p_status: Status, p_amount: int) -> void:
 	super(p_amount)
 	status = p_status
 
+func with_amount(p_amount: int) -> StatModifier:
+	return OnHit.new(status, p_amount)
+
 ## The status's keyword: "Poison", "Brittle" or "Frail".
 func get_effect_name() -> String:
 	return STATUS_NAMES[status]

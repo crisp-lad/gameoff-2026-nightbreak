@@ -1,0 +1,253 @@
+## A card's combat state and the rules that read it: its definition's base
+## stats and life (`data`), its effects (CardEffects: stat modifiers,
+## thorns, on-hit effects, statuses and piercings) and the damage it has
+## taken. Card owns one and forwards its stat, damage and effect functions to
+## it, where their rules are documented.
+##
+## It is separate from Card so the same rules can run on a copy (copy()) that
+## changes nothing on the board, e.g. to forecast a combat: AttackResolver
+## resolves hits on CreatureStats, the card's own during combat (Combat) or
+## copies for a forecast. A copy shares its effect objects with the original;
+## that is safe because they only change in place when a counted ability's
+## zone changes (StatModifierAbility), never during a combat.
+##
+## Emits `changed` after every change to its effects or damage, so its card
+## refreshes its labels.
+class_name CreatureStats extends RefCounted
+
+## Emitted after a change to the effects or damage_taken.
+signal changed
+
+## The least damage an attack that deals any damage does, however much armor
+## the card has (get_hit_damage()).
+const MIN_HIT_DAMAGE := 1
+
+## The card's definition, read for its base stats and life. Null for a card
+## without one, which has stats 0 and life 1.
+var data : CardData
+
+## Damage taken since the card was last healed. It counts against the card's
+## life (get_life()), which is the same in both shifts, so it is a plain
+## count rather than a StatModifier: a modifier sits on one shift's stat, and
+## nothing changes life. It stays from turn to turn: only leaving play and
+## heal abilities (HealAbility, heal()) heal, and the monster card heals when
+## it reveals a card (Combat).
+var damage_taken := 0:
+	set(value):
+		damage_taken = value
+		changed.emit()
+
+# Every StatModifier, Thorns, OnHit, status (Poison, Brittle, Frail)
+# and Piercing on the card, by lifetime and shift.
+var _effects := CardEffects.new()
+
+# --- Lifecycle ---
+
+## A copy with the same data, damage and effects, which can change without
+## changing this one (see the class comment). It has no listener on `changed`.
+func copy() -> CreatureStats:
+	var result := CreatureStats.new()
+	result.data = data
+	result.damage_taken = damage_taken
+	result._effects = _effects.copy()
+	return result
+
+# --- Stats ---
+
+func get_base_stat(shift: Shift.Type) -> int:
+	return data.get_stat(shift) if data != null else 0
+
+func get_stat(shift: Shift.Type) -> int:
+	return get_base_stat(shift) + _effects.get_sum(StatModifier, shift)
+
+## The damage the card deals in `shift`: its stat for that shift, less its
+## frailty then (get_frail()), which never takes it below 0. A stat already
+## below 0 stays as it is (a hit deals no less than 0, Combat). Only CREATURE
+## cards have stats, so other cards deal 0.
+func get_damage(shift: Shift.Type) -> int:
+	var stat := get_stat(shift)
+	return stat - clampi(get_frail(shift), 0, maxi(stat, 0))
+
+## The card's full life: CardData.life, the same in both shifts, never below
+## 1. Only damage kills a card (is_depleted()). Damage taken doesn't lower
+## it; see get_life().
+func get_max_life() -> int:
+	return maxi(1, data.get_life()) if data != null else 1
+
+## The card's remaining life: get_max_life() minus damage_taken. Can be
+## negative once more damage was taken than the card has life.
+func get_life() -> int:
+	return get_max_life() - damage_taken
+
+## True if the card has no life left (below 1).
+func is_depleted() -> bool:
+	return get_life() < 1
+
+## How many full lives' worth of damage the card has taken: the cards a
+## depleted monster card reveals (Combat).
+func get_lives_lost() -> int:
+	@warning_ignore("integer_division")
+	return damage_taken / get_max_life()
+
+## The card's armor in `shift`: its other shift's stat (with modifiers), less
+## its brittleness then (get_brittle()), never below 0. So damage and armor swap every shift: the
+## day stat deals damage by day and is armor at night, and the night stat the
+## other way round. A lowered stat (e.g. a drawback) lowers it too. Each
+## attack on the card then deals that much less (get_hit_damage()).
+func get_armor(shift: Shift.Type) -> int:
+	return maxi(0, get_stat(Shift.opposite(shift)) - get_brittle(shift))
+
+## The card's thorns in `shift`: the sum of its Thorns for that shift, never
+## below 0. Each attack that damages it then deals that much back to the
+## attacker (Combat).
+func get_thorns(shift: Shift.Type) -> int:
+	return maxi(0, _effects.get_sum(Thorns, shift))
+
+## The card's poison stacks (Poison) in `shift`: the same in both shifts. At
+## the end of the monster's combat each round it takes that much damage
+## (Combat.poison_tick(), tick_poison()).
+func get_poison(shift: Shift.Type) -> int:
+	return _effects.get_sum(Poison, shift)
+
+## The card's brittle stacks (Brittle) in `shift`: each lowers its armor then
+## by 1 (get_armor()).
+func get_brittle(shift: Shift.Type) -> int:
+	return _effects.get_sum(Brittle, shift)
+
+## The card's frail stacks (Frail) in `shift`: each lowers its damage then by
+## 1 (get_damage()), not its armor.
+func get_frail(shift: Shift.Type) -> int:
+	return _effects.get_sum(Frail, shift)
+
+## The damage an attack dealing `amount` does to the card in `shift`:
+## `amount` minus its armor (get_armor()), but never below 1 (MIN_HIT_DAMAGE)
+## for an attack that deals any damage, so armor lowers hits but never stops
+## them: every attacker counts, and no stat or armor makes a card immune to
+## a weaker one. An attack dealing 0 or less does 0. A `piercing` attack
+## (pierces_armor()) ignores the armor. Only attacks are changed (Combat):
+## take_damage() itself ignores armor.
+func get_hit_damage(amount: int, shift: Shift.Type, piercing := false) -> int:
+	if amount <= 0:
+		return 0
+	if piercing:
+		return amount
+	return maxi(MIN_HIT_DAMAGE, amount - get_armor(shift))
+
+## Adds `amount` to damage_taken.
+func take_damage(amount: int) -> void:
+	damage_taken += amount
+
+## Removes all damage taken.
+func heal() -> void:
+	damage_taken = 0
+
+# --- Poison ---
+
+## Deals the card its poison as damage and then lowers its poison by `decay`
+## stacks (Combat.poison_tick()). Returns the damage dealt: 0, changing
+## nothing, if it has no poison.
+func tick_poison(decay: int) -> int:
+	var poison := get_poison(Shift.Type.DAY)
+	if poison <= 0:
+		return 0
+	take_damage(poison)
+	decay_poison(decay)
+	return poison
+
+## Lowers the card's poison by `amount` stacks in both shifts, never below 0
+## (after the poison has hurt, tick_poison()).
+func decay_poison(amount: int) -> void:
+	var decay := mini(amount, get_poison(Shift.Type.DAY))
+	if decay <= 0:
+		return
+	var change := Poison.new(-decay)
+	for shift : Shift.Type in [Shift.Type.DAY, Shift.Type.NIGHT]:
+		_effects.add(change, shift)
+	changed.emit()
+
+# --- Effects ---
+
+## Adds `effect` counting in `shift` until it is removed.
+func add_effect(effect: RefCounted, shift: Shift.Type) -> void:
+	_effects.add(effect, shift)
+	changed.emit()
+
+## Adds `effect` counting in `shift` until it is removed or the card leaves
+## `scope` (clear_scopes_except()).
+func add_scoped_effect(effect: RefCounted, shift: Shift.Type, scope: Shift.Type) -> void:
+	_effects.add_scoped(effect, shift, scope)
+	changed.emit()
+
+## Removes `effect` from every lifetime and shift it was added for.
+func remove_effect(effect: RefCounted) -> void:
+	_effects.erase(effect)
+	changed.emit()
+
+## Removes every effect.
+func clear_effects() -> void:
+	_effects.clear()
+	changed.emit()
+
+## Removes the effects scoped to every shift but `shift`, when the card
+## switches to it.
+func clear_scopes_except(shift: Shift.Type) -> void:
+	_effects.clear_scopes_except(shift)
+
+## Notes that `effect` was given by `source`, a persistent card, so it goes
+## when `source` leaves play (remove_effects_from()).
+func set_effect_source(effect: RefCounted, source: Card) -> void:
+	_effects.set_source(effect, source.get_instance_id())
+
+## Removes every effect `source` gave (set_effect_source()): a persistent
+## card's effects on other creatures last only while it stays in play. Run
+## for the card's own stats when `source` leaves play (Ability), and for a
+## copy's in a forecast (CombatForecast).
+func remove_effects_from(source: Card) -> void:
+	if _effects.erase_from(source.get_instance_id()):
+		changed.emit()
+
+## Notes that `modifier` is a Pack amount of `per_creature` per player
+## creature (StatModifierAbility), so a copy can be recounted
+## (recount_creatures()).
+func set_per_creature(modifier: StatModifier, per_creature: int) -> void:
+	_effects.set_per_creature(modifier, per_creature)
+
+## Recounts every Pack amount for `creatures` player creatures. Only for a
+## copy (CardEffects.recount()): the card's own are kept counted by their
+## ability.
+func recount_creatures(creatures: int) -> void:
+	_effects.recount(creatures)
+	changed.emit()
+
+# --- Attack effects ---
+
+## True if the card's attacks in `shift` ignore the defender's armor
+## (get_hit_damage(), Combat): it has a Piercing for that shift.
+func pierces_armor(shift: Shift.Type) -> bool:
+	return _effects.has(Piercing, shift)
+
+## The on-hit effects the card's attacks in `shift` give the defender
+## (Combat, add_status()).
+func get_on_hit(shift: Shift.Type) -> Array[OnHit]:
+	var on_hit : Array[OnHit] = []
+	for effect in _effects.get_all(OnHit, shift):
+		on_hit.append(effect as OnHit)
+	return on_hit
+
+## The stacks of `status` each hit of the card's attacks in `shift` gives
+## the defender: the sum of its on-hit effects of that status (get_on_hit()).
+func get_on_hit_amount(status: OnHit.Status, shift: Shift.Type) -> int:
+	var total := 0
+	for effect in get_on_hit(shift):
+		if effect.status == status:
+			total += effect.amount
+	return total
+
+## Gives the card the status of one hit by an attacker with `on_hit` landed
+## in `shift` (OnHit.create_status()), until it leaves play: stacks from
+## every hit add up.
+func add_status(on_hit: OnHit, shift: Shift.Type) -> void:
+	var status := on_hit.create_status()
+	for status_shift in on_hit.get_status_shifts(shift):
+		_effects.add(status, status_shift)
+	changed.emit()

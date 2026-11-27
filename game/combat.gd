@@ -1,4 +1,6 @@
-## Resolves the attacks at the end of a turn (TurnManager.end_turn()), one hit
+## Resolves the combat at the end of a turn (TurnManager.end_turn()): the
+## attacks of the side whose turn ends, and after the monster's, the poison
+## (below). The attacks play one hit
 ## at a time with an animation and a pause after each, so the player can follow
 ## them. Every face-up CREATURE on the side whose turn ends hits the leftmost
 ## face-up CREATURE on the other side for its damage in the current shift
@@ -20,18 +22,22 @@
 ## shift's stat, less its brittleness) lowers the damage of each hit by that much
 ## (Card.get_hit_damage()), unless the attacker pierces armor then
 ## (Card.pierces_armor(), PierceAbility), but never below 1
-## (Card.MIN_HIT_DAMAGE): armor lowers hits but never blocks them, so every
+## (CreatureStats.MIN_HIT_DAMAGE): armor lowers hits but never blocks them, so every
 ## attacker counts and no defender is immune to weaker ones.
 ## Every hit, a spilled one included, gives the defender the
 ## statuses of the attacker's on-hit effects in the current shift
 ## (Card.get_on_hit(), Card.add_status(), e.g. PoisonAbility): Poison,
 ## Brittle (less armor in that shift) or Frail (less damage in that shift),
 ## which stack and stay until the defender leaves play. A hit's own
-## statuses don't change that hit, only later ones (_apply_on_hit()).
+## statuses don't change that hit, only later ones (AttackResolver.attack()).
 ## A defender's thorns in the current shift (Card.get_thorns(), e.g.
 ## ThornsAbility) deal that much damage back to the attacker for every hit
 ## on it, a spilled hit included (each creature it reaches hits back with
-## its own thorns), even one that deals 0 (_hit_back()).
+## its own thorns), even one that deals 0 (AttackResolver.attack()).
+## The rules of one attack are in AttackResolver, which works on the cards'
+## stats (Card.stats, CreatureStats) so a forecast can run them on copies;
+## this class picks attackers and targets, and plays, logs and announces
+## each hit as its lunge lands (_hit()).
 ## Thorns aren't an attack: the attacker's armor doesn't block them and no EventBus.hit is emitted.
 ## Defenders, then attackers (which thorns may have depleted), are checked
 ## once every hit is done, so damage past a card's life still counts:
@@ -56,9 +62,9 @@
 ## heals a card, fully, and the monster card heals fully when it runs out of
 ## life and reveals a card; its statuses stay.
 ##
-## Poison (poison_tick()) hurts at the end of every round, after the
-## monster's attacks (TurnManager): every creature on both sides takes damage
-## equal to its poison stacks (Card.get_poison()). It isn't an attack: armor
+## Poison (poison_tick()) hurts once a round, at the end of the monster's
+## combat, after its attacks and their defeats (resolve()): every creature on both sides takes damage
+## equal to its poison stacks (Card.get_poison(), CreatureStats.tick_poison()). It isn't an attack: armor
 ## doesn't block it, it sets off no thorns and no EventBus.hit is emitted.
 ## Then each poisoned creature loses POISON_DECAY stacks, so poison wears
 ## off unless new hits keep it up.
@@ -68,14 +74,15 @@
 ## Fatigue (fatigue()) makes passing cost something, and keeps a player with
 ## no cards left from holding out forever behind creatures nobody can kill:
 ## each player turn ended without playing a card (TurnManager) makes the
-## monster stronger at the end of the monster's combat that round. Every
+## monster stronger right after the monster's combat that round. Every
 ## monster creature (in practice its card) gets a lasting +1 to both its day
 ## and night stats the first time, and 1 more each time after in the fight
 ## (FATIGUE_START, then +1), so +1, then +2 (3 in all), then +3 (6 in all).
 ## Both stats grow, so the monster hits harder and has more armor in either
 ## shift. It grows rather than staying the same so a row of high-life
 ## creatures can't hold out for long either. The bonus lands after the
-## monster's attacks, so it first counts in the next round.
+## monster's combat (its attacks and the poison), so it first counts in the
+## next round.
 ## "Fatigue" floats up over the monster's play area.
 ##
 ## Every hit, thorns and poison damage, the statuses a hit gives, each
@@ -99,8 +106,10 @@ const DIRECT_HIT_DISCARDS : Dictionary[CardData.Rarity, int] = {
 	CardData.Rarity.LEGENDARY: 4,
 	CardData.Rarity.BOSS: 5,
 }
-## Poison stacks each poisoned creature loses at the end of every round,
-## once its poison has hurt (poison_tick(), Card.decay_poison()).
+## The sides poison hurts, and then defeats, in order (poison_tick()).
+const POISON_ORDER : Array[Side.Type] = [Side.Type.MONSTER, Side.Type.PLAYER]
+## Poison stacks each poisoned creature loses once a round, once its poison
+## has hurt (poison_tick(), CreatureStats.tick_poison()).
 const POISON_DECAY := 1
 ## Bonus the first fatigue gives each monster creature's stats; it grows by 1
 ## on each fatigue after that.
@@ -138,7 +147,7 @@ const DAMAGE_RISE := 80.0
 # starts over each fight.
 var _fatigue_bonus := FATIGUE_START
 # Where each attacker in the middle of a lunge rests (_lunge()). Thorns shake
-# an attacker while it is lunging (_hit_back()); its shake settles here, not
+# an attacker while it is lunging (_hit()); its shake settles here, not
 # at the far end of the lunge, where it would otherwise leave the card once
 # the lunge's shorter return has ended.
 var _rest_positions : Dictionary[Card, Vector2] = {}
@@ -149,10 +158,16 @@ var _attack_speed := 1.0
 
 # --- Resolution ---
 
-## Resolves `side`'s attacks on the other side's cards. A coroutine: await it
-## to continue once every hit and its consequences have played. Does nothing
+## Resolves `side`'s combat: its attacks on the other side's cards, and
+## after the monster's, the poison (poison_tick()). A coroutine: await it to
+## continue once every hit and its consequences have played. Does nothing
 ## without a shift token, since the shift decides each card's damage and armor.
 func resolve(side: Side.Type) -> void:
+	await _resolve_attacks(side)
+	if side == Side.Type.MONSTER:
+		await poison_tick()
+
+func _resolve_attacks(side: Side.Type) -> void:
 	var token := ShiftToken.get_shift_token()
 	var attacking := PlayArea.get_for_side(side)
 	var defending := PlayArea.get_for_side(Side.opposite(side))
@@ -169,14 +184,19 @@ func resolve(side: Side.Type) -> void:
 			await _attack_directly(attacker, defending)
 		_attack_speed = 1.0
 		return
-	# The creatures a hit can reach: down the row for the player, only the
-	# monster card for the monster.
-	var targets : Array[Card] = defenders if defending.side == Side.Type.PLAYER else defenders.slice(0, 1)
+	var targets := get_targets(defenders, defending.side)
+	var target_stats := _stats_of(targets)
 	for attacker in attackers:
-		await _attack(attacker, targets, _first_alive(targets), shift)
+		await _attack(attacker, targets, target_stats, shift)
 	_attack_speed = 1.0
 	await _defeat_depleted(targets, defending)
 	await _defeat_depleted(attackers, attacking)
+
+## The creatures of `defenders` (the face-up creatures of `side`, left to
+## right) a hit can reach: down the row for the player, only the monster
+## card for the monster (see the class comment).
+static func get_targets(defenders: Array[Card], side: Side.Type) -> Array[Card]:
+	return defenders if side == Side.Type.PLAYER else defenders.slice(0, 1)
 
 ## How many times faster than normal `attackers` attacks play: 1 while
 ## they fit in max_attacks_duration, else as much faster as makes them fit.
@@ -191,17 +211,20 @@ func get_attack_speed(attackers: int) -> float:
 func _attack_seconds(seconds: float) -> float:
 	return seconds / _attack_speed
 
-func _attack(attacker: Card, targets: Array[Card], index: int, shift: Shift.Type) -> void:
+# Lunges `attacker` at the first of `targets` with life left
+# (AttackResolver.first_alive()) and resolves its attack as it lands
+# (_hit()). `target_stats` are the targets' own stats, in the same order.
+func _attack(attacker: Card, targets: Array[Card], target_stats: Array[CreatureStats],
+		shift: Shift.Type) -> void:
+	var index := AttackResolver.first_alive(target_stats)
 	await _lunge(attacker, targets[index].global_position,
-			_hit.bind(attacker, targets, index, attacker.get_damage(shift), shift))
+			_hit.bind(attacker, targets, target_stats, index, shift))
 
-# The index of the first of `targets` with life left, or of the last one if
-# none has: a hit on it is lost past its life.
-static func _first_alive(targets: Array[Card]) -> int:
-	for i in targets.size():
-		if not targets[i].is_depleted():
-			return i
-	return targets.size() - 1
+static func _stats_of(cards: Array[Card]) -> Array[CreatureStats]:
+	var result : Array[CreatureStats] = []
+	for card in cards:
+		result.append(card.stats)
+	return result
 
 # Lunges at the middle of `play_area`, which has no creature to hit.
 func _attack_directly(attacker: Card, play_area: PlayArea) -> void:
@@ -229,59 +252,36 @@ func _hit_directly(attacker: Card, play_area: PlayArea) -> void:
 	_float_text(play_area, "Hit! Discard %s" % Ability.count_text(amount, "card"),
 			_play_area_text_position(play_area), DIRECT_HIT_TEXT_WIDTH, direct_hit_text_duration)
 
-# Hits targets[index] with `damage` from `attacker`. Unless it is the last
-# target, damage past its remaining life spills over to the next one (see
-# the class comment), each one a hit of its own (EventBus.hit, effect), and
-# `spilled` for the ones after the first.
-func _hit(attacker: Card, targets: Array[Card], index: int, damage: int, shift: Shift.Type,
-		spilled := false) -> void:
-	var target := targets[index]
-	var piercing := attacker.pierces_armor(shift)
-	# Before the hit's own statuses, which don't change it (e.g. Brittle).
-	var armor := target.get_armor(shift)
-	var amount := target.get_hit_damage(damage, shift, piercing)
-	_apply_on_hit(attacker, target, shift)
-	var spill := 0
-	if index + 1 < targets.size():
-		spill = maxi(0, amount - maxi(0, target.get_life()))
-	target.take_damage(amount - spill)
-	_log_hit(attacker, target, damage, "pierces armor" if piercing else "armor %d" % armor,
-			amount, spill, spilled, shift)
-	EventBus.hit.emit((target.get_parent() as PlayArea).side)
-	_play_hit_effect(target, amount - spill)
-	_hit_back(attacker, target, shift)
-	if spill > 0:
-		_hit(attacker, targets, index + 1, spill, shift, true)
+# Resolves `attacker`'s attack on targets[index] (AttackResolver.attack(),
+# which changes the cards' stats), then shows, logs and announces each of its
+# hits in order: the first on targets[index], then each one damage spilled on
+# to (see the class comment), and the thorns each target dealt back.
+func _hit(attacker: Card, targets: Array[Card], target_stats: Array[CreatureStats], index: int,
+		shift: Shift.Type) -> void:
+	for hit in AttackResolver.attack(attacker.stats, target_stats, index, shift):
+		var target := targets[hit.target]
+		_log_hit(attacker, target, hit, shift)
+		EventBus.hit.emit((target.get_parent() as PlayArea).side)
+		_play_hit_effect(target, hit.get_taken())
+		if hit.thorns > 0:
+			EventBus.logged.emit("%s's thorns deal %d back to %s, life %d/%d" % [CombatLog.name_of(target),
+					hit.thorns, CombatLog.name_of(attacker), hit.attacker_life, attacker.get_max_life()])
+			_play_hit_effect(attacker, hit.thorns)
 
-# Logs a hit (_hit()) of `damage` against `armor_text`, for `amount`, of
-# which `spill` spills on, and the statuses it leaves the target with if the
-# attacker gives any.
-static func _log_hit(attacker: Card, target: Card, damage: int, armor_text: String,
-		amount: int, spill: int, spilled: bool, shift: Shift.Type) -> void:
+# Logs `hit` (_hit()) on `target`: its damage against the target's armor,
+# what it did and spilled on, and the statuses it leaves the target with if
+# the attacker gives any.
+static func _log_hit(attacker: Card, target: Card, hit: AttackResolver.Hit, shift: Shift.Type) -> void:
+	var armor_text := "pierces armor" if hit.piercing else "armor %d" % hit.armor
 	var text := "%s hits %s%s: %d damage, %s → %d" % [CombatLog.name_of(attacker),
-			CombatLog.name_of(target), " (spilled on)" if spilled else "", damage, armor_text, amount]
-	if spill > 0:
-		text += " (%d spills on)" % spill
-	text += ", life %d/%d" % [target.get_life(), target.get_max_life()]
+			CombatLog.name_of(target), " (spilled on)" if hit.spilled else "", hit.damage, armor_text,
+			hit.amount]
+	if hit.spill > 0:
+		text += " (%d spills on)" % hit.spill
+	text += ", life %d/%d" % [hit.target_life, target.get_max_life()]
 	if not attacker.get_on_hit(shift).is_empty():
 		text += ", now " + CombatLog.statuses_of(target, shift)
 	EventBus.logged.emit(text)
-
-# `target`'s thorns in `shift` damage `attacker`, whatever the hit did to
-# `target` (see the class comment).
-func _hit_back(attacker: Card, target: Card, shift: Shift.Type) -> void:
-	var thorns := target.get_thorns(shift)
-	if thorns > 0:
-		attacker.take_damage(thorns)
-		EventBus.logged.emit("%s's thorns deal %d back to %s, life %d/%d" % [CombatLog.name_of(target),
-				thorns, CombatLog.name_of(attacker), attacker.get_life(), attacker.get_max_life()])
-		_play_hit_effect(attacker, thorns)
-
-# Gives `target` the status of each of `attacker`'s on-hit effects in
-# `shift`, whatever the hit did to `target` (see the class comment).
-static func _apply_on_hit(attacker: Card, target: Card, shift: Shift.Type) -> void:
-	for on_hit in attacker.get_on_hit(shift):
-		target.add_status(on_hit, shift)
 
 # Defeats each of `cards` (in `play_area`) with no life left.
 func _defeat_depleted(cards: Array[Card], play_area: PlayArea) -> void:
@@ -297,9 +297,7 @@ func _defeat(card: Card, play_area: PlayArea) -> void:
 	if is_lost_when_depleted(play_area):
 		card.kill()
 		return
-	var life := card.get_max_life()
-	@warning_ignore("integer_division")
-	var reveals := card.damage_taken / life
+	var reveals := card.stats.get_lives_lost()
 	EventBus.logged.emit("%s is out of life (%d damage taken): heals and reveals %s" % [
 			CombatLog.name_of(card), card.damage_taken, Ability.count_text(reveals, "card")])
 	card.heal()
@@ -322,7 +320,8 @@ static func is_lost_when_depleted(play_area: PlayArea) -> bool:
 # --- Poison ---
 
 ## Deals every creature on both sides its poison as damage, then defeats
-## those it depletes (see the class comment). Call it at the end of a round.
+## those it depletes (see the class comment). resolve() calls it at the end
+## of the monster's combat.
 ## A coroutine: await it to continue once every defeat and reveal has
 ## played. Does nothing without a shift token.
 func poison_tick() -> void:
@@ -331,24 +330,22 @@ func poison_tick() -> void:
 		return
 	var shift := token.shift_type
 	var poisoned := false
-	for side : Side.Type in [Side.Type.MONSTER, Side.Type.PLAYER]:
+	for side in POISON_ORDER:
 		var play_area := PlayArea.get_for_side(side)
 		if play_area == null:
 			continue
 		for creature in play_area.get_creatures():
-			var poison := creature.get_poison(shift)
+			var poison := creature.stats.tick_poison(POISON_DECAY)
 			if poison > 0:
 				poisoned = true
-				creature.take_damage(poison)
 				_play_hit_effect(creature, poison)
-				creature.decay_poison(POISON_DECAY)
 				EventBus.logged.emit("Poison deals %d to %s, life %d/%d, poison left %d" % [poison,
 						CombatLog.name_of(creature), creature.get_life(), creature.get_max_life(),
 						creature.get_poison(shift)])
 	if not poisoned:
 		return
 	await _pause()
-	for side : Side.Type in [Side.Type.MONSTER, Side.Type.PLAYER]:
+	for side in POISON_ORDER:
 		var play_area := PlayArea.get_for_side(side)
 		if play_area != null:
 			await _defeat_depleted(play_area.get_creatures(), play_area)
@@ -361,7 +358,7 @@ func get_next_fatigue() -> int:
 
 ## Gives every monster creature the next fatigue's bonus to both its stats,
 ## for the rest of the fight, and adds 1 to the bonus of the next one (see
-## the class comment). Call it at the end of the monster's combat in a round
+## the class comment). Call it after the monster's combat in a round
 ## whose player turn ended without a card played. Not a coroutine: its text
 ## floats on while the turn goes on. Does nothing without a monster play
 ## area.

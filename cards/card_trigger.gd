@@ -23,7 +23,7 @@ var _used_up := false
 # What the ability triggered for the active shift does when the row changes
 # (react_to_row(), on_row_changed()). Cleared when the next shift is applied
 # and when the card leaves play.
-var _row_reactions : Array[Callable] = []
+var _row_reactions : Array[Ability.RowReaction] = []
 
 func _init(card: Card) -> void:
 	_card = card
@@ -94,8 +94,13 @@ func copy_active_shift(other: CardTrigger) -> void:
 ## Calls `reaction` each time the card's play area's row changes
 ## (on_row_changed()), until the next shift is applied to the card or it
 ## leaves play.
-func react_to_row(reaction: Callable) -> void:
+func react_to_row(reaction: Ability.RowReaction) -> void:
 	_row_reactions.append(reaction)
+
+## The row reactions of the ability triggered for the active shift
+## (react_to_row()), for a combat forecast to preview.
+func get_row_reactions() -> Array[Ability.RowReaction]:
+	return _row_reactions.duplicate()
 
 ## Runs the row reactions after a change in the card's row. Does nothing
 ## while a non-persistent card resolves, or while a shift is being applied
@@ -107,7 +112,7 @@ func on_row_changed() -> void:
 	if token != null and token.shift_type != _active_shift:
 		return
 	for reaction in _row_reactions.duplicate():
-		reaction.call()
+		reaction.run()
 
 # --- State ---
 

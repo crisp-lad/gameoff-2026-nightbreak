@@ -20,5 +20,5 @@ func is_growing() -> bool:
 func _get_auto_stat(_card: CardData, _shift: Shift.Type) -> Stat:
 	return Stat.BOTH
 
-func _add_modifier(card: Card, target: Card, modifier: StatModifier, shift: Shift.Type) -> void:
+func _add_modifier(card: Card, target: CreatureStats, modifier: StatModifier, shift: Shift.Type) -> void:
 	add_permanent(target, modifier, get_affected_stat(card.data, shift))

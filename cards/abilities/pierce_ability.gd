@@ -14,5 +14,6 @@ func affects_creatures() -> bool:
 func trigger_ability(card: Card, shift: Shift.Type) -> void:
 	_affect_targets(card, shift)
 
-func _affect(card: Card, target: Card, shift: Shift.Type) -> void:
-	_give_effect(card, target, Piercing.new(), shift)
+func _give_effects(card: Card, target: CreatureStats, shift: Shift.Type,
+		_creatures: int) -> Array[RefCounted]:
+	return _give_effect(card, target, Piercing.new(), shift)
