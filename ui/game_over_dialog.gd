@@ -159,6 +159,8 @@ func _ready() -> void:
 	_style_boss_button()
 	_log_button = add_button(COMBAT_LOG_TEXT, false, COMBAT_LOG_ACTION)
 	_log_button.name = "CombatLogButton"
+	for button : Button in [get_ok_button(), _boss_button, _log_button]:
+		Audio.bind_button(button)
 	custom_action.connect(_on_custom_action)
 	_build_content()
 

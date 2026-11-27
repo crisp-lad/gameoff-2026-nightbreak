@@ -196,6 +196,7 @@ func _add_click_area() -> void:
 func _on_click_area_input(event: InputEvent) -> void:
 	var button := event as InputEventMouseButton
 	if button != null and button.button_index == MOUSE_BUTTON_LEFT and button.pressed:
+		Audio.play_sfx(Audio.Sfx.BUTTON)
 		pressed.emit()
 
 # --- Round ---

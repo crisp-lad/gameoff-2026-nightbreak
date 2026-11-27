@@ -270,9 +270,10 @@ func _gui_input(event: InputEvent) -> void:
 # --- Motion ---
 
 ## Lifts the card off the table to drag it: it tilts with how it is moved
-## until it is put down or lands (CardMotion).
+## until it is put down or lands (CardMotion), with the pick-up sound.
 func pick_up() -> void:
 	_motion.pick_up()
+	Audio.play_sfx(Audio.Sfx.CARD_PICK_UP)
 
 ## Lowers a lifted card back onto the table gently over `seconds`, e.g. while
 ## it flies back to the hand.

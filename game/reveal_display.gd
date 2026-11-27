@@ -67,6 +67,7 @@ func show_card(card: Card) -> void:
 	_intro.tween_property(_backdrop, "color", BACKDROP_COLOR, appear_duration)
 	_intro.chain().tween_interval(hold_duration)
 	_backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
+	Audio.play_sfx(Audio.Sfx.REVEAL)
 	await _intro.finished
 	_intro = null
 	_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE

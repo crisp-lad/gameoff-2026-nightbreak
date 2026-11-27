@@ -20,6 +20,7 @@ config/icon="uid://bu1xyliymd7vt"
 
 EventBus="*uid://3damh44u6cyp"
 RunManager="*uid://dcqhgu63u1mnh"
+Audio="*uid://y1d4qwfsewp5"
 
 [debug]
 
