@@ -17,6 +17,10 @@ enum DropHint { NONE, ALLOWED, REFUSED }
 
 ## Seconds a discarded card takes to fly onto the pile.
 @export var discard_duration : float = 0.5
+## Least seconds between two discarded cards starting to fly onto the pile,
+## so several discarded at once (a mill, a random discard of more than one)
+## are seen going on one by one (discard()).
+@export var discard_gap : float = 0.25
 
 ## How far outside the stack a dropped card still counts as over it
 ## (has_point()), so the small pile on a phone is easy to hit: less on the
@@ -52,6 +56,9 @@ var drop_hint := DropHint.NONE:
 
 # The line above the stack, shown with the ring.
 var _drop_label : OutlinedLabel
+# When the next discarded card may start flying onto the pile, in
+# Time.get_ticks_msec(): discard_gap after the last one started.
+var _next_flight_msec := 0
 
 # --- Lifecycle ---
 
@@ -81,6 +88,13 @@ func add_card(card: CardData) -> void:
 ## it. `card` must already be out of the tree: it has left its zone. A card
 ## still flying to where it was played (an INSTANCE that resolved at once,
 ## Card.is_landing()) lands there first.
+##
+## Only the flight waits: the card is in the pile at once. A card discarded
+## less than discard_gap after the last one started flying waits at `from`
+## for its turn, so cards discarded together go on one by one. Waiting cards
+## sit under the ones queued before them, so of several milled from the same
+## spot on the deck, the next to fly is the one on top. The wait is part of
+## the card's tween, which dies with the card if the scene is freed first.
 func discard(card: Card, from: Vector2) -> void:
 	add_card(card.data)
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -88,8 +102,16 @@ func discard(card: Card, from: Vector2) -> void:
 	card.global_position = from
 	if card.is_landing():
 		await card.landed
-	card.z_index = Card.MOVING_Z_INDEX
+	var now := Time.get_ticks_msec()
+	var delay := maxi(_next_flight_msec - now, 0)
+	_next_flight_msec = now + delay + roundi(Animations.duration(discard_gap) * 1000.0)
 	var tween := card.create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	if delay > 0:
+		move_child(card, 0)
+		tween.tween_interval(delay / 1000.0)
+		tween.tween_callback(func() -> void: card.z_index = Card.MOVING_Z_INDEX)
+	else:
+		card.z_index = Card.MOVING_Z_INDEX
 	tween.tween_property(card, "position", _panel.position, Animations.duration(discard_duration))
 	tween.tween_callback(card.queue_free)
 
