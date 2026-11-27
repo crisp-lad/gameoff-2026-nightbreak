@@ -9,6 +9,8 @@ extends Node
 ## announce (a card picked up, a button pressed, a reveal) calls play_sfx()
 ## or bind_button() directly.
 ##
+## It plays on while the game is paused (PauseMenu).
+##
 ## While `enabled` is false nothing plays: the simulator turns it off, like
 ## Animations, so simulated games don't spend time on sounds.
 
@@ -61,6 +63,9 @@ var _music_fade : Tween
 # --- Lifecycle ---
 
 func _ready() -> void:
+	# The music and the button sounds go on while the pause menu (PauseMenu)
+	# pauses the game.
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	for id : Sfx in SFX_STREAMS:
 		var player := AudioStreamPlayer.new()
 		player.stream = SFX_STREAMS[id]

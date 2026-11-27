@@ -14,7 +14,8 @@ static func duration(seconds: float) -> float:
 	return seconds if enabled else 0.0
 
 ## A coroutine: waits `seconds` on `node`'s tree, or returns right away while
-## animations are off.
+## animations are off. The wait stops while the tree is paused (PauseMenu),
+## as tweens bound to a node do.
 static func wait(node: Node, seconds: float) -> void:
 	if enabled and seconds > 0.0:
-		await node.get_tree().create_timer(seconds).timeout
+		await node.get_tree().create_timer(seconds, false).timeout

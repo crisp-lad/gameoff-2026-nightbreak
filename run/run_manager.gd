@@ -5,8 +5,9 @@ extends Node
 ## (Game), and the game over dialog moves the run on (continue_run()), ends
 ## it after a loss (end_run()), or after the boss was defeated rolls the
 ## credits (win_run()). The main menu (MainMenu) starts the game: with a new
-## run (start_new_run()) or the saved one (resume_saved_run()), then
-## open_game().
+## run (open_new_run()) or the saved one (resume_saved_run(), then
+## open_game()). The pause menu (PauseMenu) can start a new run mid-fight
+## (open_new_run()).
 ##
 ## It also saves the run (RunSave at `save_path`), so the player can resume
 ## it after quitting or a crash: a new run is saved as it starts, and the run
@@ -75,6 +76,12 @@ func resume_saved_run() -> bool:
 ## Switches to the game scene, which starts a game of the current run.
 func open_game() -> void:
 	get_tree().change_scene_to_file(GAME_SCENE)
+
+## Starts a new random run, replacing the saved one (start_new_run()), and
+## opens the game on its first fight (open_game()).
+func open_new_run() -> void:
+	start_new_run()
+	open_game()
 
 ## Moves the run on after a won game: on to the next monster, the boss if
 ## `fight_boss` (Run.can_fight_boss()), with the `reward` card the player

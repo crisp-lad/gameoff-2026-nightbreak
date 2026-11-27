@@ -1,4 +1,5 @@
-## The options, opened from the main menu (MainMenu): music and sound effects
+## The options, opened from the main menu (MainMenu) and the pause menu
+## (PauseMenu, which builds one in code): music and sound effects
 ## volume, fullscreen and animation speed (Settings). Each control shows the
 ## current setting when the dialog opens, and applies its change at once
 ## (Settings.apply()), so the player hears and sees it while choosing.

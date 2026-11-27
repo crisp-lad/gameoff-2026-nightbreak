@@ -2,9 +2,10 @@
 ## - Continue resumes the saved run (RunManager.resume_saved_run()) and says
 ##   which fight it is on (RunCounter.describe()). It is disabled while there
 ##   is no saved run, or the save can't be used (RunManager.read_save()).
-## - New Game starts a new run (RunManager.start_new_run()). If that abandons
-##   a saved run, `new_game_dialog` asks first.
-## - Both then open the game (RunManager.open_game()).
+## - New Game starts a new run and opens the game
+##   (RunManager.open_new_run()). If that abandons a saved run,
+##   `new_game_dialog` asks first.
+## - Continue then opens the game (RunManager.open_game()).
 ## - Options opens `options_dialog`, Credits rolls the credits (Credits).
 ##
 ## As the first scene, it loads the player's saved options (Settings).
@@ -14,7 +15,8 @@
 ## (Simulation.GAME_SCENE, GameTest.add_game()).
 ##
 ## Its buttons and title are large enough to read and tap on a phone too
-## (MobileUi), so they have no separate phone sizes.
+## (MobileUi), so they have no separate phone sizes. The pause menu
+## (PauseMenu) uses the same buttons (style_button()).
 class_name MainMenu extends Control
 
 const SCENE_PATH := "res://menu/main_menu.tscn"
@@ -39,9 +41,7 @@ func _init() -> void:
 func _ready() -> void:
 	Audio.play_music(Audio.Music.DAY)
 	for button : Button in [continue_button, new_game_button, options_button, credits_button]:
-		button.custom_minimum_size = BUTTON_SIZE
-		button.add_theme_font_size_override(&"font_size", BUTTON_FONT_SIZE)
-		Audio.bind_button(button)
+		style_button(button)
 	for button : Button in [new_game_dialog.get_ok_button(), new_game_dialog.get_cancel_button()]:
 		Audio.bind_button(button)
 	var save := RunManager.read_save()
@@ -53,8 +53,14 @@ func _ready() -> void:
 	new_game_button.pressed.connect(_on_new_game_pressed)
 	options_button.pressed.connect(options_dialog.popup_centered)
 	credits_button.pressed.connect(func() -> void: Credits.roll(get_tree(), false))
-	new_game_dialog.confirmed.connect(_start_new_run)
+	new_game_dialog.confirmed.connect(RunManager.open_new_run)
 	(new_game_button if continue_button.disabled else continue_button).grab_focus()
+
+## Gives `button` the menu's size and text size, and its sound.
+static func style_button(button: Button) -> void:
+	button.custom_minimum_size = BUTTON_SIZE
+	button.add_theme_font_size_override(&"font_size", BUTTON_FONT_SIZE)
+	Audio.bind_button(button)
 
 func _continue_run() -> void:
 	if RunManager.resume_saved_run():
@@ -63,10 +69,6 @@ func _continue_run() -> void:
 # Asks first if a saved run would be abandoned (Continue is enabled).
 func _on_new_game_pressed() -> void:
 	if continue_button.disabled:
-		_start_new_run()
+		RunManager.open_new_run()
 	else:
 		new_game_dialog.popup_centered()
-
-func _start_new_run() -> void:
-	RunManager.start_new_run()
-	RunManager.open_game()

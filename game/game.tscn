@@ -18,6 +18,8 @@
 [ext_resource type="Script" uid="uid://e4f0w7204omp" path="res://ui/combat_log_dialog.gd" id="25_cldlg"]
 [ext_resource type="Script" uid="uid://kwj3cxinvcc3" path="res://ui/run_counter.gd" id="26_runct"]
 [ext_resource type="Script" uid="uid://cjkjoknh7n45k" path="res://game/forecast_display.gd" id="27_fcast"]
+[ext_resource type="Script" uid="uid://5f38mr214frc" path="res://ui/pause_button.gd" id="28_pausb"]
+[ext_resource type="Script" uid="uid://dq7khrt35dsyq" path="res://ui/pause_menu.gd" id="29_pausm"]
 
 [node name="Game" type="Node2D" unique_id=1197141448 node_paths=PackedStringArray("turn_manager", "deck", "monster")]
 script = ExtResource("1_p57ef")
@@ -113,6 +115,19 @@ offset_right = 1904.0
 offset_bottom = 96.0
 mouse_filter = 2
 script = ExtResource("26_runct")
+
+[node name="PauseButton" type="Button" parent="HUD" unique_id=578362408 node_paths=PackedStringArray("menu")]
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 136.0
+offset_bottom = 72.0
+text = "Menu"
+script = ExtResource("28_pausb")
+menu = NodePath("../PauseMenu")
+mobile_rect = Rect2(8, 8, 146, 82)
+
+[node name="PauseMenu" type="AcceptDialog" parent="HUD" unique_id=1554403879]
+script = ExtResource("29_pausm")
 
 [node name="GameOverDialog" type="AcceptDialog" parent="HUD" unique_id=1354452012 node_paths=PackedStringArray("combat_log_dialog", "viewer")]
 unresizable = true

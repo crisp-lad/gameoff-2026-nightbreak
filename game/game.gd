@@ -9,9 +9,12 @@ extends Node2D
 @export var deck : Deck
 @export var monster : Monster
 
-# Runs when the scene is created, before any of its UI is set up.
+# Runs when the scene is created, before any of its UI is set up. It loads
+# the player's options too (once; the main menu usually did already), so
+# the pause menu's options start from them when the scene runs on its own.
 func _init() -> void:
 	MobileUi.apply_theme()
+	Settings.load_saved()
 
 # Runs after every child's _ready, so the deck and monster are set before
 # game_started, and everything set up on game start (e.g. the deck shuffle,
