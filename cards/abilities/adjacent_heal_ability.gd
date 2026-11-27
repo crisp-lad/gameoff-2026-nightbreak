@@ -11,6 +11,9 @@ class_name AdjacentHealAbility extends HealAbility
 func get_description(_card: CardData, _shift: Shift.Type) -> String:
 	return "%s Heal" % Adjacency.get_text(direction)
 
+func _get_targets_text(card: CardData, shift: Shift.Type) -> String:
+	return Adjacency.get_targets_text(direction, card, shift)
+
 ## The anchor's neighbours, or every creature in `row`, the anchor included.
 func get_targets(anchor: Card, row: Array[Card], _shift: Shift.Type) -> Array[Card]:
 	return Adjacency.get_targets(anchor, row, direction)

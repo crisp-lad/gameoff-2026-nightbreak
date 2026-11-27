@@ -5,10 +5,12 @@
 ## 12px text, test_ability_text.gd checks every card). To fit, it marks some
 ## words with tokens drawn as icons (TOKEN_ICONS). The card face draws them
 ## as icons (to_bbcode()); tools and tests read them as words (to_plain()).
-## The card viewer lists the keywords of each ability of the card it shows
-## (get_keywords()), so a player can look up what they mean, on a phone too,
-## and explains the card's type (get_type_text()) and the icons on its face
-## (get_face_text()) the same way.
+## The card viewer explains each ability of the card it shows in one panel
+## (get_explanation()): its description, a sentence saying in plain words
+## what it does (Ability.get_explanation()), and below it the keywords that
+## sentence doesn't spell out (get_keywords()), so a player can look up what
+## they mean, on a phone too. It explains the card's type (get_type_text())
+## and the icons on its face (get_face_text()) the same way, one panel each.
 ##
 ## Guidelines for icons and tokens:
 ## - Every icon in text is a token: a description, a keyword's name and a
@@ -78,40 +80,24 @@ const TOKEN_ICONS : Dictionary[String, String] = {
 	"frail_hit": "res://assets/icons/frail_hit.svg",
 	"pierce": "res://assets/icons/pierce.svg",
 }
-## Each keyword the card viewer explains: the pattern that finds it in a
-## description (a token, or a whole word), its name as shown (tokens drawn
-## as icons) and what it means. Listed in the order they appear in the
-## description.
+## Each keyword the card viewer explains below an ability's sentence
+## (Ability.get_explanation(), get_keywords()): the pattern that finds it in
+## a description (a token, or a whole word), its name as shown (tokens drawn
+## as icons) and what it means. Only what a sentence can't say in passing:
+## what a stat is, and rules too long for it. Every other keyword (Grow,
+## Stash, Mill, {sides}...) is spelled out by the sentence instead, so it
+## has no entry. Listed in the order they appear in the description.
 const KEYWORDS : Array[Dictionary] = [
 	{"pattern": "\\{day\\}", "name": "{day} Day stat", "text": DAY_STAT_TEXT},
 	{"pattern": "\\{night\\}", "name": "{night} Night stat", "text": NIGHT_STAT_TEXT},
-	{"pattern": "\\{sides\\}", "name": "{sides} Sides", "text": "The creatures on both sides of it."},
-	{"pattern": "\\{all\\}", "name": "{all} All", "text": "Every creature in its row, itself included."},
-	{"pattern": "\\bGrow\\b", "name": "Grow",
-		"text": "Adds the amount again every time it triggers, on top of what it added before."},
-	{"pattern": "\\bStash\\b", "name": "Stash",
-		"text": "Counts the amount once for each card in your hand, kept up to date."},
-	{"pattern": "\\bPack\\b", "name": "Pack",
-		"text": "Counts the amount once for each of your creatures in play, kept up to date."},
 	{"pattern": "\\bthorns\\b", "name": "{thorns} Thorns", "text": THORNS_TEXT},
 	{"pattern": "\\bPoison\\b", "name": "{poison_hit} Poison", "text": POISON_TEXT},
 	{"pattern": "\\bBrittle\\b", "name": "{brittle_hit} Brittle", "text": BRITTLE_TEXT},
 	{"pattern": "\\bFrail\\b", "name": "{frail_hit} Frail", "text": FRAIL_TEXT},
-	{"pattern": "\\bPierce\\b", "name": "{pierce} Pierce", "text": PIERCE_TEXT},
-	{"pattern": "\\bHeal\\b", "name": "{life} Heal",
-		"text": "Removes all the damage it has taken, back to full life."},
-	{"pattern": "\\bMill\\b", "name": "Mill",
-		"text": "Discards that many cards from the top of your deck."},
-	{"pattern": "\\bKill\\b", "name": "Kill",
-		"text": "Kills a random creature in your row, never itself or the creature it's on."},
-	{"pattern": "\\bDiscard\\b", "name": "Discard",
-		"text": "Discards that many cards from your hand, picked at random."},
-	{"pattern": "\\bDraw\\b", "name": "Draw",
-		"text": "Puts that many cards from your deck into your hand, even past your hand size."},
-	{"pattern": "\\bBring\\b", "name": "Bring", "text": "Immediately turns day or night."},
-	{"pattern": "\\bhand size\\b", "name": "Hand size",
-		"text": "Your hand draws up to it each turn."},
 ]
+## What separates the parts of an ability's explanation (get_explanation()):
+## a blank line, like the gap between two panels.
+const EXPLANATION_SEPARATOR := "\n\n"
 
 ## What each card type means, shown below its icon (the card face's,
 ## CardFace.TYPE_ICONS) and name (TYPE_NAMES). The card's play rules are CardData's (is_persistent(),
@@ -172,27 +158,35 @@ static func to_plain(description: String) -> String:
 		return " %s " % token)
 	return " ".join(spaced.split(" ", false))
 
+## Explains `data`'s ability in `shift` as one BBCode text, for one panel of
+## the card viewer: its description (icons `icon_size` tall) as the name, on
+## its own line, then the sentence saying what it does
+## (Ability.get_explanation()), then each keyword it uses that the sentence
+## doesn't spell out (get_keywords()), a blank line apart
+## (EXPLANATION_SEPARATOR). "" without an ability.
+static func get_explanation(data: CardData, shift: Shift.Type, icon_size := ICON_SIZE) -> String:
+	var ability := data.get_ability(shift)
+	if ability == null:
+		return ""
+	var parts := PackedStringArray([_explain(to_bbcode(ability.get_description(data, shift), icon_size),
+			to_bbcode(ability.get_explanation(data, shift), icon_size))])
+	parts.append_array(get_keywords(data, shift, icon_size))
+	return EXPLANATION_SEPARATOR.join(parts)
+
 ## Explains the keywords `data`'s ability in `shift` uses, one BBCode text
 ## each: the name (icons `icon_size` tall) on its own line, then what it
-## means. In the order they first appear in the description, as it is read
-## left to right; none without an ability.
+## means. In the order of KEYWORDS, which is the order they appear in a
+## description; none without an ability.
 static func get_keywords(data: CardData, shift: Shift.Type, icon_size := ICON_SIZE) -> PackedStringArray:
 	var lines := PackedStringArray()
 	var ability := data.get_ability(shift)
 	if ability == null:
 		return lines
 	var description := ability.get_description(data, shift)
-	# Each keyword found, with where it starts.
-	var found : Array[Array] = []
 	for keyword in KEYWORDS:
-		var hit := RegEx.create_from_string(keyword["pattern"] as String).search(description)
-		if hit != null:
-			found.append([hit.get_start(), keyword])
-	found.sort_custom(func(a: Array, b: Array) -> bool: return (a[0] as int) < (b[0] as int))
-	for entry in found:
-		var keyword := entry[1] as Dictionary
-		lines.append(_explain(to_bbcode(keyword["name"] as String, icon_size),
-				keyword["text"] as String))
+		if RegEx.create_from_string(keyword["pattern"] as String).search(description) != null:
+			lines.append(_explain(to_bbcode(keyword["name"] as String, icon_size),
+					keyword["text"] as String))
 	return lines
 
 ## Explains card type `type` as BBCode, like a keyword (get_keywords()): its

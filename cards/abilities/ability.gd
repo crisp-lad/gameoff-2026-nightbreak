@@ -107,8 +107,8 @@ static func _give_effect(card: Card, target: CreatureStats, effect: RefCounted,
 ## Returns the short rules text shown on the card, e.g. "Draw 1 card", for
 ## this ability on `card` in its `shift` slot (some effects depend on both).
 ## It must fit on one line next to a stat, so it may use AbilityText's icon
-## tokens (e.g. "{left} +1 {day}") and keywords; a new keyword also needs its
-## entry in AbilityText.KEYWORDS.
+## tokens (e.g. "{left} +1 {day}") and keywords; get_explanation() spells a
+## keyword out, or AbilityText.KEYWORDS explains it below that.
 @abstract func get_description(card: CardData, shift: Shift.Type) -> String
 
 ## The description `card`'s face shows for this ability in its `shift` slot:
@@ -128,6 +128,40 @@ func get_counted_zone() -> CardZone:
 ## Returns e.g. "1 card" or "2 cards", for descriptions.
 static func count_text(count: int, noun: String) -> String:
 	return "%d %s%s" % [count, noun, "" if count == 1 else "s"]
+
+## A sentence saying in plain words what this ability does on `card` in its
+## `shift` slot, for the card viewer (AbilityText.get_explanation()), e.g.
+## "Discards the top 3 cards of your deck." with the real amounts. It spells
+## out every keyword of its description but those AbilityText.KEYWORDS
+## explains below it (what a stat is, thorns and the on-hit statuses). It
+## may use AbilityText's tokens.
+@abstract func get_explanation(card: CardData, shift: Shift.Type) -> String
+
+## The creatures this ability changes, for explanations (get_explanation()):
+## the creature it acts from (get_anchor_text()). The neighbour abilities
+## name theirs (Adjacency.get_targets_text()).
+func _get_targets_text(card: CardData, shift: Shift.Type) -> String:
+	return get_anchor_text(card, shift, "itself")
+
+## Names the creature `card`'s ability in `shift` acts from, for
+## explanations: `own` ("itself", "it" or "its") for a card that acts from
+## itself, "its creature" (or "its creature's" for "its") for a card played
+## on a creature (CardData.is_played_on_creature()).
+static func get_anchor_text(card: CardData, shift: Shift.Type, own: String) -> String:
+	if not card.is_played_on_creature(shift):
+		return own
+	return "its creature's" if own == "its" else "its creature"
+
+## How long an effect `card` gives in `shift` lasts, for explanations: "during
+## the day" (or night) from a persistent card (CREATURE or MODIFIER), which gives
+## it again each time that shift comes; from an INSTANCE "for good", or
+## "every day from now on" for an effect that counts only in the shift it was
+## given in (`shift_only`: thorns, on-hit statuses, pierce).
+static func get_lasting_text(card: CardData, shift: Shift.Type, shift_only := false) -> String:
+	var shift_name := "day" if shift == Shift.Type.DAY else "night"
+	if card.is_persistent():
+		return "during the " + shift_name
+	return "every %s from now on" % shift_name if shift_only else "for good"
 
 # --- Targets ---
 

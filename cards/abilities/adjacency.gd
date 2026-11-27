@@ -31,3 +31,12 @@ static func get_targets(anchor: Card, row: Array[Card], direction: Direction) ->
 ## (AbilityText), e.g. "{sides} +1 {day}" or "{all} Heal".
 static func get_text(direction: Direction) -> String:
 	return "{all}" if direction == Direction.ALL else "{sides}"
+
+## Names the creatures `direction` picks in words, for explanations
+## (Ability.get_explanation()): "the creatures on both sides of it" (of "its
+## creature" for `card` played on one, Ability.get_anchor_text()) or "every
+## creature in its row".
+static func get_targets_text(direction: Direction, card: CardData, shift: Shift.Type) -> String:
+	if direction == Direction.ALL:
+		return "every creature in its row"
+	return "the creatures on both sides of " + Ability.get_anchor_text(card, shift, "it")

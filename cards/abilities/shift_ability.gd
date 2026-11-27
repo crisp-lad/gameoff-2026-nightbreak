@@ -18,6 +18,9 @@ class_name ShiftAbility extends Ability
 func get_description(_card: CardData, shift: Shift.Type) -> String:
 	return "Bring night" if shift == Shift.Type.DAY else "Bring day"
 
+func get_explanation(_card: CardData, shift: Shift.Type) -> String:
+	return "Immediately turns %s." % ("night" if shift == Shift.Type.DAY else "day")
+
 ## Only while the shift token can still shift away from `shift`
 ## (ShiftToken.can_shift_from()).
 func would_act(_card: Card, shift: Shift.Type) -> bool:

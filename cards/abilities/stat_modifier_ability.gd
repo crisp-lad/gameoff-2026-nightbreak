@@ -32,6 +32,13 @@ const COUNT_KEYWORDS : Dictionary[Count, String] = {
 	Count.HAND: "Stash",
 	Count.CREATURES: "Pack",
 }
+## How an explanation (get_explanation()) spells out each Count, after the
+## amount: the meaning of its keyword.
+const COUNT_EXPLANATIONS : Dictionary[Count, String] = {
+	Count.NONE: "",
+	Count.HAND: " for each card in your hand",
+	Count.CREATURES: " for each of your creatures in play",
+}
 
 ## Amount added to the stat when this ability triggers. Use a negative value
 ## to reduce it.
@@ -62,6 +69,38 @@ func trigger_ability(card: Card, shift: Shift.Type) -> void:
 
 func get_description(card: CardData, shift: Shift.Type) -> String:
 	return get_amount_text(card, shift)
+
+## What it gives which creatures (_get_targets_text()), counted per what
+## (COUNT_EXPLANATIONS) and for how long (_get_lasting_text()): "Gives itself
+## +1 day stat during the day.", "Makes the hits of every creature in its
+## row give 1 poison during the day." (an OnHit, named by its hits,
+## _get_hits_text()).
+func get_explanation(card: CardData, shift: Shift.Type) -> String:
+	var modifier := _create_modifier()
+	var effect := modifier.get_effect_name()
+	var change : String
+	if modifier is OnHit:
+		change = "Makes %s give %d %s" % [_get_hits_text(card, shift), amount, effect.to_lower()]
+	elif effect.is_empty():
+		change = "Gives %s %+d %s" % [_get_targets_text(card, shift), amount,
+				get_stat_words(get_affected_stat(card, shift))]
+	else:
+		change = "Gives %s %d %s" % [_get_targets_text(card, shift), amount, effect]
+	return "%s%s %s." % [change, COUNT_EXPLANATIONS[count], _get_lasting_text(card, shift)]
+
+## How long its change lasts, for get_explanation(): as Ability.get_lasting_text()
+## says, and for a growing ability (is_growing()) from a persistent card
+## "each time it triggers, adding up".
+func _get_lasting_text(card: CardData, shift: Shift.Type) -> String:
+	if is_growing() and card.is_persistent():
+		return "each time it triggers, adding up"
+	return get_lasting_text(card, shift, _create_modifier().counts_in_its_shift_only())
+
+## The hits an OnHit change is given to, for get_explanation(): "its hits",
+## or "its creature's hits" from a card played on one. The neighbour
+## abilities name their creatures' ("the hits of every creature in its row").
+func _get_hits_text(card: CardData, shift: Shift.Type) -> String:
+	return get_anchor_text(card, shift, "its") + " hits"
 
 ## A counted amount (Stash, Pack) shows what it gives now, the amount times
 ## the count (_get_face_count()), in place of the amount per count, colored
@@ -150,6 +189,14 @@ static func get_stat_text(affected_stat: Stat) -> String:
 		Stat.DAY: return "{day}"
 		Stat.NIGHT: return "{night}"
 	return "{day}{night}"
+
+## Names the stat(s) `affected_stat` picks in words, for explanations
+## (get_explanation()): "day stat", "night stat" or "day and night stat".
+static func get_stat_words(affected_stat: Stat) -> String:
+	match affected_stat:
+		Stat.DAY: return "day stat"
+		Stat.NIGHT: return "night stat"
+	return "day and night stat"
 
 # --- Counting ---
 

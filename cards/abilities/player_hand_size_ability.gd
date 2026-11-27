@@ -11,6 +11,12 @@ class_name PlayerHandSizeAbility extends Ability
 func get_description(_card: CardData, _shift: Shift.Type) -> String:
 	return "%+d hand size" % amount
 
+## "Your hand draws up to 1 more card each turn during the day."
+func get_explanation(card: CardData, shift: Shift.Type) -> String:
+	var more := "more" if amount >= 0 else "fewer"
+	return "Your hand draws up to %d %s %s each turn %s." % [absi(amount), more,
+			"card" if absi(amount) == 1 else "cards", get_lasting_text(card, shift)]
+
 ## A bigger hand helps the player, so it is a drawback on a monster card. A
 ## smaller one is not one on a player card: it costs nothing measurable, since
 ## the deck then lasts longer (docs/balancing.md, Pool targets).

@@ -8,6 +8,11 @@ class_name PierceAbility extends Ability
 func get_description(_card: CardData, _shift: Shift.Type) -> String:
 	return "Pierce"
 
+func get_explanation(card: CardData, shift: Shift.Type) -> String:
+	var owner := get_anchor_text(card, shift, "its")
+	return "%s%s attacks ignore the target's armor %s." % [owner[0].to_upper(), owner.substr(1),
+			get_lasting_text(card, shift, true)]
+
 func affects_creatures() -> bool:
 	return true
 

@@ -12,6 +12,9 @@ class_name PlayerDiscardAbility extends Ability
 func get_description(_card: CardData, _shift: Shift.Type) -> String:
 	return "Discard %d random" % amount
 
+func get_explanation(_card: CardData, _shift: Shift.Type) -> String:
+	return "Discards %s from your hand, picked at random." % count_text(amount, "card")
+
 ## It always hurts the player, so it is a drawback on a player card.
 func is_drawback_for(side: Side.Type) -> bool:
 	return side == Side.Type.PLAYER

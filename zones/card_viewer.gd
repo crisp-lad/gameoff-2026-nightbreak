@@ -16,10 +16,11 @@
 ## they are enlarged further, a single card to MOBILE_MAX_CARD_SCALE.
 ##
 ## A single card comes with two columns of panels outside the dialog, one
-## on each side, so the dialog stays centered. They explain, one panel each,
+## on each side, so the dialog stays centered. They explain, in panels,
 ## what the card shows, so a player can look it up, on a phone too:
-## - The keywords and icons each ability uses (AbilityText.get_keywords());
-##   a keyword both abilities use is explained for both.
+## - Each ability, in one panel (AbilityText.get_explanation()): a sentence
+##   saying what it does, then the keywords it uses that the sentence
+##   doesn't spell out; a keyword both abilities use is explained for both.
 ## - The icons and stats of each shift on its face (Card.get_shown_icons(),
 ##   AbilityText.get_face_text()): damage, armor, thorns, statuses, on-hit
 ##   statuses, pierce, in the order they read down the card (the night's
@@ -187,10 +188,10 @@ func _on_card_clicked(card: Card) -> void:
 
 # --- Explanations ---
 
-## The keywords explained for the ability of `shift`, as BBCode
-## (AbilityText.get_keywords()), in order, or none while the column is hidden.
-func get_shown_keywords(shift: Shift.Type) -> PackedStringArray:
-	return _get_group_texts(not _face_on_left(shift), shift)
+## The ability of `shift` explained, as BBCode (AbilityText.get_explanation()),
+## or "" while the column is hidden or the card has no ability there.
+func get_shown_explanation(shift: Shift.Type) -> String:
+	return "".join(_get_group_texts(not _face_on_left(shift), shift))
 
 ## The column left of the dialog (see the class comment), or null before the
 ## dialog was first shown.
@@ -252,8 +253,9 @@ func _show_overlay(card: Card) -> void:
 		var shown_icons : Array[AbilityText.FaceIcon] = []
 		for shift : Shift.Type in Shift.Type.values():
 			var face_groups := left_groups if _face_on_left(shift) else right_groups
-			var keyword_groups := right_groups if _face_on_left(shift) else left_groups
-			keyword_groups[shift] = AbilityText.get_keywords(card.data, shift, font_size)
+			var ability_groups := right_groups if _face_on_left(shift) else left_groups
+			var explanation := AbilityText.get_explanation(card.data, shift, font_size)
+			ability_groups[shift] = PackedStringArray([explanation] if not explanation.is_empty() else [])
 			var texts := PackedStringArray()
 			for icon in card.get_shown_icons(shift):
 				if icon in shown_icons:
@@ -355,8 +357,8 @@ func _on_column_input(event: InputEvent) -> void:
 		_column_press = Vector2.INF
 		hide()
 
-# A panel `width` wide explaining one keyword or the card's type (`text`,
-# BBCode).
+# A panel `width` wide explaining an ability, a face icon or the card's type
+# (`text`, BBCode).
 func _create_keyword_panel(text: String, width: float) -> PanelContainer:
 	var padding := MOBILE_KEYWORD_PANEL_PADDING if MobileUi.enabled else KEYWORD_PANEL_PADDING
 	var style := StyleBoxFlat.new()

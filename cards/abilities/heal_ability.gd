@@ -17,6 +17,9 @@ class_name HealAbility extends Ability
 func get_description(_card: CardData, _shift: Shift.Type) -> String:
 	return "Heal"
 
+func get_explanation(card: CardData, shift: Shift.Type) -> String:
+	return "Heals %s back to full life." % _get_targets_text(card, shift)
+
 func affects_creatures() -> bool:
 	return true
 

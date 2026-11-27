@@ -14,6 +14,9 @@ class_name PlayerKillAbility extends Ability
 func get_description(_card: CardData, _shift: Shift.Type) -> String:
 	return "Kill 1 random"
 
+func get_explanation(card: CardData, shift: Shift.Type) -> String:
+	return "Kills a random creature in your row other than %s." % get_anchor_text(card, shift, "itself")
+
 func is_for_monsters() -> bool:
 	return false
 
