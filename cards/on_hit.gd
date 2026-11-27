@@ -48,18 +48,10 @@ func counts_in_its_shift_only() -> bool:
 func get_token() -> String:
 	return "{%s}" % STATUS_TOKENS[status]
 
-## A new status of `amount` stacks for one hit, to add to the defender.
+## A new status of `amount` stacks for one hit, to add to the defender. It
+## counts only in the shift the hit landed in (CreatureStats.add_status()).
 func create_status() -> StatModifier:
 	match status:
 		Status.POISON: return Poison.new(amount)
 		Status.BRITTLE: return Brittle.new(amount)
 	return Frail.new(amount)
-
-## The shifts the status of a hit landed in `shift` counts in: Poison in
-## both, since it hurts at the end of every round whatever the shift;
-## Brittle and Frail only in `shift`, lowering the armor or damage of that
-## shift.
-func get_status_shifts(shift: Shift.Type) -> Array[Shift.Type]:
-	if status == Status.POISON:
-		return [Shift.Type.DAY, Shift.Type.NIGHT]
-	return [shift]

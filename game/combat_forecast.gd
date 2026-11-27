@@ -159,7 +159,7 @@ func _poison() -> void:
 	var poisoned := false
 	for side in Combat.POISON_ORDER:
 		for creature in _row(side):
-			if _stats[creature].tick_poison(Combat.POISON_DECAY) > 0:
+			if _stats[creature].tick_poison(Combat.POISON_DECAY, _shift) > 0:
 				poisoned = true
 	if poisoned:
 		for side in Combat.POISON_ORDER:

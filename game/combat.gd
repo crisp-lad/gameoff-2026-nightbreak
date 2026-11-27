@@ -68,9 +68,11 @@
 ##
 ## Poison (poison_tick()) hurts once a round, at the end of the monster's
 ## combat, after its attacks and their defeats (resolve()): every creature on both sides takes damage
-## equal to its poison stacks (Card.get_poison(), CreatureStats.tick_poison()). It isn't an attack: armor
+## equal to its poison stacks in the round's shift (Card.get_poison(),
+## CreatureStats.tick_poison()): poison counts only in the shift of the hit
+## that gave it, so poison given by day waits through night rounds. It isn't an attack: armor
 ## doesn't block it, it sets off no thorns and no EventBus.hit is emitted.
-## Then each poisoned creature loses POISON_DECAY stacks, so poison wears
+## Then each poisoned creature loses POISON_DECAY of those stacks, so poison wears
 ## off unless new hits keep it up.
 ## The creatures it depletes are then defeated as in combat (_defeat()): a
 ## player creature is killed, the monster card heals and reveals cards.
@@ -341,7 +343,8 @@ static func is_lost_when_depleted(play_area: PlayArea) -> bool:
 
 # --- Poison ---
 
-## Deals every creature on both sides its poison as damage, then defeats
+## Deals every creature on both sides its poison in the current shift as
+## damage, then defeats
 ## those it depletes (see the class comment). resolve() calls it at the end
 ## of the monster's combat.
 ## A coroutine: await it to continue once every defeat and reveal has
@@ -357,7 +360,7 @@ func poison_tick() -> void:
 		if play_area == null:
 			continue
 		for creature in play_area.get_creatures():
-			var poison := creature.stats.tick_poison(POISON_DECAY)
+			var poison := creature.stats.tick_poison(POISON_DECAY, shift)
 			if poison > 0:
 				poisoned = true
 				_play_hit_effect(creature, poison)

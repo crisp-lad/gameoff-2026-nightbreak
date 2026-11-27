@@ -476,7 +476,7 @@ func get_armor(shift: Shift.Type) -> int:
 func get_thorns(shift: Shift.Type) -> int:
 	return stats.get_thorns(shift)
 
-## The card's poison stacks, the same in both shifts
+## The card's poison stacks in `shift`, given by hits landed in that shift
 ## (CreatureStats.get_poison()).
 func get_poison(shift: Shift.Type) -> int:
 	return stats.get_poison(shift)

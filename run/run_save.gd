@@ -80,13 +80,13 @@ static func _from_data(data: Dictionary) -> RunSave:
 			or not data.get("fighting_boss") is bool or not data.get("fight_seed") is float:
 		return null
 	var pool := RandomDeckBuilder.load_card_pool(RandomDeckBuilder.CARD_DIR)
-	var run := Run.new(deck, MonsterData.load_all(Run.MONSTER_DIR), pool)
+	var _run := Run.new(deck, MonsterData.load_all(Run.MONSTER_DIR), pool)
 	# Run.new() picked a monster of its own: the saved one replaces it.
-	run.monster = monster
-	run.defeated = defeated
-	run.fighting_boss = data["fighting_boss"]
+	_run.monster = monster
+	_run.defeated = defeated
+	_run.fighting_boss = data["fighting_boss"]
 	# JSON numbers are floats; a seed fits in one exactly (randi() is 32 bits).
-	return RunSave.new(run, int(data["fight_seed"]))
+	return RunSave.new(_run, int(data["fight_seed"]))
 
 # Loads each id of `ids` into `into`, a typed array, which refuses a
 # resource of the wrong type. False if `ids` isn't an array or any fails.

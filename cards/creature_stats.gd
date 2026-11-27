@@ -103,9 +103,9 @@ func get_armor(shift: Shift.Type) -> int:
 func get_thorns(shift: Shift.Type) -> int:
 	return maxi(0, _effects.get_sum(Thorns, shift))
 
-## The card's poison stacks (Poison) in `shift`: the same in both shifts. At
-## the end of the monster's combat each round it takes that much damage
-## (Combat.poison_tick(), tick_poison()).
+## The card's poison stacks (Poison) in `shift`, given by hits landed in
+## that shift. At the end of the monster's combat in each round of that
+## shift it takes that much damage (Combat.poison_tick(), tick_poison()).
 func get_poison(shift: Shift.Type) -> int:
 	return _effects.get_sum(Poison, shift)
 
@@ -142,27 +142,17 @@ func heal() -> void:
 
 # --- Poison ---
 
-## Deals the card its poison as damage and then lowers its poison by `decay`
-## stacks (Combat.poison_tick()). Returns the damage dealt: 0, changing
-## nothing, if it has no poison.
-func tick_poison(decay: int) -> int:
-	var poison := get_poison(Shift.Type.DAY)
+## Deals the card its poison in `shift` as damage and then lowers that
+## poison by `decay` stacks, never below 0 (Combat.poison_tick()). Its poison
+## in the other shift waits for a round of that shift. Returns the damage
+## dealt: 0, changing nothing, if it has no poison in `shift`.
+func tick_poison(decay: int, shift: Shift.Type) -> int:
+	var poison := get_poison(shift)
 	if poison <= 0:
 		return 0
 	take_damage(poison)
-	decay_poison(decay)
+	add_effect(Poison.new(-mini(decay, poison)), shift)
 	return poison
-
-## Lowers the card's poison by `amount` stacks in both shifts, never below 0
-## (after the poison has hurt, tick_poison()).
-func decay_poison(amount: int) -> void:
-	var decay := mini(amount, get_poison(Shift.Type.DAY))
-	if decay <= 0:
-		return
-	var change := Poison.new(-decay)
-	for shift : Shift.Type in [Shift.Type.DAY, Shift.Type.NIGHT]:
-		_effects.add(change, shift)
-	changed.emit()
 
 # --- Effects ---
 
@@ -244,10 +234,7 @@ func get_on_hit_amount(status: OnHit.Status, shift: Shift.Type) -> int:
 	return total
 
 ## Gives the card the status of one hit by an attacker with `on_hit` landed
-## in `shift` (OnHit.create_status()), until it leaves play: stacks from
-## every hit add up.
+## in `shift` (OnHit.create_status()), counting in that shift only, until it
+## leaves play: stacks from every hit add up.
 func add_status(on_hit: OnHit, shift: Shift.Type) -> void:
-	var status := on_hit.create_status()
-	for status_shift in on_hit.get_status_shifts(shift):
-		_effects.add(status, status_shift)
-	changed.emit()
+	add_effect(on_hit.create_status(), shift)

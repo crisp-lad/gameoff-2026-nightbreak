@@ -48,8 +48,9 @@ const ARMOR_TEXT := "Attacks on it deal that much less damage, but at least 1. P
 		+ " some of it."
 ## What the on-hit statuses (OnHit) do, for the keywords (the on-hit
 ## abilities) and the face icons (the stacks on a card), which share them.
-const POISON_TEXT := "On hit, gives the target that much poison. At the end of each round," \
-		+ " a creature takes its poison as damage, past armor, then loses 1 poison."
+const POISON_TEXT := "On hit, gives the target that much poison in that shift. At the end of" \
+		+ " each round in that shift, a creature takes its poison as damage, past armor, then" \
+		+ " loses 1 poison."
 const BRITTLE_TEXT := "On hit, gives the target that much brittle. Each brittle lowers its" \
 		+ " armor by 1 in that shift."
 const FRAIL_TEXT := "On hit, gives the target that much frail. Each frail lowers its damage" \
