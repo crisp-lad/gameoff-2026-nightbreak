@@ -16,6 +16,7 @@
 [ext_resource type="Script" uid="uid://0qgeoxser14k" path="res://game/combat_log.gd" id="23_clog"]
 [ext_resource type="Script" uid="uid://b1wpwyjvhcr4f" path="res://ui/combat_log_button.gd" id="24_clbtn"]
 [ext_resource type="Script" uid="uid://e4f0w7204omp" path="res://ui/combat_log_dialog.gd" id="25_cldlg"]
+[ext_resource type="Script" path="res://ui/run_counter.gd" id="26_runct"]
 
 [node name="Game" type="Node2D" unique_id=1197141448 node_paths=PackedStringArray("turn_manager", "deck", "monster")]
 script = ExtResource("1_p57ef")
@@ -97,6 +98,16 @@ text = "Log"
 script = ExtResource("24_clbtn")
 dialog = NodePath("../CombatLogDialog")
 mobile_rect = Rect2(8, 986, 146, 82)
+
+[node name="RunCounter" type="Control" parent="HUD"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 1500.0
+offset_top = 16.0
+offset_right = 1904.0
+offset_bottom = 96.0
+mouse_filter = 2
+script = ExtResource("26_runct")
 
 [node name="GameOverDialog" type="AcceptDialog" parent="HUD" unique_id=1354452012 node_paths=PackedStringArray("combat_log_dialog")]
 unresizable = true

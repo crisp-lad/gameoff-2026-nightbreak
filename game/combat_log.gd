@@ -163,7 +163,7 @@ static func _build_header() -> PackedStringArray:
 	var run := RunManager.run
 	if run == null:
 		return header
-	header.append("Fight %d of the run%s" % [run.defeated.size() + 1,
+	header.append("Fight %d of the run%s" % [run.get_fight_number(),
 			", the boss" if run.is_boss_fight() else ""])
 	if run.monster != null and run.monster.starting_card != null:
 		header.append("Monster: %s (%s), %d cards" % [run.monster.starting_card.display_name,

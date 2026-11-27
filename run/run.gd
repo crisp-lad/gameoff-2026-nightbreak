@@ -119,7 +119,12 @@ func can_fight_boss() -> bool:
 	var scheduled := 0
 	for count : int in MONSTERS_PER_RARITY.values():
 		scheduled += count
-	return not is_boss_fight() and defeated.size() + 1 >= scheduled
+	return not is_boss_fight() and get_fight_number() >= scheduled
+
+## The current game's number in the run, from 1: one more than the monsters
+## defeated.
+func get_fight_number() -> int:
+	return defeated.size() + 1
 
 ## Whether the current monster is a boss: defeating it wins the game.
 func is_boss_fight() -> bool:
