@@ -67,16 +67,19 @@
 ##
 ## Fatigue (fatigue()) makes passing cost something, and keeps a player with
 ## no cards left from holding out forever behind creatures nobody can kill:
-## each player turn ended without playing a card (TurnManager) damages every
-## player creature, 1 the first time and 1 more each time after in the fight
-## (FATIGUE_START, then +1). Its damage adds up like
-## any other, and it grows rather than staying the same so a row of
-## high-life creatures can't hold out for long either. It isn't an attack:
-## armor doesn't block it and no EventBus.hit is emitted. A creature it
-## depletes is killed as in combat. "Fatigue" floats up over the play area.
+## each player turn ended without playing a card (TurnManager) makes the
+## monster stronger at the end of the monster's combat that round. Every
+## monster creature (in practice its card) gets a lasting +1 to both its day
+## and night stats the first time, and 1 more each time after in the fight
+## (FATIGUE_START, then +1), so +1, then +2 (3 in all), then +3 (6 in all).
+## Both stats grow, so the monster hits harder and has more armor in either
+## shift. It grows rather than staying the same so a row of high-life
+## creatures can't hold out for long either. The bonus lands after the
+## monster's attacks, so it first counts in the next round.
+## "Fatigue" floats up over the monster's play area.
 ##
-## Every hit, thorns, poison and fatigue damage, the statuses a hit gives and
-## each reveal is logged for the combat log (EventBus.logged, CombatLog),
+## Every hit, thorns and poison damage, the statuses a hit gives, each
+## fatigue bonus and each reveal is logged for the combat log (EventBus.logged, CombatLog),
 ## with the numbers that went into it.
 class_name Combat extends Node
 
@@ -99,11 +102,11 @@ const DIRECT_HIT_DISCARDS : Dictionary[CardData.Rarity, int] = {
 ## Poison stacks each poisoned creature loses at the end of every round,
 ## once its poison has hurt (poison_tick(), Card.decay_poison()).
 const POISON_DECAY := 1
-## Damage the first fatigue deals to each player creature; it grows by 1 on
-## each fatigue after that.
+## Bonus the first fatigue gives each monster creature's stats; it grows by 1
+## on each fatigue after that.
 const FATIGUE_START := 1
-## Floated up over the player's play area when fatigue strikes.
-const FATIGUE_TEXT := "No card played! Fatigue: -%d"
+## Floated up over the monster's play area when fatigue strikes.
+const FATIGUE_TEXT := "Fatigue! Monster +%d"
 ## Width of the text a direct hit floats over the play area.
 const DIRECT_HIT_TEXT_WIDTH := 600.0
 ## How far the damage number floats up while it fades.
@@ -131,9 +134,9 @@ const DAMAGE_RISE := 80.0
 ## Without one, cards are revealed in place.
 @export var reveal_display : RevealDisplay
 
-# Damage the next fatigue deals. The scene is reloaded for every game, so it
+# Bonus the next fatigue gives. The scene is reloaded for every game, so it
 # starts over each fight.
-var _fatigue_damage := FATIGUE_START
+var _fatigue_bonus := FATIGUE_START
 # Where each attacker in the middle of a lunge rests (_lunge()). Thorns shake
 # an attacker while it is lunging (_hit_back()); its shake settles here, not
 # at the far end of the lunge, where it would otherwise leave the card once
@@ -352,34 +355,33 @@ func poison_tick() -> void:
 
 # --- Fatigue ---
 
-## Damage the next fatigue will deal to each player creature.
+## Bonus the next fatigue will give each monster creature's stats.
 func get_next_fatigue() -> int:
-	return _fatigue_damage
+	return _fatigue_bonus
 
-## Deals the next fatigue's damage to every player creature, kills those it
-## depletes, and adds 1 to the damage of the next one (see the class comment).
-## Call it when a player turn ends without a card played. Not a coroutine: its
-## effects play on while the turn goes on. Does nothing without a player
-## play area.
+## Gives every monster creature the next fatigue's bonus to both its stats,
+## for the rest of the fight, and adds 1 to the bonus of the next one (see
+## the class comment). Call it at the end of the monster's combat in a round
+## whose player turn ended without a card played. Not a coroutine: its text
+## floats on while the turn goes on. Does nothing without a monster play
+## area.
 func fatigue() -> void:
-	var play_area := PlayArea.get_for_side(Side.Type.PLAYER)
+	var play_area := PlayArea.get_for_side(Side.Type.MONSTER)
 	if play_area == null:
 		return
-	var amount := _fatigue_damage
-	_fatigue_damage += 1
+	var amount := _fatigue_bonus
+	_fatigue_bonus += 1
 	var creatures := play_area.get_creatures()
-	EventBus.logged.emit("No card played: fatigue deals %d to each player creature%s" % [amount,
-			" (none in play)" if creatures.is_empty() else ""])
 	if creatures.is_empty():
+		EventBus.logged.emit("No card played: fatigue gives the monster +%d (no creature in play)" % amount)
 		return
 	_float_text(play_area, FATIGUE_TEXT % amount, _play_area_text_position(play_area),
 			DIRECT_HIT_TEXT_WIDTH, direct_hit_text_duration)
 	for creature in creatures:
-		creature.take_damage(amount)
-		_play_hit_effect(creature, amount)
-	for creature in creatures:
-		if creature.is_depleted():
-			creature.kill()
+		creature.add_modifier(StatModifier.new(amount))
+		EventBus.logged.emit("No card played: fatigue gives %s +%d to both stats, now %d day, %d night" % [
+				CombatLog.name_of(creature), amount, creature.get_stat(Shift.Type.DAY),
+				creature.get_stat(Shift.Type.NIGHT)])
 
 # --- Animation ---
 

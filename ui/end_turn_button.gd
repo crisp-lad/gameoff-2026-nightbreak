@@ -2,7 +2,7 @@
 ## can end (TurnManager.can_end_turn()): disabled outside it and while its
 ## combat resolves. On a phone (MobileUi) it is larger, so it can be tapped.
 ##
-## A second line shows the damage the next fatigue will deal
+## A second line shows the bonus the next fatigue will give the monster
 ## (Combat.get_next_fatigue(), FATIGUE_TEXT). While ending the turn would
 ## bring that fatigue (TurnManager.will_fatigue(): no card played yet this
 ## turn), it warns instead, in WARNING_COLOR (FATIGUE_WARNING_TEXT). Without
@@ -11,9 +11,9 @@ class_name EndTurnButton extends Button
 
 const END_TURN_TEXT := "End Turn"
 ## Second line while a card has been played, or outside the player's turn.
-const FATIGUE_TEXT := "Fatigue: %d"
+const FATIGUE_TEXT := "Fatigue: +%d"
 ## Second line while ending the turn would bring fatigue.
-const FATIGUE_WARNING_TEXT := "Take %d fatigue!"
+const FATIGUE_WARNING_TEXT := "Monster gets +%d!"
 ## Text color of the button while it warns of fatigue.
 const WARNING_COLOR := Color(1.0, 0.45, 0.35)
 ## The button's text colors that WARNING_COLOR replaces while it warns.
@@ -56,7 +56,7 @@ func _on_pressed() -> void:
 
 # --- Fatigue ---
 
-# Shows the next fatigue's damage under "End Turn", as a warning while ending
+# Shows the next fatigue's bonus under "End Turn", as a warning while ending
 # the turn would bring it.
 func _refresh_text() -> void:
 	var combat := turn_manager.combat if turn_manager != null else null

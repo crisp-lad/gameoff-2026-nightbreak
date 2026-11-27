@@ -11,7 +11,7 @@ class_name GameResult extends RefCounted
 ##   player wins the whole game and the run ends.
 ## - OUT_OF_CARDS: the player's hand and deck are both empty
 ##   (Hand.is_out_of_cards()) and no creature of theirs is in play, checked
-##   when their turn starts and after fatigue (TurnManager).
+##   when their turn starts (TurnManager).
 enum Type { MONSTER_DEFEATED, OUT_OF_CARDS, BOSS_DEFEATED }
 
 ## Returns the side that won a game that ended with `result`.
