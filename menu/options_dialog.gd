@@ -1,54 +1,73 @@
-## The options, opened from the main menu (MainMenu). A placeholder: its
-## controls show the options planned, but don't change or save anything yet,
-## and come back to their defaults each time the menu opens.
+## The options, opened from the main menu (MainMenu): music and sound effects
+## volume, fullscreen and animation speed (Settings). Each control shows the
+## current setting when the dialog opens, and applies its change at once
+## (Settings.apply()), so the player hears and sees it while choosing.
+## Releasing the sound effects slider plays a sound at the new volume. The
+## options are saved when the dialog closes (Settings.save()).
 ##
 ## Its content is built in code: an AcceptDialog lays every child over its
 ## own dialog_text label. On a phone (MobileUi) the phone theme enlarges its
-## text and buttons, and the sliders take MOBILE_SLIDER_SIZE, so they can be
-## dragged by touch.
+## text and buttons, the sliders take MOBILE_SLIDER_SIZE, and every control
+## is at least MOBILE_ROW_HEIGHT tall (the fullscreen switch's whole row
+## takes the tap), so they can be used by touch.
 class_name OptionsDialog extends AcceptDialog
 
 const TITLE := "Options"
 const OK_TEXT := "Done"
-const NOTE_TEXT := "These options don't do anything yet."
-## The volume sliders' range and starting value, in percent.
-const VOLUME_DEFAULT := 80.0
+## The names of Settings.AnimationSpeed's values, in order.
 const ANIMATION_SPEEDS : Array[String] = ["Slow", "Normal", "Fast"]
-const ANIMATION_SPEED_DEFAULT := 1
 const SLIDER_SIZE := Vector2(480.0, 40.0)
-const MOBILE_SLIDER_SIZE := Vector2(720.0, 90.0)
+const MOBILE_ROW_HEIGHT := 90.0
+const MOBILE_SLIDER_SIZE := Vector2(720.0, MOBILE_ROW_HEIGHT)
 const SPACING := 24
+
+var _music : HSlider
+var _sfx : HSlider
+var _fullscreen : CheckButton
+var _speed : OptionButton
+
+# --- Lifecycle ---
 
 func _ready() -> void:
 	title = TITLE
 	ok_button_text = OK_TEXT
 	Audio.bind_button(get_ok_button())
-	var content := VBoxContainer.new()
-	content.name = "Content"
-	content.add_theme_constant_override(&"separation", SPACING)
-	add_child(content)
+	_build_content()
+	about_to_popup.connect(_show_settings)
+	visibility_changed.connect(_on_visibility_changed)
+
+func _build_content() -> void:
 	var grid := GridContainer.new()
 	grid.name = "Options"
 	grid.columns = 2
 	grid.add_theme_constant_override(&"h_separation", SPACING)
 	grid.add_theme_constant_override(&"v_separation", SPACING)
-	content.add_child(grid)
-	_add_row(grid, "Music volume", _new_slider("MusicVolume"))
-	_add_row(grid, "Sound effects volume", _new_slider("SfxVolume"))
-	var fullscreen := CheckButton.new()
-	fullscreen.name = "Fullscreen"
-	_add_row(grid, "Fullscreen", fullscreen)
-	var speed := OptionButton.new()
-	speed.name = "AnimationSpeed"
+	add_child(grid)
+	_music = _new_slider("MusicVolume")
+	_music.value_changed.connect(func(value: float) -> void:
+		Settings.music_volume = value / _music.max_value
+		Settings.apply())
+	_add_row(grid, "Music volume", _music)
+	_sfx = _new_slider("SfxVolume")
+	_sfx.value_changed.connect(func(value: float) -> void:
+		Settings.sfx_volume = value / _sfx.max_value
+		Settings.apply())
+	_sfx.drag_ended.connect(func(_changed: bool) -> void: Audio.play_sfx(Audio.Sfx.BUTTON))
+	_add_row(grid, "Sound effects volume", _sfx)
+	_fullscreen = CheckButton.new()
+	_fullscreen.name = "Fullscreen"
+	_fullscreen.toggled.connect(func(on: bool) -> void:
+		Settings.fullscreen = on
+		Settings.apply())
+	_add_row(grid, "Fullscreen", _fullscreen)
+	_speed = OptionButton.new()
+	_speed.name = "AnimationSpeed"
 	for speed_name in ANIMATION_SPEEDS:
-		speed.add_item(speed_name)
-	speed.select(ANIMATION_SPEED_DEFAULT)
-	_add_row(grid, "Animation speed", speed)
-	var note := Label.new()
-	note.name = "Note"
-	note.text = NOTE_TEXT
-	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	content.add_child(note)
+		_speed.add_item(speed_name)
+	_speed.item_selected.connect(func(index: int) -> void:
+		Settings.animation_speed = index as Settings.AnimationSpeed
+		Settings.apply())
+	_add_row(grid, "Animation speed", _speed)
 
 # Adds `control` to `grid` after a label saying `text`.
 func _add_row(grid: GridContainer, text: String, control: Control) -> void:
@@ -56,11 +75,27 @@ func _add_row(grid: GridContainer, text: String, control: Control) -> void:
 	label.text = text
 	grid.add_child(label)
 	control.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	if MobileUi.enabled:
+		control.custom_minimum_size.y = maxf(control.custom_minimum_size.y, MOBILE_ROW_HEIGHT)
 	grid.add_child(control)
 
 func _new_slider(slider_name: String) -> HSlider:
 	var slider := HSlider.new()
 	slider.name = slider_name
-	slider.value = VOLUME_DEFAULT
 	slider.custom_minimum_size = MOBILE_SLIDER_SIZE if MobileUi.enabled else SLIDER_SIZE
 	return slider
+
+# --- Settings ---
+
+# Shows the current settings, without signals, so showing them applies
+# nothing. Fullscreen is read from the window (Settings.read_fullscreen()).
+func _show_settings() -> void:
+	Settings.fullscreen = Settings.read_fullscreen()
+	_music.set_value_no_signal(Settings.music_volume * _music.max_value)
+	_sfx.set_value_no_signal(Settings.sfx_volume * _sfx.max_value)
+	_fullscreen.set_pressed_no_signal(Settings.fullscreen)
+	_speed.select(Settings.animation_speed)
+
+func _on_visibility_changed() -> void:
+	if not visible:
+		Settings.save()

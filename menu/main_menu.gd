@@ -7,6 +7,8 @@
 ## - Both then open the game (RunManager.open_game()).
 ## - Options opens `options_dialog`, Credits rolls the credits (Credits).
 ##
+## As the first scene, it loads the player's saved options (Settings).
+##
 ## The tools and tests never show it: they run as `-s` scripts, which never
 ## load the main scene, and add the game scene themselves
 ## (Simulation.GAME_SCENE, GameTest.add_game()).
@@ -32,6 +34,7 @@ const BUTTON_FONT_SIZE := 44
 # Runs when the scene is created, before any of its UI is set up.
 func _init() -> void:
 	MobileUi.apply_theme()
+	Settings.load_saved()
 
 func _ready() -> void:
 	Audio.play_music(Audio.Music.DAY)

@@ -4,6 +4,8 @@
 ## `duration` seconds is a long press: it calls the given callable then, and
 ## its release is no click. A release (end()) before that, still within
 ## CLICK_DISTANCE, is a click. Moving further is a drag: neither.
+## The long press is timed in real seconds, whatever the player's animation
+## speed (Settings, which scales Engine.time_scale).
 ## On a phone, touch arrives as emulated mouse clicks, so a tap is a click
 ## and holding a finger still is a long press. Desktops get both too, on the
 ## left mouse button; the right button is their usual way to the long-press
@@ -40,7 +42,7 @@ func start(at: Vector2, on_long_press: Callable) -> void:
 	_pressing = true
 	_count += 1
 	var press := _count
-	await _owner.get_tree().create_timer(duration).timeout
+	await _owner.get_tree().create_timer(duration, true, false, true).timeout
 	if press == _count and _pressing and is_instance_valid(_owner) \
 			and _is_near(_owner.get_global_mouse_position()):
 		_pressing = false
