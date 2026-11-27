@@ -10,10 +10,7 @@
 ## - While it first shows, ShaderWarmup compiles the game's shaders out of
 ##   sight, so the first fight doesn't stutter in a browser.
 ##
-## As the first scene, it loads the player's saved options (Settings), and
-## the first press of any of its buttons enters fullscreen if the player wants
-## it (Settings.restore_fullscreen()): a browser only allows that in answer to
-## a tap or click.
+## As the first scene, it loads the player's saved options (Settings).
 ##
 ## The tools and tests never show it: they run as `-s` scripts, which never
 ## load the main scene, and add the game scene themselves
@@ -48,7 +45,6 @@ func _ready() -> void:
 	Audio.play_music(Audio.Music.DAY)
 	for button : Button in [continue_button, new_game_button, options_button, credits_button]:
 		style_button(button)
-		button.pressed.connect(Settings.restore_fullscreen)
 	for button : Button in [new_game_dialog.get_ok_button(), new_game_dialog.get_cancel_button()]:
 		Audio.bind_button(button)
 	var save := RunManager.read_save()

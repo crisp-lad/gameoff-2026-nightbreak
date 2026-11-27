@@ -100,17 +100,15 @@ func _new_fullscreen_control() -> Control:
 		return hint
 	_fullscreen = CheckButton.new()
 	_fullscreen.name = "Fullscreen"
-	_fullscreen.toggled.connect(func(on: bool) -> void:
-		Settings.fullscreen = on
-		Fullscreen.set_on(on))
+	_fullscreen.toggled.connect(Fullscreen.set_on)
 	return _fullscreen
 
 # --- Settings ---
 
 # Shows the current settings, without signals, so showing them applies
 # nothing. The fullscreen switch shows the window (Fullscreen.is_on()),
-# which the player may have left another way, without changing what the
-# player wants (Settings.fullscreen).
+# which the player may have left another way (Escape, a phone's back
+# gesture).
 func _show_settings() -> void:
 	_music.set_value_no_signal(Settings.music_volume * _music.max_value)
 	_sfx.set_value_no_signal(Settings.sfx_volume * _sfx.max_value)
