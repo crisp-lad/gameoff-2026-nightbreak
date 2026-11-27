@@ -5,6 +5,10 @@
 [ext_resource type="Texture2D" uid="uid://d2uemhqrnr8di" path="res://assets/icons/moon.svg" id="3_moon"]
 [ext_resource type="Script" uid="uid://bny0xha5elj13" path="res://shift/shift_border.gd" id="4_qhh0m"]
 [ext_resource type="Script" uid="uid://cwaff5tyxbbrb" path="res://shift/shift_background.gd" id="5_shbg"]
+[ext_resource type="Shader" uid="uid://robiuyismo5j" path="res://shift/grass_blades.gdshader" id="6_grass"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_grass"]
+shader = ExtResource("6_grass")
 
 [node name="ShiftToken" type="Node2D" unique_id=1243493791]
 script = ExtResource("1_aehrj")
@@ -18,6 +22,7 @@ texture = ExtResource("2_sun")
 layer = -1
 
 [node name="ShiftBackground" type="Control" parent="Underlay" unique_id=783899166]
+material = SubResource("ShaderMaterial_grass")
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0

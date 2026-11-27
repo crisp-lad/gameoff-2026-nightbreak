@@ -1,13 +1,15 @@
-## The game area's background: `base_color`, tinted slightly towards the
-## current shift's color (Shift.COLORS). Shows `base_color` until the starting
-## shift is announced. Lives in the shift token scene's Underlay layer, so it
-## draws below the board.
+## The game area's background: a grass field (its material's shader, e.g.
+## grass_blades.gdshader) colored with `base_color`, tinted towards the current
+## shift's color (Shift.COLORS). The shader reads that color as the drawn rect's
+## COLOR, so the grass fades with the shift like a plain color would. Shows
+## `base_color` until the starting shift is announced. Lives in the shift token
+## scene's Underlay layer, so it draws below the board.
 class_name ShiftBackground extends ShiftTint
 
-## The background without any tint (Godot's default clear color).
-@export var base_color := Color(0.3, 0.3, 0.3)
+## The grass without any tint.
+@export var base_color := Color(0.25, 0.36, 0.2)
 ## How far the background moves towards the shift's color, 0 to 1.
-@export_range(0.0, 1.0) var tint : float = 0.15
+@export_range(0.0, 1.0) var tint : float = 0.3
 
 func _ready() -> void:
 	super()
