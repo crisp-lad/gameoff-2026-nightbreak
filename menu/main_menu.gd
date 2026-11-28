@@ -42,7 +42,7 @@ func _init() -> void:
 
 func _ready() -> void:
 	ShaderWarmup.add_to(self)
-	Audio.play_music(Audio.Music.DAY)
+	Audio.play_music(Audio.Music.MAIN)
 	for button : Button in [continue_button, new_game_button, options_button, credits_button]:
 		style_button(button)
 	for button : Button in [new_game_dialog.get_ok_button(), new_game_dialog.get_cancel_button()]:
