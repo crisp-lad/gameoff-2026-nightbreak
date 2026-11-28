@@ -15,8 +15,7 @@ script = ExtResource("5_s")
 amount = 2
 
 [sub_resource type="Resource" id="Resource_c1_night"]
-script = ExtResource("6_s")
-amount = 2
+script = ExtResource("8_s")
 
 [sub_resource type="Resource" id="Resource_c1"]
 script = ExtResource("2_s")
@@ -83,7 +82,7 @@ script = ExtResource("4_s")
 script = ExtResource("2_s")
 display_name = "Storm Titan"
 rarity = 3
-life = 7
+life = 6
 day_stat = 4
 day_ability = SubResource("Resource_c0_day")
 night_stat = 2

@@ -19,5 +19,5 @@ art = ExtResource("1_0bi1y")
 life = 2
 day_stat = 1
 day_ability = SubResource("Resource_day")
-night_stat = 2
+night_stat = 1
 night_ability = SubResource("Resource_night")

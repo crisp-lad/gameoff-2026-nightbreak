@@ -6,6 +6,7 @@
 [ext_resource type="Script" uid="uid://dxujxiwshetjm" path="res://cards/abilities/player_hand_size_ability.gd" id="4_s"]
 [ext_resource type="Script" uid="uid://jy7ykx27ysp" path="res://cards/abilities/player_mill_ability.gd" id="5_s"]
 [ext_resource type="Script" uid="uid://cm7tl35i70846" path="res://cards/abilities/poison_ability.gd" id="6_s"]
+[ext_resource type="Script" uid="uid://dyihai0ioujei" path="res://cards/abilities/shift_ability.gd" id="rb_shift"]
 
 [sub_resource type="Resource" id="Resource_c1_day"]
 script = ExtResource("5_s")
@@ -25,7 +26,7 @@ night_ability = SubResource("Resource_c1_night")
 script = ExtResource("4_s")
 
 [sub_resource type="Resource" id="Resource_c2_night"]
-script = ExtResource("6_s")
+script = ExtResource("rb_shift")
 
 [sub_resource type="Resource" id="Resource_c2"]
 script = ExtResource("2_s")
@@ -46,7 +47,7 @@ amount = -1
 script = ExtResource("2_s")
 display_name = "Fen Witch"
 rarity = 1
-life = 10
+life = 11
 day_stat = 2
 day_ability = SubResource("Resource_c0_day")
 night_stat = 3
