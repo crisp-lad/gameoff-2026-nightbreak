@@ -15,6 +15,9 @@
 ## - Quit to Menu asks first, then goes back to the main menu (MainMenu). The
 ##   run stays saved as it was when this fight started, so Continue starts
 ##   this fight again (RunManager).
+## In the tutorial (RunManager.tutorial), Restart Tutorial replaces Restart
+## Run and starts the tutorial again straight away, and Quit to Menu asks
+## with TUTORIAL_QUIT_QUESTION: the saved run is never touched there.
 ## The options and both questions are this dialog's own children: it is
 ## exclusive, and only a window inside it can open over it.
 ##
@@ -30,6 +33,8 @@ const OPTIONS_TEXT := "Options"
 const RESTART_TEXT := "Restart Run"
 const QUIT_TEXT := "Quit to Menu"
 const QUIT_QUESTION := "Quit to the main menu? This fight's progress will be lost: Continue starts it again."
+const RESTART_TUTORIAL_TEXT := "Restart Tutorial"
+const TUTORIAL_QUIT_QUESTION := "Quit the tutorial and go back to the main menu?"
 const SPACING := 24
 
 # Null until the menu first opens (_build_content()).
@@ -65,10 +70,13 @@ func _build_content() -> void:
 	add_child(_options)
 	_restart_dialog = _add_question("RestartDialog", RESTART_TEXT, RunManager.open_new_run)
 	_quit_dialog = _add_question("QuitDialog", QUIT_TEXT, _quit)
-	_quit_dialog.dialog_text = QUIT_QUESTION
+	_quit_dialog.dialog_text = TUTORIAL_QUIT_QUESTION if RunManager.tutorial else QUIT_QUESTION
 	_add_button("ResumeButton", RESUME_TEXT, hide)
 	_add_button("OptionsButton", OPTIONS_TEXT, _options.popup_centered)
-	_add_button("RestartButton", RESTART_TEXT, _ask_restart)
+	if RunManager.tutorial:
+		_add_button("RestartButton", RESTART_TUTORIAL_TEXT, get_tree().reload_current_scene)
+	else:
+		_add_button("RestartButton", RESTART_TEXT, _ask_restart)
 	_add_button("QuitButton", QUIT_TEXT, _quit_dialog.popup_centered)
 
 func _add_button(button_name: String, text: String, on_pressed: Callable) -> void:

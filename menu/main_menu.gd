@@ -6,6 +6,12 @@
 ##   (RunManager.open_new_run()). If that abandons a saved run,
 ##   `new_game_dialog` asks first.
 ## - Continue then opens the game (RunManager.open_game()).
+## - Tutorial opens the tutorial (Tutorial.open()), which never touches the
+##   saved run, so it needs no question.
+## - Until the player has seen the tutorial (Settings.tutorial_seen), New
+##   Game first suggests it (`tutorial_dialog`): Play Tutorial opens it,
+##   Skip goes on with the new game and doesn't suggest it again. Closing
+##   the question does neither.
 ## - Options opens `options_dialog`, Credits rolls the credits (Credits).
 ## - While it first shows, ShaderWarmup compiles the game's shaders out of
 ##   sight, so the first fight doesn't stutter in a browser.
@@ -24,16 +30,19 @@ class_name MainMenu extends Control
 const SCENE_PATH := "res://menu/main_menu.tscn"
 const CONTINUE_TEXT := "Continue (%s)"
 const ABANDON_TEXT := "Start a new run? Your current run (%s) will be lost."
+const TUTORIAL_QUESTION := "The tutorial walks you through a fight and explains the game as you play. Play it first?"
 const BUTTON_SIZE := Vector2(560.0, 100.0)
 const BUTTON_FONT_SIZE := 44
 
 ## Set in the scene.
 @export var continue_button : Button
 @export var new_game_button : Button
+@export var tutorial_button : Button
 @export var options_button : Button
 @export var credits_button : Button
 @export var options_dialog : OptionsDialog
 @export var new_game_dialog : ConfirmationDialog
+@export var tutorial_dialog : ConfirmationDialog
 
 # Runs when the scene is created, before any of its UI is set up.
 func _init() -> void:
@@ -43,10 +52,12 @@ func _init() -> void:
 func _ready() -> void:
 	ShaderWarmup.add_to(self)
 	Audio.play_music(Audio.Music.MAIN)
-	for button : Button in [continue_button, new_game_button, options_button, credits_button]:
+	for button : Button in [continue_button, new_game_button, tutorial_button, options_button, credits_button]:
 		style_button(button)
-	for button : Button in [new_game_dialog.get_ok_button(), new_game_dialog.get_cancel_button()]:
-		Audio.bind_button(button)
+	for dialog : ConfirmationDialog in [new_game_dialog, tutorial_dialog]:
+		for button : Button in [dialog.get_ok_button(), dialog.get_cancel_button()]:
+			Audio.bind_button(button)
+	tutorial_dialog.dialog_text = TUTORIAL_QUESTION
 	var save := RunManager.read_save()
 	continue_button.disabled = save == null
 	if save != null:
@@ -54,6 +65,9 @@ func _ready() -> void:
 		new_game_dialog.dialog_text = ABANDON_TEXT % RunCounter.describe(save.run)
 	continue_button.pressed.connect(_continue_run)
 	new_game_button.pressed.connect(_on_new_game_pressed)
+	tutorial_button.pressed.connect(_open_tutorial)
+	tutorial_dialog.confirmed.connect(_open_tutorial)
+	tutorial_dialog.get_cancel_button().pressed.connect(_skip_tutorial)
 	options_button.pressed.connect(options_dialog.popup_centered)
 	credits_button.pressed.connect(func() -> void: Credits.roll(get_tree(), false))
 	new_game_dialog.confirmed.connect(RunManager.open_new_run)
@@ -69,9 +83,23 @@ func _continue_run() -> void:
 	if RunManager.resume_saved_run():
 		RunManager.open_game()
 
-# Asks first if a saved run would be abandoned (Continue is enabled).
+# Suggests the tutorial first if the player hasn't seen it, then asks first
+# if a saved run would be abandoned (Continue is enabled).
 func _on_new_game_pressed() -> void:
-	if continue_button.disabled:
+	if not Settings.tutorial_seen:
+		tutorial_dialog.popup_centered()
+	elif continue_button.disabled:
 		RunManager.open_new_run()
 	else:
 		new_game_dialog.popup_centered()
+
+func _open_tutorial() -> void:
+	Tutorial.open(get_tree())
+
+# Not suggested again; the new game goes on. The question closes first, as
+# only one can be open at a time.
+func _skip_tutorial() -> void:
+	tutorial_dialog.hide()
+	Settings.tutorial_seen = true
+	Settings.save()
+	_on_new_game_pressed()

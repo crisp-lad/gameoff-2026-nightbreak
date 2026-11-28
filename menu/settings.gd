@@ -13,6 +13,10 @@
 ##   when the player flips the options' switch (Fullscreen.set_on()), and
 ##   each session starts windowed.
 ##
+## With them it saves `tutorial_seen`, which isn't an option: whether the
+## player was already offered the tutorial (MainMenu), so it is suggested
+## only once.
+##
 ## Only the game itself loads and saves them (`saving`): the tests and tools
 ## run as `-s` scripts and keep the defaults, so a player's animation speed
 ## or volume never changes a simulation, a test or a recording.
@@ -39,6 +43,9 @@ static var path := PATH
 static var music_volume := DEFAULT_VOLUME
 static var sfx_volume := DEFAULT_VOLUME
 static var animation_speed := AnimationSpeed.NORMAL
+## True once the player started the tutorial or turned down the main menu's
+## suggestion to play it (MainMenu).
+static var tutorial_seen := false
 
 # Whether load_saved() has run, so returning to the menu doesn't reload them.
 static var _loaded := false
@@ -56,6 +63,9 @@ static func load_saved() -> void:
 		var speed : Variant = _read(file, "animation_speed")
 		if speed is int and TIME_SCALES.has(speed as int):
 			animation_speed = speed as AnimationSpeed
+		var seen : Variant = _read(file, "tutorial_seen")
+		if seen is bool:
+			tutorial_seen = seen as bool
 	apply()
 
 ## Saves the options to `path`, while `saving`.
@@ -66,6 +76,7 @@ static func save() -> void:
 	file.set_value(SECTION, "music_volume", music_volume)
 	file.set_value(SECTION, "sfx_volume", sfx_volume)
 	file.set_value(SECTION, "animation_speed", animation_speed)
+	file.set_value(SECTION, "tutorial_seen", tutorial_seen)
 	var error := file.save(path)
 	if error != OK:
 		push_error("Settings: can't write %s (%s)" % [path, error_string(error)])
@@ -85,6 +96,7 @@ static func reset() -> void:
 	music_volume = DEFAULT_VOLUME
 	sfx_volume = DEFAULT_VOLUME
 	animation_speed = AnimationSpeed.NORMAL
+	tutorial_seen = false
 	apply()
 
 # The volume saved as `key`, between 0 and 1, or `default` if it isn't a

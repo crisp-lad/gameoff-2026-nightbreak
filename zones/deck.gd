@@ -4,6 +4,11 @@ class_name Deck extends CardPile
 
 const VIEW_NOTE := "Sorted by rarity, then A-Z. The draw order stays hidden."
 
+## False keeps the cards in the order they were given, the last one drawn
+## first (shuffle() does nothing): the tutorial (Tutorial) deals a fixed
+## deck.
+var shuffles := true
+
 # --- Lifecycle ---
 
 func _ready() -> void:
@@ -19,8 +24,11 @@ static func get_for_side(p_side: Side.Type) -> Deck:
 
 ## Shuffles the deck into a random order, then swaps a random CREATURE onto
 ## the top, so the first turn's draw always holds a creature to play. Does
-## only the shuffle if the deck has no creature.
+## only the shuffle if the deck has no creature. Does nothing unless
+## `shuffles`.
 func shuffle() -> void:
+	if not shuffles:
+		return
 	cards.shuffle()
 	var creatures := range(cards.size()).filter(
 			func(i: int) -> bool: return cards[i].has_stats())

@@ -7,6 +7,8 @@
 ## (can_discard()), so a dead card makes room for a draw next turn; dropped
 ## anywhere else, or on the pile once the turn's discard is used, it flies
 ## back.
+## The tutorial can lock playing or discarding (PlayerActions): a locked
+## drop flies back.
 ## Outside its turn cards can be hovered but not picked up. Right-clicking a
 ## card, or long-pressing it without dragging it away, shows it large
 ## (CardZone); a card picked up by that press goes back to its place first.
@@ -197,10 +199,12 @@ func _discard(card: Card) -> void:
 
 ## True if the player can still discard a card this turn by dropping it on
 ## `discard_pile` (drop_card()): during this side's turn, before its one
-## discard. Discarding frees a slot in the hand, which the next turn's refill
-## draws into (draw_to_hand_size()).
+## discard, unless discarding is locked (PlayerActions). Discarding frees a
+## slot in the hand, which the next turn's refill draws into
+## (draw_to_hand_size()).
 func can_discard() -> bool:
-	return _is_turn and not _has_discarded and discard_pile != null
+	return _is_turn and not _has_discarded and discard_pile != null \
+			and PlayerActions.allows(PlayerActions.Action.DISCARD)
 
 # True if a card dropped with the mouse at `global_point` would land on
 # `discard_pile`, whether or not it can still be discarded (can_discard()).
@@ -259,7 +263,8 @@ func _update_count() -> void:
 ## Ends a drag of `card` at `global_point`: discards the card if it is over
 ## `discard_pile` and the turn's discard isn't used yet (can_discard()),
 ## plays it if it can be played there (PlayArea.can_play(): over
-## `play_area`, and over a creature for a card played on one), otherwise
+## `play_area`, and over a creature for a card played on one) and playing
+## isn't locked (PlayerActions), otherwise
 ## returns it to its place in the hand. Returns true if the card was
 ## discarded or played. The simulator and the game driver drop cards
 ## through here too.
@@ -269,11 +274,18 @@ func drop_card(card: Card, global_point: Vector2) -> bool:
 		if can_discard():
 			_discard_dropped(card)
 			return true
-	elif play_area != null and play_area.can_play(card, global_point):
+	elif _can_play_at(card, global_point):
 		play_area.play_card(card, global_point)
 		return true
 	_return_card(card)
 	return false
+
+# True if `card` dropped at `global_point` would be played: over
+# `play_area` where it can go (PlayArea.can_play()), while playing isn't
+# locked (PlayerActions).
+func _can_play_at(card: Card, global_point: Vector2) -> bool:
+	return play_area != null and PlayerActions.allows(PlayerActions.Action.PLAY) \
+			and play_area.can_play(card, global_point)
 
 # Flies `card`, no longer dragged, back to its place in the hand.
 func _return_card(card: Card) -> void:
@@ -392,7 +404,8 @@ func _show_drop_hints(point: Vector2) -> void:
 		discard_pile.drop_hint = DiscardPile.DropHint.ALLOWED if can_discard() else DiscardPile.DropHint.REFUSED
 	elif discard_pile != null:
 		discard_pile.drop_hint = DiscardPile.DropHint.NONE
-	if play_area != null and play_area.has_point(point) and not over_pile:
+	if play_area != null and play_area.has_point(point) and not over_pile \
+			and PlayerActions.allows(PlayerActions.Action.PLAY):
 		play_area.highlight_targets_of(_dragged_card, point)
 		play_area.show_drop_gap(_dragged_card, point)
 	else:

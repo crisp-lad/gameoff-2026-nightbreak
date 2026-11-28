@@ -300,9 +300,11 @@ static func _count_left_of(cards: Array[Card], global_point: Vector2) -> int:
 ## True if the player can hold `creature` back or let it attack again now:
 ## it is one of this area's face-up creatures, this is the player's area, and
 ## it is the player's turn and that turn isn't ending (without a
-## TurnManager, as in tests, any time).
+## TurnManager, as in tests, any time), and holding back isn't locked
+## (PlayerActions).
 func can_hold_back(creature: Card) -> bool:
-	if side != Side.Type.PLAYER or not get_creatures().has(creature):
+	if side != Side.Type.PLAYER or not get_creatures().has(creature) \
+			or not PlayerActions.allows(PlayerActions.Action.HOLD_BACK):
 		return false
 	var turn_manager := TurnManager.get_turn_manager()
 	return turn_manager == null or turn_manager.can_end_turn(Side.Type.PLAYER)

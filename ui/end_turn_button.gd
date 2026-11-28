@@ -1,6 +1,7 @@
 ## Ends the player's turn when pressed. Enabled only while the player's turn
-## can end (TurnManager.can_end_turn()): disabled outside it and while its
-## combat resolves. Its look and phone size come from HudButton.
+## can end (TurnManager.can_end_turn()): disabled outside it, while its
+## combat resolves and while the tutorial locks ending the turn
+## (PlayerActions). Its look and phone size come from HudButton.
 ##
 ## A second line shows the bonus the next fatigue will give the monster
 ## (Combat.get_next_fatigue(), FATIGUE_TEXT). While ending the turn would
@@ -35,6 +36,7 @@ func _ready() -> void:
 	# before anyone can click it twice.
 	EventBus.turn_ended.connect(_refresh.unbind(1))
 	EventBus.card_played.connect(_refresh.unbind(2))
+	EventBus.player_actions_changed.connect(_refresh)
 	pressed.connect(_on_pressed)
 
 # --- Button ---
@@ -45,7 +47,8 @@ func _queue_refresh() -> void:
 	_refresh.call_deferred()
 
 func _refresh() -> void:
-	disabled = turn_manager == null or not turn_manager.can_end_turn(Side.Type.PLAYER)
+	disabled = turn_manager == null or not turn_manager.can_end_turn(Side.Type.PLAYER) \
+			or not PlayerActions.allows(PlayerActions.Action.END_TURN)
 	_refresh_text()
 
 func _on_pressed() -> void:

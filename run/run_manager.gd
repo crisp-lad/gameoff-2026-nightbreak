@@ -20,6 +20,10 @@ extends Node
 ## played again. Only the game itself saves (`saving`): the tests and tools
 ## start games of their own, and must neither overwrite the player's run nor
 ## reseed the random numbers they seeded themselves.
+##
+## The tutorial (Tutorial) is a run of its own (start_tutorial()), which is
+## never saved and never touches the saved run: the player's run stays as it
+## was, to be continued after the tutorial.
 
 ## The scene of one fight of the run (Game).
 const GAME_SCENE := "res://game/game.tscn"
@@ -37,6 +41,10 @@ var run : Run
 ## on, with `save_path` in a folder of their own.
 var saving := false
 var save_path := SAVE_PATH
+## True while the current run is the tutorial's (start_tutorial()): it isn't
+## saved, and the saved run is neither replaced nor deleted. A new or
+## resumed run turns it off.
+var tutorial := false
 
 # The seed of the current fight's random numbers (seed_fight()), saved with
 # the run. Only used while `saving`.
@@ -61,6 +69,7 @@ func get_run() -> Run:
 ## saved run.
 func start_new_run() -> void:
 	run = Run.new_random()
+	tutorial = false
 	_save_new_fight()
 
 ## Makes the saved run (read_save()) the current run. Returns false, leaving
@@ -70,8 +79,16 @@ func resume_saved_run() -> bool:
 	if save == null:
 		return false
 	run = save.run
+	tutorial = false
 	_fight_seed = save.fight_seed
 	return true
+
+## Makes `tutorial_run` the current run, the tutorial's (`tutorial`): it is
+## never saved, and the saved run is kept as it is. The tutorial opens its
+## own scene.
+func start_tutorial(tutorial_run: Run) -> void:
+	run = tutorial_run
+	tutorial = true
 
 ## Whether the current run is in its boss fight (Run.is_boss_fight()). False
 ## with no run: it reads `run` as is, not with get_run(), which would start
@@ -136,13 +153,15 @@ func seed_fight() -> void:
 	if saving:
 		seed(_fight_seed)
 
-# Picks a new seed for the run's next fight and saves the run with it.
+# Picks a new seed for the run's next fight and saves the run with it. Not
+# the tutorial's run.
 func _save_new_fight() -> void:
-	if not saving:
+	if not saving or tutorial:
 		return
 	_fight_seed = randi()
 	RunSave.new(run, _fight_seed).write(save_path)
 
+# The tutorial ending keeps the player's saved run.
 func _clear_save() -> void:
-	if saving:
+	if saving and not tutorial:
 		RunSave.clear(save_path)

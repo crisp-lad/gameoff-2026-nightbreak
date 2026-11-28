@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://dpxexfcc3n6kr" path="res://game/game.tscn" id="1_game"]
+[ext_resource type="Script" path="res://tutorial/tutorial.gd" id="2_tutor"]
+
+[node name="Game" instance=ExtResource("1_game")]
+
+[node name="Tutorial" type="Node" parent="." node_paths=PackedStringArray("hand", "deck", "player_play_area", "monster_play_area", "discard_pile", "shift_token", "end_turn_button", "game_over_dialog", "run_counter")]
+script = ExtResource("2_tutor")
+hand = NodePath("../PlayerSide/HandLayer/PlayerHand")
+deck = NodePath("../PlayerSide/PlayerDeck")
+player_play_area = NodePath("../PlayerSide/PlayerPlayArea")
+monster_play_area = NodePath("../MonsterSide/MonsterPlayArea")
+discard_pile = NodePath("../PlayerSide/PlayerDiscardPile")
+shift_token = NodePath("../ShiftToken")
+end_turn_button = NodePath("../HUD/EndTurnButton")
+game_over_dialog = NodePath("../HUD/GameOverDialog")
+run_counter = NodePath("../HUD/RunCounter")
