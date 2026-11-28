@@ -6,10 +6,11 @@
 ## CLICK_DISTANCE, is a click. Moving further is a drag: neither.
 ## The long press is timed in real seconds, whatever the player's animation
 ## speed (Settings, which scales Engine.time_scale).
-## On a phone, touch arrives as emulated mouse clicks, so a tap is a click
-## and holding a finger still is a long press. Desktops get both too, on the
-## left mouse button; the right button is their usual way to the long-press
-## action (Card.secondary_pressed).
+## On a phone (MobileUi.enabled), touch arrives as emulated mouse clicks, so
+## a tap is a click and holding a finger still is a long press. Desktops have
+## no long press: a left press released near where it started is a click
+## however long it lasts, and the right button is their way to the
+## long-press action (Card.secondary_pressed).
 class_name CardPress extends RefCounted
 
 ## How far the mouse may move from the press for it to still count as a
@@ -35,12 +36,14 @@ func _init(owner: CanvasItem) -> void:
 	_owner = owner
 
 ## Starts a press at `at` (global coordinates). Calls `on_long_press` if it
-## turns into a long press (see the class comment). A coroutine, but needn't
-## be awaited.
+## turns into a long press, only on a phone (see the class comment). A
+## coroutine, but needn't be awaited.
 func start(at: Vector2, on_long_press: Callable) -> void:
 	_position = at
 	_pressing = true
 	_count += 1
+	if not MobileUi.enabled:
+		return
 	var press := _count
 	await _owner.get_tree().create_timer(duration, true, false, true).timeout
 	if press == _count and _pressing and is_instance_valid(_owner) \
