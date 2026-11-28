@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Nightbreak"
-config/version="0.0.15"
+config/version="0.0.16"
 run/main_scene="res://menu/main_menu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="uid://bu1xyliymd7vt"
