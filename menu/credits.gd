@@ -23,9 +23,6 @@ const SECTIONS : Dictionary[String, Array] = {
 	"Playtesting": ["[Name]", "[Name]", "[Name]"],
 	"Fonts": [
 		"Alegreya, by Huerta Tipográfica",
-		"Cormorant Garamond, by Christian Thalmann",
-		"Bokor, by Danh Hong",
-		"Grenze Gotisch, by Omnibus-Type",
 		"Pirata One, by Rodrigo Fuenzalida and Nicolás Massi",
 		"Licensed under the SIL Open Font License",
 	],

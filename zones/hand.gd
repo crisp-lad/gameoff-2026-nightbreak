@@ -43,6 +43,10 @@ signal hand_size_changed(size: int)
 @export var return_duration : float = .75
 ## Seconds a drawn card takes to fly from the deck to its place in the hand.
 @export var draw_duration : float = 0.5
+## Least seconds between two drawn cards starting to fly from the deck, so
+## several drawn at once (the turn's refill, a draw ability) are seen coming
+## in one by one (draw_card()).
+@export var draw_gap : float = 0.15
 ## How much the card under the mouse is enlarged so it can be read.
 @export var hover_scale : float = 1.5
 
@@ -66,6 +70,11 @@ var _dragged_card : Card = null
 # deck, or dropped outside the play area), with the seconds the move takes.
 # They stay above the other cards until they land.
 var _flying_cards : Dictionary[Card, float] = {}
+# Spaces out the drawn cards' flights from the deck by draw_gap.
+var _draws := FlightQueue.new()
+# Drawn cards that haven't started flying yet, with when they may start
+# (FlightQueue.book()). They stay hidden on the deck until then.
+var _draw_starts : Dictionary[Card, int] = {}
 # True during this side's turn, until it ends. Cards can only be picked up
 # (and so played) then, not while the turn's combat resolves.
 var _is_turn := false
@@ -129,6 +138,11 @@ func draw_to_hand_size() -> void:
 ## `ignore_hand_size` is true (only a draw ability passes it: drawing from an
 ## ability may exceed the hand size). Every card entering a hand must go
 ## through here (or check is_full()) so the cap holds everywhere else.
+##
+## The card is in the hand at once, and its place in the fan is kept for it,
+## but a card drawn less than draw_gap after the last one started flying
+## waits hidden on the deck for its turn (_draw_wait()), so cards drawn
+## together come in one by one.
 func draw_card(ignore_hand_size: bool = false) -> bool:
 	if deck == null or (is_full() and not ignore_hand_size):
 		return false
@@ -139,7 +153,22 @@ func draw_card(ignore_hand_size: bool = false) -> bool:
 	add_child(card)
 	card.global_position = deck.get_global_card_position()
 	_flying_cards[card] = draw_duration
+	_draw_starts[card] = _draws.book(draw_gap)
+	if _draw_wait(card) > 0.0:
+		card.hide()
 	return true
+
+# Seconds `card` still waits on the deck before flying into the hand
+# (draw_card()), or 0 if it isn't waiting. Once the wait is over it forgets
+# the card and shows it, in case the tween that would have was killed.
+func _draw_wait(card: Card) -> float:
+	if not _draw_starts.has(card):
+		return 0.0
+	var wait := FlightQueue.seconds_until(_draw_starts[card])
+	if wait <= 0.0:
+		_draw_starts.erase(card)
+		card.show()
+	return wait
 
 ## True if the hand holds no card and `deck` has none left to draw (or there
 ## is no deck). Checked once the hand has drawn at the start of the player's
@@ -281,6 +310,9 @@ func _on_child_exiting(node: Node) -> void:
 	if card == _hovered_card:
 		_hovered_card = null
 	_flying_cards.erase(card)
+	# A card leaving before its draw flight started is seen wherever it goes.
+	_draw_starts.erase(card)
+	card.show()
 	if card == _dragged_card:
 		_stop_drag()
 
@@ -410,13 +442,22 @@ func _layout_cards() -> void:
 			card.z_index = Card.MOVING_Z_INDEX
 		# Rotate and scale around the card's centre, not its top-left corner.
 		card.pivot_offset = card_size / 2.0
-		var tween := _move_card(card, centre - card_size / 2.0, angle, card_scale, duration)
+		var tween := _move_card(card, centre - card_size / 2.0, angle, card_scale, duration,
+				_draw_wait(card))
 		if _flying_cards.has(card):
 			tween.finished.connect(_on_flight_finished.bind(card))
 
+# Moves `card` to its place over `duration` seconds. A drawn card still
+# waiting for its turn (`delay` > 0, _draw_wait()) stays hidden on the deck
+# until it starts.
 func _move_card(card: Card, target: Vector2, angle: float, card_scale: float,
-		duration: float) -> Tween:
-	var tween := _start_tween(card).set_parallel()
+		duration: float, delay: float) -> Tween:
+	var tween := _start_tween(card)
+	if delay > 0.0:
+		tween.tween_interval(delay)
+		tween.tween_callback(card.show)
+	# The moves below start together, with the card being shown.
+	tween.set_parallel()
 	duration = Animations.duration(duration)
 	tween.tween_property(card, "position", target, duration)
 	tween.tween_property(card, "rotation", angle, duration)
