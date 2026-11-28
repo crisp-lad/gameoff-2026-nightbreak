@@ -3,7 +3,8 @@
 ## every animation stop where they are (Animations.wait() pauses too), and
 ## only this menu and its windows run (PROCESS_MODE_ALWAYS), with the music
 ## and sounds (Audio). The tree is unpaused whenever the menu closes or
-## leaves the tree with the game scene, so every way out unpauses.
+## leaves the tree with the game scene, so every way out unpauses. Opening
+## and closing it play their sounds (Audio.Sfx.OPEN_MENU, CLOSE_MENU).
 ##
 ## Its buttons:
 ## - Resume closes it, as Escape does (AcceptDialog).
@@ -119,9 +120,11 @@ func get_restart_dialog() -> ConfirmationDialog:
 func get_quit_dialog() -> ConfirmationDialog:
 	return _quit_dialog
 
+# Pauses or unpauses the game, with the menu's open or close sound.
 func _on_visibility_changed() -> void:
 	if is_inside_tree():
 		get_tree().paused = visible
+		Audio.play_sfx(Audio.Sfx.OPEN_MENU if visible else Audio.Sfx.CLOSE_MENU)
 
 # --- Leaving ---
 

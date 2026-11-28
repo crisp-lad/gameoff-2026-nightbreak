@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://dumsmt5vaf7ju"
-path="res://.godot/imported/shift.wav-c517b701dccf48b1d2c290bf3116df76.sample"
+uid="uid://h4n3aiwc5iu5"
+path="res://.godot/imported/win_round.wav-a4aadf627a8aef629f23fc479f185cdc.sample"
 
 [deps]
 
-source_file="res://assets/sfx/shift.wav"
-dest_files=["res://.godot/imported/shift.wav-c517b701dccf48b1d2c290bf3116df76.sample"]
+source_file="res://assets/sfx/win_round.wav"
+dest_files=["res://.godot/imported/win_round.wav-a4aadf627a8aef629f23fc479f185cdc.sample"]
 
 [params]
 

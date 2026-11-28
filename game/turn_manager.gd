@@ -200,8 +200,8 @@ static func _player_has_creatures() -> bool:
 func _on_killed(side: Side.Type) -> void:
 	if side != Side.Type.MONSTER:
 		return
-	var is_boss := RunManager.run != null and RunManager.run.is_boss_fight()
-	var result := GameResult.Type.BOSS_DEFEATED if is_boss else GameResult.Type.MONSTER_DEFEATED
+	var result := GameResult.Type.BOSS_DEFEATED if RunManager.is_boss_fight() \
+			else GameResult.Type.MONSTER_DEFEATED
 	if _ending and not _game_over:
 		_has_pending_result = true
 		_pending_result = result

@@ -73,6 +73,12 @@ func resume_saved_run() -> bool:
 	_fight_seed = save.fight_seed
 	return true
 
+## Whether the current run is in its boss fight (Run.is_boss_fight()). False
+## with no run: it reads `run` as is, not with get_run(), which would start
+## and save a run when there is none (tests).
+func is_boss_fight() -> bool:
+	return run != null and run.is_boss_fight()
+
 ## Switches to the game scene, which starts a game of the current run.
 func open_game() -> void:
 	get_tree().change_scene_to_file(GAME_SCENE)

@@ -71,7 +71,8 @@
 ## equal to its poison stacks in the round's shift (Card.get_poison(),
 ## CreatureStats.tick_poison()): poison counts only in the shift of the hit
 ## that gave it, so poison given by day waits through night rounds. It isn't an attack: armor
-## doesn't block it, it sets off no thorns and no EventBus.hit is emitted.
+## doesn't block it, it sets off no thorns and no EventBus.hit is emitted
+## (each creature it hurts plays Audio.Sfx.ON_HIT_DAMAGE instead).
 ## Then each poisoned creature loses POISON_DECAY of those stacks, so poison wears
 ## off unless new hits keep it up.
 ## The creatures it depletes are then defeated as in combat (_defeat()): a
@@ -364,6 +365,7 @@ func poison_tick() -> void:
 			if poison > 0:
 				poisoned = true
 				_play_hit_effect(creature, poison)
+				Audio.play_sfx(Audio.Sfx.ON_HIT_DAMAGE)
 				EventBus.logged.emit("Poison deals %d to %s, life %d/%d, poison left %d" % [poison,
 						CombatLog.name_of(creature), creature.get_life(), creature.get_max_life(),
 						creature.get_poison(shift)])

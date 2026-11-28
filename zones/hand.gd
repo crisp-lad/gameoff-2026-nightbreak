@@ -180,13 +180,20 @@ func is_out_of_cards() -> bool:
 # --- Discarding ---
 
 ## Discards `amount` random cards from the hand into its side's discard pile
-## (Card.discard()). Stops early once the hand is empty.
+## (_discard()). Stops early once the hand is empty.
 func discard_random(amount: int) -> void:
 	for i in amount:
 		var cards := get_cards()
 		if cards.is_empty():
 			return
-		(cards.pick_random() as Card).discard()
+		_discard(cards.pick_random() as Card)
+
+# Discards `card` from the hand (Card.discard()) with the discard sound. Not
+# a sound on EventBus.card_discarded: that also announces cards leaving play
+# (a kill, a spent instant), which have sounds of their own.
+func _discard(card: Card) -> void:
+	Audio.play_sfx(Audio.Sfx.CARD_DISCARD)
+	card.discard()
 
 ## True if the player can still discard a card this turn by dropping it on
 ## `discard_pile` (drop_card()): during this side's turn, before its one
@@ -206,7 +213,7 @@ func _discard_dropped(card: Card) -> void:
 	_has_discarded = true
 	EventBus.logged.emit("You discard %s from your hand" % CombatLog.name_of(card))
 	card.put_down(discard_pile.discard_duration)
-	card.discard()
+	_discard(card)
 
 # --- Hand size ---
 
@@ -323,6 +330,8 @@ func _on_child_exiting(node: Node) -> void:
 func _set_hovered(card: Card) -> void:
 	if _dragged_card != null:
 		return
+	if card != _hovered_card:
+		Audio.play_hover_sfx(Audio.Sfx.HAND_CARD_HOVER)
 	_hovered_card = card
 	_queue_layout()
 
