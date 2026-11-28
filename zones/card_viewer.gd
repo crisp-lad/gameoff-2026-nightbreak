@@ -177,8 +177,11 @@ func get_card_scale() -> float:
 
 # Replaces the shown cards with `cards` (not yet in the tree) and opens the
 # dialog, centered, with a single card's keywords beside it. The note is
-# hidden when empty.
+# hidden when empty. Opening it plays the menu sound; showing other cards
+# while it is open (a shown card clicked) doesn't.
 func _show(p_title: String, note: String, cards: Array[Card]) -> void:
+	if not visible:
+		Audio.play_sfx(Audio.Sfx.OPEN_MENU)
 	title = p_title
 	_note.text = note
 	_note.visible = not note.is_empty()

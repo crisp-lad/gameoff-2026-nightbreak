@@ -16,6 +16,10 @@ run/main_scene="res://menu/main_menu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="uid://bu1xyliymd7vt"
 
+[audio]
+
+general/default_playback_type.web=0
+
 [autoload]
 
 EventBus="*uid://3damh44u6cyp"

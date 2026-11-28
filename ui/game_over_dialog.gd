@@ -388,11 +388,15 @@ func _show_rewards(rewards: Array[CardData]) -> void:
 
 # Picks `card`'s reward and makes it glow instead of the one picked before,
 # unless the deck has no room for it. Picks none if it was picked already.
+# Either change plays the select sound.
 func _pick(card: Card) -> void:
 	if card.data == _picked:
 		_set_picked(null)
 	elif RunManager.get_run().has_room(_get_removed_data()):
 		_set_picked(card)
+	else:
+		return
+	Audio.play_sfx(Audio.Sfx.CARD_SELECT)
 
 # Makes `card` (null for none) the picked reward, the only one that glows.
 func _set_picked(card: Card) -> void:
@@ -437,8 +441,10 @@ func _show_deck(deck: Array[CardData]) -> void:
 		_deck.show_cards(cards, DECK_GRID_SIZE, DECK_CARD_SCALE, DECK_CARD_SCALE)
 
 # Chooses `card` for removal and fades it, or keeps it if it was chosen
-# already. A picked reward is dropped when that leaves no room for it.
+# already, with the select sound. A picked reward is dropped when that leaves
+# no room for it.
 func _choose_removal(card: Card) -> void:
+	Audio.play_sfx(Audio.Sfx.CARD_SELECT)
 	_removed = null if card == _removed else card
 	for shown in get_deck_cards():
 		shown.modulate = FADED_MODULATE if shown == _removed else Color.WHITE
