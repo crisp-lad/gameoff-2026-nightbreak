@@ -66,7 +66,7 @@ const END_DELAY := 1.2
 const OK_TEXT := "Got it"
 const WIN_TITLE := "Tutorial complete"
 const WIN_TEXT := "You defeated the monster! In a run you fight monster after monster with your" \
-		+ " deck, pick a new card for it after each win, and win the game by defeating the boss."
+		+ " deck, pick a new card for it after each win, and win the game by defeating the boss after round 10."
 const LOSS_TITLE := "Defeated"
 const LOSS_TEXT := "The monster won this time."
 const MENU_TEXT := "Main Menu"

@@ -116,6 +116,14 @@ const TYPE_NAMES : Dictionary[CardData.Type, String] = {
 	CardData.Type.MODIFIER: "Modifier",
 	CardData.Type.INSTANCE: "Instance",
 }
+## What the monster's starting card (the monster itself) means, explained in
+## place of its type (get_monster_text()), with the cards a direct hit makes
+## the player discard. The rules are Combat's (lives and reveals, direct
+## hits); keep this in step with them.
+const MONSTER_NAME := "Monster"
+const MONSTER_TEXT := "Attacks your leftmost creature each round, with any damage spilling over to the next one. When it runs out of life,"\
+		+ " it heals fully and reveals one card for each full life of damage"\
+		+ " taken. With none face down, it dies and you win. You discard %s at random if it hits you directly."
 
 ## What a card's face can show (CardFace.get_shown_icons(), shows_life()):
 ## on a shift's row, its stat as damage or armor (with their icons; as armor
@@ -193,8 +201,20 @@ static func get_keywords(data: CardData, shift: Shift.Type, icon_size := ICON_SI
 ## Explains card type `type` as BBCode, like a keyword (get_keywords()): its
 ## icon (`icon_size` tall) and name on their own line, then what it means.
 static func get_type_text(type: CardData.Type, icon_size := ICON_SIZE) -> String:
-	return _explain("%s %s" % [_icon(CardFace.TYPE_ICONS[type].resource_path, icon_size), TYPE_NAMES[type]],
-			TYPE_TEXTS[type])
+	return _explain_type(type, TYPE_NAMES[type], TYPE_TEXTS[type], icon_size)
+
+## Explains the monster's starting card as BBCode, in place of its type
+## (get_type_text()): the creature icon (`icon_size` tall) and MONSTER_NAME
+## on their own line, then how it fights, with the `discards` cards a direct
+## hit makes the player discard (Combat.get_direct_hit_discards()).
+static func get_monster_text(discards: int, icon_size := ICON_SIZE) -> String:
+	return _explain_type(CardData.Type.CREATURE, MONSTER_NAME,
+			MONSTER_TEXT % Ability.count_text(discards, "card"), icon_size)
+
+# Type `type`'s icon (`icon_size` tall) and `name` on their own line, then
+# `text`.
+static func _explain_type(type: CardData.Type, name: String, text: String, icon_size: int) -> String:
+	return _explain("%s %s" % [_icon(CardFace.TYPE_ICONS[type].resource_path, icon_size), name], text)
 
 ## Explains face icon `icon` as BBCode, like a keyword (get_keywords()): its
 ## name (icons `icon_size` tall) on its own line, then what it means.

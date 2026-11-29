@@ -28,7 +28,14 @@
 ##   reversed, as its column goes up). Each is explained once, for the first
 ##   shift showing it.
 ## - Its type (AbilityText.get_type_text()) and its life (Card.shows_life()),
-##   at the top of the left column.
+##   in one panel, as both shifts share them. The monster's starting card
+##   explains the monster in place of its type (AbilityText.get_monster_text()),
+##   as it fights unlike the player's creatures. Off a phone the panel is
+##   above the dialog, centered, as wide as both columns and the dialog
+##   together up to HEAD_MAX_WIDTH, and the dialog
+##   moves down so the two are centered together. On a phone that would
+##   leave the card too little room (the single card fills the screen's
+##   height), so it is at the top of the left column there.
 ## Each panel is on the side of the card where what it explains is, as the
 ## card face lays it out (CardFace): the day stat and icons on the left with
 ## the day ability on the right, the night stat and icons on the right with
@@ -37,16 +44,17 @@
 ## frame (with its title bar) down, and what the night shows at the bottom,
 ## up to the frame's bottom (get_frame_rect()).
 ## When they don't fit beside the dialog a column grows down to the screen's
-## edge, then scrolls (by dragging on a phone). Both are hidden with more
-## cards (a whole pile would list nearly every keyword), and a column is
+## edge, then scrolls (by dragging on a phone). All panels are hidden with
+## more cards (a whole pile would list nearly every keyword), and a column is
 ## hidden when it has nothing to explain.
 ##
-## The columns live in an overlay (CardViewerOverlay, a CanvasLayer above the
-## game's layers, created on first use next to the dialog) over a transparent
-## backdrop that covers the screen: any click outside the dialog closes it,
-## on the backdrop or on a column (its panels and the space between them). On
-## a column only a click does, a press and release less than CLICK_SLOP apart,
-## so dragging it to scroll on a phone doesn't. That is done by hand instead
+## The columns and the panel above live in an overlay (CardViewerOverlay, a
+## CanvasLayer above the game's layers, created on first use next to the
+## dialog) over a transparent backdrop that covers the screen: any click
+## outside the dialog closes it, on the backdrop, the panel above or a column
+## (its panels and the space between them). On a column only a click does, a
+## press and release less than CLICK_SLOP apart, so dragging it to scroll on
+## a phone doesn't. That is done by hand instead
 ## of as a popup window, which would close on any press in a column and so
 ## never let it scroll. The overlay shows and hides with the dialog.
 ##
@@ -87,6 +95,9 @@ const MOBILE_KEYWORDS_WIDTH := 600.0
 ## Space between the dialog and a column, between a column and the screen's
 ## edges, and between two panels.
 const KEYWORDS_GAP := 16.0
+## Off a phone, the widest the type and life panel above the dialog gets, so
+## its lines stay short enough to read.
+const HEAD_MAX_WIDTH := 1000.0
 const KEYWORD_SPACING := 8
 ## Each keyword panel looks like a window (UiTheme.window_style()), with a
 ## thinner border and less space inside.
@@ -108,6 +119,8 @@ var _grid : CardGrid
 var _overlay : CanvasLayer
 var _left : PanelColumn
 var _right : PanelColumn
+# The holder of the type and life panel above the dialog (Top), off a phone.
+var _top : VBoxContainer
 # Where the last press on a column was, for telling a click from a drag.
 var _column_press := Vector2.INF
 
@@ -159,7 +172,9 @@ func show_pile(pile: CardPile) -> void:
 
 ## Opens the dialog showing `card` as it is now (Card.create_copy()), followed
 ## by the cards attached to it, oldest first. A card attached to a creature
-## has none, so it is shown alone, with its keywords.
+## has none, so it is shown alone, with its keywords. The monster's starting
+## card is explained as the monster, with the cards its direct hit discards
+## now (Combat.get_direct_hit_discards()).
 func show_card(card: Card) -> void:
 	var shown : Array[Card] = [card.create_copy()]
 	for attached in card.get_attached_cards():
@@ -169,7 +184,15 @@ func show_card(card: Card) -> void:
 		notes.append(HELD_NOTE)
 	if shown.size() > 1:
 		notes.append(ATTACHED_NOTE)
-	_show(card.data.display_name, " ".join(notes), shown)
+	var discards := Combat.get_direct_hit_discards(card) if _is_monster(card) else 0
+	_show(card.data.display_name, " ".join(notes), shown, discards)
+
+# True if `card` is the monster's starting card: the creature in the
+# monster's play area.
+static func _is_monster(card: Card) -> bool:
+	var play_area := card.get_play_area()
+	return play_area != null and play_area.side == Side.Type.MONSTER \
+			and card.data.type == CardData.Type.CREATURE
 
 ## The cards shown, in order.
 func get_shown_cards() -> Array[Card]:
@@ -180,10 +203,11 @@ func get_card_scale() -> float:
 	return _grid.get_card_scale()
 
 # Replaces the shown cards with `cards` (not yet in the tree) and opens the
-# dialog, centered, with a single card's keywords beside it. The note is
-# hidden when empty. Opening it plays the menu sound; showing other cards
-# while it is open (a shown card clicked) doesn't.
-func _show(p_title: String, note: String, cards: Array[Card]) -> void:
+# dialog, centered, with a single card's keywords beside it. A single
+# monster's starting card has the `discards` of its direct hit (0 for any
+# other card). The note is hidden when empty. Opening it plays the menu
+# sound; showing other cards while it is open (a shown card clicked) doesn't.
+func _show(p_title: String, note: String, cards: Array[Card], discards := 0) -> void:
 	if not visible:
 		Audio.play_sfx(Audio.Sfx.OPEN_MENU)
 	title = p_title
@@ -196,7 +220,7 @@ func _show(p_title: String, note: String, cards: Array[Card]) -> void:
 	# Shrinks to the new content: a popup only grows to fit on its own.
 	reset_size()
 	popup_centered()
-	_show_overlay(cards[0] if cards.size() == 1 else null)
+	_show_overlay(cards[0] if cards.size() == 1 else null, discards)
 	cards_shown.emit(cards)
 
 # One of several shown cards clicked or viewed: shows it alone, as it looks here, with
@@ -221,16 +245,18 @@ func get_left_column() -> Control:
 func get_right_column() -> Control:
 	return _right.scroll if _right != null else null
 
-## The single card's type explained, as BBCode (AbilityText.get_type_text()),
-## or "" while more cards are shown.
-func get_shown_type_text() -> String:
-	var texts := get_shown_head_texts()
-	return texts[0] if not texts.is_empty() else ""
+## The panel above the dialog, or null before the dialog was first shown.
+func get_top_panel() -> Control:
+	return _top
 
-## Everything the left column explains above the shifts, as BBCode: the
-## type, then the life if the card shows one. None while more cards are shown.
-func get_shown_head_texts() -> PackedStringArray:
-	return _left.get_texts(_left.head) if _left != null else PackedStringArray()
+## What the single card's type and life panel explains, as BBCode: the type
+## (AbilityText.get_type_text()), then the life if the card shows one. ""
+## while more cards are shown.
+func get_shown_head_text() -> String:
+	if _left == null:
+		return ""
+	var texts := PanelColumn.get_holder_texts(_top) if _top.visible else _left.get_texts(_left.head)
+	return texts[0] if not texts.is_empty() else ""
 
 ## What the card's face shows for `shift` explained, as BBCode
 ## (AbilityText.get_face_text()), top to bottom, or none while more cards are
@@ -250,8 +276,10 @@ func _get_group_texts(left: bool, shift: Shift.Type) -> PackedStringArray:
 	return column.get_texts(column.groups[shift]) if column != null else PackedStringArray()
 
 # Shows the overlay with the dialog, and in it, for `card` (a single card;
-# null with more cards), the columns explaining it on both sides.
-func _show_overlay(card: Card) -> void:
+# null with more cards), the panel above the dialog (off a phone) and the
+# columns explaining it on both sides. `discards` is above 0 only for the
+# monster's starting card (see _show()).
+func _show_overlay(card: Card, discards: int) -> void:
 	if _overlay == null:
 		_create_overlay()
 	_overlay.visible = true
@@ -263,11 +291,7 @@ func _show_overlay(card: Card) -> void:
 	var left_groups : Dictionary[Shift.Type, PackedStringArray] = {}
 	var right_groups : Dictionary[Shift.Type, PackedStringArray] = {}
 	if card != null:
-		head.append(AbilityText.get_type_text(card.data.type, font_size))
-		# The life is the same in both shifts, so it goes with the type, not
-		# on a shift's row.
-		if card.shows_life():
-			head.append(AbilityText.get_face_text(AbilityText.FaceIcon.LIFE, font_size))
+		head.append(_get_head_text(card, discards, font_size))
 		# Face icons explained so far: a repeat on the night row is skipped.
 		var shown_icons : Array[AbilityText.FaceIcon] = []
 		for shift : Shift.Type in Shift.Type.values():
@@ -288,11 +312,40 @@ func _show_overlay(card: Card) -> void:
 			face_groups[shift] = texts
 	# Never past the screen's edge, should the dialog be wider than planned.
 	var left_width := minf(max_width, frame.position.x - KEYWORDS_GAP * 2)
-	_fill_column(_left, head, left_groups, Rect2(frame.position.x - KEYWORDS_GAP - left_width,
-			frame.position.y, left_width, frame.size.y))
-	var left := frame.end.x + KEYWORDS_GAP
-	_fill_column(_right, PackedStringArray(), right_groups, Rect2(left, frame.position.y,
-			minf(max_width, screen.x - left - KEYWORDS_GAP), frame.size.y))
+	var right_width := minf(max_width, screen.x - frame.end.x - KEYWORDS_GAP * 2)
+	var on_top := not MobileUi.enabled
+	var top_width := minf(HEAD_MAX_WIDTH, left_width + frame.size.x + right_width + KEYWORDS_GAP * 2)
+	if _fill_holder(_top, head if on_top else PackedStringArray(), top_width):
+		_top.reset_size()
+		frame = _make_room_above(_top.size.y)
+		_top.position = Vector2(frame.get_center().x - top_width / 2.0,
+				frame.position.y - KEYWORDS_GAP - _top.size.y)
+	_fill_column(_left, PackedStringArray() if on_top else head, left_groups,
+			Rect2(frame.position.x - KEYWORDS_GAP - left_width, frame.position.y, left_width, frame.size.y))
+	_fill_column(_right, PackedStringArray(), right_groups,
+			Rect2(frame.end.x + KEYWORDS_GAP, frame.position.y, right_width, frame.size.y))
+
+# `card`'s type explained (or the monster, for its starting card, when
+# `discards` is above 0), then its life if it shows one, as one text: the
+# life is the same in both shifts, so it goes with the type, not on a
+# shift's row.
+static func _get_head_text(card: Card, discards: int, font_size: int) -> String:
+	var texts := PackedStringArray([AbilityText.get_monster_text(discards, font_size) if discards > 0
+			else AbilityText.get_type_text(card.data.type, font_size)])
+	if card.shows_life():
+		texts.append(AbilityText.get_face_text(AbilityText.FaceIcon.LIFE, font_size))
+	return AbilityText.EXPLANATION_SEPARATOR.join(texts)
+
+# Moves the dialog down so that it and a panel `height` tall above it, with
+# KEYWORDS_GAP between them, are centered together on the screen, staying
+# on it. Returns the moved frame (get_frame_rect()).
+func _make_room_above(height: float) -> Rect2:
+	var frame := get_frame_rect()
+	var screen := _top.get_viewport_rect().size
+	var top := (screen.y - frame.size.y - height - KEYWORDS_GAP) / 2.0 + height + KEYWORDS_GAP
+	top = minf(maxf(top, height + KEYWORDS_GAP * 2), screen.y - KEYWORDS_GAP - frame.size.y)
+	position.y += roundi(top - frame.position.y)
+	return get_frame_rect()
 
 # Fills `column` with a panel for each text: `head` above the rest, then
 # `groups`' day texts at the top and night texts at the bottom of `rect`. The
@@ -300,17 +353,9 @@ func _show_overlay(card: Card) -> void:
 # edge, scrolling past that. Hidden without any text.
 func _fill_column(column: PanelColumn, head: PackedStringArray,
 		groups: Dictionary[Shift.Type, PackedStringArray], rect: Rect2) -> void:
-	var any := false
-	var holders : Dictionary[VBoxContainer, PackedStringArray] = {column.head: head}
+	var any := _fill_holder(column.head, head, rect.size.x)
 	for shift : Shift.Type in column.groups:
-		holders[column.groups[shift]] = groups.get(shift, PackedStringArray())
-	for holder in holders:
-		_clear(holder)
-		for text in holders[holder]:
-			holder.add_child(_create_keyword_panel(text, rect.size.x))
-		# Hidden when empty, so it leaves no gap.
-		holder.visible = not holders[holder].is_empty()
-		any = any or holder.visible
+		any = _fill_holder(column.groups[shift], groups.get(shift, PackedStringArray()), rect.size.x) or any
 	column.scroll.visible = any
 	if not any:
 		return
@@ -321,11 +366,16 @@ func _fill_column(column: PanelColumn, head: PackedStringArray,
 	column.scroll.size = Vector2(rect.size.x, height)
 	column.scroll.scroll_vertical = 0
 
-# Frees every panel in `holder`.
-func _clear(holder: Control) -> void:
+# Replaces the panels in `holder` with one `width` wide for each of `texts`.
+# Hidden when empty, so it leaves no gap. Returns true if it shows.
+func _fill_holder(holder: VBoxContainer, texts: PackedStringArray, width: float) -> bool:
 	for panel in holder.get_children():
 		holder.remove_child(panel)
 		panel.queue_free()
+	for text in texts:
+		holder.add_child(_create_keyword_panel(text, width))
+	holder.visible = not texts.is_empty()
+	return holder.visible
 
 ## The dialog's rect on screen as drawn, with its frame and title bar
 ## (UiTheme.frame_rect()).
@@ -333,7 +383,8 @@ func get_frame_rect() -> Rect2:
 	return UiTheme.frame_rect(self)
 
 # Creates the overlay next to the dialog: a backdrop over the whole screen
-# that closes the dialog when clicked, and the columns over it.
+# that closes the dialog when clicked, and the panel above and the columns
+# over it.
 func _create_overlay() -> void:
 	_overlay = CanvasLayer.new()
 	_overlay.name = "CardViewerOverlay"
@@ -348,13 +399,21 @@ func _create_overlay() -> void:
 	_overlay.add_child(backdrop)
 	_left = PanelColumn.new("Left")
 	_right = PanelColumn.new("Right")
+	_top = VBoxContainer.new()
+	_top.name = "Top"
+	# Takes the clicks its panel passes on, which close the dialog.
+	_top.mouse_filter = Control.MOUSE_FILTER_STOP
+	_top.visible = false
+	_top.gui_input.connect(_on_column_input)
+	_overlay.add_child(_top)
 	for column : PanelColumn in [_left, _right]:
 		_overlay.add_child(column.scroll)
 		column.scroll.gui_input.connect(_on_column_input)
 	get_parent().add_child(_overlay)
 
-# Closes the dialog on a click on a column, anywhere in it (its panels pass
-# their input on to it), but not on a drag that scrolls it.
+# Closes the dialog on a click on a column or the panel above, anywhere in
+# it (its panels pass their input on to it), but not on a drag that scrolls
+# a column.
 func _on_column_input(event: InputEvent) -> void:
 	var button := event as InputEventMouseButton
 	if button == null or button.button_index != MOUSE_BUTTON_LEFT:
@@ -415,10 +474,13 @@ class PanelColumn extends RefCounted:
 	## The texts of the panels in `holder` (head or a group), while the column
 	## shows.
 	func get_texts(holder: VBoxContainer) -> PackedStringArray:
+		return get_holder_texts(holder) if scroll.visible else PackedStringArray()
+
+	## The texts of the panels in `holder`, a column's or the panel above.
+	static func get_holder_texts(holder: VBoxContainer) -> PackedStringArray:
 		var texts := PackedStringArray()
-		if scroll.visible:
-			for panel in holder.get_children():
-				texts.append((panel.get_child(0) as RichTextLabel).text)
+		for panel in holder.get_children():
+			texts.append((panel.get_child(0) as RichTextLabel).text)
 		return texts
 
 	func _add_group(group_name: String) -> VBoxContainer:
