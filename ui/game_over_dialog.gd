@@ -52,7 +52,7 @@ const BUTTON_TEXTS : Dictionary[bool, String] = {
 	false: "New Run",
 }
 const MESSAGES : Dictionary[GameResult.Type, String] = {
-	GameResult.Type.MONSTER_DEFEATED: "Every monster card was revealed. You win!",
+	GameResult.Type.MONSTER_DEFEATED: "Choose a reward and card to remove from your deck.",
 	GameResult.Type.OUT_OF_CARDS: "Your hand and deck are both empty and no creature of yours is left in play. The monster wins.",
 	GameResult.Type.BOSS_DEFEATED: "You defeated the boss and won the game!",
 }
@@ -92,7 +92,7 @@ const BOSS_GLOW_PERIOD := 1.6
 ## How long the board stays on screen after the boss is defeated, before the
 ## credits roll.
 const CREDITS_DELAY := 2.0
-const BOSS_NOTE_TEXT := "Fight the boss to win the game, or keep fighting legendary monsters to grow your deck."
+const BOSS_NOTE_TEXT := "Fight the boss to win the game, or keep fighting monsters to grow your deck."
 ## Follows the result's message: on the same line after a win, on its own
 ## line after a loss, whose message is too long for both to fit across a
 ## phone's viewport.
@@ -103,7 +103,7 @@ const DEFEATED_SEPARATORS : Dictionary[Side.Type, String] = {
 }
 const DECK_TAB := "Deck (%d)"
 const REWARD_TEXT := "Choose a card to add to your deck. Click it again to skip the reward."
-const DECK_FULL_TEXT := "Your deck is full (%d cards), so these cards can't be picked. Remove a card in the Deck tab first."
+const DECK_FULL_TEXT := "Your deck is full (%d cards). Remove a card in the Deck tab first."
 ## The Status label after a win: the choices the button applies, joined by
 ## " and ", as a sentence.
 const TAKE_FORMAT := "take %s"
@@ -111,10 +111,10 @@ const SKIP_REWARD_TEXT := "skip the reward"
 const SKIP_FULL_TEXT := "skip the reward (your deck is full)"
 const REMOVE_FORMAT := "remove %s"
 const REMOVE_TEXT := "You may choose a card to remove from your deck:"
-const REMOVING_TEXT := "%s will be removed from your deck. Click it again to keep it."
+const REMOVING_TEXT := "%s will be removed from your deck."
 ## Added to both tabs' notes: how to see a card large (_view()), by
 ## right-click, or by long press on a phone (MobileUi).
-const VIEW_HINT := " %s a card to see it large."
+const VIEW_HINT := " %s a card to see its description."
 ## How a deck card chosen for removal, and a reward that can't be picked,
 ## are shown.
 const FADED_MODULATE := Color(1.0, 1.0, 1.0, 0.35)

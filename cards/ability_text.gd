@@ -44,21 +44,20 @@ const ICON_SIZE := 14
 const DAY_STAT_TEXT := "Deals damage in the day, and is the card's armor at night."
 const NIGHT_STAT_TEXT := "Deals damage at night, and is the card's armor in the day."
 ## What armor does, for the face icon.
-const ARMOR_TEXT := "Attacks on it deal that much less damage, but at least 1. Pierce ignores" \
-		+ " some of it."
+const ARMOR_TEXT := "Attacks on it deal that much less damage, with a minimum of 1."
 ## What the on-hit statuses (OnHit) do, for the keywords (the on-hit
 ## abilities) and the face icons (the stacks on a card), which share them.
-const POISON_TEXT := "On hit, gives the target that much poison in that shift. At the end of" \
-		+ " each round in that shift, a creature takes its poison as damage, past armor, then" \
+const POISON_TEXT := "On hit, gives the target that much poison. At the end of" \
+		+ " each round, a creature takes its poison as damage, ignoring armor, then" \
 		+ " loses 1 poison."
 const BRITTLE_TEXT := "On hit, gives the target that much brittle. Each brittle lowers its" \
-		+ " armor by 1 in that shift."
+		+ " armor by 1."
 const FRAIL_TEXT := "On hit, gives the target that much frail. Each frail lowers its damage" \
-		+ " by 1 in that shift."
+		+ " by 1."
 ## What pierce does, for the keyword and the face icon.
 const PIERCE_TEXT := "Its attacks ignore up to that much of the target's armor."
 ## What thorns do, for the keyword and the face icon.
-const THORNS_TEXT := "Each attack on it in that shift deals that much damage back to the attacker."
+const THORNS_TEXT := "Each attack on it deals that much damage back to the attacker."
 ## Color of a keyword's name in the keyword list. A color, not bold: the
 ## default font has no bold face, and its faked bold smears the letters.
 const KEYWORD_COLOR := Color(0.95, 0.82, 0.5)
@@ -107,9 +106,9 @@ const EXPLANATION_SEPARATOR := "\n\n"
 const TYPE_TEXTS : Dictionary[CardData.Type, String] = {
 	CardData.Type.CREATURE: "Stays in your row and fights with its stats. Its abilities trigger"
 			+ " each shift. Their effects last for that shift while it's in play.",
-	CardData.Type.MODIFIER: "Played on a creature, and leaves play with it. Its abilities trigger"
-			+ " each shift from that creature. Their effects last for that shift while it's in play.",
-	CardData.Type.INSTANCE: "Triggers the ability of the shift it's played in, then goes to the"
+	CardData.Type.MODIFIER: "Attaches to a creature card, and leaves play with it. Its abilities trigger"
+			+ " each shift. Their effects last while it's in play.",
+	CardData.Type.INSTANCE: "Triggers the ability of the shift it's played in once, then goes to the"
 			+ " discard pile. Its effects are permanent across shifts.",
 }
 const TYPE_NAMES : Dictionary[CardData.Type, String] = {

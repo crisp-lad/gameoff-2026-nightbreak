@@ -3,16 +3,13 @@
 ## combat resolves and while the tutorial locks ending the turn
 ## (PlayerActions). Its look and phone size come from HudButton.
 ##
-## A second line shows the bonus the next fatigue will give the monster
-## (Combat.get_next_fatigue(), FATIGUE_TEXT). While ending the turn would
-## bring that fatigue (TurnManager.will_fatigue(): no card played yet this
-## turn), it warns instead, in WARNING_COLOR (FATIGUE_WARNING_TEXT). Without
-## a combat there is no fatigue and only "End Turn" shows.
+## While ending the turn would bring fatigue (TurnManager.will_fatigue(): no
+## card played yet this turn), a second line warns of the bonus it will give
+## the monster (Combat.get_next_fatigue(), FATIGUE_WARNING_TEXT), in
+## WARNING_COLOR. Otherwise, and without a combat, only "End Turn" shows.
 class_name EndTurnButton extends HudButton
 
 const END_TURN_TEXT := "End Turn"
-## Second line while a card has been played, or outside the player's turn.
-const FATIGUE_TEXT := "Fatigue: +%d"
 ## Second line while ending the turn would bring fatigue.
 const FATIGUE_WARNING_TEXT := "Monster gets +%d!"
 ## Text color of the button while it warns of fatigue.
@@ -56,16 +53,14 @@ func _on_pressed() -> void:
 
 # --- Fatigue ---
 
-# Shows the next fatigue's bonus under "End Turn", as a warning while ending
-# the turn would bring it.
+# Warns of the next fatigue's bonus under "End Turn" while ending the turn
+# would bring it.
 func _refresh_text() -> void:
 	var combat := turn_manager.combat if turn_manager != null else null
-	if combat == null:
-		text = END_TURN_TEXT
-		return
-	var warn := not disabled and turn_manager.will_fatigue(Side.Type.PLAYER)
-	var line := FATIGUE_WARNING_TEXT if warn else FATIGUE_TEXT
-	text = END_TURN_TEXT + "\n" + line % combat.get_next_fatigue()
+	var warn := combat != null and not disabled and turn_manager.will_fatigue(Side.Type.PLAYER)
+	text = END_TURN_TEXT
+	if warn:
+		text += "\n" + FATIGUE_WARNING_TEXT % combat.get_next_fatigue()
 	for color_name in WARNING_COLOR_NAMES:
 		if warn:
 			add_theme_color_override(color_name, WARNING_COLOR)
