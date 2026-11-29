@@ -14,8 +14,9 @@ class_name PlayerMillAbility extends Ability
 func get_description(_card: CardData, _shift: Shift.Type) -> String:
 	return "Mill %d" % amount
 
+## "Discards the top card of your deck." for 1, "the top 3 cards" for more.
 func get_explanation(_card: CardData, _shift: Shift.Type) -> String:
-	return "Discards the top %s of your deck." % count_text(amount, "card")
+	return "Discards the top %s of your deck." % ("card" if amount == 1 else count_text(amount, "card"))
 
 ## It always hurts the player, so it is a drawback on a player card.
 func is_drawback_for(side: Side.Type) -> bool:

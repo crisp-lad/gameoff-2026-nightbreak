@@ -42,13 +42,13 @@ const QUESTION_TEXT := "Build your starting deck from common cards, or start wit
 const BUILD_TEXT := "Build Deck"
 const RANDOM_TEXT := "Random Deck"
 const HINT_TEXT := "Click a card to add it, right-click to read it."
-const MOBILE_HINT_TEXT := "Tap a card to add it, hold to read it."
+const MOBILE_HINT_TEXT := "Tap a card to add it, long-press to read it."
 const TAB_NAMES : Dictionary[CardData.Type, String] = {
 	CardData.Type.CREATURE: "Creatures",
 	CardData.Type.MODIFIER: "Modifiers",
 	CardData.Type.INSTANCE: "Instances",
 }
-const COUNT_TEXT := "Your deck: %d / %d"
+const COUNT_TEXT := "Your deck: %d/%d"
 const EMPTY_TEXT := "Add cards from the left, or Fill to add random ones."
 const MISSING_TEXT := "Add %d more cards to start."
 const MISSING_ONE_TEXT := "Add 1 more card to start."

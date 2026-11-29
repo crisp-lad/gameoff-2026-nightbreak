@@ -14,7 +14,11 @@ class_name PlayerKillAbility extends Ability
 func get_description(_card: CardData, _shift: Shift.Type) -> String:
 	return "Kill 1 random"
 
+## Names the creature it spares, if any: a card that isn't a creature and
+## isn't played on one (an INSTANCE's kill) spares none.
 func get_explanation(card: CardData, shift: Shift.Type) -> String:
+	if card.type != CardData.Type.CREATURE and not card.is_played_on_creature(shift):
+		return "Kills a random creature in your row."
 	return "Kills a random creature in your row other than %s." % get_anchor_text(card, shift, "itself")
 
 func is_for_monsters() -> bool:

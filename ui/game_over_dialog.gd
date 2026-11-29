@@ -117,7 +117,7 @@ const DEFEATED_SEPARATORS : Dictionary[Side.Type, String] = {
 	Side.Type.MONSTER: "\n\n",
 }
 const DECK_TAB := "Deck (%d)"
-const REWARD_TEXT := "Choose a card to add to your deck. Click it again to skip the reward."
+const REWARD_TEXT := "Choose a card to add to your deck."
 const DECK_FULL_TEXT := "Your deck is full (%d cards). Remove a card in the Deck tab first."
 ## The Status label after a win: the choices the button applies, joined by
 ## " and ", as a sentence.

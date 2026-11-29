@@ -83,7 +83,7 @@ func _init() -> void:
 	UiTheme.apply()
 
 func _ready() -> void:
-	bar = ScreenBar.new("Cards", MOBILE_HINT_TEXT if MobileUi.enabled else HINT_TEXT, shift_token)
+	bar = ScreenBar.new("Card Gallery", MOBILE_HINT_TEXT if MobileUi.enabled else HINT_TEXT, shift_token)
 	decks_button = bar.add_button("DecksButton", func() -> void: show_decks = not show_decks)
 	var layout := bar.add_to(self)
 	_tabs = TabContainer.new()

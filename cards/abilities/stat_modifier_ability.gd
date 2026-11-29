@@ -105,7 +105,9 @@ func get_explanation(card: CardData, shift: Shift.Type) -> String:
 		change = "Gives %s %+d %s" % [_get_targets_text(card, shift), amount,
 				get_stat_words(get_affected_stat(card, shift))]
 	else:
-		change = "Gives %s %d %s" % [_get_targets_text(card, shift), amount, effect]
+		# "1 thorn", "2 thorns": the card face names thorns in the plural ("+1 thorns").
+		var words := "thorn" if modifier is Thorns and amount == 1 else effect
+		change = "Gives %s %d %s" % [_get_targets_text(card, shift), amount, words]
 	return "%s%s %s." % [change, COUNT_EXPLANATIONS[count], _get_lasting_text(card, shift)]
 
 ## How long its change lasts, for get_explanation(): as Ability.get_lasting_text()
@@ -218,12 +220,12 @@ static func get_stat_text(affected_stat: Stat) -> String:
 	return "{day}{night}"
 
 ## Names the stat(s) `affected_stat` picks in words, for explanations
-## (get_explanation()): "day stat", "night stat" or "day and night stat".
+## (get_explanation()): "day stat", "night stat" or "day and night stats".
 static func get_stat_words(affected_stat: Stat) -> String:
 	match affected_stat:
 		Stat.DAY: return "day stat"
 		Stat.NIGHT: return "night stat"
-	return "day and night stat"
+	return "day and night stats"
 
 # --- Counting ---
 

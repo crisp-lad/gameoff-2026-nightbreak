@@ -65,6 +65,7 @@ static func new_run() -> Run:
 static func steps() -> Array[TutorialStep]:
 	var long_press := "Long-press" if MobileUi.enabled else "Right-click"
 	var clicking := "tapping" if MobileUi.enabled else "clicking"
+	var click := "Tap" if MobileUi.enabled else "Click"
 	return [
 		# --- Round 1, day: a creature ---
 		TutorialStep.new(Trigger.GAME_STARTED, "Welcome to Nightbreak",
@@ -118,7 +119,7 @@ static func steps() -> Array[TutorialStep]:
 				+ " and adds its abilities to it while it's still alive.", PLAYER) \
 				.allow([PLAY]).until(Trigger.CARD_PLAYED).at(Target.HAND, Place.TOP),
 		TutorialStep.new(Trigger.CARD_PLAYED, "Thorns",
-				"At night Whetstone gives Thorns. Each attack on its creature deals that much damage"
+				"At night Whetstone gives thorns. Each attack on its creature deals that much damage"
 				+ " back to the attacker. End your turn.") \
 				.allow([END_TURN]).until(Trigger.TURN_ENDED, PLAYER).at(Target.END_TURN, Place.TOP),
 		TutorialStep.new(Trigger.KILLED, "Fallen",
@@ -143,7 +144,7 @@ static func steps() -> Array[TutorialStep]:
 				+ " creature.", PLAYER) \
 				.allow([PLAY]).until(Trigger.CARD_PLAYED).at(Target.HAND, Place.TOP),
 		TutorialStep.new(Trigger.CARD_PLAYED, "Day again",
-				"Every card switched to its day stats and abilities. Not sure what will happen? Tap"
+				"Every card switched to its day stats and abilities. Not sure what will happen? %s" % click
 				+ " the shift token to see the forecast of this round's combats.") \
 				.until(Trigger.FORECAST_SHOWN).at(Target.SHIFT_TOKEN, Place.BOTTOM),
 		TutorialStep.new(Trigger.FORECAST_SHOWN, "The forecast",
@@ -151,11 +152,11 @@ static func steps() -> Array[TutorialStep]:
 				+ " attacked. A skull marks a creature expected to die.") \
 				.at(Target.PLAYER_ROW, Place.BOTTOM),
 		TutorialStep.new(Trigger.NEXT, "Holding back",
-				"The monster's thorns hurt every creature that attacks it. Click a creature to hold"
+				"The monster's thorns hurt every creature that attacks it. %s a creature to hold" % click
 				+ " it back. It won't attack, but it still defends.") \
 				.allow([HOLD_BACK]).until(Trigger.HELD_BACK).at(Target.PLAYER_ROW, Place.BOTTOM),
 		TutorialStep.new(Trigger.HELD_BACK, "Held back",
-				"Click it again to let it attack. End your turn when you're ready.") \
+				"%s it again to let it attack. End your turn when you're ready." % click) \
 				.allow([HOLD_BACK, END_TURN]).until(Trigger.TURN_ENDED, PLAYER).at(Target.END_TURN, Place.BOTTOM).with_hand_size(2),
 		# --- Round 5, night: discarding ---
 		TutorialStep.new(Trigger.TURN_STARTED, "Discarding",
@@ -185,6 +186,6 @@ static func steps() -> Array[TutorialStep]:
 				"Rarer monsters hide more cards. Deal several full lives' worth of damage in one"
 				+ " round and the monster reveals that many cards at once. If it attacks while your"
 				+ " row is empty, you discard a card from your hand for each of its cards, hidden or"
-				+ " revealed") \
+				+ " revealed.") \
 				.at_any_time().at(Target.MONSTER_ROW, Place.BOTTOM).shown_after(0.0),
 	]
