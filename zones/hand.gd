@@ -136,7 +136,8 @@ func draw_to_hand_size() -> void:
 ## The card is in the hand at once, and its place in the fan is kept for it,
 ## but a card drawn less than draw_gap after the last one started flying
 ## waits hidden on the deck for its turn (_draw_wait()), so cards drawn
-## together come in one by one.
+## together come in one by one, each with the draw sound as it sets off
+## (_start_draw_flight()).
 func draw_card(ignore_hand_size: bool = false) -> bool:
 	if deck == null or (is_full() and not ignore_hand_size):
 		return false
@@ -153,16 +154,25 @@ func draw_card(ignore_hand_size: bool = false) -> bool:
 	return true
 
 # Seconds `card` still waits on the deck before flying into the hand
-# (draw_card()), or 0 if it isn't waiting. Once the wait is over it forgets
-# the card and shows it, in case the tween that would have was killed.
+# (draw_card()), or 0 if it isn't waiting. Once the wait is over it starts
+# the card's flight, in case the tween that would have was killed.
 func _draw_wait(card: Card) -> float:
 	if not _draw_starts.has(card):
 		return 0.0
 	var wait := FlightQueue.seconds_until(_draw_starts[card])
 	if wait <= 0.0:
-		_draw_starts.erase(card)
-		card.show()
+		_start_draw_flight(card)
 	return wait
+
+# A drawn card's wait on the deck is over: shows it and plays the draw sound.
+# Only the first call for a card does anything, so the sound plays once per
+# card even when both its tween and a new layout end the wait. Not a sound on
+# EventBus.card_drawn: the cards of one draw are drawn in the same frame, and
+# their sounds would blend into one.
+func _start_draw_flight(card: Card) -> void:
+	if _draw_starts.erase(card):
+		card.show()
+		Audio.play_sfx(Audio.Sfx.CARD_DRAW)
 
 ## True if the hand holds no card and `deck` has none left to draw (or there
 ## is no deck). Checked once the hand has drawn at the start of the player's
@@ -475,7 +485,7 @@ func _move_card(card: Card, target: Vector2, angle: float, card_scale: float,
 	var tween := _start_tween(card)
 	if delay > 0.0:
 		tween.tween_interval(delay)
-		tween.tween_callback(card.show)
+		tween.tween_callback(_start_draw_flight.bind(card))
 	# The moves below start together, with the card being shown.
 	tween.set_parallel()
 	duration = Animations.duration(duration)

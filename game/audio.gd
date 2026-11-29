@@ -7,7 +7,8 @@ extends Node
 ## Game events play their sound from here, by listening to EventBus (see
 ## _ready()), so the game code doesn't call it. Feedback that EventBus doesn't
 ## announce (a button pressed or hovered, the forecast tapped, a card picked
-## up, hovered or discarded from the hand, poison damage, a reveal, the pause
+## up, hovered or discarded from the hand, a drawn card setting off from the
+## deck (Hand), poison damage, a reveal, the pause
 ## menu and the card viewer (CardViewer) opening, the pause menu closing, a reward or
 ## a card to remove chosen after a win) calls play_sfx(), play_hover_sfx() or
 ## bind_button() directly.
@@ -129,7 +130,6 @@ func _ready() -> void:
 
 	EventBus.game_started.connect(_on_game_started)
 	EventBus.shifted.connect(_on_shifted)
-	EventBus.card_drawn.connect(_on_card_drawn)
 	EventBus.card_played.connect(_on_card_played)
 	EventBus.hit.connect(play_sfx.bind(Sfx.HIT).unbind(1))
 	EventBus.killed.connect(_on_killed)
@@ -179,11 +179,6 @@ func _on_killed(side: Side.Type) -> void:
 		play_sfx(Sfx.CARD_KILL)
 	else:
 		play_sfx(Sfx.BOSS_KILL if RunManager.is_boss_fight() else Sfx.MONSTER_KILL)
-
-# The player's draws only: the monster has no deck.
-func _on_card_drawn(side: Side.Type, _card: CardData) -> void:
-	if side == Side.Type.PLAYER:
-		play_sfx(Sfx.CARD_DRAW)
 
 # The player's plays only: the monster plays its whole deck at once on game
 # start (Monster.play_starting_cards()), which would be a burst of sounds.
