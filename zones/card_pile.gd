@@ -3,7 +3,10 @@
 ## every pile scene must have, filled with `back_art`. Cards drawn from a pile fly out of the stack,
 ## and discarded cards fly onto it. How many cards the pile holds is shown by
 ## a count on the stack and by card backs behind it, more of them the more
-## cards there are; an empty pile is faded. Clicking the stack shows every
+## cards there are, in the windows' color (UiTheme.WINDOW_COLOR). The
+## bottom back stays where the Panel is placed in the scene and the stack
+## rises up and left above it, so piles placed side by side line up at
+## their bottom card, whatever their sizes. An empty pile is faded. Clicking the stack shows every
 ## card in the pile in `viewer`, listed by get_view_cards().
 class_name CardPile extends SideNode
 
@@ -29,7 +32,8 @@ class_name CardPile extends SideNode
 @export var view_title : String
 
 ## Card backs drawn behind the stack: one per card below the top one, up to
-## MAX_LAYERS, each LAYER_OFFSET further down and right.
+## MAX_LAYERS, each LAYER_OFFSET further down and right. The stack moves up
+## and left by the same amount, so the bottom back stays in place.
 const MAX_LAYERS := 10
 const LAYER_OFFSET := Vector2(3.0, 3.0)
 const LAYER_BORDER_COLOR := Color(0.0, 0.0, 0.0, 0.6)
@@ -46,6 +50,8 @@ const ART_MARGIN := 3.0
 
 var _count_label : Label
 var _back_art : TextureRect
+# Where the Panel is placed in the scene: where the bottom card back sits.
+var _base_position : Vector2
 
 # --- Lifecycle ---
 
@@ -56,6 +62,7 @@ func _init() -> void:
 	ready.connect(_on_ready)
 
 func _on_ready() -> void:
+	_base_position = _panel.position
 	_count_label = OutlinedLabel.new(UiTheme.FontSize.HEADING)
 	_count_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -88,14 +95,16 @@ func get_layer_count() -> int:
 func _draw() -> void:
 	for i in range(get_layer_count(), 0, -1):
 		var rect := Rect2(_panel.position + LAYER_OFFSET * i, _panel.size)
-		draw_rect(rect, CardFace.BACK_COLOR)
+		draw_rect(rect, Color(UiTheme.WINDOW_COLOR, 1.0))
 		draw_rect(rect, LAYER_BORDER_COLOR, false, 1.0)
 
-# Shows the number of cards and redraws the backs behind the stack.
+# Shows the number of cards, raises the stack above its backs and redraws
+# them.
 func _update_count() -> void:
 	if _count_label == null:
 		return
 	_count_label.text = str(cards.size())
+	_panel.position = _base_position - LAYER_OFFSET * get_layer_count()
 	_panel.modulate.a = EMPTY_ALPHA if cards.is_empty() else 1.0
 	queue_redraw()
 

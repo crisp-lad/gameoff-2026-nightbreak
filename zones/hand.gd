@@ -25,8 +25,13 @@ signal dragging_changed(dragging: bool)
 ## Number of cards the hand holds before modifiers. Use get_hand_size() for
 ## the current value.
 @export var hand_size : int = 4
-## The deck this hand draws from. Set in the scene.
-@export var deck : Deck
+## The deck this hand draws from. Set in the scene. It shows the hand's
+## count above its stack (_update_count()).
+@export var deck : Deck:
+	set(value):
+		deck = value
+		if is_node_ready():
+			_update_count()
 ## Where cards dragged out of this hand are played. Set in the scene.
 @export var play_area : PlayArea
 ## Where a card dragged out of this hand is dropped to discard it
@@ -55,10 +60,6 @@ signal dragging_changed(dragging: bool)
 ## How much the card under the mouse is enlarged so it can be read.
 @export var hover_scale : float = 1.5
 
-## The count above the hand's color while the hand holds more cards than its
-## size (after the size shrank, or a draw ability exceeded it).
-const OVER_SIZE_COLOR := Color.ORANGE
-
 # Changes to the hand size from abilities. Each one is a unique object, so
 # removing one (even twice) never removes a change from another source.
 var _size_modifiers : Array[StatModifier] = []
@@ -82,9 +83,6 @@ var _draw_starts : Dictionary[Card, int] = {}
 var _is_turn := false
 # True once the player has discarded a card this turn (can_discard()).
 var _has_discarded := false
-# Shows how many cards the hand holds over its size, above the Panel's right
-# end.
-var _count_label : OutlinedLabel
 
 # --- Lifecycle ---
 
@@ -92,12 +90,6 @@ func _ready() -> void:
 	EventBus.turn_started.connect(_on_turn_started)
 	EventBus.turn_ended.connect(_on_turn_ended)
 	set_process(false)
-	_count_label = OutlinedLabel.new(UiTheme.FontSize.BODY)
-	_count_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	_count_label.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	_count_label.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_panel.add_child(_count_label)
 	# After the card has left or entered, unlike child_exiting_tree.
 	child_order_changed.connect(_update_count)
 	hand_size_changed.connect(_update_count.unbind(1))
@@ -245,18 +237,14 @@ func remove_size_modifier(modifier: StatModifier) -> void:
 		_size_modifiers.erase(modifier)
 		hand_size_changed.emit(get_hand_size())
 
-# Shows "held/size", in OVER_SIZE_COLOR while the hand holds more than its
-# size (after it shrank, or after a draw ability exceeded it). Not while the hand is being freed, when the label may already be gone.
+# Shows how many cards the hand holds and its size on `deck`
+# (Deck.show_hand_count()), which colors it while the hand holds more (after
+# the size shrank, or after a draw ability exceeded it). Not while the hand
+# is being freed, when the deck may already be gone.
 func _update_count() -> void:
-	if is_queued_for_deletion():
+	if not is_instance_valid(deck) or is_queued_for_deletion() or deck.is_queued_for_deletion():
 		return
-	var held := get_cards().size()
-	var limit := get_hand_size()
-	_count_label.text = "%d/%d" % [held, limit]
-	if held > limit:
-		_count_label.add_theme_color_override(&"font_color", OVER_SIZE_COLOR)
-	else:
-		_count_label.remove_theme_color_override(&"font_color")
+	deck.show_hand_count(get_cards().size(), get_hand_size())
 
 # --- Playing ---
 

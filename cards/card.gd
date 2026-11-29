@@ -87,6 +87,13 @@ var invert_art := false:
 	set(value):
 		invert_art = value
 		_update_face()
+## Draws the card greyed out like a used-up card (CardFace), though it
+## isn't one, e.g. the top card of a discard pile (DiscardPile). Set by
+## whoever creates the card, like default_art.
+var greyed_out := false:
+	set(value):
+		greyed_out = value
+		_update_face()
 ## A non-persistent card (INSTANCE) in play that resolves stays where it is,
 ## used up (is_used_up()), instead of being discarded (apply_shift()): it
 ## never triggers again, and it is drawn greyed out (CardFace). E.g. the
@@ -222,6 +229,7 @@ func create_copy() -> Card:
 	copy.default_art = default_art
 	copy.type_color_override = type_color_override
 	copy.invert_art = invert_art
+	copy.greyed_out = greyed_out
 	copy.held_back = held_back
 	for shift : Shift.Type in Shift.Type.values():
 		var change := get_stat(shift) - get_base_stat(shift)

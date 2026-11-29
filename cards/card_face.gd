@@ -104,9 +104,10 @@ const RARITY_COLORS : Dictionary[CardData.Rarity, Color] = {
 	CardData.Rarity.LEGENDARY: Color(1.0, 0.55, 0.1),
 	CardData.Rarity.BOSS: Color(0.9, 0.1, 0.25),
 }
-## A used-up card (Card.is_used_up()) is greyed out: its background and art
-## tint (grey, so the art loses its colors), its border, and everything on
-## its face, which is drawn in USED_UP_MODULATE.
+## A used-up card (Card.is_used_up()), or one set Card.greyed_out, is
+## greyed out: its background and art tint (grey, so the art loses its
+## colors), its border, and everything on its face, which is drawn in
+## USED_UP_MODULATE.
 const USED_UP_COLOR := Color(0.3, 0.3, 0.3)
 const USED_UP_BORDER_COLOR := Color(0.45, 0.45, 0.45)
 const USED_UP_MODULATE := Color(0.6, 0.6, 0.6)
@@ -273,10 +274,10 @@ func update_face() -> void:
 	_watch_counted_zones()
 	update_labels()
 
-# True if the card is drawn greyed out: used up, or expected to die in a
-# forecast.
+# True if the card is drawn greyed out: used up, expected to die in a
+# forecast, or greyed out by whoever made it (Card.greyed_out).
 func _is_greyed() -> bool:
-	return _card.is_used_up() or (_forecast != null and _forecast.killed)
+	return _card.greyed_out or _card.is_used_up() or (_forecast != null and _forecast.killed)
 
 # The face-up card's background and art tint: its type's color
 # (TYPE_COLORS), or Card.type_color_override if it has one.

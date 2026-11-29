@@ -1,8 +1,16 @@
 ## A Card node is only created for a card when it is drawn (Hand.draw_card()).
 ## Its order is hidden: the viewer lists its cards by rarity, then by name.
+## Above the stack it shows its hand's count, "Hand held/size"
+## (show_hand_count(), set by the Hand that draws from it); hidden until then.
 class_name Deck extends CardPile
 
 const VIEW_NOTE := "Sorted by rarity, then A-Z. The draw order is hidden."
+const HAND_COUNT_FORMAT := "Hand %d/%d"
+## The hand count's color while the hand holds more cards than its size.
+const OVER_SIZE_COLOR := Color.ORANGE
+## The hand count's gap above the stack, which it follows as the stack rises
+## (CardPile).
+const HAND_COUNT_GAP := 8.0
 
 ## False keeps the cards in the order they were given, the last one drawn
 ## first (shuffle() does nothing): the tutorial (Tutorial) deals a fixed
@@ -56,6 +64,29 @@ func take_top() -> CardData:
 	var card : CardData = cards.pop_back()
 	_update_count()
 	return card
+
+# --- Hand count ---
+
+# Also keeps the hand count above the stack, which rises with the pile.
+func _update_count() -> void:
+	super()
+	if is_node_ready():
+		var label := $HandCount as Label
+		label.offset_top = _panel.position.y - HAND_COUNT_GAP
+		label.offset_bottom = label.offset_top
+
+## Shows "Hand held/limit" above the stack, in OVER_SIZE_COLOR while `held`
+## is over `limit`. Called by the hand drawing from this deck (Hand), whose
+## _ready can run before this deck's, so the label is looked up here, not
+## with @onready.
+func show_hand_count(held: int, limit: int) -> void:
+	var label := $HandCount as Label
+	label.show()
+	label.text = HAND_COUNT_FORMAT % [held, limit]
+	if held > limit:
+		label.add_theme_color_override(&"font_color", OVER_SIZE_COLOR)
+	else:
+		label.remove_theme_color_override(&"font_color")
 
 # --- Viewing ---
 

@@ -4,6 +4,10 @@
 ## Like a Deck, it holds card definitions, not Card nodes; a discarded Card
 ## node only flies onto the pile before it is freed.
 ##
+## The top card is shown face up and greyed out like a used-up card on the
+## stack (_show_top_card()), once it has landed: a card still flying onto
+## the pile isn't shown there yet.
+##
 ## While the player drags a card over it (has_point()), it shows whether
 ## the card would be discarded there (drop_hint): a ring around the stack
 ## and a line above it, in DROP_COLORS.
@@ -55,6 +59,12 @@ var drop_hint := DropHint.NONE:
 var _drop_label : OutlinedLabel
 # Spaces out the discarded cards' flights onto the pile by discard_gap.
 var _flights := FlightQueue.new()
+# How many discarded cards are still flying onto the pile (discard()). They
+# are the top ones in `cards`, in the order they land.
+var _flights_in_air := 0
+# The top landed card, shown face up on the stack, or null while there is
+# none. Only for showing: it ignores the mouse, so clicks reach the stack.
+var _top_card : Card = null
 
 # --- Lifecycle ---
 
@@ -92,6 +102,8 @@ func add_card(card: CardData) -> void:
 ## spot on the deck, the next to fly is the one on top. The wait is part of
 ## the card's tween, which dies with the card if the scene is freed first.
 func discard(card: Card, from: Vector2) -> void:
+	# Before add_card(), so the stack doesn't show the card before it lands.
+	_flights_in_air += 1
 	add_card(card.data)
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(card)
@@ -107,7 +119,49 @@ func discard(card: Card, from: Vector2) -> void:
 	else:
 		card.z_index = Card.MOVING_Z_INDEX
 	tween.tween_property(card, "position", _panel.position, Animations.duration(discard_duration))
-	tween.tween_callback(card.queue_free)
+	tween.tween_callback(_on_flight_landed.bind(card))
+
+# `card` has landed on the stack: it is freed, and the stack shows it face up
+# in its place.
+func _on_flight_landed(card: Card) -> void:
+	card.queue_free()
+	_flights_in_air -= 1
+	_show_top_card()
+
+# --- Top card ---
+
+# Also shows the new top card, as the count changes whenever `cards` does.
+func _update_count() -> void:
+	super()
+	_show_top_card()
+
+# Shows the top card that has landed face up and greyed out on the stack,
+# under the count (Card.create_for_display(), Card.greyed_out), or none while
+# every card is still flying or the pile is empty. Keeps the shown card if it
+# is still the top one. With no card shown the stack looks empty (faded),
+# even while the first cards fly onto it, so their back doesn't flash on it.
+func _show_top_card() -> void:
+	if not is_node_ready():
+		return
+	var index := cards.size() - 1 - _flights_in_air
+	var top : CardData = cards[index] if index >= 0 else null
+	if _top_card == null or _top_card.data != top:
+		_replace_top_card(top)
+	_panel.modulate.a = EMPTY_ALPHA if _top_card == null else 1.0
+
+# Frees the shown top card and shows `top` instead, or nothing if null.
+func _replace_top_card(top: CardData) -> void:
+	if _top_card != null:
+		_top_card.queue_free()
+		_top_card = null
+	if top == null:
+		return
+	_top_card = Card.create_for_display(top)
+	_top_card.greyed_out = true
+	_top_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_panel.add_child(_top_card)
+	# Over the card back, under the count.
+	_panel.move_child(_top_card, 1)
 
 # --- Drop target ---
 

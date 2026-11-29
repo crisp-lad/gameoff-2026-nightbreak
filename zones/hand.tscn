@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" uid="uid://n22wka7khakv" path="res://zones/hand.gd" id="1_eyfoh"]
 
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_hand"]
+
 [node name="Hand" type="Node2D" unique_id=1778114301]
 script = ExtResource("1_eyfoh")
 
@@ -9,3 +11,4 @@ script = ExtResource("1_eyfoh")
 offset_right = 1300.0
 offset_bottom = 323.0
 mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_hand")

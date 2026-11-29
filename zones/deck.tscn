@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://myvjs83kodwi" path="res://zones/deck.gd" id="1_sdhao"]
 [ext_resource type="Texture2D" uid="uid://bheft5wi3dayq" path="res://assets/cards/art/player_deck.png" id="2_obgqg"]
+[ext_resource type="Script" uid="uid://cvwipnsgyrt5n" path="res://ui/outlined_label.gd" id="3_hcnt"]
 
 [node name="Deck" type="Node2D" unique_id=1678109123]
 script = ExtResource("1_sdhao")
@@ -11,3 +12,14 @@ view_title = "Draw Pile"
 [node name="Panel" type="Panel" parent="." unique_id=2002568777]
 offset_right = 187.0
 offset_bottom = 323.0
+
+[node name="HandCount" type="Label" parent="." unique_id=521015919]
+visible = false
+offset_top = -8.0
+offset_right = 187.0
+offset_bottom = -8.0
+grow_vertical = 0
+text = "Hand 0/0"
+horizontal_alignment = 1
+vertical_alignment = 2
+script = ExtResource("3_hcnt")
