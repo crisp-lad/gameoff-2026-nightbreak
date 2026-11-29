@@ -7,8 +7,8 @@ extends Node
 ## (retry_fight()), or after the boss was defeated rolls the credits
 ## (win_run()). The main menu (MainMenu) starts the game: with a new
 ## run (open_new_run()) or the saved one (resume_saved_run(), then
-## open_game()). The pause menu (PauseMenu) can start a new run mid-fight
-## (open_new_run()).
+## open_game()). The pause menu (PauseMenu) can start the fight again
+## (retry_fight()) or a new run (open_new_run()) mid-fight.
 ##
 ## It also saves the run (RunSave at `save_path`), so the player can resume
 ## it after quitting or a crash: a new run is saved as it starts, and the run
@@ -119,8 +119,9 @@ func continue_run(reward: CardData = null, removed: CardData = null, fight_boss:
 	_save_new_fight()
 	get_tree().reload_current_scene()
 
-## Fights the current fight again after a loss: the same monster with the
-## same deck, the run otherwise as it was. Its seed is kept too
+## Fights the current fight again, after a loss (GameOverDialog) or from the
+## pause menu (PauseMenu): the same monster with the same deck, the run
+## otherwise as it was. Its seed is kept too
 ## (seed_fight()), so it deals as the lost fight did, and as Continue would
 ## after quitting on the defeat screen. Reloads the game scene.
 func retry_fight() -> void:
@@ -142,7 +143,7 @@ func win_run() -> void:
 
 # Defeating the boss ends the run with the game. The save goes now, not when
 # the credits roll, so quitting before them doesn't resume it. A loss keeps
-# it, for Try Again (retry_fight()).
+# it, for Retry Fight (retry_fight()).
 func _on_game_ended(result: GameResult.Type) -> void:
 	if result == GameResult.Type.BOSS_DEFEATED:
 		_clear_save()

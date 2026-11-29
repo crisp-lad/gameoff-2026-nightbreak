@@ -2,9 +2,9 @@
 ## monsters they have defeated this run, when EventBus.game_ended is emitted.
 ## The button moves the run on: after a win, on to the next monster
 ## (RunManager.continue_run()); after a loss, to a new run
-## (RunManager.end_run()). After a loss, a Try Again button also offers to
-## fight the same monster again with the same deck, as often as the player
-## likes (RunManager.retry_fight()).
+## (RunManager.end_run()). After a loss, a Retry Fight button also offers
+## to fight the same monster again with the same deck, as often as the
+## player likes (RunManager.retry_fight()).
 ##
 ## Defeating the boss wins the whole game: instead of this dialog, the
 ## credits roll (RunManager.win_run()) after CREDITS_DELAY (_roll_credits()).
@@ -58,9 +58,10 @@ const MESSAGES : Dictionary[GameResult.Type, String] = {
 	GameResult.Type.OUT_OF_CARDS: "Your hand and deck are both empty and no creature of yours is left in play. The monster wins.",
 	GameResult.Type.BOSS_DEFEATED: "You defeated the boss and won the game!",
 }
-## Shared with the tutorial's own loss window (Tutorial).
-const RETRY_TEXT := "Try Again"
-## The custom action of the Try Again button.
+## Shared with the tutorial's own loss window (Tutorial) and the pause
+## menu (PauseMenu).
+const RETRY_TEXT := "Retry Fight"
+## The custom action of the Retry Fight button.
 const RETRY_ACTION := &"retry"
 const FIGHT_BOSS_TEXT := "FIGHT BOSS"
 ## The custom action of the Fight Boss button.
@@ -337,7 +338,7 @@ func _roll_credits() -> void:
 func get_fight_boss_button() -> Button:
 	return _boss_button
 
-## The Try Again button, shown after a loss.
+## The Retry Fight button, shown after a loss.
 func get_retry_button() -> Button:
 	return _retry_button
 

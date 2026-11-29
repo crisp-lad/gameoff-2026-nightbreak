@@ -9,16 +9,20 @@
 ## Its buttons:
 ## - Resume closes it, as Escape does (AcceptDialog).
 ## - Options opens the options (OptionsDialog), over this menu.
+## - Retry Fight asks first, then starts this fight again from the beginning,
+##   with the same deck and the same draws (RunManager.retry_fight()), as
+##   the game over dialog's button of the same name does after a loss.
 ## - Restart Run asks first, naming the fight it is on, with the main menu's
 ##   New Game question (MainMenu.ABANDON_TEXT), then starts a new random run
 ##   (RunManager.open_new_run()).
 ## - Quit to Menu asks first, then goes back to the main menu (MainMenu). The
 ##   run stays saved as it was when this fight started, so Continue starts
 ##   this fight again (RunManager).
-## In the tutorial (RunManager.tutorial), Restart Tutorial replaces Restart
-## Run and starts the tutorial again straight away, and Quit to Menu asks
-## with TUTORIAL_QUIT_QUESTION: the saved run is never touched there.
-## The options and both questions are this dialog's own children: it is
+## In the tutorial (RunManager.tutorial), Restart Tutorial replaces Retry
+## Fight and Restart Run and starts the tutorial again straight away, and
+## Quit to Menu asks with TUTORIAL_QUIT_QUESTION: the saved run is never
+## touched there.
+## The options and the questions are this dialog's own children: it is
 ## exclusive, and only a window inside it can open over it.
 ##
 ## Its content is built in code the first time it opens (_build_content()),
@@ -32,6 +36,7 @@ const RESUME_TEXT := "Resume"
 const OPTIONS_TEXT := "Options"
 const RESTART_TEXT := "Restart Run"
 const QUIT_TEXT := "Quit to Menu"
+const RETRY_QUESTION := "Start this fight again from the beginning? Its progress so far will be lost."
 const QUIT_QUESTION := "Quit to the main menu? This fight's progress will be lost: Continue starts it again."
 const RESTART_TUTORIAL_TEXT := "Restart Tutorial"
 const TUTORIAL_QUIT_QUESTION := "Quit the tutorial and go back to the main menu?"
@@ -40,6 +45,7 @@ const SPACING := 24
 # Null until the menu first opens (_build_content()).
 var _buttons : VBoxContainer
 var _options : OptionsDialog
+var _retry_dialog : ConfirmationDialog
 var _restart_dialog : ConfirmationDialog
 var _quit_dialog : ConfirmationDialog
 
@@ -58,7 +64,7 @@ func _exit_tree() -> void:
 func _build_content() -> void:
 	if _buttons != null:
 		return
-	# The four buttons replace the dialog's own OK button.
+	# The buttons replace the dialog's own OK button.
 	get_ok_button().hide()
 	_buttons = VBoxContainer.new()
 	_buttons.name = "Buttons"
@@ -68,6 +74,8 @@ func _build_content() -> void:
 	_options.name = "OptionsDialog"
 	_options.unresizable = true
 	add_child(_options)
+	_retry_dialog = _add_question("RetryDialog", GameOverDialog.RETRY_TEXT, RunManager.retry_fight)
+	_retry_dialog.dialog_text = RETRY_QUESTION
 	_restart_dialog = _add_question("RestartDialog", RESTART_TEXT, RunManager.open_new_run)
 	_quit_dialog = _add_question("QuitDialog", QUIT_TEXT, _quit)
 	_quit_dialog.dialog_text = TUTORIAL_QUIT_QUESTION if RunManager.tutorial else QUIT_QUESTION
@@ -76,6 +84,7 @@ func _build_content() -> void:
 	if RunManager.tutorial:
 		_add_button("RestartButton", RESTART_TUTORIAL_TEXT, get_tree().reload_current_scene)
 	else:
+		_add_button("RetryButton", GameOverDialog.RETRY_TEXT, _retry_dialog.popup_centered)
 		_add_button("RestartButton", RESTART_TEXT, _ask_restart)
 	_add_button("QuitButton", QUIT_TEXT, _quit_dialog.popup_centered)
 
@@ -118,9 +127,12 @@ func get_button(text: String) -> Button:
 			return button
 	return null
 
-## The options and the two questions, or null before the menu first opens.
+## The options and the questions, or null before the menu first opens.
 func get_options() -> OptionsDialog:
 	return _options
+
+func get_retry_dialog() -> ConfirmationDialog:
+	return _retry_dialog
 
 func get_restart_dialog() -> ConfirmationDialog:
 	return _restart_dialog
