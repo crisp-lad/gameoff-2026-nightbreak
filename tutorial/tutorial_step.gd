@@ -124,7 +124,8 @@ func until(p_trigger: Trigger, p_value: int = ANY) -> TutorialStep:
 	return self
 
 ## Shows the step whenever its trigger first happens, leaving the actions
-## as they were.
+## as they were. Steps shown at any time with the same trigger all show then,
+## in the order they are listed (e.g. two windows on the first reveal).
 func at_any_time() -> TutorialStep:
 	any_time = true
 	keeps_allowed = true

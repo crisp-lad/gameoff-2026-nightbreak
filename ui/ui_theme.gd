@@ -10,8 +10,7 @@
 ##   Control that sets none gets it.
 ## - HEADING: window titles (the theme's) and the tutorial's, the run
 ##   counter, the pile counts and the forecast label.
-## - NUMBER: the round number, the monster's discard count and the damage
-##   numbers.
+## - NUMBER: the round number and the damage numbers.
 ## A label that isn't BODY sets its size from font_size(), not a theme type
 ## variation: the phone theme can't be removed once merged, so in the tests a
 ## variation would show phone sizes on desktop nodes built after a phone test.

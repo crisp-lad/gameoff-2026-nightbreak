@@ -57,10 +57,11 @@
 ## EventBus.killed for its side.
 ## If the other side has no creature to hit, each attacker lunges at its empty
 ## play area instead and the side is hit directly. A direct hit on the player
-## discards random cards from their hand, more the rarer the attacker
-## (DIRECT_HIT_DISCARDS): the monster's only creature is its starting card,
-## whose rarity is the monster's. A floating text over the play area says how
-## many.
+## discards random cards from their hand, one for each card of the
+## monster's deck, hidden or revealed, and at least MIN_DIRECT_HIT_DISCARDS
+## (get_direct_hit_discards()). A monster's deck size follows its rarity
+## (MonsterData.DECK_SIZES), so rarer monsters make the player discard more.
+## A floating text over the play area says how many.
 ## Damage stays on a card that survives (Card.damage_taken) until it leaves
 ## play: cards don't heal between turns. Only a heal ability (HealAbility)
 ## heals a card, fully, and the monster card heals fully when it runs out of
@@ -103,15 +104,9 @@ const LUNGE_REACH := 0.6
 const HIT_COLOR := Color(1.0, 0.3, 0.3)
 ## Horizontal offsets a hit card shakes through, ending back in place.
 const SHAKE_OFFSETS : Array[float] = [10.0, -10.0, 5.0, 0.0]
-## Cards a direct hit on the player discards from their hand, by the
-## attacker's rarity.
-const DIRECT_HIT_DISCARDS : Dictionary[CardData.Rarity, int] = {
-	CardData.Rarity.COMMON: 1,
-	CardData.Rarity.UNCOMMON: 2,
-	CardData.Rarity.RARE: 3,
-	CardData.Rarity.LEGENDARY: 4,
-	CardData.Rarity.BOSS: 5,
-}
+## Fewest cards a direct hit on the player discards from their hand
+## (get_direct_hit_discards()).
+const MIN_DIRECT_HIT_DISCARDS := 1
 ## The sides poison hurts, and then defeats, in order (poison_tick()).
 const POISON_ORDER : Array[Side.Type] = [Side.Type.MONSTER, Side.Type.PLAYER]
 ## Poison stacks each poisoned creature loses once a round, once its poison
@@ -253,10 +248,18 @@ func _attack_directly(attacker: Card, play_area: PlayArea) -> void:
 	var target := play_area.get_global_center() - attacker.size / 2.0
 	await _lunge(attacker, target, _hit_directly.bind(attacker, play_area))
 
-## How many cards a direct hit by `attacker` makes the player discard, by its
-## rarity (DIRECT_HIT_DISCARDS).
+## How many cards a direct hit by `attacker` makes the player discard: one
+## for each card in its row that isn't a creature, hidden or revealed (for
+## the monster, its deck: revealed cards stay in the row, see Monster), and
+## at least MIN_DIRECT_HIT_DISCARDS.
 static func get_direct_hit_discards(attacker: Card) -> int:
-	return DIRECT_HIT_DISCARDS[attacker.data.rarity]
+	var deck_cards := 0
+	var play_area := attacker.get_play_area()
+	if play_area != null:
+		for card in play_area.get_cards():
+			if card.data != null and not card.data.has_stats():
+				deck_cards += 1
+	return maxi(deck_cards, MIN_DIRECT_HIT_DISCARDS)
 
 # The player discards from their hand (get_direct_hit_discards()); the
 # monster has no hand, so a direct hit on it only emits `hit`.

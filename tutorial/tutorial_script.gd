@@ -179,4 +179,12 @@ static func steps() -> Array[TutorialStep]:
 				+ " makes it stronger. This one gives it thorns. Once no card is hidden, it glows red."
 				+ " Kill it once more to win!") \
 				.at_any_time().at(Target.MONSTER_ROW, Place.BOTTOM),
+		# Explains what the tutorial's fight can't show: its monster is
+		# COMMON with one hidden card, and the player always has a creature.
+		TutorialStep.new(Trigger.REVEALED, "Stronger monsters",
+				"Rarer monsters hide more cards. Deal several full lives' worth of damage in one"
+				+ " round and the monster reveals that many cards at once. If it attacks while your"
+				+ " row is empty, you discard a card from your hand for each of its cards, hidden or"
+				+ " revealed") \
+				.at_any_time().at(Target.MONSTER_ROW, Place.BOTTOM).shown_after(0.0),
 	]

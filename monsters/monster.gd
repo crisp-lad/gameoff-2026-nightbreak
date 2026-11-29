@@ -1,9 +1,6 @@
 ## The monster: plays its cards on game start (play_starting_cards()) and
-## ends its turns straight away. It has no picture of its own: where it sits in
-## the scene (left of its play area) it shows how many cards its attack makes
-## the player discard when they have no creature to block it
-## (get_direct_hit_discards()), with a discard icon, so they can plan for
-## it.
+## ends its turns straight away. It has no picture of its own: it is its
+## starting card, in its play area.
 class_name Monster extends Node2D
 
 ## Which monster this is: its starting card and its deck. Set in the scene.
@@ -26,19 +23,10 @@ const STARTING_CARD_ART : Texture2D = preload("res://assets/cards/art/generic_mo
 const STARTING_CARD_SCALE := 1.1
 ## Shown on the monster's face-down cards (Card.back_art).
 const CARD_BACK_ART : Texture2D = preload("res://assets/cards/art/monster_deck.png")
-## The discard count's icon (a card tossed away with a red arrow down), as
-## tall as its text (UiTheme's NUMBER size). Its left edge is at the
-## monster's position, vertically centred on it.
-const DISCARD_ICON : Texture2D = preload("res://assets/icons/discard.svg")
-
-# The discard icon and count, hidden while the monster has no creature.
-var _discard_display : HBoxContainer
-var _discard_label : OutlinedLabel
 
 # --- Lifecycle ---
 
 func _ready() -> void:
-	_build_discard_display()
 	EventBus.game_started.connect(play_starting_cards)
 	EventBus.turn_started.connect(_on_turn_started)
 
@@ -83,7 +71,6 @@ func play_starting_cards() -> void:
 		else:
 			push_error("Monster: deck cards must be MODIFIER or INSTANCE with no player-only ability, not played: %s" % _describe(card))
 	_update_last_life_glow()
-	_update_discards()
 
 # Gives the starting card LAST_LIFE_GLOW once no card is face down. Runs once
 # the cards are played and every time one is revealed. The starting card is found as the monster's only
@@ -110,47 +97,3 @@ static func _describe(card: CardData) -> String:
 func _on_turn_started(side: Side.Type) -> void:
 	if side == Side.Type.MONSTER and turn_manager != null:
 		turn_manager.end_turn.call_deferred(Side.Type.MONSTER)
-
-# --- Discards ---
-
-## How many cards the monster's attack makes the player discard when they
-## have no creature to block it: the sum over its creatures
-## (Combat.get_direct_hit_discards()). Its only creature is the starting
-## card, so this follows the monster's rarity.
-func get_direct_hit_discards() -> int:
-	if play_area == null:
-		return 0
-	var total := 0
-	for creature in play_area.get_creatures():
-		total += Combat.get_direct_hit_discards(creature)
-	return total
-
-## True while the discard count is shown: once the monster has a creature in
-## play.
-func is_discard_shown() -> bool:
-	return _discard_display.visible
-
-# Shows get_direct_hit_discards(). Runs once the cards are played: rarity
-# never changes, and the starting card only leaves play when the game ends.
-func _update_discards() -> void:
-	_discard_label.text = "-%d" % get_direct_hit_discards()
-	_discard_display.visible = play_area != null and not play_area.get_creatures().is_empty()
-
-# DISCARD_ICON, scaled to the text, then the count.
-func _build_discard_display() -> void:
-	var font_size := UiTheme.font_size(UiTheme.FontSize.NUMBER)
-	_discard_display = HBoxContainer.new()
-	_discard_display.name = "Discards"
-	_discard_display.position = Vector2(0.0, -font_size / 2.0)
-	_discard_display.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_discard_display.visible = false
-	var icon := TextureRect.new()
-	icon.texture = DISCARD_ICON
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.custom_minimum_size = Vector2.ONE * font_size
-	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_discard_display.add_child(icon)
-	_discard_label = OutlinedLabel.new(UiTheme.FontSize.NUMBER)
-	_discard_display.add_child(_discard_label)
-	add_child(_discard_display)
