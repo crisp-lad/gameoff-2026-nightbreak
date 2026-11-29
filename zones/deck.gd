@@ -2,7 +2,7 @@
 ## Its order is hidden: the viewer lists its cards by rarity, then by name.
 class_name Deck extends CardPile
 
-const VIEW_NOTE := "Sorted by rarity, then A-Z. The draw order stays hidden."
+const VIEW_NOTE := "Sorted by rarity, then A-Z. The draw order is hidden."
 
 ## False keeps the cards in the order they were given, the last one drawn
 ## first (shuffle() does nothing): the tutorial (Tutorial) deals a fixed

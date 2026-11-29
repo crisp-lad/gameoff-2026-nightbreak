@@ -25,6 +25,7 @@ general/default_playback_type.web=0
 EventBus="*uid://3damh44u6cyp"
 RunManager="*uid://dcqhgu63u1mnh"
 Audio="*uid://y1d4qwfsewp5"
+WindowLock="*uid://h3e0g1rqfrc5"
 
 [debug]
 
