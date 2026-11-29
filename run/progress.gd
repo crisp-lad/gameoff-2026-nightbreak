@@ -10,6 +10,10 @@
 ## - A monster counts as defeated when the player moves on after the win
 ##   (RunManager.continue_run()), so quitting on the win screen and winning
 ##   the fight again doesn't count it twice; the boss when it is defeated.
+## - A monster counts as fought when a fight against it starts
+##   (RunManager, EventBus.game_started), won, lost or left; the card gallery
+##   (CardGallery) shows only the monsters fought (has_fought()), the others
+##   face down.
 ## - The tutorial's run never counts.
 ##
 ## Each time a counter changes, every Unlock in UNLOCK_DIR whose condition
@@ -37,6 +41,8 @@ static var path := PATH
 static var runs_played := 0
 static var monsters_defeated := 0
 static var bosses_defeated := 0
+## The ids (monster_id()) of the monsters fought, in the order first fought.
+static var monsters_fought : Array[String] = []
 ## The ids (Unlock.get_id()) of the unlocks reached.
 static var unlocked : Array[String] = []
 ## The ids of the unlocks reached that the player wasn't told of yet.
@@ -63,6 +69,7 @@ static func load_saved() -> void:
 		runs_played = _read_count(file, "runs_played")
 		monsters_defeated = _read_count(file, "monsters_defeated")
 		bosses_defeated = _read_count(file, "bosses_defeated")
+		_read_ids(file, "monsters_fought", monsters_fought)
 		_read_ids(file, "unlocked", unlocked)
 		_read_ids(file, "unannounced", unannounced)
 	_check_unlocks()
@@ -75,6 +82,7 @@ static func save() -> void:
 	file.set_value(SECTION, "runs_played", runs_played)
 	file.set_value(SECTION, "monsters_defeated", monsters_defeated)
 	file.set_value(SECTION, "bosses_defeated", bosses_defeated)
+	file.set_value(SECTION, "monsters_fought", monsters_fought)
 	file.set_value(SECTION, "unlocked", unlocked)
 	file.set_value(SECTION, "unannounced", unannounced)
 	var error := file.save(path)
@@ -90,6 +98,7 @@ static func reset() -> void:
 	runs_played = 0
 	monsters_defeated = 0
 	bosses_defeated = 0
+	monsters_fought.clear()
 	unlocked.clear()
 	unannounced.clear()
 	_unlocks_loaded = false
@@ -126,6 +135,14 @@ static func record_monster_defeated(boss: bool) -> void:
 		bosses_defeated += 1
 	_changed()
 
+## Counts `monster` as fought (see the class comment) and saves, if it
+## wasn't yet.
+static func record_monster_fought(monster: MonsterData) -> void:
+	if has_fought(monster):
+		return
+	monsters_fought.append(monster_id(monster))
+	save()
+
 static func _changed() -> void:
 	_check_unlocks()
 	save()
@@ -144,6 +161,18 @@ static func _count(condition: Unlock.Condition) -> int:
 		Unlock.Condition.BOSSES_DEFEATED:
 			return bosses_defeated
 	return runs_played
+
+# --- Monsters ---
+
+## Whether the player fought `monster` (record_monster_fought()).
+static func has_fought(monster: MonsterData) -> bool:
+	load_saved()
+	return monsters_fought.has(monster_id(monster))
+
+## `monster`'s id, saved in monsters_fought: its file's name, so it survives
+## the pool folder moving.
+static func monster_id(monster: MonsterData) -> String:
+	return monster.resource_path.get_file().get_basename()
 
 # --- Unlocks ---
 

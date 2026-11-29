@@ -20,7 +20,9 @@ extends Node
 ## first lost fight or the boss's defeat (Run.counted, saved with the run so
 ## a retried fight doesn't count it again), and a monster as defeated when
 ## the player moves on after the win (continue_run()), or the boss's defeat.
-## Never the tutorial's run.
+## It also counts each monster as fought as its fight starts
+## (Progress.record_monster_fought()), for the card gallery. Never the
+## tutorial's run.
 ##
 ## It also saves the run (RunSave at `save_path`), so the player can resume
 ## it after quitting or a crash: a new run is saved as it starts, and the run
@@ -69,6 +71,7 @@ var _fight_seed := 0
 
 func _ready() -> void:
 	saving = get_tree().get_script() == null
+	EventBus.game_started.connect(_on_game_started)
 	EventBus.game_ended.connect(_on_game_ended)
 
 # --- Run ---
@@ -163,6 +166,12 @@ func end_run() -> void:
 func win_run() -> void:
 	run = null
 	Credits.roll(get_tree(), true)
+
+# The game reads the run before game_started (Game), so `run.monster` is the
+# monster of the fight starting.
+func _on_game_started() -> void:
+	if not tutorial and run != null:
+		Progress.record_monster_fought(run.monster)
 
 # Defeating the boss ends the run with the game. The save goes now, not when
 # the credits roll, so quitting before them doesn't resume it. A loss keeps

@@ -15,6 +15,12 @@
 ## The Hide decks button, shown on that tab only, shows every monster's
 ## starting card alone instead, in one grid per rarity (`show_decks`).
 ##
+## A monster the player hasn't fought yet (Progress.has_fought()) shows as one
+## face-down card with the monster deck's back (Monster.style_deck_card()),
+## under NOT_FOUGHT_TEXT, with or without decks: the player sees how many
+## monsters each rarity holds, but not what they are or how large their
+## decks are. It doesn't open in the viewer, which would show its face.
+##
 ## The scene holds a real ShiftToken, so the cards dim the ability of the
 ## shift that won't trigger and show their damage and armor icons as they do
 ## in the hand, and the background and border follow the shift. The Shift
@@ -48,6 +54,8 @@ const HINT_TEXT := "Click a card to read it."
 ## (Unlock.get_condition_text()).
 const LOCKED_TEXT := "LOCKED: %s to unlock"
 const MOBILE_HINT_TEXT := "Tap a card to read it."
+## Above a monster not fought yet, in place of its name.
+const NOT_FOUGHT_TEXT := "Not fought yet"
 
 ## The shift token the cards follow. Set in the scene.
 @export var shift_token : ShiftToken
@@ -109,11 +117,16 @@ func _update_decks_button() -> void:
 func _add_page(tab_name: String) -> CardShelf:
 	var page := CardShelf.new()
 	page.name = tab_name
-	page.card_clicked.connect(viewer.show_card)
-	page.card_viewed.connect(viewer.show_card)
+	page.card_clicked.connect(_view)
+	page.card_viewed.connect(_view)
 	_tabs.add_child(page)
 	pages.append(page)
 	return page
+
+# Opens `card` in the viewer, unless it is face down (a monster not fought).
+func _view(card: Card) -> void:
+	if card.revealed:
+		viewer.show_card(card)
 
 func _fill_player(page: CardShelf) -> void:
 	var cards := Progress.get_available(StartingDeck.load_card_pool(StartingDeck.CARD_DIR))
@@ -147,7 +160,8 @@ func _fill_monsters() -> void:
 		if not show_decks:
 			var starting : Array[Card] = []
 			starting.assign(tier.map(func(monster: MonsterData) -> Card:
-				return _create_starting_card(monster)))
+				return _create_starting_card(monster) if Progress.has_fought(monster) \
+						else _create_hidden_card(monster)))
 			page.add_cards(starting)
 			continue
 		var flow := HFlowContainer.new()
@@ -167,13 +181,26 @@ static func _create_starting_card(monster: MonsterData) -> Card:
 	Monster.style_starting_card(card)
 	return card
 
+# `monster` not fought yet: its starting card face down, with the monster
+# deck's back.
+static func _create_hidden_card(monster: MonsterData) -> Card:
+	var card := Card.create(monster.starting_card)
+	Monster.style_deck_card(card)
+	card.revealed = false
+	return card
+
 # `monster`'s name and deck size above its starting card and its deck cards
-# in one row of `page`, styled as in a fight.
+# in one row of `page`, styled as in a fight. A monster not fought yet shows
+# NOT_FOUGHT_TEXT above one face-down card instead.
 static func _monster_block(page: CardShelf, monster: MonsterData) -> VBoxContainer:
 	var block := VBoxContainer.new()
 	var label := Label.new()
-	label.text = "%s, deck of %d" % [monster.starting_card.display_name, monster.deck.size()]
 	block.add_child(label)
+	if not Progress.has_fought(monster):
+		label.text = NOT_FOUGHT_TEXT
+		block.add_child(page.card_row([_create_hidden_card(monster)] as Array[Card], HBoxContainer.new()))
+		return block
+	label.text = "%s, deck of %d" % [monster.starting_card.display_name, monster.deck.size()]
 	var cards : Array[Card] = [_create_starting_card(monster)]
 	for data in monster.deck:
 		var card := Card.create(data)
