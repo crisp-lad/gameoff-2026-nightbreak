@@ -84,7 +84,7 @@ const MOBILE_MIN_CARD_SCALE := 1.25
 const EMPTY_TEXT := "No cards."
 const TITLE_FORMAT := "%s (%d)"
 ## The note under a card shown with show_card() that has cards attached.
-const ATTACHED_NOTE := "With its attached cards, oldest first."
+const ATTACHED_NOTE := "With its attached cards."
 ## The note under a creature shown with show_card() that is held back
 ## (Card.held_back), saying how to let it attack again (PlayArea): by a
 ## click, or a tap on a phone (MobileUi).
