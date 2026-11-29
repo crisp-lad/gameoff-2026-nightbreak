@@ -19,8 +19,8 @@
 ##
 ## Its own canvas layer (LAYER), above every layer of the game, the card
 ## viewer's included. It runs while the tree is paused, as Tutorial pauses
-## it while a window shows. On a phone (MobileUi) the window, its text and
-## its buttons are larger.
+## it while a window shows. Its look, text sizes and button size are every
+## window's (UiTheme), larger on a phone (MobileUi), as is its width.
 class_name TutorialPopup extends CanvasLayer
 
 ## Emitted when the window closes: `button` is the index in show_window()'s
@@ -31,27 +31,12 @@ signal closed(button: int)
 const LAYER := 6
 ## The middle of the rows, which run from x 160 to 1460 (game.tscn).
 const BOARD_CENTER_X := 810.0
-## The width of the window's text, its text sizes and its buttons' size, on
-## desktop and on a phone (MobileUi). On a phone the window is as wide as
-## the rows.
+## The width of the window's text, on desktop and on a phone (MobileUi). On
+## a phone the window is as wide as the rows.
 const WIDTH := 900.0
 const MOBILE_WIDTH := 1240.0
-const TITLE_FONT_SIZE := 36
-const MOBILE_TITLE_FONT_SIZE := 52
-const TEXT_FONT_SIZE := 28
-const MOBILE_TEXT_FONT_SIZE := 40
-const BUTTON_SIZE := Vector2(240.0, 64.0)
-const MOBILE_BUTTON_SIZE := Vector2(360.0, 100.0)
-## The gap between the window and the screen's edge, and inside the window.
+## The gap between the window and the screen's edge.
 const MARGIN := 32
-const PADDING := 28
-const SPACING := 20
-## The main menu's colors: a dark night blue, and gold for the border, the
-## title and the ring.
-const BACKGROUND_COLOR := Color(0.05, 0.06, 0.1, 0.96)
-const GOLD := Color(0.95, 0.8, 0.5)
-const BORDER_WIDTH := 3
-const CORNER_RADIUS := 12
 ## How dark the backdrop dims the board.
 const DIM_COLOR := Color(0.0, 0.0, 0.0, 0.45)
 ## The ring: its gap around the target, its width, how much wider it gets at
@@ -95,46 +80,38 @@ func _build() -> void:
 	add_child(_backdrop)
 	_panel = PanelContainer.new()
 	_panel.name = "Window"
-	_panel.add_theme_stylebox_override(&"panel", _panel_style())
+	_panel.add_theme_stylebox_override(&"panel", UiTheme.window_style())
 	_panel.minimum_size_changed.connect(_place_window)
 	# Only its buttons take clicks, so a window with none lets every one through.
 	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_panel)
 	var content := VBoxContainer.new()
 	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	content.add_theme_constant_override(&"separation", SPACING)
+	content.add_theme_constant_override(&"separation", UiTheme.SPACING)
 	_panel.add_child(content)
 	var header := HBoxContainer.new()
 	header.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	header.add_theme_constant_override(&"separation", SPACING)
+	header.add_theme_constant_override(&"separation", UiTheme.SPACING)
 	content.add_child(header)
-	_title = _add_label(header, "Title", MOBILE_TITLE_FONT_SIZE if MobileUi.enabled else TITLE_FONT_SIZE)
-	_title.add_theme_color_override(&"font_color", GOLD)
+	_title = _add_label(header, "Title")
+	_title.add_theme_font_size_override(&"font_size", UiTheme.font_size(UiTheme.FontSize.HEADING))
+	_title.add_theme_color_override(&"font_color", UiTheme.GOLD)
 	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_buttons = HBoxContainer.new()
 	_buttons.name = "Buttons"
 	_buttons.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_buttons.add_theme_constant_override(&"separation", SPACING)
+	_buttons.add_theme_constant_override(&"separation", UiTheme.SPACING)
 	header.add_child(_buttons)
-	_text = _add_label(content, "Text", MOBILE_TEXT_FONT_SIZE if MobileUi.enabled else TEXT_FONT_SIZE)
+	_text = _add_label(content, "Text")
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_text.custom_minimum_size.x = MOBILE_WIDTH if MobileUi.enabled else WIDTH
 
-func _add_label(parent: Node, label_name: String, font_size: int) -> Label:
+# A label at the theme's text size (UiTheme's BODY).
+func _add_label(parent: Node, label_name: String) -> Label:
 	var label := Label.new()
 	label.name = label_name
-	label.add_theme_font_size_override(&"font_size", font_size)
 	parent.add_child(label)
 	return label
-
-func _panel_style() -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = BACKGROUND_COLOR
-	style.border_color = GOLD
-	style.set_border_width_all(BORDER_WIDTH)
-	style.set_corner_radius_all(CORNER_RADIUS)
-	style.set_content_margin_all(PADDING)
-	return style
 
 # --- Window ---
 
@@ -220,9 +197,7 @@ func _new_button(button_text: String, index: int) -> Button:
 	var button := Button.new()
 	button.name = "Button%d" % index
 	button.text = button_text
-	button.custom_minimum_size = MOBILE_BUTTON_SIZE if MobileUi.enabled else BUTTON_SIZE
-	button.add_theme_font_size_override(&"font_size",
-			MOBILE_TEXT_FONT_SIZE if MobileUi.enabled else TEXT_FONT_SIZE)
+	button.custom_minimum_size = UiTheme.button_size()
 	Audio.bind_button(button)
 	button.pressed.connect(_on_button_pressed.bind(index))
 	return button
@@ -283,4 +258,4 @@ func _draw_backdrop() -> void:
 	if _ring_hidden:
 		return
 	var swell := 0.5 - 0.5 * cos(TAU * _pulse_time / PULSE_PERIOD)
-	_backdrop.draw_rect(hole, GOLD, false, RING_WIDTH + RING_PULSE * swell)
+	_backdrop.draw_rect(hole, UiTheme.GOLD, false, RING_WIDTH + RING_PULSE * swell)

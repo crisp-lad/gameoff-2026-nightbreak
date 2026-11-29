@@ -6,15 +6,12 @@ class_name RunCounter extends Control
 
 const TEXT := "Fight %d"
 const BOSS_TEXT := "Fight %d · Boss"
-## Font size of the text, on desktop and on a phone (MobileUi).
-const FONT_SIZE := 36
-const MOBILE_FONT_SIZE := 48
 
 var _label : OutlinedLabel
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_label = OutlinedLabel.new(MOBILE_FONT_SIZE if MobileUi.enabled else FONT_SIZE)
+	_label = OutlinedLabel.new(UiTheme.FontSize.HEADING)
 	_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_label.vertical_alignment = VERTICAL_ALIGNMENT_TOP

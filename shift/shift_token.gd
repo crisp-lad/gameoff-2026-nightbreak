@@ -26,10 +26,6 @@ const GROUP := &"shift_token"
 const PULSE_SCALE := 0.08
 const PULSE_PERIOD := 1.6
 
-## Font size of the round number on the icon, on desktop and on a phone.
-const ROUND_FONT_SIZE := 48
-const MOBILE_ROUND_FONT_SIZE := 64
-
 ## Icons the token shows for each shift. Set in the scene.
 @export var day_icon : Texture2D
 @export var night_icon : Texture2D
@@ -203,7 +199,7 @@ func _on_click_area_input(event: InputEvent) -> void:
 
 # Centred on the icon, over it.
 func _add_round_label() -> void:
-	_round_label = OutlinedLabel.new(MOBILE_ROUND_FONT_SIZE if MobileUi.enabled else ROUND_FONT_SIZE)
+	_round_label = OutlinedLabel.new(UiTheme.FontSize.NUMBER)
 	_round_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_round_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	var icon_size := _icon.get_rect().size * _icon.scale

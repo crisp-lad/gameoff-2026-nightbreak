@@ -82,15 +82,15 @@ const ATTACHED_NOTE := "With its attached cards, oldest first."
 const HELD_NOTE := "Held back: it won't attack. %s it to let it attack again."
 ## Width of each column of panels beside the dialog. Wider on a phone, where
 ## the text is larger. Either fits beside a single card's dialog.
-const KEYWORDS_WIDTH := 380.0
+const KEYWORDS_WIDTH := 560.0
 const MOBILE_KEYWORDS_WIDTH := 600.0
 ## Space between the dialog and a column, between a column and the screen's
 ## edges, and between two panels.
 const KEYWORDS_GAP := 16.0
 const KEYWORD_SPACING := 8
-## Each keyword panel: its background, border and the space inside it.
-const KEYWORD_PANEL_COLOR := Color(0.16, 0.16, 0.19)
-const KEYWORD_BORDER_COLOR := Color(0.38, 0.38, 0.44)
+## Each keyword panel looks like a window (UiTheme.window_style()), with a
+## thinner border and less space inside.
+const KEYWORD_BORDER_WIDTH := 1
 const KEYWORD_PANEL_PADDING := 10.0
 const MOBILE_KEYWORD_PANEL_PADDING := 16.0
 ## The overlay's canvas layer: above every layer of the game scene (the
@@ -327,21 +327,10 @@ func _clear(holder: Control) -> void:
 		holder.remove_child(panel)
 		panel.queue_free()
 
-## The dialog's rect on screen as drawn, with its frame and title bar: its
-## position and size leave them out. The frame is the window's embedded
-## border, grown past that rect by its expand margins.
+## The dialog's rect on screen as drawn, with its frame and title bar
+## (UiTheme.frame_rect()).
 func get_frame_rect() -> Rect2:
-	var rect := Rect2(position, size)
-	var border := get_theme_stylebox(&"embedded_border")
-	if border is StyleBoxFlat:
-		var flat := border as StyleBoxFlat
-		rect = rect.grow_individual(flat.expand_margin_left, flat.expand_margin_top,
-				flat.expand_margin_right, flat.expand_margin_bottom)
-	elif border is StyleBoxTexture:
-		var texture := border as StyleBoxTexture
-		rect = rect.grow_individual(texture.expand_margin_left, texture.expand_margin_top,
-				texture.expand_margin_right, texture.expand_margin_bottom)
-	return rect
+	return UiTheme.frame_rect(self)
 
 # Creates the overlay next to the dialog: a backdrop over the whole screen
 # that closes the dialog when clicked, and the columns over it.
@@ -380,14 +369,8 @@ func _on_column_input(event: InputEvent) -> void:
 # (`text`, BBCode).
 func _create_keyword_panel(text: String, width: float) -> PanelContainer:
 	var padding := MOBILE_KEYWORD_PANEL_PADDING if MobileUi.enabled else KEYWORD_PANEL_PADDING
-	var style := StyleBoxFlat.new()
-	style.bg_color = KEYWORD_PANEL_COLOR
-	style.border_color = KEYWORD_BORDER_COLOR
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(6)
-	style.set_content_margin_all(padding)
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override(&"panel", style)
+	panel.add_theme_stylebox_override(&"panel", UiTheme.window_style(padding, KEYWORD_BORDER_WIDTH))
 	# Passes drags and the mouse wheel on to the column, which scrolls.
 	panel.mouse_filter = Control.MOUSE_FILTER_PASS
 	var label := RichTextLabel.new()

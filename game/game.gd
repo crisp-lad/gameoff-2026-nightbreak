@@ -13,7 +13,7 @@ extends Node2D
 # the player's options too (once; the main menu usually did already), so
 # the pause menu's options start from them when the scene runs on its own.
 func _init() -> void:
-	MobileUi.apply_theme()
+	UiTheme.apply()
 	Settings.load_saved()
 
 # Runs after every child's _ready, so the deck and monster are set before

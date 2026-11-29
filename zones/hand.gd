@@ -55,11 +55,8 @@ signal dragging_changed(dragging: bool)
 ## How much the card under the mouse is enlarged so it can be read.
 @export var hover_scale : float = 1.5
 
-## The count above the hand: its font size (larger on a phone, MobileUi),
-## and its color while the hand holds more cards than its size (after the
-## size shrank, or a draw ability exceeded it).
-const COUNT_FONT_SIZE := 28
-const MOBILE_COUNT_FONT_SIZE := 36
+## The count above the hand's color while the hand holds more cards than its
+## size (after the size shrank, or a draw ability exceeded it).
 const OVER_SIZE_COLOR := Color.ORANGE
 
 # Changes to the hand size from abilities. Each one is a unique object, so
@@ -95,7 +92,7 @@ func _ready() -> void:
 	EventBus.turn_started.connect(_on_turn_started)
 	EventBus.turn_ended.connect(_on_turn_ended)
 	set_process(false)
-	_count_label = OutlinedLabel.new(MOBILE_COUNT_FONT_SIZE if MobileUi.enabled else COUNT_FONT_SIZE)
+	_count_label = OutlinedLabel.new(UiTheme.FontSize.BODY)
 	_count_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	_count_label.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_count_label.grow_vertical = Control.GROW_DIRECTION_BEGIN

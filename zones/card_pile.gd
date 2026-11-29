@@ -33,7 +33,6 @@ class_name CardPile extends SideNode
 const MAX_LAYERS := 10
 const LAYER_OFFSET := Vector2(3.0, 3.0)
 const LAYER_BORDER_COLOR := Color(0.0, 0.0, 0.0, 0.6)
-const COUNT_FONT_SIZE := 36
 ## Opacity of the stack while the pile is empty.
 const EMPTY_ALPHA := 0.35
 ## The viewer's note for a pile shown top card first (get_view_note()).
@@ -57,7 +56,7 @@ func _init() -> void:
 	ready.connect(_on_ready)
 
 func _on_ready() -> void:
-	_count_label = OutlinedLabel.new(COUNT_FONT_SIZE)
+	_count_label = OutlinedLabel.new(UiTheme.FontSize.HEADING)
 	_count_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_count_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM

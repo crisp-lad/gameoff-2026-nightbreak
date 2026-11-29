@@ -46,7 +46,7 @@ const BUTTON_FONT_SIZE := 44
 
 # Runs when the scene is created, before any of its UI is set up.
 func _init() -> void:
-	MobileUi.apply_theme()
+	UiTheme.apply()
 	Settings.load_saved()
 
 func _ready() -> void:

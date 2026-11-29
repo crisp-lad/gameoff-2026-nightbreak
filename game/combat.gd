@@ -103,7 +103,6 @@ const LUNGE_REACH := 0.6
 const HIT_COLOR := Color(1.0, 0.3, 0.3)
 ## Horizontal offsets a hit card shakes through, ending back in place.
 const SHAKE_OFFSETS : Array[float] = [10.0, -10.0, 5.0, 0.0]
-const DAMAGE_FONT_SIZE := 40
 ## Cards a direct hit on the player discards from their hand, by the
 ## attacker's rarity.
 const DIRECT_HIT_DISCARDS : Dictionary[CardData.Rarity, int] = {
@@ -456,7 +455,7 @@ func _play_hit_effect(target: Card, amount: int) -> void:
 # coordinates: centred, DIRECT_HIT_TEXT_WIDTH wide.
 static func _play_area_text_position(play_area: PlayArea) -> Vector2:
 	return play_area.to_local(play_area.get_global_center()) \
-			- Vector2(DIRECT_HIT_TEXT_WIDTH / 2.0, DAMAGE_FONT_SIZE)
+			- Vector2(DIRECT_HIT_TEXT_WIDTH / 2.0, UiTheme.font_size(UiTheme.FontSize.NUMBER))
 
 # Floats `text` up from `local_position` in `parent`, centred in `width`, in
 # HIT_COLOR, while it fades over `duration` seconds. Not awaited. Skipped
@@ -465,7 +464,7 @@ func _float_text(parent: Node, text: String, local_position: Vector2, width: flo
 		duration: float) -> void:
 	if not Animations.enabled:
 		return
-	var label := OutlinedLabel.new(DAMAGE_FONT_SIZE)
+	var label := OutlinedLabel.new(UiTheme.FontSize.NUMBER)
 	label.text = text
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.custom_minimum_size.x = width

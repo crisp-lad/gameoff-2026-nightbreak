@@ -39,10 +39,7 @@ const DROP_TEXTS : Dictionary[DropHint, String] = {
 }
 const DROP_RING_WIDTH := 6.0
 const DROP_RING_GAP := 6.0
-## The line's font size (larger on a phone, MobileUi) and its gap above the
-## stack.
-const DROP_FONT_SIZE := 28
-const MOBILE_DROP_FONT_SIZE := 36
+## The line's gap above the stack.
 const DROP_LABEL_GAP := 8.0
 
 ## What the pile shows while a card is dragged over it. The hand sets it
@@ -62,7 +59,7 @@ var _flights := FlightQueue.new()
 # --- Lifecycle ---
 
 func _ready() -> void:
-	_drop_label = OutlinedLabel.new(MOBILE_DROP_FONT_SIZE if MobileUi.enabled else DROP_FONT_SIZE)
+	_drop_label = OutlinedLabel.new(UiTheme.FontSize.BODY)
 	_drop_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_drop_label.visible = false
 	# On the pile, not its Panel, which fades while the pile is empty.

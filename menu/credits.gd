@@ -57,7 +57,7 @@ var _leaving := false
 
 # Runs when the scene is created, before any of its UI is set up.
 func _init() -> void:
-	MobileUi.apply_theme()
+	UiTheme.apply()
 
 func _ready() -> void:
 	back_button.pressed.connect(_go_back)

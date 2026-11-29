@@ -87,14 +87,14 @@ viewer = NodePath("../../HUD/CardViewer")
 layer = 2
 
 [node name="EndTurnButton" type="Button" parent="HUD" unique_id=23973713 node_paths=PackedStringArray("turn_manager")]
-offset_left = 1600.0
-offset_top = 506.0
-offset_right = 1780.0
-offset_bottom = 586.0
+offset_left = 1586.0
+offset_top = 502.0
+offset_right = 1794.0
+offset_bottom = 590.0
 text = "End Turn"
 script = ExtResource("15_endtb")
 turn_manager = NodePath("../../TurnManager")
-mobile_rect = Rect2(1518, 484, 345, 124)
+mobile_rect = Rect2(1518, 480, 345, 132)
 
 [node name="CombatLogButton" type="Button" parent="HUD" unique_id=1772488075 node_paths=PackedStringArray("dialog")]
 offset_left = 16.0

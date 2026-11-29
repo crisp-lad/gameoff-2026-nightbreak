@@ -26,12 +26,10 @@ const STARTING_CARD_ART : Texture2D = preload("res://assets/cards/art/generic_mo
 const STARTING_CARD_SCALE := 1.1
 ## Shown on the monster's face-down cards (Card.back_art).
 const CARD_BACK_ART : Texture2D = preload("res://assets/cards/art/monster_deck.png")
-## The discard count: its icon (a card tossed away with a red arrow down)
-## and font size (larger on a phone, MobileUi). Its left edge is at the
+## The discard count's icon (a card tossed away with a red arrow down), as
+## tall as its text (UiTheme's NUMBER size). Its left edge is at the
 ## monster's position, vertically centred on it.
 const DISCARD_ICON : Texture2D = preload("res://assets/icons/discard.svg")
-const DISCARD_FONT_SIZE := 48
-const MOBILE_DISCARD_FONT_SIZE := 64
 
 # The discard icon and count, hidden while the monster has no creature.
 var _discard_display : HBoxContainer
@@ -140,7 +138,7 @@ func _update_discards() -> void:
 
 # DISCARD_ICON, scaled to the text, then the count.
 func _build_discard_display() -> void:
-	var font_size := MOBILE_DISCARD_FONT_SIZE if MobileUi.enabled else DISCARD_FONT_SIZE
+	var font_size := UiTheme.font_size(UiTheme.FontSize.NUMBER)
 	_discard_display = HBoxContainer.new()
 	_discard_display.name = "Discards"
 	_discard_display.position = Vector2(0.0, -font_size / 2.0)
@@ -153,6 +151,6 @@ func _build_discard_display() -> void:
 	icon.custom_minimum_size = Vector2.ONE * font_size
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_discard_display.add_child(icon)
-	_discard_label = OutlinedLabel.new(font_size)
+	_discard_label = OutlinedLabel.new(UiTheme.FontSize.NUMBER)
 	_discard_display.add_child(_discard_label)
 	add_child(_discard_display)

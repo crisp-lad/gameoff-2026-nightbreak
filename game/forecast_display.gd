@@ -16,9 +16,6 @@
 ## the hand), a creature held back or let attack again, or a shift. A child of the ShiftToken (game.tscn).
 class_name ForecastDisplay extends Node2D
 
-## The label's font size, on desktop and on a phone (MobileUi).
-const FONT_SIZE := 32
-const MOBILE_FONT_SIZE := 48
 ## The label's width, centred under the token, and its gap below the icon.
 const LABEL_WIDTH := 320.0
 const LABEL_GAP := 8.0
@@ -45,7 +42,7 @@ func _ready() -> void:
 
 # Under the token's icon, centred on it.
 func _add_label() -> void:
-	_label = OutlinedLabel.new(MOBILE_FONT_SIZE if MobileUi.enabled else FONT_SIZE)
+	_label = OutlinedLabel.new(UiTheme.FontSize.HEADING)
 	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_label.custom_minimum_size.x = LABEL_WIDTH
 	var icon := get_parent().get_node(^"Icon") as Sprite2D
