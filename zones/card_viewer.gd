@@ -3,7 +3,8 @@
 ## card in the hand or in play with the cards attached to it when the player
 ## right-clicks or long-presses that card (show_card(), CardZone); doing so
 ## on an attached card shows it alone. GameOverDialog also shows its reward
-## and deck cards in it. It shows a title, a note on how
+## and deck cards in it, and UnlockDialog the unlocked cards, each hiding
+## while it is open (show_card_from()). It shows a title, a note on how
 ## the cards are ordered and a grid of the cards. A pile's cards are listed in
 ## the order and with the note the pile gives (CardPile.get_view_cards(),
 ## get_view_note()); the draw pile hides its real order. It shows the cards
@@ -186,6 +187,19 @@ func show_card(card: Card) -> void:
 		notes.append(ATTACHED_NOTE)
 	var discards := Combat.get_direct_hit_discards(card) if _is_monster(card) else 0
 	_show(card.data.display_name, " ".join(notes), shown, discards)
+
+## Shows `card` (show_card()) in place of `dialog`, which hides until this
+## viewer closes and then comes back centered, as it was. For an exclusive
+## dialog showing cards (GameOverDialog, UnlockDialog): no window outside it
+## can open over it, and this viewer can't be a window inside it, since its
+## overlay would then be drawn in that window's viewport, shifted and cut off
+## by it, not over the screen (_create_overlay()).
+func show_card_from(dialog: Window, card: Card) -> void:
+	dialog.hide()
+	show_card(card)
+	visibility_changed.connect(func() -> void:
+		if is_instance_valid(dialog):
+			dialog.popup_centered(), CONNECT_ONE_SHOT)
 
 # True if `card` is the monster's starting card: the creature in the
 # monster's play area.

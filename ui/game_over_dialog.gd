@@ -6,11 +6,12 @@
 ## to fight the same monster again with the same deck, as often as the
 ## player likes (RunManager.retry_fight()).
 ##
-## Below the message it announces what the player just unlocked
-## (Progress.take_announcements()), e.g. the deck builder after their first
-## lost run, in gold with a pulsing glow (`UnlockNote`,
-## UiTheme.create_highlight()): RunManager counts the game before this
-## dialog shows it.
+## Before it shows, `unlock_dialog` announces what the player just unlocked
+## (UnlockDialog.announce()), one unlock after the other, e.g. the first
+## unlocked cards, then the deck builder after their first lost run; this
+## dialog opens once the player has closed the last. RunManager counts the
+## game before this dialog shows it. The unlocks come first because this
+## dialog is exclusive: no window outside it can open over it.
 ##
 ## Defeating the boss wins the whole game: instead of this dialog, the
 ## credits roll (RunManager.win_run()) after CREDITS_DELAY (_roll_credits()).
@@ -25,7 +26,7 @@
 ## On either tab, right-clicking or long-pressing a card (CardPress) shows it
 ## large in `viewer`, with its keywords: this dialog hides meanwhile, since
 ## it is exclusive and the viewer couldn't open over it, and comes back as
-## it was once the viewer closes (_view()).
+## it was once the viewer closes (CardViewer.show_card_from()).
 ## - Reward: the reward cards (Run.pick_rewards()). The player clicks one to
 ##   pick it, which makes it glow; clicking it again picks none, which skips
 ##   the reward. While the deck has no room for another card
@@ -45,8 +46,8 @@
 ## over. That log window is this dialog's own child: this dialog is
 ## exclusive, and only a window inside it can open over it.
 ##
-## Its content (the Message label, the UnlockNote, the Tabs and the Status
-## label) is built in
+## Its content (the Message label, the Tabs and the Status label) is built
+## in
 ## code: an AcceptDialog lays every child over its own dialog_text label, so
 ## the text is in Message instead.
 class_name GameOverDialog extends AcceptDialog
@@ -158,9 +159,11 @@ const MOBILE_DECK_MAX_SCALE := 2.0
 ## Shows a reward or deck card large (_view()). Set in the scene; without
 ## one, cards can't be viewed.
 @export var viewer : CardViewer
+## Says what the game just unlocked, before this dialog shows; null while
+## nothing was unlocked. A sibling of this dialog.
+var unlock_dialog : UnlockDialog
 
 var _message : Label
-var _unlock_note : Label
 var _tabs : TabContainer
 var _reward_note : Label
 var _rewards : HBoxContainer
@@ -179,8 +182,6 @@ var _picked : CardData
 var _removed : Card
 # The last press on a reward card: a click picks it, a long press shows it.
 var _press : CardPress
-# True while this dialog is hidden for the viewer (_view()).
-var _viewing := false
 
 # --- Lifecycle ---
 
@@ -202,8 +203,6 @@ func _ready() -> void:
 	for button : Button in [get_ok_button(), _boss_button, _retry_button, _log_button]:
 		Audio.bind_button(button)
 	custom_action.connect(_on_custom_action)
-	if viewer != null:
-		viewer.visibility_changed.connect(_on_viewer_visibility_changed)
 	_build_content()
 
 func _build_content() -> void:
@@ -212,9 +211,6 @@ func _build_content() -> void:
 	content.add_theme_constant_override(&"separation", UiTheme.SPACING)
 	add_child(content)
 	_message = _add_label(content, "Message")
-	_unlock_note = UiTheme.create_highlight("")
-	_unlock_note.name = "UnlockNote"
-	content.add_child(_unlock_note)
 	_tabs = TabContainer.new()
 	_tabs.name = "Tabs"
 	# The same size on either tab, so switching tabs doesn't resize the dialog.
@@ -274,10 +270,6 @@ func show_result(result: GameResult.Type) -> void:
 	var won := winner == Side.Type.PLAYER
 	var defeated := RunManager.get_run().defeated.size() + (1 if won else 0)
 	_message.text = MESSAGES[result] + DEFEATED_SEPARATORS[winner] + DEFEATED_TEXT % defeated
-	var unlocks := Progress.take_announcements()
-	_unlock_note.visible = not unlocks.is_empty()
-	_unlock_note.text = "\n".join(PackedStringArray(unlocks.map(
-			func(unlock: Unlock) -> String: return unlock.text)))
 	_tabs.visible = _continues
 	_status.visible = _continues
 	_retry_button.visible = not won
@@ -291,7 +283,11 @@ func show_result(result: GameResult.Type) -> void:
 		_show_deck(RunManager.get_run().deck)
 		_tabs.current_tab = 0
 		_update_choices()
-	popup_centered()
+	unlock_dialog = UnlockDialog.announce(get_parent(), viewer)
+	if unlock_dialog != null:
+		unlock_dialog.finished.connect(func() -> void: popup_centered())
+	else:
+		popup_centered()
 
 func _on_custom_action(action: StringName) -> void:
 	match action:
@@ -437,20 +433,11 @@ func _set_picked(card: Card) -> void:
 
 # --- Viewing ---
 
-# Shows `card` large in the viewer, hiding this dialog until it closes
-# (_on_viewer_visibility_changed()). Nothing without a viewer.
+# Shows `card` large in the viewer, hiding this dialog until it closes.
+# Nothing without a viewer.
 func _view(card: Card) -> void:
-	if viewer == null:
-		return
-	_viewing = true
-	hide()
-	viewer.show_card(card)
-
-# Brings this dialog back, as it was, once the viewer it hid for closes.
-func _on_viewer_visibility_changed() -> void:
-	if _viewing and not viewer.visible:
-		_viewing = false
-		popup_centered()
+	if viewer != null:
+		viewer.show_card_from(self, card)
 
 # --- Deck ---
 

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Unlock" format=3]
+
+[ext_resource type="Script" path="res://run/unlock.gd" id="1_unlock"]
+[ext_resource type="Script" path="res://cards/card_data.gd" id="1_data"]
+[ext_resource type="Resource" path="res://cards/pool/sun_crest.tres" id="2_card"]
+[ext_resource type="Resource" path="res://cards/pool/ravager.tres" id="3_card"]
+[ext_resource type="Resource" path="res://cards/pool/nettle_cloak.tres" id="4_card"]
+[ext_resource type="Resource" path="res://cards/pool/spiked_collar.tres" id="5_card"]
+[ext_resource type="Resource" path="res://cards/pool/sharpen.tres" id="6_card"]
+[ext_resource type="Resource" path="res://cards/pool/shield_wall.tres" id="7_card"]
+
+[resource]
+script = ExtResource("1_unlock")
+cards = Array[ExtResource("1_data")]([ExtResource("2_card"), ExtResource("3_card"), ExtResource("4_card"), ExtResource("5_card"), ExtResource("6_card"), ExtResource("7_card")])
+text = "New cards unlocked! From now on, your runs will offer them."

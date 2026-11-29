@@ -20,9 +20,8 @@
 ##
 ## As the first scene, it loads the player's saved options (Settings).
 ## It also tells the player what they unlocked that no game over dialog told
-## them yet (Progress.take_announcements(), `unlock_dialog`, in gold with a
-## pulsing glow, UiTheme.create_highlight()), e.g. after the boss's defeat,
-## which rolls the credits instead.
+## them yet (`unlock_dialog`, UnlockDialog.announce()), e.g. after the boss's
+## defeat, which rolls the credits instead.
 ##
 ## The tools and tests never show it: they run as `-s` scripts, which never
 ## load the main scene, and add the game scene themselves
@@ -36,7 +35,6 @@ class_name MainMenu extends Control
 const SCENE_PATH := "res://menu/main_menu.tscn"
 const CONTINUE_TEXT := "Continue (%s)"
 const ABANDON_TEXT := "Start a new run? Your current run (%s) will be lost."
-const UNLOCK_TITLE := "Unlocked"
 const TUTORIAL_QUESTION := "The tutorial walks you through a fight and explains the game as you play. Play it first?"
 const BUTTON_SIZE := Vector2(560.0, 100.0)
 const BUTTON_FONT_SIZE := 44
@@ -51,8 +49,9 @@ const BUTTON_FONT_SIZE := 44
 @export var options_dialog : OptionsDialog
 @export var new_game_dialog : ConfirmationDialog
 @export var tutorial_dialog : ConfirmationDialog
-## Says what the player unlocked (see the class comment). Built in _ready().
-var unlock_dialog : AcceptDialog
+## Says what the player unlocked (see the class comment), null while there
+## was nothing to tell. Built in _ready().
+var unlock_dialog : UnlockDialog
 
 # Runs when the scene is created, before any of its UI is set up.
 func _init() -> void:
@@ -84,7 +83,7 @@ func _ready() -> void:
 	credits_button.pressed.connect(func() -> void: Credits.roll(get_tree(), false))
 	new_game_dialog.confirmed.connect(RunManager.open_new_run)
 	(new_game_button if continue_button.disabled else continue_button).grab_focus()
-	_announce_unlocks()
+	unlock_dialog = UnlockDialog.announce(self)
 
 ## Gives `button` the menu's size and text size, and its sound.
 static func style_button(button: Button) -> void:
@@ -116,20 +115,3 @@ func _skip_tutorial() -> void:
 	Settings.tutorial_seen = true
 	Settings.save()
 	_on_new_game_pressed()
-
-# Shows what the player unlocked that they weren't told of yet, if anything.
-func _announce_unlocks() -> void:
-	var texts := PackedStringArray(Progress.take_announcements().map(
-			func(unlock: Unlock) -> String: return unlock.text))
-	if texts.is_empty():
-		return
-	unlock_dialog = AcceptDialog.new()
-	unlock_dialog.name = "UnlockDialog"
-	unlock_dialog.title = UNLOCK_TITLE
-	# In gold with a pulsing glow, as in GameOverDialog; an AcceptDialog
-	# lays its child where its own (empty) text would be.
-	unlock_dialog.add_child(UiTheme.create_highlight("\n".join(texts)))
-	unlock_dialog.unresizable = true
-	Audio.bind_button(unlock_dialog.get_ok_button())
-	add_child(unlock_dialog)
-	unlock_dialog.popup_centered()
