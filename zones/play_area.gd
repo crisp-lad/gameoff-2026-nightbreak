@@ -79,9 +79,13 @@ static func get_for_side(p_side: Side.Type) -> PlayArea:
 func get_creatures() -> Array[Card]:
 	var creatures : Array[Card] = []
 	for card in get_cards():
-		if card.revealed and card.data != null and card.data.has_stats():
+		if _is_creature(card):
 			creatures.append(card)
 	return creatures
+
+# True if `card` is a face-up CREATURE (get_creatures()).
+static func _is_creature(card: Card) -> bool:
+	return card.revealed and card.data != null and card.data.has_stats()
 
 ## True if any card here is face down (not yet revealed).
 func has_face_down_card() -> bool:
@@ -434,11 +438,10 @@ func _set_gap_index(index: int) -> void:
 # centred vertically, with a free slot at _gap_index if there is one (a
 # dragged creature's place, laid out as if it were already in the row).
 # Cards may differ in size: a card is as wide as it is drawn (its size times
-# its scale, e.g. the monster's larger starting card, Monster). card_gap
-# apart while the row fits, else the gaps shrink, below zero to overlap, so
-# it fits. Slides them there when the gap changed (_set_gap_index()), else
-# places them at once: the simulation and the tests read the positions right
-# after a layout.
+# its scale, e.g. the monster's larger starting card, Monster). Spaced as
+# _get_spacings() says. Slides them there when the gap changed
+# (_set_gap_index()), else places them at once: the simulation and the tests
+# read the positions right after a layout.
 func _layout_cards() -> void:
 	var slide := _slide_next_layout and Animations.enabled
 	_slide_next_layout = false
@@ -447,28 +450,59 @@ func _layout_cards() -> void:
 		return
 	var gap := clampi(_gap_index, -1, cards.size())
 	var widths : Array[float] = []
+	var creatures : Array[bool] = []
 	for card in cards:
 		widths.append(card.size.x * card.scale.x)
+		creatures.append(_is_creature(card))
 	if gap >= 0:
 		# A dragged creature is drawn at its plain size.
 		widths.insert(gap, cards[0].size.x)
-	var total := 0.0
-	for width in widths:
-		total += width
-	var spacing := card_gap
-	if widths.size() > 1:
-		spacing = minf(card_gap, (_panel.size.x - total) / (widths.size() - 1))
-	var x := (_panel.size.x - total - spacing * (widths.size() - 1)) / 2.0
+		creatures.insert(gap, true)
+	var spacings := _get_spacings(widths, creatures)
+	var row_width := 0.0
+	for width : float in widths + spacings:
+		row_width += width
+	var x := (_panel.size.x - row_width) / 2.0
 	var slot := 0
 	for card in cards:
 		if slot == gap:
-			x += widths[slot] + spacing
+			x += widths[slot] + spacings[slot]
 			slot += 1
 		var height := card.size.y * card.scale.y
 		var y := (_panel.size.y - height) / 2.0 + (HELD_BACK_OFFSET if card.held_back else 0.0)
 		_move_card(card, Vector2(x, y), slide)
-		x += widths[slot] + spacing
+		# The last slot has no spacing after it.
+		x += widths[slot] + (spacings[slot] if slot < spacings.size() else 0.0)
 		slot += 1
+
+# The spacing after each slot of the row but the last, for slots `widths`
+# wide, `creatures` telling which hold a face-up creature. card_gap while the
+# row fits in the Panel. Otherwise only the gaps between two cards that
+# aren't creatures shrink, below zero to overlap, so the row fits: a
+# creature is never covered by its neighbours, so the monster's starting card
+# stands clear of its deck's cards, which overlap each other instead. If
+# every gap is beside a creature, they all shrink alike.
+func _get_spacings(widths: Array[float], creatures: Array[bool]) -> Array[float]:
+	var count := widths.size() - 1
+	var spacings : Array[float] = []
+	spacings.resize(maxi(count, 0))
+	spacings.fill(card_gap)
+	var room := _panel.size.x
+	for width in widths:
+		room -= width
+	if count <= 0 or room >= card_gap * count:
+		return spacings
+	var squeezable : Array[int] = []
+	for i in count:
+		if not creatures[i] and not creatures[i + 1]:
+			squeezable.append(i)
+	if squeezable.is_empty():
+		spacings.fill(room / count)
+		return spacings
+	var squeezed := (room - card_gap * (count - squeezable.size())) / squeezable.size()
+	for i in squeezable:
+		spacings[i] = squeezed
+	return spacings
 
 # Moves `card` to `target`, sliding it there over gap_slide_duration if
 # `slide`, else at once. Either way stops the slide it was already in.
