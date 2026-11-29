@@ -101,6 +101,16 @@ static func filter_closest_rarity(items: Array, _rarity: Rarity, rarity_of: Call
 			return matching
 	return []
 
+## Returns the cards of `cards` of `p_rarity`, sorted by type, then name:
+## the order the card gallery (CardGallery) and the card table tool list them
+## in.
+static func of_rarity(cards: Array[CardData], p_rarity: Rarity) -> Array[CardData]:
+	var tier : Array[CardData] = []
+	tier.assign(cards.filter(func(card: CardData) -> bool: return card.rarity == p_rarity))
+	tier.sort_custom(func(a: CardData, b: CardData) -> bool:
+		return a.type < b.type if a.type != b.type else a.display_name < b.display_name)
+	return tier
+
 # --- Editor ---
 
 func _validate_property(property: Dictionary) -> void:

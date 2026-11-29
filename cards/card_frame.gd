@@ -16,6 +16,16 @@ static func create(card: Card, card_scale: float) -> CardFrame:
 	frame.add_child(card)
 	return frame
 
+## Returns the card held by the frame among `container`'s children at
+## `point`, in `container`'s own coordinates, or null if none.
+static func get_card_at(container: Node, point: Vector2) -> Card:
+	for child in container.get_children():
+		var frame := child as Control
+		if frame != null and frame.get_rect().has_point(point):
+			var cards := Card.get_child_cards(frame)
+			return cards[0] if not cards.is_empty() else null
+	return null
+
 ## Returns the cards held by the frames among `container`'s children, in
 ## child order.
 static func get_cards(container: Node) -> Array[Card]:

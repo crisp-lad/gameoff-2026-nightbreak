@@ -102,23 +102,4 @@ func _on_grid_input(event: InputEvent) -> void:
 	var button := event as InputEventMouseButton
 	if button == null:
 		return
-	var card := _card_at(button.position)
-	if button.button_index == MOUSE_BUTTON_RIGHT and button.pressed:
-		if card != null:
-			card_viewed.emit(card)
-		return
-	if button.button_index != MOUSE_BUTTON_LEFT:
-		return
-	if button.pressed:
-		if card != null:
-			_press.start(button.global_position, card_viewed.emit.bind(card))
-	elif _press.end(button.global_position) and card != null:
-		card_clicked.emit(card)
-
-# The shown card at `point`, in the grid's own coordinates, or null if none.
-func _card_at(point: Vector2) -> Card:
-	for child in _grid.get_children():
-		var frame := child as Control
-		if frame.get_rect().has_point(point):
-			return Card.get_child_cards(frame)[0]
-	return null
+	_press.handle_button(button, CardFrame.get_card_at(_grid, button.position), card_clicked.emit, card_viewed.emit)

@@ -12,6 +12,8 @@
 ##   Game first suggests it (`tutorial_dialog`): Play Tutorial opens it,
 ##   Skip goes on with the new game and doesn't suggest it again. Closing
 ##   the question does neither.
+## - Cards opens the card gallery (CardGallery), every card and monster to
+##   look through.
 ## - Options opens `options_dialog`, Credits rolls the credits (Credits).
 ## - While it first shows, ShaderWarmup compiles the game's shaders out of
 ##   sight, so the first fight doesn't stutter in a browser.
@@ -38,6 +40,7 @@ const BUTTON_FONT_SIZE := 44
 @export var continue_button : Button
 @export var new_game_button : Button
 @export var tutorial_button : Button
+@export var gallery_button : Button
 @export var options_button : Button
 @export var credits_button : Button
 @export var options_dialog : OptionsDialog
@@ -52,7 +55,8 @@ func _init() -> void:
 func _ready() -> void:
 	ShaderWarmup.add_to(self)
 	Audio.play_music(Audio.Music.MAIN)
-	for button : Button in [continue_button, new_game_button, tutorial_button, options_button, credits_button]:
+	for button : Button in [continue_button, new_game_button, tutorial_button, gallery_button, options_button,
+			credits_button]:
 		style_button(button)
 	for dialog : ConfirmationDialog in [new_game_dialog, tutorial_dialog]:
 		for button : Button in [dialog.get_ok_button(), dialog.get_cancel_button()]:
@@ -68,6 +72,7 @@ func _ready() -> void:
 	tutorial_button.pressed.connect(_open_tutorial)
 	tutorial_dialog.confirmed.connect(_open_tutorial)
 	tutorial_dialog.get_cancel_button().pressed.connect(_skip_tutorial)
+	gallery_button.pressed.connect(func() -> void: CardGallery.open(get_tree()))
 	options_button.pressed.connect(options_dialog.popup_centered)
 	credits_button.pressed.connect(func() -> void: Credits.roll(get_tree(), false))
 	new_game_dialog.confirmed.connect(RunManager.open_new_run)

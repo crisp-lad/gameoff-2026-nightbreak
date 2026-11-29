@@ -51,9 +51,7 @@ func play_starting_cards() -> void:
 		return
 	if MonsterData.is_valid_starting_card(data.starting_card):
 		var starting := play_area.play_new_card(data.starting_card, true)
-		starting.default_art = STARTING_CARD_ART
-		starting.type_color_override = CardFace.MONSTER_STARTING_COLOR
-		starting.invert_art = true
+		style_starting_card(starting)
 		starting.scale = Vector2.ONE * STARTING_CARD_SCALE
 	else:
 		push_error("Monster: the starting card must be a CREATURE with no player-only ability, not played: %s" % _describe(data.starting_card))
@@ -64,13 +62,27 @@ func play_starting_cards() -> void:
 	for card in cards:
 		if MonsterData.is_valid_deck_card(card):
 			var face_down := play_area.play_new_card(card, false)
-			face_down.back_art = CARD_BACK_ART
-			face_down.invert_art = true
+			style_deck_card(face_down)
 			face_down.stays_when_resolved = true
 			face_down.turned_face_up.connect(_update_last_life_glow)
 		else:
 			push_error("Monster: deck cards must be MODIFIER or INSTANCE with no player-only ability, not played: %s" % _describe(card))
 	_update_last_life_glow()
+
+## Gives `card` the look of a monster's starting card: STARTING_CARD_ART when
+## it has no art of its own, CardFace.MONSTER_STARTING_COLOR and its art's
+## light and dark swapped. Its size is left to the caller. Also used by the
+## card gallery (CardGallery), so it looks as it does in a fight.
+static func style_starting_card(card: Card) -> void:
+	card.default_art = STARTING_CARD_ART
+	card.type_color_override = CardFace.MONSTER_STARTING_COLOR
+	card.invert_art = true
+
+## Gives `card` the look of a monster's deck card: CARD_BACK_ART while face
+## down, and its art's light and dark swapped like the starting card's.
+static func style_deck_card(card: Card) -> void:
+	card.back_art = CARD_BACK_ART
+	card.invert_art = true
 
 # Gives the starting card LAST_LIFE_GLOW once no card is face down. Runs once
 # the cards are played and every time one is revealed. The starting card is found as the monster's only

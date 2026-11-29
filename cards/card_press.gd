@@ -59,5 +59,22 @@ func end(at: Vector2) -> bool:
 	_pressing = false
 	return click
 
+## Handles a mouse button `event` on `card` (null if none) for a node that
+## takes the input for the cards it shows (CardGrid, CardGallery): a
+## right-click, or a long press, calls `on_view` with the card; a click calls
+## `on_click` with it.
+func handle_button(event: InputEventMouseButton, card: Card, on_click: Callable, on_view: Callable) -> void:
+	if event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
+		if card != null:
+			on_view.call(card)
+		return
+	if event.button_index != MOUSE_BUTTON_LEFT:
+		return
+	if event.pressed:
+		if card != null:
+			start(event.global_position, on_view.bind(card))
+	elif end(event.global_position) and card != null:
+		on_click.call(card)
+
 func _is_near(at: Vector2) -> bool:
 	return at.distance_to(_position) <= CLICK_DISTANCE

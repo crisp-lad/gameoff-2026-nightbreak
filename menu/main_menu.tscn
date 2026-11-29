@@ -4,7 +4,7 @@
 [ext_resource type="Script" uid="uid://3weingcqxduv" path="res://menu/options_dialog.gd" id="2_opts"]
 [ext_resource type="FontFile" uid="uid://0hbb8u8nqhum" path="res://assets/fonts/title/PirataOne-Regular.ttf" id="3_title"]
 
-[node name="MainMenu" type="Control" unique_id=432497849 node_paths=PackedStringArray("continue_button", "new_game_button", "tutorial_button", "options_button", "credits_button", "options_dialog", "new_game_dialog", "tutorial_dialog")]
+[node name="MainMenu" type="Control" unique_id=432497849 node_paths=PackedStringArray("continue_button", "new_game_button", "tutorial_button", "gallery_button", "options_button", "credits_button", "options_dialog", "new_game_dialog", "tutorial_dialog")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -15,6 +15,7 @@ script = ExtResource("1_menu")
 continue_button = NodePath("Buttons/ContinueButton")
 new_game_button = NodePath("Buttons/NewGameButton")
 tutorial_button = NodePath("Buttons/TutorialButton")
+gallery_button = NodePath("Buttons/GalleryButton")
 options_button = NodePath("Buttons/OptionsButton")
 credits_button = NodePath("Buttons/CreditsButton")
 options_dialog = NodePath("OptionsDialog")
@@ -55,12 +56,12 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -280.0
-offset_top = -150.0
+offset_top = -190.0
 offset_right = 280.0
-offset_bottom = 480.0
+offset_bottom = 490.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 24
+theme_override_constants/separation = 16
 
 [node name="ContinueButton" type="Button" parent="Buttons" unique_id=296144487]
 layout_mode = 2
@@ -73,6 +74,10 @@ text = "New Game"
 [node name="TutorialButton" type="Button" parent="Buttons" unique_id=964294826]
 layout_mode = 2
 text = "Tutorial"
+
+[node name="GalleryButton" type="Button" parent="Buttons"]
+layout_mode = 2
+text = "Card Gallery"
 
 [node name="OptionsButton" type="Button" parent="Buttons" unique_id=154289294]
 layout_mode = 2

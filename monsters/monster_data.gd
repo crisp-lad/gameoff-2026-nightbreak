@@ -33,6 +33,12 @@ static func load_all(dir: String) -> Array[MonsterData]:
 			func(resource: Resource) -> bool: return resource is MonsterData))
 	return monsters
 
+## Returns the monsters of `monsters` of `rarity`, in the order given.
+static func of_rarity(monsters: Array[MonsterData], rarity: CardData.Rarity) -> Array[MonsterData]:
+	var tier : Array[MonsterData] = []
+	tier.assign(monsters.filter(func(monster: MonsterData) -> bool: return monster.get_rarity() == rarity))
+	return tier
+
 ## True if `card` can be a monster's starting card: a CREATURE with no
 ## player-only ability (_is_for_monsters()).
 static func is_valid_starting_card(card: CardData) -> bool:
