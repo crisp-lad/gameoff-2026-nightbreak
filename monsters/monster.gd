@@ -21,6 +21,12 @@ const STARTING_CARD_ART : Texture2D = preload("res://assets/cards/art/generic_mo
 ## How much larger the starting card is drawn than the other cards, so it
 ## stands out as the monster itself. PlayArea lays it out at that size.
 const STARTING_CARD_SCALE := 1.1
+## The starting card's z_index, so it is drawn over its deck's cards where a
+## long row (a boss's) overlaps them: child order alone would draw the card
+## to its right on top. Below Card.MOVING_Z_INDEX, so a card flying or
+## lunging is still drawn over it, and the hand and HUD have their own
+## canvas layers above it.
+const STARTING_CARD_Z_INDEX := 1
 ## Shown on the monster's face-down cards (Card.back_art).
 const CARD_BACK_ART : Texture2D = preload("res://assets/cards/art/monster_deck.png")
 
@@ -32,7 +38,8 @@ func _ready() -> void:
 
 # --- Starting cards ---
 
-## Plays `data`'s starting card face up, STARTING_CARD_SCALE times as large,
+## Plays `data`'s starting card face up, STARTING_CARD_SCALE times as large
+## and drawn over the rest of the row (STARTING_CARD_Z_INDEX),
 ## in CardFace.MONSTER_STARTING_COLOR (Card.type_color_override) with its
 ## art's light and dark swapped (Card.invert_art), then every card of its deck in a
 ## random order, face down (showing CARD_BACK_ART), to its right, with
@@ -55,6 +62,7 @@ func play_starting_cards() -> void:
 		starting.type_color_override = CardFace.MONSTER_STARTING_COLOR
 		starting.invert_art = true
 		starting.scale = Vector2.ONE * STARTING_CARD_SCALE
+		starting.z_index = STARTING_CARD_Z_INDEX
 	else:
 		push_error("Monster: the starting card must be a CREATURE with no player-only ability, not played: %s" % _describe(data.starting_card))
 	# A copy, because MonsterData is shared and must not change.
