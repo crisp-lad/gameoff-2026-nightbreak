@@ -49,10 +49,10 @@ const ARMOR_TEXT := "Attacks on it deal that much less damage, with a minimum of
 ## abilities) and the face icons (the stacks on a card), which share them.
 const POISON_TEXT := "On hit, gives the target that much poison. At the end of" \
 		+ " each round, a creature takes its poison as damage, ignoring armor, then" \
-		+ " loses 1 poison."
-const BRITTLE_TEXT := "On hit, gives the target that much brittle. Each brittle lowers its" \
+		+ " loses 1 poison stack."
+const BRITTLE_TEXT := "On hit, gives the target that much brittle. Each brittle lowers" \
 		+ " armor by 1."
-const FRAIL_TEXT := "On hit, gives the target that much frail. Each frail lowers its damage" \
+const FRAIL_TEXT := "On hit, gives the target that much frail. Each frail lowers damage" \
 		+ " by 1."
 ## What pierce does, for the keyword and the face icon.
 const PIERCE_TEXT := "Its attacks ignore up to that much of the target's armor."

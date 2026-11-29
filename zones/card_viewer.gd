@@ -79,7 +79,7 @@ const ATTACHED_NOTE := "With its attached cards, oldest first."
 ## The note under a creature shown with show_card() that is held back
 ## (Card.held_back), saying how to let it attack again (PlayArea): by a
 ## click, or a tap on a phone (MobileUi).
-const HELD_NOTE := "Held back: it won't attack. %s it to let it attack again."
+const HELD_NOTE := "Held back. It won't attack."
 ## Width of each column of panels beside the dialog. Wider on a phone, where
 ## the text is larger. Either fits beside a single card's dialog.
 const KEYWORDS_WIDTH := 560.0
@@ -166,7 +166,7 @@ func show_card(card: Card) -> void:
 		shown.append(attached.create_copy())
 	var notes := PackedStringArray()
 	if card.held_back:
-		notes.append(HELD_NOTE % ("Tap" if MobileUi.enabled else "Click"))
+		notes.append(HELD_NOTE)
 	if shown.size() > 1:
 		notes.append(ATTACHED_NOTE)
 	_show(card.data.display_name, " ".join(notes), shown)
