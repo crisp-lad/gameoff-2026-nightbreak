@@ -2,7 +2,9 @@
 ## monsters they have defeated this run, when EventBus.game_ended is emitted.
 ## The button moves the run on: after a win, on to the next monster
 ## (RunManager.continue_run()); after a loss, to a new run
-## (RunManager.end_run()).
+## (RunManager.end_run()). After a loss, a Try Again button also offers to
+## fight the same monster again with the same deck, as often as the player
+## likes (RunManager.retry_fight()).
 ##
 ## Defeating the boss wins the whole game: instead of this dialog, the
 ## credits roll (RunManager.win_run()) after CREDITS_DELAY (_roll_credits()).
@@ -56,6 +58,10 @@ const MESSAGES : Dictionary[GameResult.Type, String] = {
 	GameResult.Type.OUT_OF_CARDS: "Your hand and deck are both empty and no creature of yours is left in play. The monster wins.",
 	GameResult.Type.BOSS_DEFEATED: "You defeated the boss and won the game!",
 }
+## Shared with the tutorial's own loss window (Tutorial).
+const RETRY_TEXT := "Try Again"
+## The custom action of the Try Again button.
+const RETRY_ACTION := &"retry"
 const FIGHT_BOSS_TEXT := "FIGHT BOSS"
 ## The custom action of the Fight Boss button.
 const FIGHT_BOSS_ACTION := &"fight_boss"
@@ -154,6 +160,7 @@ var _deck : CardGrid
 var _status : Label
 var _boss_note : Label
 var _boss_button : Button
+var _retry_button : Button
 var _log_button : Button
 # Whether the run goes on after the game shown (GameResult.continues_run()).
 var _continues := false
@@ -179,9 +186,11 @@ func _ready() -> void:
 	_boss_button = add_button(FIGHT_BOSS_TEXT, false, FIGHT_BOSS_ACTION)
 	_boss_button.name = "FightBossButton"
 	_style_boss_button()
+	_retry_button = add_button(RETRY_TEXT, false, RETRY_ACTION)
+	_retry_button.name = "RetryButton"
 	_log_button = add_button(COMBAT_LOG_TEXT, false, COMBAT_LOG_ACTION)
 	_log_button.name = "CombatLogButton"
-	for button : Button in [get_ok_button(), _boss_button, _log_button]:
+	for button : Button in [get_ok_button(), _boss_button, _retry_button, _log_button]:
 		Audio.bind_button(button)
 	custom_action.connect(_on_custom_action)
 	if viewer != null:
@@ -255,6 +264,7 @@ func show_result(result: GameResult.Type) -> void:
 	_message.text = MESSAGES[result] + DEFEATED_SEPARATORS[winner] + DEFEATED_TEXT % defeated
 	_tabs.visible = _continues
 	_status.visible = _continues
+	_retry_button.visible = not won
 	var offers_boss := _continues and RunManager.get_run().can_fight_boss()
 	_boss_button.visible = offers_boss
 	_boss_note.visible = offers_boss
@@ -271,6 +281,8 @@ func _on_custom_action(action: StringName) -> void:
 	match action:
 		FIGHT_BOSS_ACTION:
 			_move_on(true)
+		RETRY_ACTION:
+			RunManager.retry_fight()
 		COMBAT_LOG_ACTION:
 			combat_log_dialog.open()
 
@@ -324,6 +336,10 @@ func _roll_credits() -> void:
 ## The Fight Boss button, shown once the boss can be fought.
 func get_fight_boss_button() -> Button:
 	return _boss_button
+
+## The Try Again button, shown after a loss.
+func get_retry_button() -> Button:
+	return _retry_button
 
 ## The button that opens the combat log (combat_log_dialog).
 func get_combat_log_button() -> Button:

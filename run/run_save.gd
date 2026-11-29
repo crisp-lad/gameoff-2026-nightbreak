@@ -3,6 +3,7 @@
 ## resumed run starts again at the beginning of its current fight. That fight
 ## starts from `fight_seed` (RunManager.seed_fight()), so it deals the same
 ## cards in the same order as before, and quitting can't reroll a bad draw.
+## Trying a lost fight again (RunManager.retry_fight()) keeps it too.
 ##
 ## The file is JSON. Cards and monsters are saved by UID (`uid://...`), so a
 ## save survives files being renamed; a file without one (e.g. a balancing

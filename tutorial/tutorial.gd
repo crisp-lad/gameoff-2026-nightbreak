@@ -70,7 +70,6 @@ const WIN_TEXT := "You defeated the monster! In a run you fight monster after mo
 const LOSS_TITLE := "Defeated"
 const LOSS_TEXT := "The monster won this time."
 const MENU_TEXT := "Main Menu"
-const RETRY_TEXT := "Try Again"
 
 ## Set in the scene.
 @export var hand : Hand
@@ -361,10 +360,10 @@ func _on_game_ended(result: GameResult.Type) -> void:
 	var won := GameResult.winner(result) == Side.Type.PLAYER
 	var buttons : Array[String] = [MENU_TEXT]
 	if not won:
-		buttons.push_front(RETRY_TEXT)
+		buttons.push_front(GameOverDialog.RETRY_TEXT)
 	var button := await _show_window(WIN_TITLE if won else LOSS_TITLE, WIN_TEXT if won else LOSS_TEXT,
 			buttons, Rect2(), TutorialStep.Place.MIDDLE)
-	if buttons[button] == RETRY_TEXT:
+	if buttons[button] == GameOverDialog.RETRY_TEXT:
 		get_tree().reload_current_scene()
 	else:
 		get_tree().change_scene_to_file(MainMenu.SCENE_PATH)

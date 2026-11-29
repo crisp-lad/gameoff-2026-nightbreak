@@ -3,8 +3,9 @@ extends Node
 ## Autoload: keeps the current Run across reloads of the game scene. Each
 ## game scene starts a game against the run's monster with the run's deck
 ## (Game), and the game over dialog moves the run on (continue_run()), ends
-## it after a loss (end_run()), or after the boss was defeated rolls the
-## credits (win_run()). The main menu (MainMenu) starts the game: with a new
+## it after a loss (end_run()) or fights the lost fight again
+## (retry_fight()), or after the boss was defeated rolls the credits
+## (win_run()). The main menu (MainMenu) starts the game: with a new
 ## run (open_new_run()) or the saved one (resume_saved_run(), then
 ## open_game()). The pause menu (PauseMenu) can start a new run mid-fight
 ## (open_new_run()).
@@ -15,9 +16,11 @@ extends Node
 ## they picked. A run is saved between fights only, so a resumed run starts
 ## its current fight again from the beginning, with the same cards in the
 ## same order (seed_fight()). Quitting on the win screen before moving on
-## replays the fight just won. The save is deleted as soon as a game ends the
-## run (a loss, or the boss defeated), so a lost fight can't be resumed and
-## played again. Only the game itself saves (`saving`): the tests and tools
+## replays the fight just won. A loss keeps the save, since the player may
+## try the fight again as often as they like: it is deleted only when they
+## give the run up for a new one (end_run(), start_new_run() replacing it),
+## or as soon as the boss is defeated, so the won game can't be resumed.
+## Only the game itself saves (`saving`): the tests and tools
 ## start games of their own, and must neither overwrite the player's run nor
 ## reseed the random numbers they seeded themselves.
 ##
@@ -116,6 +119,13 @@ func continue_run(reward: CardData = null, removed: CardData = null, fight_boss:
 	_save_new_fight()
 	get_tree().reload_current_scene()
 
+## Fights the current fight again after a loss: the same monster with the
+## same deck, the run otherwise as it was. Its seed is kept too
+## (seed_fight()), so it deals as the lost fight did, and as Continue would
+## after quitting on the defeat screen. Reloads the game scene.
+func retry_fight() -> void:
+	get_tree().reload_current_scene()
+
 ## Ends the run after a loss and reloads the game scene, which starts a new
 ## random run.
 func end_run() -> void:
@@ -124,17 +134,17 @@ func end_run() -> void:
 	get_tree().reload_current_scene()
 
 ## Ends the run after the boss was defeated, which wins the game, and rolls
-## the credits (Credits), which go back to the main menu.
+## the credits (Credits), which go back to the main menu. The save is
+## already gone (_on_game_ended()).
 func win_run() -> void:
 	run = null
-	_clear_save()
 	Credits.roll(get_tree(), true)
 
-# The run ends with the game unless the player won a fight that moves it on
-# (GameResult.continues_run()). The save goes now, not when the player
-# leaves the game over dialog, so quitting there doesn't resume it.
+# Defeating the boss ends the run with the game. The save goes now, not when
+# the credits roll, so quitting before them doesn't resume it. A loss keeps
+# it, for Try Again (retry_fight()).
 func _on_game_ended(result: GameResult.Type) -> void:
-	if not GameResult.continues_run(result):
+	if result == GameResult.Type.BOSS_DEFEATED:
 		_clear_save()
 
 # --- Saving ---
