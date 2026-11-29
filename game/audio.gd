@@ -42,6 +42,13 @@ enum Music { MAIN, BASE, BOSS, DAY, NIGHT }
 
 const MUSIC_BUS := &"Music"
 const SFX_BUS := &"SFX"
+## Each bus's level in dB at full volume, under the player's volume option
+## (Settings scales it). The fight music stacks a track and its layers, which
+## alone reach about -12 LUFS and peak past 0 dBFS, so the music sits 10 dB
+## under the sound effects: about -22 LUFS in a fight, with headroom for the
+## boss layer. Set here, not in default_bus_layout.tres, whose bus volumes
+## Settings.apply() replaces.
+const BUS_MIX_DB : Dictionary[StringName, float] = {MUSIC_BUS: -10.0, SFX_BUS: 0.0}
 
 const SFX_STREAMS : Dictionary[Sfx, AudioStream] = {
 	Sfx.BOSS_KILL: preload("uid://bglxrli4t5gj4"),

@@ -4,7 +4,8 @@
 ## them as the game starts (load_saved()).
 ##
 ## - The volumes set the Music and SFX buses' volume (Audio.MUSIC_BUS,
-##   Audio.SFX_BUS); 0 mutes the bus.
+##   Audio.SFX_BUS), scaling each bus's mixing level (Audio.BUS_MIX_DB);
+##   0 mutes the bus.
 ## - The animation speed scales the whole game's clock (Engine.time_scale,
 ##   TIME_SCALES), so every tween, timer and pause plays faster or slower,
 ##   also those that don't go through Animations. Timers that measure the
@@ -31,7 +32,7 @@ const TIME_SCALES : Dictionary[AnimationSpeed, float] = {
 	AnimationSpeed.NORMAL: 1.0,
 	AnimationSpeed.FAST: 1.5,
 }
-## The volumes' default, from 0 (muted) to 1 (as mixed).
+## The volumes' default, from 0 (muted) to 1 (as mixed, Audio.BUS_MIX_DB).
 const DEFAULT_VOLUME := 1.0
 
 ## Whether the options are loaded and saved: on only in the game itself, off
@@ -115,4 +116,4 @@ static func _read(file: ConfigFile, key: String) -> Variant:
 static func _set_bus_volume(bus_name: StringName, volume: float) -> void:
 	var bus := AudioServer.get_bus_index(bus_name)
 	AudioServer.set_bus_mute(bus, volume <= 0.0)
-	AudioServer.set_bus_volume_db(bus, linear_to_db(maxf(volume, 0.0001)))
+	AudioServer.set_bus_volume_db(bus, Audio.BUS_MIX_DB[bus_name] + linear_to_db(maxf(volume, 0.0001)))
