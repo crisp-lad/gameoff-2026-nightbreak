@@ -17,6 +17,8 @@ signal card_clicked(card: Card)
 signal card_viewed(card: Card)
 
 const CARD_SPACING := 16
+# How far below a whole number of columns still counts as it (_fit_grid()).
+const COLUMN_TOLERANCE := 0.001
 
 ## Space around the cards, inside the scrolling area, added to the room
 ## show_cards() is given. Set it before show_cards().
@@ -87,7 +89,9 @@ func _fit_grid(cards: Array[Card], room: Vector2, min_scale: float, max_scale: f
 		best = maxf(best, minf(_fit_scale(columns, card_size.x, room.x),
 				_fit_scale(rows, card_size.y, room.y)))
 	var card_scale := clampf(best, min_scale, max_scale)
-	_grid.columns = clampi(floori((room.x + CARD_SPACING) / (card_size.x * card_scale + CARD_SPACING)),
+	# The best scale often fills the width exactly: without the tolerance,
+	# rounding could count one column fewer than fits and add a row.
+	_grid.columns = clampi(floori((room.x + CARD_SPACING) / (card_size.x * card_scale + CARD_SPACING) + COLUMN_TOLERANCE),
 			1, cards.size())
 	return card_scale
 

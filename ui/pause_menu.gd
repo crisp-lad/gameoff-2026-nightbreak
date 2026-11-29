@@ -13,8 +13,9 @@
 ##   with the same deck and the same draws (RunManager.retry_fight()), as
 ##   the game over dialog's button of the same name does after a loss.
 ## - Restart Run asks first, naming the fight it is on, with the main menu's
-##   New Game question (MainMenu.ABANDON_TEXT), then starts a new random run
-##   (RunManager.open_new_run()).
+##   New Game question (MainMenu.ABANDON_TEXT), then starts a new run
+##   (RunManager.open_new_run(): a random one, or the deck builder once it
+##   is unlocked).
 ## - Quit to Menu asks first, then goes back to the main menu (MainMenu). The
 ##   run stays saved as it was when this fight started, so Continue starts
 ##   this fight again (RunManager).

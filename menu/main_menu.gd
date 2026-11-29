@@ -2,9 +2,9 @@
 ## - Continue resumes the saved run (RunManager.resume_saved_run()) and says
 ##   which fight it is on (RunCounter.describe()). It is disabled while there
 ##   is no saved run, or the save can't be used (RunManager.read_save()).
-## - New Game starts a new run and opens the game
-##   (RunManager.open_new_run()). If that abandons a saved run,
-##   `new_game_dialog` asks first.
+## - New Game starts a new run (RunManager.open_new_run()): it opens the
+##   game, or the deck builder once it is unlocked (DeckBuilder). If that
+##   abandons a saved run, `new_game_dialog` asks first.
 ## - Continue then opens the game (RunManager.open_game()).
 ## - Tutorial opens the tutorial (Tutorial.open()), which never touches the
 ##   saved run, so it needs no question.
@@ -19,6 +19,9 @@
 ##   sight, so the first fight doesn't stutter in a browser.
 ##
 ## As the first scene, it loads the player's saved options (Settings).
+## It also tells the player what they unlocked that no game over dialog told
+## them yet (Progress.take_announcements(), `unlock_dialog`), e.g. after the
+## boss's defeat, which rolls the credits instead.
 ##
 ## The tools and tests never show it: they run as `-s` scripts, which never
 ## load the main scene, and add the game scene themselves
@@ -32,6 +35,7 @@ class_name MainMenu extends Control
 const SCENE_PATH := "res://menu/main_menu.tscn"
 const CONTINUE_TEXT := "Continue (%s)"
 const ABANDON_TEXT := "Start a new run? Your current run (%s) will be lost."
+const UNLOCK_TITLE := "Unlocked"
 const TUTORIAL_QUESTION := "The tutorial walks you through a fight and explains the game as you play. Play it first?"
 const BUTTON_SIZE := Vector2(560.0, 100.0)
 const BUTTON_FONT_SIZE := 44
@@ -46,6 +50,8 @@ const BUTTON_FONT_SIZE := 44
 @export var options_dialog : OptionsDialog
 @export var new_game_dialog : ConfirmationDialog
 @export var tutorial_dialog : ConfirmationDialog
+## Says what the player unlocked (see the class comment). Built in _ready().
+var unlock_dialog : AcceptDialog
 
 # Runs when the scene is created, before any of its UI is set up.
 func _init() -> void:
@@ -77,6 +83,7 @@ func _ready() -> void:
 	credits_button.pressed.connect(func() -> void: Credits.roll(get_tree(), false))
 	new_game_dialog.confirmed.connect(RunManager.open_new_run)
 	(new_game_button if continue_button.disabled else continue_button).grab_focus()
+	_announce_unlocks()
 
 ## Gives `button` the menu's size and text size, and its sound.
 static func style_button(button: Button) -> void:
@@ -108,3 +115,18 @@ func _skip_tutorial() -> void:
 	Settings.tutorial_seen = true
 	Settings.save()
 	_on_new_game_pressed()
+
+# Shows what the player unlocked that they weren't told of yet, if anything.
+func _announce_unlocks() -> void:
+	var texts := PackedStringArray(Progress.take_announcements().map(
+			func(unlock: Unlock) -> String: return unlock.text))
+	if texts.is_empty():
+		return
+	unlock_dialog = AcceptDialog.new()
+	unlock_dialog.name = "UnlockDialog"
+	unlock_dialog.title = UNLOCK_TITLE
+	unlock_dialog.dialog_text = "\n\n".join(texts)
+	unlock_dialog.unresizable = true
+	Audio.bind_button(unlock_dialog.get_ok_button())
+	add_child(unlock_dialog)
+	unlock_dialog.popup_centered()

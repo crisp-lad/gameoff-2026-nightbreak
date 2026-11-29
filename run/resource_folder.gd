@@ -1,5 +1,5 @@
 ## Loads every resource file in a folder (not its subfolders). Shared by
-## everything that picks from a folder (RandomDeckBuilder.load_card_pool(),
+## everything that picks from a folder (StartingDeck.load_card_pool(),
 ## MonsterData.load_all(), ShaderWarmup).
 class_name ResourceFolder
 

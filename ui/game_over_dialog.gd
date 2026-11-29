@@ -6,6 +6,10 @@
 ## to fight the same monster again with the same deck, as often as the
 ## player likes (RunManager.retry_fight()).
 ##
+## Below the message it announces what the player just unlocked
+## (Progress.take_announcements()), e.g. the deck builder after their first
+## lost run: RunManager counts the game before this dialog shows it.
+##
 ## Defeating the boss wins the whole game: instead of this dialog, the
 ## credits roll (RunManager.win_run()) after CREDITS_DELAY (_roll_credits()).
 ##
@@ -108,6 +112,8 @@ const DEFEATED_SEPARATORS : Dictionary[Side.Type, String] = {
 	Side.Type.PLAYER: " ",
 	Side.Type.MONSTER: "\n\n",
 }
+## Between the message and each unlock's text (Unlock.text).
+const UNLOCK_SEPARATOR := "\n\n"
 const DECK_TAB := "Deck (%d)"
 const REWARD_TEXT := "Choose a card to add to your deck. Click it again to skip the reward."
 const DECK_FULL_TEXT := "Your deck is full (%d cards). Remove a card in the Deck tab first."
@@ -263,6 +269,8 @@ func show_result(result: GameResult.Type) -> void:
 	var won := winner == Side.Type.PLAYER
 	var defeated := RunManager.get_run().defeated.size() + (1 if won else 0)
 	_message.text = MESSAGES[result] + DEFEATED_SEPARATORS[winner] + DEFEATED_TEXT % defeated
+	for unlock in Progress.take_announcements():
+		_message.text += UNLOCK_SEPARATOR + unlock.text
 	_tabs.visible = _continues
 	_status.visible = _continues
 	_retry_button.visible = not won

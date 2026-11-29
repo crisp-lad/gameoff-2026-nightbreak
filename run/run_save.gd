@@ -11,9 +11,10 @@
 ## FORMAT, or naming a card or monster that no longer loads, is ignored
 ## (read() returns null) and the game starts a new run.
 ##
-## Rebuilds the Run against the game's monster pool and card pool
-## (Run.MONSTER_DIR, RandomDeckBuilder.CARD_DIR), which are loaded from
-## their folders and not saved.
+## Rebuilds the Run against the game's monster pool and the cards the
+## player can get (Run.MONSTER_DIR, StartingDeck.load_available_pool()),
+## which are loaded from their folders and not saved: cards unlocked since
+## the save was written are offered as rewards too.
 class_name RunSave extends RefCounted
 
 ## The save file's layout version. Raise it when the layout changes, so
@@ -38,6 +39,7 @@ func write(path: String) -> void:
 		"monster": _id(run.monster),
 		"defeated": _ids(run.defeated),
 		"fighting_boss": run.fighting_boss,
+		"counted": run.counted,
 		"fight_seed": fight_seed,
 	}
 	var temp_path := path + ".tmp"
@@ -80,12 +82,13 @@ static func _from_data(data: Dictionary) -> RunSave:
 	if monster == null or not _load_all(data.get("deck"), deck) or not _load_all(data.get("defeated"), defeated) \
 			or not data.get("fighting_boss") is bool or not data.get("fight_seed") is float:
 		return null
-	var pool := RandomDeckBuilder.load_card_pool(RandomDeckBuilder.CARD_DIR)
-	var _run := Run.new(deck, MonsterData.load_all(Run.MONSTER_DIR), pool)
+	var _run := Run.new(deck, MonsterData.load_all(Run.MONSTER_DIR), StartingDeck.load_available_pool())
 	# Run.new() picked a monster of its own: the saved one replaces it.
 	_run.monster = monster
 	_run.defeated = defeated
 	_run.fighting_boss = data["fighting_boss"]
+	# Saves from before it was added have none: not counted yet.
+	_run.counted = data.get("counted", false) == true
 	# JSON numbers are floats; a seed fits in one exactly (randi() is 32 bits).
 	return RunSave.new(_run, int(data["fight_seed"]))
 

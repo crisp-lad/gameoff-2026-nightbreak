@@ -10,6 +10,18 @@ extends Node
 ## open_game()). The pause menu (PauseMenu) can start the fight again
 ## (retry_fight()) or a new run (open_new_run()) mid-fight.
 ##
+## A new run, from the menu, the pause menu or after a loss
+## (open_new_run()), gets a random starting deck until the deck builder is
+## unlocked (Progress.has_feature()); from then on it opens the deck builder
+## (DeckBuilder) instead, which asks first whether to build the deck or take
+## a random one, and starts the run (open_run()).
+##
+## It counts the player's progress (Progress): a run as played at its
+## first lost fight or the boss's defeat (Run.counted, saved with the run so
+## a retried fight doesn't count it again), and a monster as defeated when
+## the player moves on after the win (continue_run()), or the boss's defeat.
+## Never the tutorial's run.
+##
 ## It also saves the run (RunSave at `save_path`), so the player can resume
 ## it after quitting or a crash: a new run is saved as it starts, and the run
 ## is saved again each time the player moves on after a win, with the reward
@@ -68,10 +80,10 @@ func get_run() -> Run:
 		start_new_run()
 	return run
 
-## Starts a new random run (Run.new_random()) and saves it, replacing any
-## saved run.
-func start_new_run() -> void:
-	run = Run.new_random()
+## Starts a new run with the starting `deck`, or a random one if it is
+## empty (Run.new_with_deck()), and saves it, replacing any saved run.
+func start_new_run(deck: Array[CardData] = []) -> void:
+	run = Run.new_with_deck(deck)
 	tutorial = false
 	_save_new_fight()
 
@@ -103,10 +115,20 @@ func is_boss_fight() -> bool:
 func open_game() -> void:
 	get_tree().change_scene_to_file(GAME_SCENE)
 
-## Starts a new random run, replacing the saved one (start_new_run()), and
-## opens the game on its first fight (open_game()).
+## Starts a new run: opens the deck builder (DeckBuilder) once it is
+## unlocked (Progress.has_feature()), else a random run (open_run()). The
+## saved run is only replaced once the new run starts.
 func open_new_run() -> void:
-	start_new_run()
+	if Progress.has_feature(Unlock.Feature.DECK_BUILDER):
+		DeckBuilder.open(get_tree())
+	else:
+		open_run()
+
+## Starts a new run with the starting `deck`, or a random one if it is
+## empty, replacing the saved one (start_new_run()), and opens the game on
+## its first fight (open_game()).
+func open_run(deck: Array[CardData] = []) -> void:
+	start_new_run(deck)
 	open_game()
 
 ## Moves the run on after a won game: on to the next monster, the boss if
@@ -116,6 +138,8 @@ func open_new_run() -> void:
 ## next game.
 func continue_run(reward: CardData = null, removed: CardData = null, fight_boss: bool = false) -> void:
 	get_run().advance(reward, removed, fight_boss)
+	if not tutorial:
+		Progress.record_monster_defeated(false)
 	_save_new_fight()
 	get_tree().reload_current_scene()
 
@@ -127,12 +151,11 @@ func continue_run(reward: CardData = null, removed: CardData = null, fight_boss:
 func retry_fight() -> void:
 	get_tree().reload_current_scene()
 
-## Ends the run after a loss and reloads the game scene, which starts a new
-## random run.
+## Ends the run after a loss and starts a new one (open_new_run()).
 func end_run() -> void:
 	run = null
 	_clear_save()
-	get_tree().reload_current_scene()
+	open_new_run()
 
 ## Ends the run after the boss was defeated, which wins the game, and rolls
 ## the credits (Credits), which go back to the main menu. The save is
@@ -143,10 +166,28 @@ func win_run() -> void:
 
 # Defeating the boss ends the run with the game. The save goes now, not when
 # the credits roll, so quitting before them doesn't resume it. A loss keeps
-# it, for Retry Fight (retry_fight()).
+# it, for Retry Fight (retry_fight()), saved again if the loss counted the
+# run, so it isn't counted twice. Connected before any node of the game
+# scene, so the game over dialog already sees what this unlocked.
 func _on_game_ended(result: GameResult.Type) -> void:
 	if result == GameResult.Type.BOSS_DEFEATED:
 		_clear_save()
+	if tutorial or run == null:
+		return
+	if result == GameResult.Type.BOSS_DEFEATED:
+		Progress.record_monster_defeated(true)
+		_count_run()
+	elif GameResult.winner(result) == Side.Type.MONSTER and _count_run():
+		_write_save()
+
+# Counts the run as played (Progress) if it wasn't yet. Returns whether it
+# was counted now.
+func _count_run() -> bool:
+	if run.counted:
+		return false
+	run.counted = true
+	Progress.record_run_played()
+	return true
 
 # --- Saving ---
 
@@ -170,7 +211,12 @@ func _save_new_fight() -> void:
 	if not saving or tutorial:
 		return
 	_fight_seed = randi()
-	RunSave.new(run, _fight_seed).write(save_path)
+	_write_save()
+
+# Saves the run with the current fight's seed. Not the tutorial's run.
+func _write_save() -> void:
+	if saving and not tutorial:
+		RunSave.new(run, _fight_seed).write(save_path)
 
 # The tutorial ending keeps the player's saved run.
 func _clear_save() -> void:

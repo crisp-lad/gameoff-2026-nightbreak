@@ -75,6 +75,10 @@ var defeated : Array[MonsterData] = []
 ## True once the player chose to fight the boss (advance()), so the current
 ## monster is the boss (is_boss_fight()).
 var fighting_boss := false
+## True once the run counted as played (Progress.record_run_played()): at
+## its first lost fight, which the player may retry, or the boss's defeat.
+## Set by RunManager, saved with the run, so it counts only once.
+var counted := false
 
 var _monster_pool : Array[MonsterData] = []
 # The cards a win offers (pick_rewards()).
@@ -92,11 +96,18 @@ func _init(p_deck: Array[CardData], monster_pool: Array[MonsterData],
 	_card_pool.assign(card_pool)
 	monster = _pick_monster()
 
-## A run with a random deck (RandomDeckBuilder) against the monsters in
-## MONSTER_DIR, with rewards from the player's card pool.
+## A run with the player's `starting` deck, against the monsters in
+## MONSTER_DIR, with rewards from the cards the player can get
+## (StartingDeck.load_available_pool()). Random cards fill the deck up to a
+## whole starting deck (StartingDeck.fill_random()), so with no cards it is
+## a random one.
+static func new_with_deck(starting: Array[CardData] = []) -> Run:
+	var pool := StartingDeck.load_available_pool()
+	return Run.new(StartingDeck.fill_random(starting, pool), MonsterData.load_all(MONSTER_DIR), pool)
+
+## A run with a random starting deck (new_with_deck()).
 static func new_random() -> Run:
-	var pool := RandomDeckBuilder.load_card_pool(RandomDeckBuilder.CARD_DIR)
-	return Run.new(RandomDeckBuilder.pick_random_cards(pool), MonsterData.load_all(MONSTER_DIR), pool)
+	return new_with_deck()
 
 # --- Monsters ---
 

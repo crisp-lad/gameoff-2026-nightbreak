@@ -57,7 +57,7 @@ func _ready() -> void:
 # drawn too. Loads the pool's files one by one, not the whole pool
 # (ResourceFolder.load_all()), so the menu's first frame isn't delayed.
 func _pick_creature() -> CardData:
-	for path in ResourceFolder.list_paths(RandomDeckBuilder.CARD_DIR):
+	for path in ResourceFolder.list_paths(StartingDeck.CARD_DIR):
 		var data := load(path) as CardData
 		if data != null and data.type == CardData.Type.CREATURE:
 			return data

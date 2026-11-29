@@ -60,7 +60,7 @@ func end(at: Vector2) -> bool:
 	return click
 
 ## Handles a mouse button `event` on `card` (null if none) for a node that
-## takes the input for the cards it shows (CardGrid, CardGallery): a
+## takes the input for the cards it shows (CardGrid, CardShelf): a
 ## right-click, or a long press, calls `on_view` with the card; a click calls
 ## `on_click` with it.
 func handle_button(event: InputEventMouseButton, card: Card, on_click: Callable, on_view: Callable) -> void:
