@@ -121,16 +121,36 @@ func discard(card: Card, from: Vector2, sound := false) -> void:
 	card.global_position = from
 	if card.is_landing():
 		await card.landed
-	var delay := FlightQueue.seconds_until(_flights.book(discard_gap))
+	var start := _flights.book(discard_gap)
+	if FlightQueue.seconds_until(start) > 0.0:
+		move_child(card, 0)
+	_fly(card, start, sound)
+
+# Flies `card` onto the pile once its booked `start` (FlightQueue time) has
+# come, waiting at its place until then.
+func _fly(card: Card, start: int, sound: bool) -> void:
+	var delay := FlightQueue.seconds_until(start)
 	var tween := card.create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 	if delay > 0.0:
-		move_child(card, 0)
 		tween.tween_interval(delay)
-		tween.tween_callback(_take_off.bind(card, sound))
+		# Weakly, so the tween doesn't keep itself alive through its callback.
+		tween.tween_callback(_on_wait_over.bind(card, start, sound, weakref(tween)))
 	else:
 		_take_off(card, sound)
 	tween.tween_property(card, "position", _panel.position, Animations.duration(discard_duration))
 	tween.tween_callback(_on_flight_landed.bind(card))
+
+# The tween's wait for `card` is over (_fly()). A tween is stepped by the
+# whole frame's delta even in the frame it was made in, so after a long frame
+# its wait ends before the card's `start`: then the flight is stopped before
+# it begins and waits again for the time left, so cards discarded together
+# still go on discard_gap apart.
+func _on_wait_over(card: Card, start: int, sound: bool, tween: WeakRef) -> void:
+	if FlightQueue.seconds_until(start) > 0.0:
+		(tween.get_ref() as Tween).kill()
+		_fly(card, start, sound)
+	else:
+		_take_off(card, sound)
 
 # `card` sets off for the pile: it flies above the other cards, with the
 # discard sound if `sound`.

@@ -174,6 +174,17 @@ func _start_draw_flight(card: Card) -> void:
 		card.show()
 		Audio.play_sfx(Audio.Sfx.CARD_DRAW)
 
+# The tween's wait for `card` on the deck is over (_move_card()). A tween is
+# stepped by the whole frame's delta even in the frame it was made in, so
+# after a long frame (the game scene loading before the first turn's draw)
+# its wait ends before the card's start (FlightQueue time): then the move is
+# stopped before it begins and the card laid out again for the time left, so
+# the first turn's cards also come in draw_gap apart.
+func _on_draw_wait_over(card: Card) -> void:
+	if _draw_wait(card) > 0.0:
+		_kill_tween(card)
+		_queue_layout()
+
 ## True if the hand holds no card and `deck` has none left to draw (or there
 ## is no deck). Checked once the hand has drawn at the start of the player's
 ## turn: having no card at all then loses the game, unless the player still
@@ -486,7 +497,7 @@ func _move_card(card: Card, target: Vector2, angle: float, card_scale: float,
 	var tween := _start_tween(card)
 	if delay > 0.0:
 		tween.tween_interval(delay)
-		tween.tween_callback(_start_draw_flight.bind(card))
+		tween.tween_callback(_on_draw_wait_over.bind(card))
 	# The moves below start together, with the card being shown.
 	tween.set_parallel()
 	duration = Animations.duration(duration)

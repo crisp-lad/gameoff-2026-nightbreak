@@ -3,6 +3,10 @@
 ## before it (DiscardPile.discard(), Hand.draw_card()). It only hands out
 ## start times; the zone waits for them in the card's own tween, which dies
 ## with the card.
+## A tween's wait can end early after a long frame (it is stepped by the
+## whole frame's delta), so when it ends the zone checks seconds_until() and
+## waits again if the start hasn't come (Hand._on_draw_wait_over(),
+## DiscardPile._on_wait_over()).
 class_name FlightQueue extends RefCounted
 
 # When the next card booked may start flying, in Time.get_ticks_msec().
