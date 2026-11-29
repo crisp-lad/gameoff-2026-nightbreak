@@ -358,7 +358,9 @@ func get_ability_anchor() -> Card:
 ## (tree_exiting) before card_discarded is emitted. The cards left in its row
 ## react to the change once it is out (PlayArea.react_to_row_change()). If the
 ## zone has no side or its side has no pile, the card is only freed.
-func discard() -> void:
+## `sound` plays the discard sound as the card sets off for the pile (only a
+## discard from the hand passes it, Hand._discard()).
+func discard(sound := false) -> void:
 	for attached in get_attached_cards():
 		attached.discard()
 	var zone := get_ability_anchor().get_parent() as SideNode
@@ -373,7 +375,7 @@ func discard() -> void:
 	show_behind_parent = false
 	var pile := DiscardPile.get_for_side(zone.side)
 	if pile != null:
-		pile.discard(self, from)
+		pile.discard(self, from, sound)
 	else:
 		queue_free()
 

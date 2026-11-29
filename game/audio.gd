@@ -7,8 +7,9 @@ extends Node
 ## Game events play their sound from here, by listening to EventBus (see
 ## _ready()), so the game code doesn't call it. Feedback that EventBus doesn't
 ## announce (a button pressed or hovered, the forecast tapped, a card picked
-## up, hovered or discarded from the hand, a drawn card setting off from the
-## deck (Hand), poison damage, a reveal, the pause
+## up or hovered in the hand, a drawn card setting off from the deck (Hand),
+## a card discarded from the hand setting off for the pile (DiscardPile),
+## poison damage, a reveal, the pause
 ## menu and the card viewer (CardViewer) opening, the pause menu closing, a reward or
 ## a card to remove chosen after a win) calls play_sfx(), play_hover_sfx() or
 ## bind_button() directly.

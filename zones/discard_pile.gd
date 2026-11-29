@@ -110,7 +110,9 @@ func add_card(card: CardData) -> void:
 ## sit under the ones queued before them, so of several milled from the same
 ## spot on the deck, the next to fly is the one on top. The wait is part of
 ## the card's tween, which dies with the card if the scene is freed first.
-func discard(card: Card, from: Vector2) -> void:
+## `sound` plays the discard sound as the card sets off (_take_off()), so
+## cards discarded together sound one by one too.
+func discard(card: Card, from: Vector2, sound := false) -> void:
 	# Before add_card(), so the stack doesn't show the card before it lands.
 	_flights_in_air += 1
 	add_card(card.data)
@@ -124,11 +126,18 @@ func discard(card: Card, from: Vector2) -> void:
 	if delay > 0.0:
 		move_child(card, 0)
 		tween.tween_interval(delay)
-		tween.tween_callback(func() -> void: card.z_index = Card.MOVING_Z_INDEX)
+		tween.tween_callback(_take_off.bind(card, sound))
 	else:
-		card.z_index = Card.MOVING_Z_INDEX
+		_take_off(card, sound)
 	tween.tween_property(card, "position", _panel.position, Animations.duration(discard_duration))
 	tween.tween_callback(_on_flight_landed.bind(card))
+
+# `card` sets off for the pile: it flies above the other cards, with the
+# discard sound if `sound`.
+func _take_off(card: Card, sound: bool) -> void:
+	card.z_index = Card.MOVING_Z_INDEX
+	if sound:
+		Audio.play_sfx(Audio.Sfx.CARD_DISCARD)
 
 # `card` has landed on the stack: it is freed, and the stack shows it face up
 # in its place.

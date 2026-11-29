@@ -192,12 +192,13 @@ func discard_random(amount: int) -> void:
 			return
 		_discard(cards.pick_random() as Card)
 
-# Discards `card` from the hand (Card.discard()) with the discard sound. Not
-# a sound on EventBus.card_discarded: that also announces cards leaving play
-# (a kill, a spent instant), which have sounds of their own.
+# Discards `card` from the hand (Card.discard()) with the discard sound, as
+# it sets off for the pile (DiscardPile.discard()), so cards discarded
+# together sound one by one. Not a sound on EventBus.card_discarded: that also
+# announces cards leaving play (a kill, a spent instant), which have sounds
+# of their own.
 func _discard(card: Card) -> void:
-	Audio.play_sfx(Audio.Sfx.CARD_DISCARD)
-	card.discard()
+	card.discard(true)
 
 ## True if the player can still discard a card this turn by dropping it on
 ## `discard_pile` (drop_card()): during this side's turn, before its one
