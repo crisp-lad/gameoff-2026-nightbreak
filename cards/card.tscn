@@ -250,6 +250,7 @@ mouse_filter = 2
 texture = ExtResource("9_pierce")
 
 [node name="DayAbility" type="RichTextLabel" parent="Face" unique_id=1774920386]
+clip_contents = false
 layout_mode = 0
 offset_left = 58.0
 offset_top = 5.0
@@ -294,6 +295,7 @@ theme_override_font_sizes/font_size = 22
 text = "1"
 
 [node name="NightAbility" type="RichTextLabel" parent="Face" unique_id=902736154]
+clip_contents = false
 layout_mode = 0
 offset_left = 9.0
 offset_top = 290.0

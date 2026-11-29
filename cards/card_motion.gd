@@ -17,7 +17,10 @@
 ## parameter it gives the card's, and with the card flat they move nothing.
 ## The card's highlight (CardHighlight) has its own shader, which moves with
 ## the card's (card_projection.gdshaderinc): CardMotion passes it the same
-## tilt, lift and flight.
+## tilt, lift and flight. Nothing on the card may clip (clip_contents, on by
+## default for a RichTextLabel such as the ability text): the clip stays on
+## the item's unmoved rect, so it would cut off what the shader draws larger
+## or tilted.
 class_name CardMotion extends Node
 
 ## The shader that tilts and lifts the card.
