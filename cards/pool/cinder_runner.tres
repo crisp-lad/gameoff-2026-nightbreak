@@ -14,7 +14,7 @@ script = ExtResource("3_ab")
 
 [resource]
 script = ExtResource("1_data")
-display_name = "Torchbearer"
+display_name = "Cinder Runner"
 life = 2
 day_stat = 4
 day_ability = SubResource("Resource_day")

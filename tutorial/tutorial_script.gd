@@ -30,7 +30,7 @@ const DECK : Array[CardData] = [
 	preload("res://cards/pool/fortify.tres"),
 	preload("res://cards/pool/ward_charm.tres"),
 	preload("res://cards/pool/sharpen.tres"),
-	preload("res://cards/pool/torchbearer.tres"),
+	preload("res://cards/pool/cinder_runner.tres"),
 	preload("res://cards/pool/sharpen.tres"),
 ]
 

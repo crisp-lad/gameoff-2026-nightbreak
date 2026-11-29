@@ -308,10 +308,13 @@ static func _log_hit(attacker: Card, target: Card, hit: AttackResolver.Hit, shif
 		text += ", now " + CombatLog.statuses_of(target, shift)
 	EventBus.logged.emit(text)
 
-# Defeats each of `cards` (in `play_area`) with no life left.
+# Defeats each of `cards` (in `play_area`) with no life left. Skips a card
+# that has left play since `cards` was read: a defeat before it can reveal a
+# card whose shift makes another card kill it (PlayerKillAbility), and once
+# its flight to the discard pile ends it is freed.
 func _defeat_depleted(cards: Array[Card], play_area: PlayArea) -> void:
 	for card in cards:
-		if card.is_depleted():
+		if is_instance_valid(card) and card.is_in_play() and card.is_depleted():
 			await _defeat(card, play_area)
 
 # The player loses a defeated card. The monster card instead heals and the
