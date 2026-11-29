@@ -20,8 +20,9 @@
 ##
 ## As the first scene, it loads the player's saved options (Settings).
 ## It also tells the player what they unlocked that no game over dialog told
-## them yet (Progress.take_announcements(), `unlock_dialog`), e.g. after the
-## boss's defeat, which rolls the credits instead.
+## them yet (Progress.take_announcements(), `unlock_dialog`, in gold with a
+## pulsing glow, UiTheme.create_highlight()), e.g. after the boss's defeat,
+## which rolls the credits instead.
 ##
 ## The tools and tests never show it: they run as `-s` scripts, which never
 ## load the main scene, and add the game scene themselves
@@ -125,7 +126,9 @@ func _announce_unlocks() -> void:
 	unlock_dialog = AcceptDialog.new()
 	unlock_dialog.name = "UnlockDialog"
 	unlock_dialog.title = UNLOCK_TITLE
-	unlock_dialog.dialog_text = "\n\n".join(texts)
+	# In gold with a pulsing glow, as in GameOverDialog; an AcceptDialog
+	# lays its child where its own (empty) text would be.
+	unlock_dialog.add_child(UiTheme.create_highlight("\n".join(texts)))
 	unlock_dialog.unresizable = true
 	Audio.bind_button(unlock_dialog.get_ok_button())
 	add_child(unlock_dialog)

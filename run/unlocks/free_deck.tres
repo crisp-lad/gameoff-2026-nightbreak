@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="Unlock" format=3]
+
+[ext_resource type="Script" path="res://run/unlock.gd" id="1_unlock"]
+
+[resource]
+script = ExtResource("1_unlock")
+condition = 2
+feature = 2
+text = "Free deck building unlocked! Build your deck from any common cards, any number of each."

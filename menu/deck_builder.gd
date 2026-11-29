@@ -9,15 +9,21 @@
 ##
 ## The left side shows every card the player may add (StartingDeck: the
 ## cards of StartingDeck.RARITY they can get, Progress.get_available()), one
-## tab per card type (`shelves`, each a CardShelf). A click or tap on one
-## adds a copy to the deck, as many copies as the player likes, until the
-## deck holds StartingDeck.deck_size() cards (StartingDeck.can_add()). The
-## right side shows the deck (`deck_grid`, sorted like a draw pile,
-## Deck.sorted_for_view()); a click or tap on one of its cards takes it out.
+## tab per card type (`shelves`, each a CardShelf), each tab's title saying
+## how many of its type the deck holds, out of how many it may. A click or
+## tap on one adds a copy to the deck, within StartingDeck's rules
+## (StartingDeck.refusal()): StartingDeck.deck_size() cards, at most
+## StartingDeck.MAX_COPIES of a card and the random deck's shape
+## (StartingDeck.TYPE_COUNTS), both until the player has defeated the boss
+## (Unlock.Feature.FREE_DECK, `free_deck`). The note under the count
+## says these rules. A card that can't be added is faded, and a click on it
+## says why in the status. The right side shows the deck (`deck_grid`,
+## sorted like a draw pile, Deck.sorted_for_view()); a click or tap on one
+## of its cards takes it out.
 ## A right-click, or a long press on a phone, on any card shows it large in
 ## `viewer`, with its keywords.
 ##
-## Under the deck: Fill adds random cards up to a whole deck
+## Under the deck: Fill adds random cards up to a whole deck within the rules
 ## (StartingDeck.fill_random(), keeping the player's), Clear empties it, and
 ## Start, enabled once the deck is whole (StartingDeck.is_complete()),
 ## starts the run with it (RunManager.open_run()). Until then the status
@@ -47,6 +53,20 @@ const EMPTY_TEXT := "Add cards from the left, or Fill to add random ones."
 const MISSING_TEXT := "Add %d more cards to start."
 const MISSING_ONE_TEXT := "Add 1 more card to start."
 const READY_TEXT := "Your deck is ready."
+## The rules note: in the random deck's shape, or with it lifted.
+const RULES_TEXT := "%d creatures, %d modifiers and %d instances, at most %d copies of a card."
+const FREE_RULES_TEXT := "Any %d common cards, as many copies as you like."
+## A tab's title: its type, with the deck's cards of it out of the most it
+## may hold, or with the shape lifted, only how many it holds.
+const TAB_TEXT := "%s %d/%d"
+const FREE_TAB_TEXT := "%s (%d)"
+## Why a card can't be added (StartingDeck.refusal()).
+const REFUSAL_TEXTS : Dictionary[StartingDeck.Refusal, String] = {
+	StartingDeck.Refusal.RARITY: "Only common cards can be added.",
+	StartingDeck.Refusal.FULL: "Your deck is full. Take a card out first.",
+	StartingDeck.Refusal.COPIES: "You have %d copies of %s already.",
+	StartingDeck.Refusal.TYPE: "Your deck has %d %s already.",
+}
 ## Space between the screen's parts, as around them (ScreenBar).
 const MARGIN := ScreenBar.MARGIN
 ## The room the deck's cards take (CardGrid), DECK_PADDING around them, and
@@ -61,6 +81,9 @@ const DECK_PADDING := 8
 
 ## The deck being built, in the order the cards were added.
 var deck : Array[CardData] = []
+## Whether the deck may hold any types and copies (Unlock.Feature.FREE_DECK),
+## read as the builder opens.
+var free_deck := false
 var bar : ScreenBar
 ## The page of the cards the player may add, for each card type.
 var shelves : Dictionary[CardData.Type, CardShelf] = {}
@@ -71,6 +94,7 @@ var start_button : Button
 var question : ConfirmationDialog
 var viewer : CardViewer
 
+var _tabs : TabContainer
 var _count_label : Label
 var _status_label : Label
 
@@ -81,6 +105,7 @@ func _init() -> void:
 	UiTheme.apply()
 
 func _ready() -> void:
+	free_deck = Progress.has_feature(Unlock.Feature.FREE_DECK)
 	Audio.play_music(Audio.Music.MAIN)
 	viewer = CardViewer.new()
 	viewer.name = "CardViewer"
@@ -122,9 +147,9 @@ func _ask() -> void:
 # --- Cards to add ---
 
 func _build_shelves() -> TabContainer:
-	var tabs := TabContainer.new()
-	tabs.name = "Tabs"
-	tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_tabs = TabContainer.new()
+	_tabs.name = "Tabs"
+	_tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var choices : Array[CardData] = []
 	choices.assign(StartingDeck.load_available_pool().filter(
 			func(card: CardData) -> bool: return card.rarity == StartingDeck.RARITY))
@@ -139,18 +164,37 @@ func _build_shelves() -> TabContainer:
 			if data.type == type:
 				cards.append(Card.create(data))
 		shelf.add_cards(cards)
-		tabs.add_child(shelf)
+		_tabs.add_child(shelf)
 		shelves[type] = shelf
-	return tabs
+	return _tabs
 
-## Adds a copy of `data` to the deck, with the select sound, if the deck has
-## room for it (StartingDeck.can_add()).
+## Adds a copy of `data` to the deck, with the select sound, if the rules
+## allow it (StartingDeck.refusal()); else the status says why not.
 func add_card(data: CardData) -> void:
-	if not StartingDeck.can_add(deck, data):
+	var refusal := StartingDeck.refusal(deck, data, free_deck)
+	if refusal == StartingDeck.Refusal.NONE:
+		Audio.play_sfx(Audio.Sfx.CARD_SELECT)
+		deck.append(data)
+		_update_deck()
 		return
-	Audio.play_sfx(Audio.Sfx.CARD_SELECT)
-	deck.append(data)
-	_update_deck()
+	var text := REFUSAL_TEXTS[refusal]
+	match refusal:
+		StartingDeck.Refusal.COPIES:
+			text = text % [StartingDeck.MAX_COPIES, data.display_name]
+		StartingDeck.Refusal.TYPE:
+			text = text % [StartingDeck.TYPE_COUNTS[data.type], TAB_NAMES[data.type].to_lower()]
+	_status_label.text = text
+
+# Shows each tab's count in its title, and fades the cards that can't be
+# added.
+func _update_shelves() -> void:
+	for type : CardData.Type in shelves:
+		var count := StartingDeck.count_of_type(deck, type)
+		_tabs.set_tab_title(shelves[type].get_index(), FREE_TAB_TEXT % [TAB_NAMES[type], count] if free_deck
+				else TAB_TEXT % [TAB_NAMES[type], count, StartingDeck.TYPE_COUNTS[type]])
+		for card in shelves[type].get_cards():
+			var allowed := StartingDeck.refusal(deck, card.data, free_deck) == StartingDeck.Refusal.NONE
+			card.modulate = Color.WHITE if allowed else GameOverDialog.FADED_MODULATE
 
 # --- Deck ---
 
@@ -165,6 +209,12 @@ func _build_deck_panel() -> PanelContainer:
 	_count_label.name = "Count"
 	_count_label.add_theme_font_size_override(&"font_size", UiTheme.font_size(UiTheme.FontSize.HEADING))
 	column.add_child(_count_label)
+	var rules := Label.new()
+	rules.name = "Rules"
+	rules.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	rules.text = FREE_RULES_TEXT % StartingDeck.deck_size() if free_deck \
+			else RULES_TEXT % (StartingDeck.TYPE_COUNTS.values() + [StartingDeck.MAX_COPIES])
+	column.add_child(rules)
 	deck_grid = CardGrid.new()
 	deck_grid.name = "Cards"
 	deck_grid.padding = DECK_PADDING
@@ -198,10 +248,11 @@ func remove_card(data: CardData) -> void:
 	deck.erase(data)
 	_update_deck()
 
-## Adds random cards up to a whole deck, keeping the player's
-## (StartingDeck.fill_random()).
+## Adds random cards up to a whole deck within the rules, keeping the
+## player's (StartingDeck.fill_random()).
 func fill() -> void:
-	deck = StartingDeck.fill_random(deck, StartingDeck.load_available_pool())
+	deck = StartingDeck.fill_random(deck, StartingDeck.load_available_pool(),
+			0 if free_deck else StartingDeck.MAX_COPIES)
 	_update_deck()
 
 ## Takes every card out of the deck.
@@ -211,12 +262,13 @@ func clear() -> void:
 
 ## Starts the run with the deck, if it is whole (StartingDeck.is_complete()).
 func start() -> void:
-	if StartingDeck.is_complete(deck):
+	if StartingDeck.is_complete(deck, free_deck):
 		RunManager.open_run(deck)
 
-# Shows the deck, its count and what is missing, and enables the buttons
-# that would do something.
+# Shows the deck, its count and what is missing, updates the tabs
+# (_update_shelves()) and enables the buttons that would do something.
 func _update_deck() -> void:
+	_update_shelves()
 	var cards : Array[Card] = []
 	for data in Deck.sorted_for_view(deck):
 		cards.append(Card.create(data))
@@ -232,7 +284,7 @@ func _update_deck() -> void:
 		_status_label.text = MISSING_TEXT % missing if missing > 0 else READY_TEXT
 	fill_button.disabled = missing <= 0
 	clear_button.disabled = deck.is_empty()
-	start_button.disabled = not StartingDeck.is_complete(deck)
+	start_button.disabled = not StartingDeck.is_complete(deck, free_deck)
 
 ## Every card shown in the deck, in order.
 func get_deck_cards() -> Array[Card]:

@@ -8,7 +8,9 @@
 ##
 ## Below the message it announces what the player just unlocked
 ## (Progress.take_announcements()), e.g. the deck builder after their first
-## lost run: RunManager counts the game before this dialog shows it.
+## lost run, in gold with a pulsing glow (`UnlockNote`,
+## UiTheme.create_highlight()): RunManager counts the game before this
+## dialog shows it.
 ##
 ## Defeating the boss wins the whole game: instead of this dialog, the
 ## credits roll (RunManager.win_run()) after CREDITS_DELAY (_roll_credits()).
@@ -43,7 +45,8 @@
 ## over. That log window is this dialog's own child: this dialog is
 ## exclusive, and only a window inside it can open over it.
 ##
-## Its content (the Message label, the Tabs and the Status label) is built in
+## Its content (the Message label, the UnlockNote, the Tabs and the Status
+## label) is built in
 ## code: an AcceptDialog lays every child over its own dialog_text label, so
 ## the text is in Message instead.
 class_name GameOverDialog extends AcceptDialog
@@ -112,8 +115,6 @@ const DEFEATED_SEPARATORS : Dictionary[Side.Type, String] = {
 	Side.Type.PLAYER: " ",
 	Side.Type.MONSTER: "\n\n",
 }
-## Between the message and each unlock's text (Unlock.text).
-const UNLOCK_SEPARATOR := "\n\n"
 const DECK_TAB := "Deck (%d)"
 const REWARD_TEXT := "Choose a card to add to your deck. Click it again to skip the reward."
 const DECK_FULL_TEXT := "Your deck is full (%d cards). Remove a card in the Deck tab first."
@@ -159,6 +160,7 @@ const MOBILE_DECK_MAX_SCALE := 2.0
 @export var viewer : CardViewer
 
 var _message : Label
+var _unlock_note : Label
 var _tabs : TabContainer
 var _reward_note : Label
 var _rewards : HBoxContainer
@@ -210,6 +212,9 @@ func _build_content() -> void:
 	content.add_theme_constant_override(&"separation", UiTheme.SPACING)
 	add_child(content)
 	_message = _add_label(content, "Message")
+	_unlock_note = UiTheme.create_highlight("")
+	_unlock_note.name = "UnlockNote"
+	content.add_child(_unlock_note)
 	_tabs = TabContainer.new()
 	_tabs.name = "Tabs"
 	# The same size on either tab, so switching tabs doesn't resize the dialog.
@@ -269,8 +274,10 @@ func show_result(result: GameResult.Type) -> void:
 	var won := winner == Side.Type.PLAYER
 	var defeated := RunManager.get_run().defeated.size() + (1 if won else 0)
 	_message.text = MESSAGES[result] + DEFEATED_SEPARATORS[winner] + DEFEATED_TEXT % defeated
-	for unlock in Progress.take_announcements():
-		_message.text += UNLOCK_SEPARATOR + unlock.text
+	var unlocks := Progress.take_announcements()
+	_unlock_note.visible = not unlocks.is_empty()
+	_unlock_note.text = "\n".join(PackedStringArray(unlocks.map(
+			func(unlock: Unlock) -> String: return unlock.text)))
 	_tabs.visible = _continues
 	_status.visible = _continues
 	_retry_button.visible = not won
@@ -384,14 +391,10 @@ func _style_boss_button() -> void:
 # freed with the scene, which is reloaded when it is closed. Purely visual,
 # so it doesn't run while animations are off.
 func _pulse_boss_glow() -> void:
-	if not Animations.enabled:
-		return
-	var set_glow := func(_size: int) -> void:
+	var set_glow := func(glow: int) -> void:
 		for state : StringName in BOSS_BUTTON_COLORS:
-			(_boss_button.get_theme_stylebox(state) as StyleBoxFlat).shadow_size = _size
-	var tween := _boss_button.create_tween().set_loops()
-	tween.tween_method(set_glow, BOSS_GLOW_MIN, BOSS_GLOW_MAX, BOSS_GLOW_PERIOD / 2.0).set_trans(Tween.TRANS_SINE)
-	tween.tween_method(set_glow, BOSS_GLOW_MAX, BOSS_GLOW_MIN, BOSS_GLOW_PERIOD / 2.0).set_trans(Tween.TRANS_SINE)
+			(_boss_button.get_theme_stylebox(state) as StyleBoxFlat).shadow_size = glow
+	UiTheme.pulse(_boss_button, set_glow, BOSS_GLOW_MIN, BOSS_GLOW_MAX, BOSS_GLOW_PERIOD)
 
 # --- Rewards ---
 

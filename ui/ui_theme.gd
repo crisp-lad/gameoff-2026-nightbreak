@@ -75,6 +75,13 @@ const BUTTON_SIZE := Vector2(240.0, 64.0)
 const MOBILE_BUTTON_SIZE := Vector2(360.0, 100.0)
 ## The space between a window's buttons, and between its parts.
 const SPACING := 20
+## A highlighted text's glow (create_highlight()): a soft gold outline round
+## its letters that pulses from HIGHLIGHT_GLOW_MIN to HIGHLIGHT_GLOW_MAX
+## pixels and back every HIGHLIGHT_GLOW_PERIOD seconds (pulse()).
+const HIGHLIGHT_GLOW_COLOR := Color(GOLD, 0.18)
+const HIGHLIGHT_GLOW_MIN := 0
+const HIGHLIGHT_GLOW_MAX := 8
+const HIGHLIGHT_GLOW_PERIOD := 1.6
 
 static var _applied := false
 static var _phone_applied := false
@@ -98,6 +105,35 @@ static func window_style(padding := float(PADDING), border_width := BORDER_WIDTH
 	style.set_corner_radius_all(CORNER_RADIUS)
 	style.set_content_margin_all(padding)
 	return style
+
+## A new label showing `text` as something the player just earned (an
+## unlock, announced by GameOverDialog and MainMenu): centered, in gold,
+## with a gold glow round its letters that pulses (pulse()) once the label
+## is in the tree. Named "Text".
+static func create_highlight(text: String) -> Label:
+	var label := Label.new()
+	label.name = "Text"
+	label.text = text
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_color_override(&"font_color", GOLD)
+	label.add_theme_color_override(&"font_outline_color", HIGHLIGHT_GLOW_COLOR)
+	label.add_theme_constant_override(&"outline_size", HIGHLIGHT_GLOW_MIN)
+	label.ready.connect(func() -> void:
+		pulse(label, func(glow: int) -> void: label.add_theme_constant_override(&"outline_size", glow),
+				HIGHLIGHT_GLOW_MIN, HIGHLIGHT_GLOW_MAX, HIGHLIGHT_GLOW_PERIOD), CONNECT_ONE_SHOT)
+	return label
+
+## Pulses a glow: calls `set_glow` with sizes from `min_size` to `max_size`
+## and back every `period` seconds, in a loop bound to `node`, so it stops
+## when `node` is freed and pauses with the tree. Purely visual, so it
+## doesn't run while animations are off (Animations). Shared by the unlock
+## highlight (create_highlight()) and GameOverDialog's Fight Boss button.
+static func pulse(node: Node, set_glow: Callable, min_size: int, max_size: int, period: float) -> void:
+	if not Animations.enabled:
+		return
+	var tween := node.create_tween().set_loops()
+	tween.tween_method(set_glow, min_size, max_size, period / 2.0).set_trans(Tween.TRANS_SINE)
+	tween.tween_method(set_glow, max_size, min_size, period / 2.0).set_trans(Tween.TRANS_SINE)
 
 ## `window`'s rect on screen as drawn, with its frame and title bar: its
 ## position and size leave them out. The frame is the window's embedded

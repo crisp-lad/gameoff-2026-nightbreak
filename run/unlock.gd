@@ -18,7 +18,10 @@ enum Condition { RUNS_PLAYED, MONSTERS_DEFEATED, BOSSES_DEFEATED }
 ## A part of the game that stays off until its unlock is reached
 ## (Progress.has_feature()).
 ## - DECK_BUILDER: the player may build their starting deck (DeckBuilder).
-enum Feature { NONE, DECK_BUILDER }
+## - FREE_DECK: a built deck may hold any types and any number of copies of
+##   a card, not only the random deck's shape (StartingDeck.TYPE_COUNTS) and
+##   StartingDeck.MAX_COPIES.
+enum Feature { NONE, DECK_BUILDER, FREE_DECK }
 
 ## How the condition reads for a locked unlock (get_condition_text()): with
 ## a threshold of 1, and with more, the threshold in it.
