@@ -9,7 +9,8 @@ extends Node
 ## announce (a button pressed or hovered, the forecast tapped, a card picked
 ## up or hovered in the hand, a drawn card setting off from the deck (Hand),
 ## a card discarded from the hand setting off for the pile (DiscardPile),
-## poison damage, a reveal, the pause
+## poison damage, a reveal, a card's ability triggering on a shift (its
+## flash starting, CardHighlight), the pause
 ## menu and the card viewer (CardViewer) opening, the pause menu closing, a reward or
 ## a card to remove chosen after a win) calls play_sfx(), play_hover_sfx() or
 ## bind_button() directly.
@@ -32,7 +33,7 @@ signal sfx_played(id: Sfx)
 enum Sfx {
 	BUTTON, FORECAST_CLICK, BUTTON_HOVER,
 	CARD_DRAW, CARD_PICK_UP, CARD_DISCARD, CARD_PLAY, HAND_CARD_HOVER,
-	HOLD_BACK, CARD_SELECT,
+	HOLD_BACK, CARD_SELECT, TRIGGER_CUE,
 	HIT, ON_HIT_DAMAGE, CARD_KILL, MONSTER_KILL, BOSS_KILL, REVEAL,
 	TURN_START,
 	WIN_ROUND, LOSE_GAME, WIN_GAME,
@@ -70,6 +71,7 @@ const SFX_STREAMS : Dictionary[Sfx, AudioStream] = {
 	Sfx.ON_HIT_DAMAGE: preload("uid://cy1hkeox1dt8d"),
 	Sfx.OPEN_MENU: preload("uid://cr145f0dccpm2"),
 	Sfx.REVEAL: preload("uid://dvh4xpcp7lqh3"),
+	Sfx.TRIGGER_CUE: preload("res://assets/sfx/forecast_click.wav"),
 	Sfx.TURN_START: preload("uid://b3qr5sh0jj60g"),
 	Sfx.WIN_GAME: preload("uid://bqhxs5fhnewsb"),
 	Sfx.WIN_ROUND: preload("uid://h4n3aiwc5iu5")

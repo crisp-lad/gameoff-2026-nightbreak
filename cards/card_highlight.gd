@@ -9,8 +9,10 @@
 ##
 ## It also flashes when the card's ability triggers on a shift (flash()): a
 ## wider glow and a wash over the card in the shift's color, fading out over
-## FLASH_DURATION, over whatever else it shows. Unlike the rest it is only an
-## animation, so it doesn't play with animations off.
+## FLASH_DURATION, over whatever else it shows, with Audio's TRIGGER_CUE as
+## it starts (so cards cued one after the other click one after the other).
+## Unlike the rest it is only an animation, so it doesn't play with
+## animations off.
 ##
 ## A child of Card (card.tscn) covering it, right after its Art so it draws
 ## over the card's background and art and under its face.
@@ -103,6 +105,7 @@ func is_flashing() -> bool:
 
 func _start_flash(id: int, color: Color) -> void:
 	_flash_id = id
+	Audio.play_sfx(Audio.Sfx.TRIGGER_CUE)
 	(material as ShaderMaterial).set_shader_parameter(&"flash_color", color)
 
 # Sets the brightness of flash `id`, if it is the one showing. The quad grows
