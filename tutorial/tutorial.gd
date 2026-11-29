@@ -8,18 +8,30 @@
 ## own end of the game in place of the game over dialog.
 ##
 ## Each step (TutorialStep) waits for its trigger, an event of the game, and
-## only once the step before it has been triggered, except a step shown at
-## any time. A step that shows right after the one before it is triggered
-## with it.
+## only once the step before it has been triggered (and if that one waits
+## for the player, once they have done what it asks), except a step shown
+## at any time. A step that shows right after the one before it is
+## triggered with it.
 ## A step's window shows a moment after its trigger (TRIGGER_DELAY, so a
-## drawn card has landed first), and while it shows the tree is paused, so
-## nothing moves behind it, and its backdrop takes every click. From the
-## moment a step is triggered until its window closes, every player action
-## is locked (PlayerActions); once it closes, only the step's `allowed` ones
-## are unlocked. That is how the player is kept to the script: the one card
-## in hand can only be played once the window says so, the turn can only
-## end once it is played, and so on. After the last step every action is
-## allowed, and the player finishes the fight.
+## drawn card has landed first). A step that only explains has a Got it
+## button: while it shows the tree is paused, so nothing moves behind it,
+## and its backdrop takes every click. A step that asks the player to do
+## something (TutorialStep.until()) has no button and stays open, the game
+## running and its `allowed` actions unlocked, until the player has done it
+## (an event of the game again), then closes. From the moment a step is
+## triggered until its window shows (and for a step with a button, until it
+## closes), every player action is locked (PlayerActions); then only the
+## step's `allowed` ones are unlocked. That is how the player is kept to the
+## script: the one card in hand can only be played once the window says so,
+## the turn can only end once it is played, and so on. After the last step
+## every action is allowed, and the player finishes the fight.
+##
+## The card viewer (CardViewer) is never locked: a step asks the player to
+## read a card in it (TutorialStep.Trigger.CARD_VIEWED). While it is open
+## it covers a waiting window, which shows again once it closes, and a step
+## with a button closes it first, as the paused viewer couldn't be closed.
+## While the player holds a card, the window's ring hides, so it doesn't get
+## in the way of where the card goes.
 ##
 ## When the game ends, a last window says so: after a win it goes back to
 ## the main menu, after a loss it offers to try again. The run is the
@@ -37,12 +49,17 @@ const TRIGGER_DELAY : Dictionary[TutorialStep.Trigger, float] = {
 	TutorialStep.Trigger.GAME_STARTED: 0.6,
 	TutorialStep.Trigger.NEXT: 0.0,
 	TutorialStep.Trigger.TURN_STARTED: 0.9,
+	TutorialStep.Trigger.TURN_ENDED: 0.0,
 	TutorialStep.Trigger.CARD_PLAYED: 1.2,
 	TutorialStep.Trigger.SHIFTED: 0.9,
 	TutorialStep.Trigger.REVEALED: 1.5,
 	TutorialStep.Trigger.HELD_BACK: 0.3,
 	TutorialStep.Trigger.DISCARDED: 0.6,
+	TutorialStep.Trigger.HIT: 0.4,
+	TutorialStep.Trigger.KILLED: 1.0,
 	TutorialStep.Trigger.FORECAST_SHOWN: 0.4,
+	TutorialStep.Trigger.CARD_VIEWED: 0.0,
+	TutorialStep.Trigger.VIEWER_CLOSED: 0.3,
 }
 ## Seconds from the game's end to its window, once the last hits have played.
 const END_DELAY := 1.2
@@ -63,6 +80,7 @@ const RETRY_TEXT := "Try Again"
 @export var discard_pile : DiscardPile
 @export var shift_token : ShiftToken
 @export var end_turn_button : Control
+@export var card_viewer : CardViewer
 @export var game_over_dialog : GameOverDialog
 @export var run_counter : Control
 
@@ -75,6 +93,12 @@ var _next := 0
 # (or waits for its delay).
 var _queue : Array[TutorialStep] = []
 var _showing := false
+# The step whose window shows, waiting for the player (TutorialStep.until()),
+# or null.
+var _waiting : TutorialStep
+# The last step queued in turn that waits for the player and hasn't been
+# done yet, or null: the next step isn't triggered until it is.
+var _undone : TutorialStep
 # The actions the last step closed allows (TutorialStep.allowed), or every
 # one if `_allows_all`, unlocked once no step waits to show.
 var _allowed : Array[PlayerActions.Action] = []
@@ -111,12 +135,18 @@ func _ready() -> void:
 	PlayerActions.allow_only([])
 	EventBus.game_started.connect(_on_game_started)
 	EventBus.turn_started.connect(_on_turn_started)
+	EventBus.turn_ended.connect(_on_turn_ended)
+	EventBus.hit.connect(_on_hit)
+	EventBus.killed.connect(_on_killed)
+	hand.dragging_changed.connect(_popup.set_ring_hidden)
 	EventBus.shifted.connect(_on_shifted)
 	EventBus.card_played.connect(_on_player_event.bind(TutorialStep.Trigger.CARD_PLAYED))
 	EventBus.card_discarded.connect(_on_player_event.bind(TutorialStep.Trigger.DISCARDED))
 	EventBus.hold_changed.connect(_on_player_event.bind(TutorialStep.Trigger.HELD_BACK))
 	EventBus.game_ended.connect(_on_game_ended)
 	shift_token.pressed.connect(_on_event.bind(TutorialStep.Trigger.FORECAST_SHOWN, TutorialStep.ANY))
+	card_viewer.cards_shown.connect(_on_viewer_cards_shown)
+	card_viewer.visibility_changed.connect(_on_viewer_visibility_changed)
 
 # Every action is allowed again for the games after the tutorial, and the
 # tree never stays paused.
@@ -133,6 +163,11 @@ func get_steps() -> Array[TutorialStep]:
 ## The window. For tests and the game driver.
 func get_popup() -> TutorialPopup:
 	return _popup
+
+## The step whose window shows, waiting for the player to do what it asks
+## (TutorialStep.until()), or null. For tests.
+func get_waiting_step() -> TutorialStep:
+	return _waiting
 
 # The monster's face-down cards are in play once the game has started.
 func _on_game_started() -> void:
@@ -152,44 +187,77 @@ func _on_player_event(side: Side.Type, _card: CardData, trigger: TutorialStep.Tr
 func _on_turn_started(side: Side.Type) -> void:
 	_on_event(TutorialStep.Trigger.TURN_STARTED, side)
 
+func _on_turn_ended(side: Side.Type) -> void:
+	_on_event(TutorialStep.Trigger.TURN_ENDED, side)
+
+func _on_hit(side: Side.Type) -> void:
+	_on_event(TutorialStep.Trigger.HIT, side)
+
+func _on_killed(side: Side.Type) -> void:
+	_on_event(TutorialStep.Trigger.KILLED, side)
+
 func _on_shifted(shift: Shift.Type) -> void:
 	_on_event(TutorialStep.Trigger.SHIFTED, shift)
 
-# Queues the steps `trigger` with `value` shows: the next step, and any step
-# shown at any time that hasn't shown yet.
+# A card is read in the viewer when it shows alone, with its keywords: a
+# pile's cards don't count until one of them is clicked.
+func _on_viewer_cards_shown(cards: Array[Card]) -> void:
+	if cards.size() == 1:
+		_on_event(TutorialStep.Trigger.CARD_VIEWED, TutorialStep.ANY)
+
+func _on_viewer_visibility_changed() -> void:
+	_popup.set_covered(card_viewer.visible)
+	if not card_viewer.visible:
+		_on_event(TutorialStep.Trigger.VIEWER_CLOSED, TutorialStep.ANY)
+
+# Closes the waiting window if `trigger` with `value` is what it waits for,
+# then queues the steps it shows: the next step, and any step shown at any
+# time that hasn't shown yet.
 func _on_event(trigger: TutorialStep.Trigger, value: int) -> void:
 	if _game_over:
 		return
+	if _waiting != null and _waiting.is_done_by(trigger, value):
+		if _undone == _waiting:
+			_undone = null
+		_popup.close()
 	for step in _steps:
 		if step.any_time and not _shown_any_time.has(step) and step.matches(trigger, value):
 			_shown_any_time.append(step)
 			_enqueue(step)
 	while _next < _steps.size() and _steps[_next].any_time:
 		_next += 1
-	if _next < _steps.size() and _steps[_next].matches(trigger, value):
+	if _undone == null and _next < _steps.size() and _steps[_next].matches(trigger, value):
 		_enqueue_from_next()
 
 # Queues the next step, and the steps that show right after it
 # (TutorialStep.Trigger.NEXT) with it: the events after it may already come
 # while it shows, such as the first turn's draw right after the game starts.
 func _enqueue_from_next() -> void:
-	_enqueue(_steps[_next])
-	_next += 1
+	_enqueue_in_turn(_steps[_next])
 	while _next < _steps.size() and _steps[_next].trigger == TutorialStep.Trigger.NEXT:
-		_enqueue(_steps[_next])
-		_next += 1
+		_enqueue_in_turn(_steps[_next])
+
+func _enqueue_in_turn(step: TutorialStep) -> void:
+	_enqueue(step)
+	_next += 1
+	if step.waits:
+		_undone = step
 
 # Locks every action until the step has shown, and shows it once the steps
-# before it have.
+# before it have. A waiting window keeps its actions until it closes
+# (_show_next()).
 func _enqueue(step: TutorialStep) -> void:
-	PlayerActions.allow_only([])
+	if _waiting == null:
+		PlayerActions.allow_only([])
 	_queue.append(step)
 	if not _showing:
 		_show_next()
 
-# Shows the steps waiting, oldest first, each after its delay with the tree
-# paused, including those queued while it shows. Once none waits, unlocks
-# the actions the steps closed allow.
+# Shows the steps queued, oldest first, each after its delay, including
+# those queued while one shows. A step with a button shows with the tree
+# paused, and its actions are unlocked once none is queued; a waiting step's
+# are unlocked as it shows, and locked again when it closes if a step is
+# queued.
 func _show_next() -> void:
 	_showing = true
 	while not _queue.is_empty():
@@ -199,22 +267,43 @@ func _show_next() -> void:
 			return
 		if step.hand_size > 0:
 			hand.hand_size = step.hand_size
-		await _show_window(step.title, step.text, [OK_TEXT], _target_rect(step.target), step.place)
-		if _game_over:
-			return
 		if not step.keeps_allowed:
 			_allowed = step.allowed
 			_allows_all = step.allows_all
+		if step.waits:
+			await _wait_for_player(step)
+		else:
+			await _show_window(step.title, step.text, [OK_TEXT], _target_rect(step.target), step.place)
+		if _game_over:
+			return
 	_showing = false
+	_unlock_allowed()
+
+# Shows `step`'s window, with no button and its actions unlocked, until the
+# player does what it asks (_on_event()). Locks them again if a step was
+# queued meanwhile.
+func _wait_for_player(step: TutorialStep) -> void:
+	_waiting = step
+	_unlock_allowed()
+	_popup.show_window(step.title, step.text, [], _target_rect(step.target), step.place)
+	_popup.set_covered(card_viewer.visible)
+	await _popup.closed
+	_waiting = null
+	if not _queue.is_empty():
+		PlayerActions.allow_only([])
+
+func _unlock_allowed() -> void:
 	if _allows_all:
 		PlayerActions.allow_all()
 	else:
 		PlayerActions.allow_only(_allowed)
 
 # Shows the window with the tree paused, and returns the index of the button
-# pressed once it is closed.
+# pressed once it is closed. Closes the card viewer first: paused, it
+# couldn't be closed, and it would cover the window.
 func _show_window(title: String, text: String, buttons: Array[String], target: Rect2,
 		place: TutorialStep.Place) -> int:
+	card_viewer.hide()
 	if not _paused:
 		_paused = true
 		get_tree().paused = true

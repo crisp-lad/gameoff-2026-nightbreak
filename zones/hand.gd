@@ -18,6 +18,9 @@ class_name Hand extends CardZone
 ## Emitted when a modifier changes the hand size. `size` is the new value of
 ## get_hand_size().
 signal hand_size_changed(size: int)
+## Emitted when a card is picked up (`dragging` true) and when it is dropped
+## or put back.
+signal dragging_changed(dragging: bool)
 
 ## Number of cards the hand holds before modifiers. Use get_hand_size() for
 ## the current value.
@@ -374,6 +377,7 @@ func _start_drag(card: Card) -> void:
 	card.pick_up()
 	set_process(true)
 	_queue_layout()
+	dragging_changed.emit(true)
 
 # Centres the dragged card on the mouse, and returns the mouse position.
 func _follow_mouse() -> Vector2:
@@ -388,8 +392,11 @@ func _on_card_released(card: Card) -> void:
 # Also clears the highlights, before a dropped card's ability triggers.
 func _stop_drag() -> void:
 	_clear_highlights()
+	var was_dragging := _dragged_card != null
 	_dragged_card = null
 	set_process(false)
+	if was_dragging:
+		dragging_changed.emit(false)
 
 # --- Drag highlights ---
 

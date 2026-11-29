@@ -56,6 +56,10 @@
 ## Its content is built in code, like GameOverDialog's.
 class_name CardViewer extends AcceptDialog
 
+## Emitted whenever it shows `cards`: when it opens, and when one of several
+## shown cards is clicked to show it alone.
+signal cards_shown(cards: Array[Card])
+
 ## Off a phone, how large every card is shown.
 const CARD_SCALE := 1.5
 ## The most room the grid of cards takes: 6 columns of cards at CARD_SCALE,
@@ -193,6 +197,7 @@ func _show(p_title: String, note: String, cards: Array[Card]) -> void:
 	reset_size()
 	popup_centered()
 	_show_overlay(cards[0] if cards.size() == 1 else null)
+	cards_shown.emit(cards)
 
 # One of several shown cards clicked or viewed: shows it alone, as it looks here, with
 # its keywords. A single card shown is already alone.

@@ -5,6 +5,14 @@
 ## Pressing a button hides the window and emits `closed`. The buttons sit
 ## on the title's line, so the window takes as little height as it can.
 ##
+## A window with no buttons waits for the player to do what it says
+## (TutorialStep.until()): nothing of it takes a click, so the board can be
+## played around it, and it doesn't dim the board, only rings its target.
+## Tutorial closes it (close()) once the player has done it, and hides it
+## while the card viewer covers the board (set_covered()). The ring hides
+## while the player holds a card (set_ring_hidden()), so it doesn't get in
+## the way of where the card goes.
+##
 ## The window is centred over the rows (BOARD_CENTER_X), not the screen, so
 ## the column right of them (the shift token, End Turn and the piles) always
 ## shows, ring and all.
@@ -15,8 +23,8 @@
 ## its buttons are larger.
 class_name TutorialPopup extends CanvasLayer
 
-## Emitted when the player presses one of the window's buttons, `button`
-## its index in show_window()'s `buttons`.
+## Emitted when the window closes: `button` is the index in show_window()'s
+## `buttons` of the one pressed, or -1 if it was closed with close().
 signal closed(button: int)
 
 ## Above the card viewer's overlay (CardViewer, 5).
@@ -65,6 +73,10 @@ var _place := TutorialStep.Place.MIDDLE
 var _target := Rect2()
 # Seconds into the ring's current pulse.
 var _pulse_time := 0.0
+# True while the window is open, even while covered (set_covered()).
+var _open := false
+var _covered := false
+var _ring_hidden := false
 
 # --- Lifecycle ---
 
@@ -85,11 +97,15 @@ func _build() -> void:
 	_panel.name = "Window"
 	_panel.add_theme_stylebox_override(&"panel", _panel_style())
 	_panel.minimum_size_changed.connect(_place_window)
+	# Only its buttons take clicks, so a window with none lets every one through.
+	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_panel)
 	var content := VBoxContainer.new()
+	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	content.add_theme_constant_override(&"separation", SPACING)
 	_panel.add_child(content)
 	var header := HBoxContainer.new()
+	header.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	header.add_theme_constant_override(&"separation", SPACING)
 	content.add_child(header)
 	_title = _add_label(header, "Title", MOBILE_TITLE_FONT_SIZE if MobileUi.enabled else TITLE_FONT_SIZE)
@@ -97,6 +113,7 @@ func _build() -> void:
 	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_buttons = HBoxContainer.new()
 	_buttons.name = "Buttons"
+	_buttons.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_buttons.add_theme_constant_override(&"separation", SPACING)
 	header.add_child(_buttons)
 	_text = _add_label(content, "Text", MOBILE_TEXT_FONT_SIZE if MobileUi.enabled else TEXT_FONT_SIZE)
@@ -124,7 +141,8 @@ func _panel_style() -> StyleBoxFlat:
 ## Shows the window with `title_text`, `body` and a button for each of
 ## `buttons`, at `place`, with the ring around `target` (in the board's
 ## coordinates; a rect with no size for none). The first button takes the
-## focus, so Enter presses it.
+## focus, so Enter presses it. With no `buttons`, the window waits for the
+## player (see the class comment) until close().
 func show_window(title_text: String, body: String, buttons: Array[String],
 		target: Rect2 = Rect2(), place: TutorialStep.Place = TutorialStep.Place.MIDDLE) -> void:
 	_title.text = title_text
@@ -138,16 +156,44 @@ func show_window(title_text: String, body: String, buttons: Array[String],
 		child.queue_free()
 	for i in buttons.size():
 		_buttons.add_child(_new_button(buttons[i], i))
-	visible = true
+	_buttons.visible = not buttons.is_empty()
+	_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE if buttons.is_empty() else Control.MOUSE_FILTER_STOP
+	_open = true
+	_update_visible()
 	_pulse_time = 0.0
 	set_process(Animations.enabled)
 	_place_window()
 	_backdrop.queue_redraw()
-	(_buttons.get_child(0) as Button).grab_focus()
+	if not buttons.is_empty():
+		(_buttons.get_child(0) as Button).grab_focus()
 
-## True while the window shows.
+## Closes the window without a button pressed, emitting `closed` with -1.
+func close() -> void:
+	_hide_window()
+	closed.emit(-1)
+
+## Hides the window while `covered`, and shows it again after, if still open.
+func set_covered(covered: bool) -> void:
+	_covered = covered
+	_update_visible()
+
+## Hides the ring while `hidden`, and shows it again after.
+func set_ring_hidden(hidden: bool) -> void:
+	_ring_hidden = hidden
+	_backdrop.queue_redraw()
+
+## True while the ring shows: the window is open with a target, and the
+## ring isn't hidden (set_ring_hidden()).
+func shows_ring() -> bool:
+	return _open and _target.has_area() and not _ring_hidden
+
+## True while the window is open, even while covered (set_covered()).
 func is_showing() -> bool:
-	return visible
+	return _open
+
+## True while the window is open with no buttons, waiting for the player.
+func waits_for_player() -> bool:
+	return _open and not _buttons.visible
 
 ## The window's title and text, and its buttons. For tests and the game
 ## driver.
@@ -186,8 +232,12 @@ func _on_button_pressed(index: int) -> void:
 	closed.emit(index)
 
 func _hide_window() -> void:
-	visible = false
+	_open = false
+	_update_visible()
 	set_process(false)
+
+func _update_visible() -> void:
+	visible = _open and not _covered
 
 # At its smallest size for its text, centred over the rows, at the top or
 # bottom edge of the screen or in the middle for `_place`.
@@ -210,11 +260,14 @@ func _process(delta: float) -> void:
 	_backdrop.queue_redraw()
 
 # Dims the screen around the target, leaving it lit, with the ring around
-# it; dims all of it if there is no target.
+# it; dims all of it if there is no target. A window waiting for the player
+# dims nothing: they play on the board around it.
 func _draw_backdrop() -> void:
 	var screen := Rect2(Vector2.ZERO, _backdrop.size)
+	var dims := not waits_for_player()
 	if not _target.has_area():
-		_backdrop.draw_rect(screen, DIM_COLOR)
+		if dims:
+			_backdrop.draw_rect(screen, DIM_COLOR)
 		return
 	var hole := _target.grow(RING_GAP).intersection(screen)
 	# Above, below, left and right of the hole.
@@ -224,7 +277,10 @@ func _draw_backdrop() -> void:
 		Rect2(Vector2(screen.position.x, hole.position.y), Vector2(hole.position.x - screen.position.x, hole.size.y)),
 		Rect2(Vector2(hole.end.x, hole.position.y), Vector2(screen.end.x - hole.end.x, hole.size.y)),
 	]
-	for rect in dimmed:
-		_backdrop.draw_rect(rect, DIM_COLOR)
+	if dims:
+		for rect in dimmed:
+			_backdrop.draw_rect(rect, DIM_COLOR)
+	if _ring_hidden:
+		return
 	var swell := 0.5 - 0.5 * cos(TAU * _pulse_time / PULSE_PERIOD)
 	_backdrop.draw_rect(hole, GOLD, false, RING_WIDTH + RING_PULSE * swell)

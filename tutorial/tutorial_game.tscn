@@ -5,7 +5,7 @@
 
 [node name="Game" instance=ExtResource("1_game")]
 
-[node name="Tutorial" type="Node" parent="." node_paths=PackedStringArray("hand", "deck", "player_play_area", "monster_play_area", "discard_pile", "shift_token", "end_turn_button", "game_over_dialog", "run_counter")]
+[node name="Tutorial" type="Node" parent="." node_paths=PackedStringArray("hand", "deck", "player_play_area", "monster_play_area", "discard_pile", "shift_token", "end_turn_button", "card_viewer", "game_over_dialog", "run_counter")]
 script = ExtResource("2_tutor")
 hand = NodePath("../PlayerSide/HandLayer/PlayerHand")
 deck = NodePath("../PlayerSide/PlayerDeck")
@@ -14,5 +14,6 @@ monster_play_area = NodePath("../MonsterSide/MonsterPlayArea")
 discard_pile = NodePath("../PlayerSide/PlayerDiscardPile")
 shift_token = NodePath("../ShiftToken")
 end_turn_button = NodePath("../HUD/EndTurnButton")
+card_viewer = NodePath("../HUD/CardViewer")
 game_over_dialog = NodePath("../HUD/GameOverDialog")
 run_counter = NodePath("../HUD/RunCounter")
