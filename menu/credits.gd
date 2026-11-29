@@ -15,20 +15,19 @@ const VICTORY_TITLE := "Victory"
 ## Each heading and the lines under it, in order. Entries in [brackets] are
 ## placeholders, to be filled in.
 const SECTIONS : Dictionary[String, Array] = {
-	"Game Design": ["[Name]"],
-	"Programming": ["[Name]"],
-	"Card Art": ["[Name]"],
-	"Music": ["[Name or source]"],
-	"Sound Effects": ["[Name or source]"],
-	"Playtesting": ["[Name]", "[Name]", "[Name]"],
+	"Created in 1 month for the Game Off 2026 Game Jam": [],
+	"Programming": ["crisp_lad"],
+	"Card Art": ["koallary"],
+	"Music": ["koallary"],
+	"Sound Effects": ["freesound.org"],
+	#"Playtesting": ["maddawg tweak"],
 	"Fonts": [
 		"Alegreya, by Huerta Tipográfica",
 		"Pirata One, by Rodrigo Fuenzalida and Nicolás Massi",
 		"Licensed under the SIL Open Font License",
 	],
 	"Made with": ["Godot Engine (godotengine.org/license)"],
-	"Special Thanks": ["[Name]"],
-	"Thank you for playing": [],
+	"Thank you for playing!": [],
 }
 const TITLE_FONT : Font = preload("res://assets/fonts/title/PirataOne-Regular.ttf")
 const TITLE_FONT_SIZE := 140
