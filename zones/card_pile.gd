@@ -2,7 +2,7 @@
 ## (Deck, DiscardPile), shown as one face-down stack: their Panel child, which
 ## every pile scene must have, filled with `back_art`. Cards drawn from a pile fly out of the stack,
 ## and discarded cards fly onto it. How many cards the pile holds is shown by
-## a count on the stack and by card backs behind it, more of them the more
+## a count in the middle of the stack and by card backs behind it, more of them the more
 ## cards there are, in the windows' color (UiTheme.WINDOW_COLOR). The
 ## bottom back stays where the Panel is placed in the scene and the stack
 ## rises up and left above it, so piles placed side by side line up at
@@ -66,7 +66,9 @@ func _on_ready() -> void:
 	_count_label = OutlinedLabel.new(UiTheme.FontSize.HEADING)
 	_count_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_count_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	# In the middle, over the art: the discard pile's top card shows its
+	# text along its edges (CardFace).
+	_count_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_panel.add_child(_count_label)
 	_back_art = TextureRect.new()
 	_back_art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, int(ART_MARGIN))

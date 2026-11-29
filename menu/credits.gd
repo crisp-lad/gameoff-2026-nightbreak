@@ -33,7 +33,6 @@ const TITLE_FONT : Font = preload("res://assets/fonts/title/PirataOne-Regular.tt
 const TITLE_FONT_SIZE := 140
 const HEADING_FONT_SIZE := 56
 const LINE_FONT_SIZE := 40
-const HEADING_COLOR := Color(0.95, 0.8, 0.5)
 ## Space between the sections, and between a heading and its lines.
 const SECTION_SPACING := 72
 const LINE_SPACING := 12
@@ -90,7 +89,7 @@ func _build_roll() -> void:
 	_add_label(TITLE, TITLE_FONT_SIZE, TITLE_FONT)
 	for heading in SECTIONS:
 		_add_spacer()
-		_add_label(heading, HEADING_FONT_SIZE, null, HEADING_COLOR)
+		_add_label(heading, HEADING_FONT_SIZE, null, UiTheme.GOLD)
 		for line : String in SECTIONS[heading]:
 			_add_label(line, LINE_FONT_SIZE)
 	_roll.size = Vector2(size.x, _roll.get_combined_minimum_size().y)

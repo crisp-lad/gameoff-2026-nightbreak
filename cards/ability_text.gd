@@ -58,12 +58,10 @@ const FRAIL_TEXT := "On hit, gives the target that much frail. Each frail lowers
 const PIERCE_TEXT := "Its attacks ignore up to that much of the target's armor."
 ## What thorns do, for the keyword and the face icon.
 const THORNS_TEXT := "Each attack on it deals that much damage back to the attacker."
-## Color of a keyword's name in the keyword list. A color, not bold: the
-## default font has no bold face, and its faked bold smears the letters.
-const KEYWORD_COLOR := Color(0.95, 0.82, 0.5)
 ## The icon each token is drawn as. Tools print the token's name instead.
-## Damage, life, armor, thorns, poison, brittle, frail and pierce are the card face's own icons
-## (CardFace.DAMAGE_ICON, ARMOR_ICON, card.tscn).
+## Life, thorns, poison, brittle, frail and pierce are the card face's own icons
+## (card.tscn); damage and armor are the shapes of its stat badges, which draw
+## them larger in their own files (StatBadge.DAMAGE_ICON, ARMOR_ICON).
 const TOKEN_ICONS : Dictionary[String, String] = {
 	"day": "res://assets/icons/sun.svg",
 	"night": "res://assets/icons/moon.svg",
@@ -222,9 +220,11 @@ static func get_face_text(icon: FaceIcon, icon_size := ICON_SIZE) -> String:
 	var entry := FACE_ICONS[icon]
 	return _explain(to_bbcode(entry["name"] as String, icon_size), entry["text"] as String)
 
-# `name` (BBCode) in the keyword color on its own line, then `text`.
+# `name` (BBCode) in gold (UiTheme.GOLD) on its own line, then `text`. A
+# color, not bold: the default font has no bold face, and its faked bold
+# smears the letters.
 static func _explain(name: String, text: String) -> String:
-	return "[color=#%s]%s[/color]\n%s" % [KEYWORD_COLOR.to_html(false), name, text]
+	return "[color=#%s]%s[/color]\n%s" % [UiTheme.GOLD.to_html(false), name, text]
 
 # The icon at `path`, `size` tall, as BBCode.
 static func _icon(path: String, size: int) -> String:

@@ -25,7 +25,9 @@ const CARD_SCALE := 1.0
 const MOBILE_CARD_SCALE := 1.25
 ## Space between cards, and between the rows of the column.
 const CARD_SPACING := 16
-## Space around the column, inside the scrolling area.
+## Space around the column, inside the scrolling area, besides the room the
+## cards' stat badges reach past them (StatBadge.get_overhang()), which the
+## scrolling area would otherwise clip.
 const MARGIN := 16
 
 var _column : VBoxContainer
@@ -39,8 +41,7 @@ func _init() -> void:
 	var margin := MarginContainer.new()
 	margin.name = "Margin"
 	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for side : StringName in [&"margin_left", &"margin_top", &"margin_right", &"margin_bottom"]:
-		margin.add_theme_constant_override(side, MARGIN)
+	CardFrame.set_badge_margins(margin, MARGIN, card_scale())
 	add_child(margin)
 	_column = VBoxContainer.new()
 	_column.name = "Column"

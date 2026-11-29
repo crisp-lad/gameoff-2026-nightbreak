@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="52" height="58" viewBox="0 0 52 58">
+  <!-- A shield under an armor stat on a card's corner (StatBadge): drawn at
+       the size it shows. Plain, so the number on it, centred on (26, 26),
+       reads clearly. -->
+  <path d="M26 2 L50 10 Q51 41 26 56 Q1 41 2 10 Z"
+      fill="#7fb0e0" stroke="#1e1a14" stroke-width="3" stroke-linejoin="round"/>
+</svg>

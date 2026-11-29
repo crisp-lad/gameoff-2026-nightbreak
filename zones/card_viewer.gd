@@ -77,9 +77,10 @@ const CARD_SCALE := 1.5
 const GRID_SIZE := Vector2(1763.0, 688.0)
 ## On a phone: the rest of the dialog (title bar, note, button) fits around
 ## it in the 1920x1080 viewport. Cards are scaled between the two scales; the
-## largest is a single card as tall as the grid.
+## largest is a single card about as tall as the grid with its stat badges'
+## room above and below it (CardGrid).
 const MOBILE_GRID_SIZE := Vector2(1760.0, 720.0)
-const MOBILE_MAX_CARD_SCALE := 2.2
+const MOBILE_MAX_CARD_SCALE := 1.95
 const MOBILE_MIN_CARD_SCALE := 1.25
 const EMPTY_TEXT := "No cards."
 const TITLE_FORMAT := "%s (%d)"

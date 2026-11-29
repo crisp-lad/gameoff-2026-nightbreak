@@ -86,7 +86,7 @@ offset_left = 37.0
 offset_top = 5.0
 offset_right = 177.0
 offset_bottom = 35.0
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 30
 text = "0"
 
 [node name="DayThorns" type="Label" parent="Face" unique_id=107513867]
@@ -96,7 +96,7 @@ offset_left = 37.0
 offset_top = 33.0
 offset_right = 51.0
 offset_bottom = 63.0
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 24
 text = "0"
 
 [node name="DayThornsIcon" type="TextureRect" parent="Face" unique_id=1960126416]
@@ -116,7 +116,7 @@ offset_left = 37.0
 offset_top = 33.0
 offset_right = 51.0
 offset_bottom = 63.0
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 24
 text = "0"
 
 [node name="DayPoisonIcon" type="TextureRect" parent="Face" unique_id=1019098878]
@@ -136,7 +136,7 @@ offset_left = 37.0
 offset_top = 33.0
 offset_right = 51.0
 offset_bottom = 63.0
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 24
 text = "0"
 
 [node name="DayBrittleIcon" type="TextureRect" parent="Face" unique_id=232192251]
@@ -156,7 +156,7 @@ offset_left = 37.0
 offset_top = 33.0
 offset_right = 51.0
 offset_bottom = 63.0
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 24
 text = "0"
 
 [node name="DayFrailIcon" type="TextureRect" parent="Face" unique_id=1747312887]
@@ -176,7 +176,7 @@ offset_left = 37.0
 offset_top = 33.0
 offset_right = 51.0
 offset_bottom = 63.0
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 24
 text = "0"
 
 [node name="DayPoisonHitIcon" type="TextureRect" parent="Face" unique_id=880110229]
@@ -196,7 +196,7 @@ offset_left = 37.0
 offset_top = 33.0
 offset_right = 51.0
 offset_bottom = 63.0
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 24
 text = "0"
 
 [node name="DayBrittleHitIcon" type="TextureRect" parent="Face" unique_id=1560625197]
@@ -216,7 +216,7 @@ offset_left = 37.0
 offset_top = 33.0
 offset_right = 51.0
 offset_bottom = 63.0
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 24
 text = "0"
 
 [node name="DayFrailHitIcon" type="TextureRect" parent="Face" unique_id=681358247]
@@ -236,7 +236,7 @@ offset_left = 37.0
 offset_top = 33.0
 offset_right = 51.0
 offset_bottom = 63.0
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 24
 text = "0"
 
 [node name="DayPierceIcon" type="TextureRect" parent="Face" unique_id=447844190]
@@ -257,7 +257,7 @@ offset_top = 5.0
 offset_right = 177.0
 offset_bottom = 33.0
 mouse_filter = 2
-theme_override_font_sizes/normal_font_size = 15
+theme_override_font_sizes/normal_font_size = 16
 bbcode_enabled = true
 text = "Day ability"
 scroll_active = false
@@ -271,7 +271,7 @@ offset_top = 212.0
 offset_right = 177.0
 offset_bottom = 237.0
 theme_override_fonts/font = ExtResource("7_title")
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 23
 text = "Name"
 horizontal_alignment = 1
 text_overrun_behavior = 3
@@ -291,7 +291,7 @@ offset_left = 101.0
 offset_top = 238.0
 offset_right = 115.0
 offset_bottom = 268.0
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 24
 text = "1"
 
 [node name="NightAbility" type="RichTextLabel" parent="Face" unique_id=902736154]
@@ -302,7 +302,7 @@ offset_top = 290.0
 offset_right = 129.0
 offset_bottom = 318.0
 mouse_filter = 2
-theme_override_font_sizes/normal_font_size = 15
+theme_override_font_sizes/normal_font_size = 16
 bbcode_enabled = true
 text = "Night ability"
 scroll_active = false
@@ -322,7 +322,7 @@ offset_left = 136.0
 offset_top = 288.0
 offset_right = 150.0
 offset_bottom = 318.0
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 30
 text = "0"
 vertical_alignment = 2
 
@@ -333,7 +333,7 @@ offset_left = 136.0
 offset_top = 260.0
 offset_right = 150.0
 offset_bottom = 290.0
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 24
 text = "0"
 vertical_alignment = 2
 
@@ -354,7 +354,7 @@ offset_left = 136.0
 offset_top = 260.0
 offset_right = 150.0
 offset_bottom = 290.0
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 24
 text = "0"
 vertical_alignment = 2
 
@@ -375,7 +375,7 @@ offset_left = 136.0
 offset_top = 260.0
 offset_right = 150.0
 offset_bottom = 290.0
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 24
 text = "0"
 vertical_alignment = 2
 
@@ -396,7 +396,7 @@ offset_left = 136.0
 offset_top = 260.0
 offset_right = 150.0
 offset_bottom = 290.0
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 24
 text = "0"
 vertical_alignment = 2
 
@@ -417,7 +417,7 @@ offset_left = 136.0
 offset_top = 260.0
 offset_right = 150.0
 offset_bottom = 290.0
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 24
 text = "0"
 vertical_alignment = 2
 
@@ -438,7 +438,7 @@ offset_left = 136.0
 offset_top = 260.0
 offset_right = 150.0
 offset_bottom = 290.0
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 24
 text = "0"
 vertical_alignment = 2
 
@@ -459,7 +459,7 @@ offset_left = 136.0
 offset_top = 260.0
 offset_right = 150.0
 offset_bottom = 290.0
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 24
 text = "0"
 vertical_alignment = 2
 
@@ -480,7 +480,7 @@ offset_left = 136.0
 offset_top = 260.0
 offset_right = 150.0
 offset_bottom = 290.0
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 24
 text = "0"
 vertical_alignment = 2
 

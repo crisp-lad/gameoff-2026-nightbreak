@@ -1,8 +1,11 @@
 ## A grid of cards, each in a CardFrame, shown as large as fits in a given
 ## room (show_cards()), that scrolls when even the smallest scale doesn't fit
 ## them all (by dragging it on a touch screen), with `padding` around the
-## cards inside the scrolling area. Used by CardViewer and by GameOverDialog's
-## deck tab.
+## cards inside the scrolling area. The scrolling area clips what it holds, so
+## the outer edges also keep room for the stat badges that reach past the
+## cards (StatBadge.get_overhang(), at the cards' scale); between the cards,
+## CARD_SPACING is room enough. Used by CardViewer, the deck builder,
+## UnlockDialog and GameOverDialog's deck tab.
 ##
 ## The cards ignore the mouse, so the grid can be dragged to scroll over them.
 ## A click on a card is a press and release in about the same place
@@ -21,12 +24,9 @@ const CARD_SPACING := 16
 const COLUMN_TOLERANCE := 0.001
 
 ## Space around the cards, inside the scrolling area, added to the room
-## show_cards() is given. Set it before show_cards().
-var padding := 0:
-	set(value):
-		padding = value
-		for side : StringName in [&"margin_left", &"margin_top", &"margin_right", &"margin_bottom"]:
-			_margin.add_theme_constant_override(side, padding)
+## show_cards() is given, besides the badges' room. Set it before
+## show_cards().
+var padding := 0
 
 var _margin : MarginContainer
 var _grid : GridContainer
@@ -57,16 +57,24 @@ func _init() -> void:
 ## `room` as possible, trying every column count. The grid then gets as many
 ## columns as fit at that scale: never more rows than the best fit, so they
 ## still fit, unless `min_scale` was too large and the rest scroll. The cards
-## never take more height than `room`; `padding` comes on top of it.
+## never take more height than `room`, with the badges' room above and below
+## them (the grid fits them in the room less that room at `max_scale`); a
+## grid that scrolls is `room` tall. `padding` comes on top of it, and the
+## badges' room left and right on top of `room`'s width.
 func show_cards(cards: Array[Card], room: Vector2, min_scale: float, max_scale: float) -> void:
 	for frame in _grid.get_children():
 		_grid.remove_child(frame)
 		frame.queue_free()
-	var card_scale := _fit_grid(cards, room, min_scale, max_scale)
+	# The badges' room above and below, at the largest scale, comes out of
+	# the room's height.
+	var reach := StatBadge.get_overhang(true) + StatBadge.get_overhang(false)
+	var card_scale := _fit_grid(cards, room - Vector2(0.0, reach.y * max_scale), min_scale, max_scale)
 	for card in cards:
 		card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_grid.add_child(CardFrame.create(card, card_scale))
-	custom_minimum_size.y = minf(_grid.get_combined_minimum_size().y, room.y) + padding * 2
+	var badges_height := CardFrame.set_badge_margins(_margin, padding, card_scale)
+	var cards_height := _grid.get_combined_minimum_size().y + badges_height
+	custom_minimum_size.y = minf(cards_height, room.y) + padding * 2
 
 ## The cards shown, in order.
 func get_cards() -> Array[Card]:

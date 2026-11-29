@@ -4,12 +4,14 @@
 ## border by rarity, its life, and for each shift its stat, stat icon, thorns,
 ## statuses (poison, brittle, frail), on-hit statuses, pierce and ability text.
 ## Each shift has a row at its edge of the card, laid out from its own side
-## so that the card reads the same turned upside down: at the top, the day
-## stat on the left with the day ability right of it, right-aligned; at the
-## bottom, the night stat on the right with the night ability left of it,
-## left-aligned; each ability on one line with its icons
-## (AbilityText.to_bbcode()). The thorns, statuses, on-hit statuses and
-## pierce (AMOUNT_ROW) go in a column on the stat's side, towards the middle:
+## so that the card reads the same turned upside down: at the top left, the
+## day stat on its badge (StatBadge: the damage or armor icon, half off the
+## card) with the day ability right of it, right-aligned; at the bottom right,
+## the night stat on its badge with the night ability left of it,
+## left-aligned. Each ability is on one line with its icons, at the largest
+## size from ABILITY_FONT_SIZES that fits (_fit_ability()), so short ones read
+## larger. The thorns, statuses, on-hit statuses and
+## pierce (AMOUNT_ROW) go in a column on the stat's side, past the badge:
 ## the day's down the left edge, the night's up the right edge
 ## (_layout_shift_rows()). The name sits
 ## a third of the way up from the bottom, and the life, centred, just below
@@ -39,11 +41,10 @@
 ## ForecastDisplay), the stats, amounts and life show the creature's
 ## forecast stats in place of its own, a Pack amount in the ability text
 ## counts the player creatures expected to be left, a creature expected to
-## die is greyed out like a used-up card with SKULL_ICON over its art, and a
-## face-down card expected to be revealed shows EYE_ICON over its back.
-##
-## A creature the player holds back (Card.held_back) shows HOLD_ICON over its
-## art, except while the forecast's SKULL_ICON is shown there.
+## die is greyed out like a used-up card with a skull over its art, and a
+## face-down card expected to be revealed shows an eye over its back
+## (CardOverlay, which also shows a crossed-out sword over a creature the
+## player holds back).
 class_name CardFace extends Control
 
 ## Stat label colors when modifiers raise or lower a stat from its base value.
@@ -61,14 +62,8 @@ const CHANGED_OUTLINE_COLOR := Color.BLACK
 ## icon for the shift that won't trigger (Card.is_inactive_shift()), so the
 ## player sees which of them apply now.
 const INACTIVE_SHIFT_ALPHA := 0.35
-## Icons next to the stats: the stat of the shift that triggers deals damage,
-## the other one is the card's armor then (Card.get_damage(),
-## Card.get_armor()).
-const DAMAGE_ICON : Texture2D = preload("res://assets/icons/damage.svg")
-const ARMOR_ICON : Texture2D = preload("res://assets/icons/armor.svg")
-## Space between the items of a row: a stat's icon and its number, an
-## AMOUNT_ROW icon and its amount, and the life's icon and number. A hidden item leaves no gap:
-## without the stat icon, the number moves left into its place.
+## Space between the items of a row: an AMOUNT_ROW icon and its amount, and
+## the life's icon and number.
 const STAT_ICON_GAP := 5.0
 ## Background color of the card for each card type, and the tint of its art.
 ## Dark enough that the white text stays readable. The tint only takes the
@@ -111,20 +106,6 @@ const RARITY_COLORS : Dictionary[CardData.Rarity, Color] = {
 const USED_UP_COLOR := Color(0.3, 0.3, 0.3)
 const USED_UP_BORDER_COLOR := Color(0.45, 0.45, 0.45)
 const USED_UP_MODULATE := Color(0.6, 0.6, 0.6)
-## Shown over the art of a creature a combat forecast expects to die
-## (show_forecast()): the monster's skull, as on its last life.
-const SKULL_ICON : Texture2D = preload("res://assets/cards/monster_card_last_life.svg")
-## Shown over the back of a face-down card a combat forecast expects to be
-## revealed (show_forecast()).
-const EYE_ICON : Texture2D = preload("res://assets/icons/eye.svg")
-## The width of SKULL_ICON and EYE_ICON, as a fraction of the card's, so they
-## scale with the card on a phone.
-const FORECAST_ICON_WIDTH := 0.6
-## Shown over the art of a creature held back (Card.held_back): a crossed-out
-## sword, it won't attack.
-const HOLD_ICON : Texture2D = preload("res://assets/icons/hold.svg")
-## The width of HOLD_ICON, as a fraction of the card's.
-const HOLD_ICON_WIDTH := 0.45
 ## Background color of a face-down card.
 const BACK_COLOR := Color(0.25, 0.12, 0.3)
 ## Border color of a face-down card, which hides its rarity.
@@ -152,7 +133,16 @@ const AMOUNT_ROW : Array[Dictionary] = [
 ## Space left free at the card's left and right edges.
 const TEXT_MARGIN := 9.0
 ## Distance between two slots of a shift's icon column: a row's height.
-const COLUMN_STEP := 28.0
+const COLUMN_STEP := 30.0
+## Space between a shift's stat badge (StatBadge) and its ability, and
+## between the badge and its icon column (_column_offset()).
+const BADGE_ABILITY_GAP := 3.0
+const BADGE_COLUMN_GAP := 2.0
+## The smallest and largest font sizes of the ability text, which takes the
+## largest that fits it on one line (_fit_ability()), and its icons' size as a
+## fraction of the font size.
+const ABILITY_FONT_SIZES := Vector2i(16, 20)
+const ABILITY_ICON_SCALE := 0.9
 
 ## Thickness of the outline around every text on the card: the stats, life
 ## and name (Labels), and the smaller ability text (RichTextLabels).
@@ -194,11 +184,8 @@ var _frozen_ability_texts : Dictionary[Shift.Type, String] = {}
 var _labels_queued := false
 # What the card shows for the combat forecast shown, or null (show_forecast()).
 var _forecast : CardForecast
-# SKULL_ICON and EYE_ICON, shown for a forecast's death and reveal.
-var _skull : TextureRect
-var _eye : TextureRect
-# HOLD_ICON, shown while the card is held back.
-var _hold : TextureRect
+# The forecast's and the hold's icons over the face.
+var _overlay : CardOverlay
 
 @onready var _card := get_parent() as Card
 @onready var _art : TextureRect = _card.get_node(^"Art")
@@ -230,9 +217,8 @@ func _ready() -> void:
 	var art_material := ShaderMaterial.new()
 	art_material.shader = CardMotion.SHADER
 	_art.material = art_material
-	_hold = _add_overlay_icon("Hold", HOLD_ICON, HOLD_ICON_WIDTH)
-	_skull = _add_overlay_icon("Skull", SKULL_ICON, FORECAST_ICON_WIDTH)
-	_eye = _add_overlay_icon("Eye", EYE_ICON, FORECAST_ICON_WIDTH)
+	_overlay = CardOverlay.new(_card.size)
+	add_child(_overlay)
 
 # --- Face ---
 
@@ -267,9 +253,7 @@ func update_face() -> void:
 	art_material.set_shader_parameter(&"invert", _card.revealed and _card.invert_art)
 	_art.visible = _art.texture != null
 	modulate = USED_UP_MODULATE if _is_greyed() else Color.WHITE
-	_skull.visible = _forecast != null and _forecast.killed and _card.revealed
-	_eye.visible = _forecast != null and _forecast.revealed and not _card.revealed
-	_hold.visible = _card.held_back and _card.revealed and not _skull.visible
+	_overlay.update(_card, _forecast)
 	_set_text_style(_art.visible)
 	_watch_counted_zones()
 	update_labels()
@@ -298,10 +282,12 @@ func _set_text_style(on_art: bool) -> void:
 	for shift : Shift.Type in _shift_nodes:
 		var nodes := _shift_nodes[shift]
 		var text_theme := top_theme if shift == Shift.Type.DAY else bottom_theme
-		var labels : Array[Control] = [nodes.stat, nodes.ability]
+		var labels : Array[Control] = [nodes.ability]
 		labels.append_array(nodes.amounts)
 		for label in labels:
 			label.theme = text_theme
+		# On its badge, not the art: always white letters.
+		nodes.stat.theme = _dark_outline_theme
 	_name_label.theme = bottom_theme
 	_life.theme = bottom_theme
 
@@ -324,12 +310,12 @@ static func _text_theme(color: Color, outline: Color) -> Theme:
 ## dimmed for the inactive shift, and the card's life (_update_life()). The
 ## stats and life are hidden on cards without stats, and everything on a
 ## face-down card.
-## The stat of the shift that triggers shows DAMAGE_ICON and the damage it
-## deals (Card.get_damage(), less its frailty); the other shows ARMOR_ICON and
-## the card's whole armor in the shift that triggers (Card.get_armor(): that
-## stat less brittleness), following the same shift as
+## The stat of the shift that triggers shows on StatBadge.DAMAGE_ICON the
+## damage it deals (Card.get_damage(), less its frailty); the other shows on
+## StatBadge.ARMOR_ICON the card's whole armor in the shift that triggers
+## (Card.get_armor(): that stat less brittleness), following the same shift as
 ## the dimmed ability (Card.is_inactive_shift()). Without either, it shows no
-## icon, its number (with modifiers) takes the icon's place.
+## icon, and its number (with modifiers) shows on the badge's circle.
 ## Runs now, and drops a queued refresh (queue_labels()). Does nothing while
 ## `enabled` is off.
 func update_labels() -> void:
@@ -386,7 +372,7 @@ func _update_shift_labels(shift: Shift.Type, nodes: ShiftNodes) -> void:
 	var inactive := _card.is_inactive_shift(shift)
 	stat_label.visible = revealed and data != null and data.has_stats()
 	stat_icon.visible = stat_label.visible and _has_current_shift()
-	stat_icon.texture = ARMOR_ICON if inactive else DAMAGE_ICON
+	stat_icon.texture = StatBadge.ARMOR_ICON if inactive else StatBadge.DAMAGE_ICON
 	var alpha := INACTIVE_SHIFT_ALPHA if inactive else 1.0
 	var stats := _shown_stats()
 	var amounts := _get_amounts(shift)
@@ -400,11 +386,12 @@ func _update_shift_labels(shift: Shift.Type, nodes: ShiftNodes) -> void:
 	var shown := stats.get_armor(Shift.opposite(shift)) if inactive else stats.get_damage(shift)
 	stat_label.text = str(shown)
 	_set_label_color(stat_label, get_change_color(shown, _card.get_base_stat(shift)))
-	ability_label.text = _get_ability_text(shift)
+	nodes.description = _get_ability_text(shift)
 	ability_label.modulate.a = alpha
 	_layout_shift_rows(nodes)
 
-# The card's ability text for `shift` (Ability.get_face_description()). A
+# The card's ability description for `shift` (Ability.get_face_description()),
+# its icons still as tokens: _fit_ability() draws them at the text's size. A
 # used-up card's stays as it was when the card resolved, its counted amount
 # (Stash, Pack) included: its change was counted once and no longer changes
 # (StatModifierAbility.get_count()).
@@ -413,8 +400,7 @@ func _get_ability_text(shift: Shift.Type) -> String:
 		return _frozen_ability_texts[shift]
 	var ability := _card.get_ability(shift)
 	var creatures := _forecast.creatures if _forecast != null else -1
-	var text := AbilityText.to_bbcode(ability.get_face_description(_card, shift, creatures)) \
-			if ability != null else ""
+	var text := ability.get_face_description(_card, shift, creatures) if ability != null else ""
 	if _card.is_used_up():
 		_frozen_ability_texts[shift] = text
 	return text
@@ -499,7 +485,7 @@ func get_shown_icons(shift: Shift.Type) -> Array[AbilityText.FaceIcon]:
 	var nodes := _shift_nodes[shift]
 	var shown : Array[AbilityText.FaceIcon] = []
 	if nodes.stat_icon.visible:
-		shown.append(AbilityText.FaceIcon.ARMOR if nodes.stat_icon.texture == ARMOR_ICON
+		shown.append(AbilityText.FaceIcon.ARMOR if nodes.stat_icon.texture == StatBadge.ARMOR_ICON
 				else AbilityText.FaceIcon.DAMAGE)
 	elif nodes.stat.visible:
 		shown.append(AbilityText.FaceIcon.DAY_STAT if shift == Shift.Type.DAY
@@ -538,48 +524,32 @@ func shows_forecast() -> bool:
 func _shown_stats() -> CreatureStats:
 	return _forecast.stats if _forecast != null and _forecast.stats != null else _card.stats
 
-# Adds `texture` centred on the card, `width` (a fraction) of its width, over
-# the labels, hidden until update_face() shows it. It ignores the mouse, like
-# the labels.
-func _add_overlay_icon(icon_name: String, texture: Texture2D, width_fraction: float) -> TextureRect:
-	var icon := TextureRect.new()
-	icon.name = icon_name
-	icon.texture = texture
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var width := _card.size.x * width_fraction
-	icon.size = Vector2(width, width)
-	icon.position = (_card.size - icon.size) / 2.0
-	icon.visible = false
-	add_child(icon)
-	return icon
-
 # --- Layout ---
 
-# Lays out one shift's stat row and icon column (see the class comment),
-# from the shift's own side of the card: the day's from the left edge
-# downwards, the night's from the right edge upwards, so a card reads the same
-# turned upside down. The stat row is the stat icon on the edge, then its
-# number. The column holds AMOUNT_ROW, each visible one in
-# the next slot from the stat (COLUMN_STEP apart), its icon on the edge and its
-# amount towards the middle. A long night column covers the name, which spans
-# the card: kept tight, the column reads as one group. The ability fills the stat row's other side and wraps
-# away from the card's edge. Only if it wraps does it reach the first slot's
-# line, so only then does it also make room for the first entry when that is
-# wider than the stat: a wide entry would otherwise squeeze a one-line
-# ability until it wraps.
+# Lays out one shift's stat badge, icon column and ability (see the class
+# comment), from the shift's own side of the card: the day's from the left
+# edge downwards, the night's from the right edge upwards, so a card reads the
+# same turned upside down. The badge (StatBadge) sits at the corner. The
+# column holds AMOUNT_ROW, each visible one in the next slot (COLUMN_STEP
+# apart), starting past the badge (_column_offset()), its icon on the edge and
+# its amount towards the middle. A long night column covers the name, which
+# spans the card: kept tight, the column reads as one group. The ability fills
+# the rest of the badge's row (_place_ability()). Only if it wraps does it
+# reach the first slot's line, so only then does it also make room for the
+# first entry when that reaches further in than the badge.
 func _layout_shift_rows(nodes: ShiftNodes) -> void:
 	var edge := size.x - TEXT_MARGIN if nodes.from_right else TEXT_MARGIN
-	var stat_end := _layout_row([nodes.stat_icon, nodes.stat], edge, nodes.from_right)
-	var entries : Array[Array] = []
-	for i in nodes.amounts.size():
-		var amount_entry : Array[Control] = [nodes.amount_icons[i], nodes.amounts[i]]
-		entries.append(amount_entry)
+	var badge := nodes.badge.place(size)
+	var row_end := edge
+	if badge.has_area():
+		# _place_ability() adds ABILITY_GAP past the row's end.
+		row_end = badge.position.x - BADGE_ABILITY_GAP + ABILITY_GAP if nodes.from_right \
+				else badge.end.x + BADGE_ABILITY_GAP - ABILITY_GAP
 	var first_end := edge
 	var first := true
-	var offset := 0.0
-	for entry : Array[Control] in entries:
+	var offset := _column_offset(nodes, badge)
+	for i in nodes.amounts.size():
+		var entry : Array[Control] = [nodes.amount_icons[i], nodes.amounts[i]]
 		if not entry[0].visible:
 			continue
 		for item in entry:
@@ -589,10 +559,22 @@ func _layout_shift_rows(nodes: ShiftNodes) -> void:
 			first_end = entry_end
 			first = false
 		offset += -COLUMN_STEP if nodes.from_right else COLUMN_STEP
-	_place_ability(nodes, stat_end, edge)
-	var wider := first_end < stat_end if nodes.from_right else first_end > stat_end
+	_place_ability(nodes, row_end, edge)
+	var wider := first_end < row_end if nodes.from_right else first_end > row_end
 	if wider and nodes.ability.get_line_count() > 1:
 		_place_ability(nodes, first_end, edge)
+
+# How far the shift's icon column moves away from its corner so its first
+# slot starts BADGE_COLUMN_GAP past the `badge` rect: down for the day, up
+# (negative) for the night. 0 without a badge.
+func _column_offset(nodes: ShiftNodes, badge: Rect2) -> float:
+	if not badge.has_area():
+		return 0.0
+	var label := nodes.amounts[0]
+	var slot_top := nodes.column_y[label]
+	if nodes.from_right:
+		return -maxf(0.0, slot_top + label.size.y + BADGE_COLUMN_GAP - badge.position.y)
+	return maxf(0.0, badge.end.y + BADGE_COLUMN_GAP - slot_top)
 
 # Centres the life's icon and number across the card, on their row below the
 # name (card.tscn).
@@ -600,10 +582,10 @@ func _layout_life() -> void:
 	var width := _life_icon.size.x + STAT_ICON_GAP + _life.get_minimum_size().x
 	_layout_row([_life_icon, _life], (size.x - width) / 2.0)
 
-# Places the shift's ability ABILITY_GAP past `row_end` (the stat row's, or
-# the first column entry's, inner end; at `edge` if the row is empty),
-# stretching to TEXT_MARGIN from the card's other edge: right of the day stat,
-# left of the night stat.
+# Places the shift's ability ABILITY_GAP past `row_end` (BADGE_ABILITY_GAP
+# past the badge, or past the first column entry's inner end; at `edge`
+# without either), stretching to TEXT_MARGIN from the card's other edge: right
+# of the day stat, left of the night stat.
 func _place_ability(nodes: ShiftNodes, row_end: float, edge: float) -> void:
 	var ability := nodes.ability
 	var direction := -1.0 if nodes.from_right else 1.0
@@ -611,6 +593,23 @@ func _place_ability(nodes: ShiftNodes, row_end: float, edge: float) -> void:
 	var outer := TEXT_MARGIN if nodes.from_right else size.x - TEXT_MARGIN
 	ability.position.x = minf(inner, outer)
 	ability.size.x = absf(outer - inner)
+	_fit_ability(nodes)
+	# A wrapped ability grows away from the card's edge: the day's down, the
+	# night's up, so it never runs off the card.
+	var rect := nodes.ability_rect
+	ability.size.y = maxf(rect.size.y, ability.get_content_height())
+	ability.position.y = rect.end.y - ability.size.y if nodes.from_right else rect.position.y
+
+# Shows the shift's ability at the largest font size from ABILITY_FONT_SIZES
+# that fits it on one line at its width, its icons ABILITY_ICON_SCALE of that
+# size; at the smallest one it wraps if it must.
+func _fit_ability(nodes: ShiftNodes) -> void:
+	var ability := nodes.ability
+	for font_size in range(ABILITY_FONT_SIZES.y, ABILITY_FONT_SIZES.x - 1, -1):
+		ability.add_theme_font_size_override(&"normal_font_size", font_size)
+		ability.text = AbilityText.to_bbcode(nodes.description, roundi(font_size * ABILITY_ICON_SCALE))
+		if ability.get_line_count() <= 1:
+			return
 
 # Places the visible `items` in a row from `start`, STAT_ICON_GAP apart, each
 # label as wide as its text: left to right, or right to left (the first item
@@ -638,14 +637,20 @@ func _layout_row(items: Array[Control], start: float, from_right := false) -> fl
 class ShiftNodes extends RefCounted:
 	## The damage, or the armor in the other shift (update_labels()).
 	var stat : Label
-	## DAMAGE_ICON or ARMOR_ICON, on the card's edge beside the stat.
+	## Places the stat and its icon at the shift's corner (StatBadge).
+	var badge : StatBadge
+	## StatBadge.DAMAGE_ICON or ARMOR_ICON, under the stat.
 	var stat_icon : TextureRect
 	## The labels of the icon column's amounts and their icons, in
 	## AMOUNT_ROW's order.
 	var amounts : Array[Label] = []
 	var amount_icons : Array[TextureRect] = []
-	## The ability's description, with its icons (AbilityText.to_bbcode()).
+	## The ability's text, with its icons (_fit_ability()).
 	var ability : RichTextLabel
+	## The ability's rect in card.tscn, for one line (_place_ability()).
+	var ability_rect : Rect2
+	## The ability's description, its icons as tokens (_fit_ability()).
+	var description := ""
 	## True for the night: its row and column start from the card's right
 	## edge, and the column goes up (_layout_shift_rows()).
 	var from_right : bool
@@ -656,11 +661,16 @@ class ShiftNodes extends RefCounted:
 		from_right = p_from_right
 		stat = face.get_node(prefix + "Stat") as Label
 		stat_icon = face.get_node(prefix + "StatIcon") as TextureRect
+		# First among the face's children, so its circle draws under the stat.
+		badge = StatBadge.new(Shift.Type.NIGHT if from_right else Shift.Type.DAY, stat, stat_icon)
+		face.add_child(badge)
+		face.move_child(badge, 0)
 		for entry in AMOUNT_ROW:
 			var node_name := prefix + (entry["node"] as String)
 			amounts.append(face.get_node(node_name) as Label)
 			amount_icons.append(face.get_node(node_name + "Icon") as TextureRect)
 		ability = face.get_node(prefix + "Ability") as RichTextLabel
+		ability_rect = Rect2(ability.position, ability.size)
 		var column : Array[Control] = []
 		column.append_array(amounts)
 		column.append_array(amount_icons)
