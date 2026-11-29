@@ -8,13 +8,14 @@
 ## stack (_show_top_card()), once it has landed: a card still flying onto
 ## the pile isn't shown there yet.
 ##
-## While the player drags a card over it (has_point()), it shows whether
-## the card would be discarded there (drop_hint): a ring around the stack
-## and a line above it, in DROP_COLORS.
+## While the player drags a card, it shows a line above the stack saying
+## whether the card can be discarded there (drop_hint), and a ring around
+## the stack while the card is over it (card_over, has_point()), both in
+## DROP_COLORS.
 class_name DiscardPile extends CardPile
 
-## What the pile shows while a card is dragged over it (drop_hint).
-## - NONE: nothing; no card is over it.
+## What the pile's line says while a card is dragged (drop_hint).
+## - NONE: nothing; no card is dragged, or it can't be discarded.
 ## - ALLOWED: the card would be discarded if dropped.
 ## - REFUSED: the card would fly back, as this turn's discard is used up.
 enum DropHint { NONE, ALLOWED, REFUSED }
@@ -46,7 +47,7 @@ const DROP_RING_GAP := 6.0
 ## The line's gap above the stack.
 const DROP_LABEL_GAP := 8.0
 
-## What the pile shows while a card is dragged over it. The hand sets it
+## What the pile's line says while a card is dragged. The hand sets it
 ## every frame of a drag (Hand._process()) and back to NONE when it ends.
 var drop_hint := DropHint.NONE:
 	set(value):
@@ -54,6 +55,14 @@ var drop_hint := DropHint.NONE:
 			return
 		drop_hint = value
 		_update_drop_hint()
+## True while the dragged card is over the pile: the ring shows around the
+## stack, in drop_hint's colour. Set by the hand with drop_hint.
+var card_over := false:
+	set(value):
+		if card_over == value:
+			return
+		card_over = value
+		queue_redraw()
 
 # The line above the stack, shown with the ring.
 var _drop_label : OutlinedLabel
@@ -188,11 +197,11 @@ func _update_drop_hint() -> void:
 				_panel.position.y - DROP_RING_GAP - DROP_RING_WIDTH - DROP_LABEL_GAP - _drop_label.size.y)
 	queue_redraw()
 
-# Draws the card backs (CardPile), and the ring while drop_hint is set,
-# outside the stack (it draws behind the Panel).
+# Draws the card backs (CardPile), and the ring while a card is over the pile
+# with drop_hint set, outside the stack (it draws behind the Panel).
 func _draw() -> void:
 	super()
-	if drop_hint == DropHint.NONE:
+	if not card_over or drop_hint == DropHint.NONE:
 		return
 	var ring := Rect2(_panel.position, _panel.size).grow(DROP_RING_GAP + DROP_RING_WIDTH / 2.0)
 	draw_rect(ring, DROP_COLORS[drop_hint], false, DROP_RING_WIDTH)

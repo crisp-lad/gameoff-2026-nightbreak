@@ -388,14 +388,19 @@ func _stop_drag() -> void:
 # Shows what dropping the dragged card with the mouse at `point` would do.
 # Over the play area, it highlights the cards in play the card's abilities
 # would change and, for a creature, opens a gap in the row where it would go.
-# Over the discard pile, the pile shows whether it would be discarded there
-# (DiscardPile.drop_hint).
+# The discard pile says "Discard" from the moment a card is picked up while
+# it can be discarded, so the player sees they may drop it there, and rings
+# its stack while the card is over it (DiscardPile.drop_hint, card_over). Over
+# the pile it also says when the discard can't be taken; elsewhere that would
+# be noise, so it says nothing.
 func _show_drop_hints(point: Vector2) -> void:
 	var over_pile := _is_over_discard_pile(point)
-	if over_pile:
-		discard_pile.drop_hint = DiscardPile.DropHint.ALLOWED if can_discard() else DiscardPile.DropHint.REFUSED
-	elif discard_pile != null:
-		discard_pile.drop_hint = DiscardPile.DropHint.NONE
+	if discard_pile != null:
+		if can_discard():
+			discard_pile.drop_hint = DiscardPile.DropHint.ALLOWED
+		else:
+			discard_pile.drop_hint = DiscardPile.DropHint.REFUSED if over_pile else DiscardPile.DropHint.NONE
+		discard_pile.card_over = over_pile
 	if play_area != null and play_area.has_point(point) and not over_pile \
 			and PlayerActions.allows(PlayerActions.Action.PLAY):
 		play_area.highlight_targets_of(_dragged_card, point)
@@ -408,6 +413,7 @@ func _show_drop_hints(point: Vector2) -> void:
 func _clear_highlights() -> void:
 	if discard_pile != null:
 		discard_pile.drop_hint = DiscardPile.DropHint.NONE
+		discard_pile.card_over = false
 	_clear_play_highlights()
 
 # Clears the highlights of the cards in play and of the dragged card, which is
