@@ -94,7 +94,7 @@ script = ExtResource("2_opts")
 [node name="NewGameDialog" type="ConfirmationDialog" parent="." unique_id=1966440254]
 title = "New Game"
 unresizable = true
-ok_button_text = "Start New Run"
+ok_button_text = "Start New Game"
 
 [node name="TutorialDialog" type="ConfirmationDialog" parent="." unique_id=1345173411]
 title = "New to Nightbreak?"

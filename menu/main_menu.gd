@@ -33,6 +33,10 @@
 class_name MainMenu extends Control
 
 const SCENE_PATH := "res://menu/main_menu.tscn"
+## The New Game button's text, which every other button that starts a new
+## run shows too: after a loss (GameOverDialog), in the pause menu
+## (PauseMenu), and the deck builder's question (DeckBuilder).
+const NEW_GAME_TEXT := "New Game"
 const CONTINUE_TEXT := "Continue (%s)"
 const ABANDON_TEXT := "Start a new run? Your current run (%s) will be lost."
 const TUTORIAL_QUESTION := "The tutorial walks you through a fight and explains the game as you play. Play it first?"

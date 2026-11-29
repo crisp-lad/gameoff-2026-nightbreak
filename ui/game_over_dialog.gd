@@ -1,10 +1,13 @@
 ## Tells the player the game is over, whether they won and why, and how many
 ## monsters they have defeated this run, when EventBus.game_ended is emitted.
 ## The button moves the run on: after a win, on to the next monster
-## (RunManager.continue_run()); after a loss, to a new run
-## (RunManager.end_run()). After a loss, a Retry Fight button also offers
+## (RunManager.continue_run()); after a loss, New Game starts a new run
+## (RunManager.end_run()), as the main menu's does (MainMenu.NEW_GAME_TEXT). After a loss, a Retry Fight button also offers
 ## to fight the same monster again with the same deck, as often as the
-## player likes (RunManager.retry_fight()).
+## player likes (RunManager.retry_fight()), and a Main Menu button goes back
+## to the main menu (MainMenu). The run stays saved as it was when this
+## fight started (a loss keeps the save, RunManager), so Continue tries the
+## fight again, as the pause menu's Quit to Menu does (PauseMenu).
 ##
 ## Before it shows, `unlock_dialog` announces what the player just unlocked
 ## (UnlockDialog.announce()), one unlock after the other, e.g. the first
@@ -59,7 +62,7 @@ const TITLES : Dictionary[Side.Type, String] = {
 ## The OK button's text: whether the run goes on (GameResult.continues_run()).
 const BUTTON_TEXTS : Dictionary[bool, String] = {
 	true: "Next Monster",
-	false: "New Run",
+	false: MainMenu.NEW_GAME_TEXT,
 }
 const MESSAGES : Dictionary[GameResult.Type, String] = {
 	GameResult.Type.MONSTER_DEFEATED: "Choose a reward and card to remove from your deck.",
@@ -71,6 +74,9 @@ const MESSAGES : Dictionary[GameResult.Type, String] = {
 const RETRY_TEXT := "Retry Fight"
 ## The custom action of the Retry Fight button.
 const RETRY_ACTION := &"retry"
+const MENU_TEXT := "Main Menu"
+## The custom action of the Main Menu button.
+const MENU_ACTION := &"menu"
 const FIGHT_BOSS_TEXT := "FIGHT BOSS"
 ## The custom action of the Fight Boss button.
 const FIGHT_BOSS_ACTION := &"fight_boss"
@@ -173,6 +179,7 @@ var _status : Label
 var _boss_note : Label
 var _boss_button : Button
 var _retry_button : Button
+var _menu_button : Button
 var _log_button : Button
 # Whether the run goes on after the game shown (GameResult.continues_run()).
 var _continues := false
@@ -198,9 +205,11 @@ func _ready() -> void:
 	_style_boss_button()
 	_retry_button = add_button(RETRY_TEXT, false, RETRY_ACTION)
 	_retry_button.name = "RetryButton"
+	_menu_button = add_button(MENU_TEXT, false, MENU_ACTION)
+	_menu_button.name = "MainMenuButton"
 	_log_button = add_button(COMBAT_LOG_TEXT, false, COMBAT_LOG_ACTION)
 	_log_button.name = "CombatLogButton"
-	for button : Button in [get_ok_button(), _boss_button, _retry_button, _log_button]:
+	for button : Button in [get_ok_button(), _boss_button, _retry_button, _menu_button, _log_button]:
 		Audio.bind_button(button)
 	custom_action.connect(_on_custom_action)
 	_build_content()
@@ -273,6 +282,7 @@ func show_result(result: GameResult.Type) -> void:
 	_tabs.visible = _continues
 	_status.visible = _continues
 	_retry_button.visible = not won
+	_menu_button.visible = not won
 	var offers_boss := _continues and RunManager.get_run().can_fight_boss()
 	_boss_button.visible = offers_boss
 	_boss_note.visible = offers_boss
@@ -295,6 +305,8 @@ func _on_custom_action(action: StringName) -> void:
 			_move_on(true)
 		RETRY_ACTION:
 			RunManager.retry_fight()
+		MENU_ACTION:
+			get_tree().change_scene_to_file(MainMenu.SCENE_PATH)
 		COMBAT_LOG_ACTION:
 			combat_log_dialog.open()
 
@@ -352,6 +364,10 @@ func get_fight_boss_button() -> Button:
 ## The Retry Fight button, shown after a loss.
 func get_retry_button() -> Button:
 	return _retry_button
+
+## The Main Menu button, shown after a loss.
+func get_main_menu_button() -> Button:
+	return _menu_button
 
 ## The button that opens the combat log (combat_log_dialog).
 func get_combat_log_button() -> Button:

@@ -1,7 +1,8 @@
 ## The deck builder, where the player builds their starting deck for a new
 ## run once it is unlocked (Progress, Unlock.Feature.DECK_BUILDER).
 ## RunManager.open_new_run() opens it for every new run: from the main
-## menu's New Game, the pause menu's Restart Run and New Run after a loss.
+## menu, the pause menu and the game over dialog after a loss, whose
+## buttons all say New Game (MainMenu.NEW_GAME_TEXT).
 ##
 ## It first asks (`question`): Build Deck closes the question and leaves the
 ## player in the builder (so does closing it), Random Deck starts the run
@@ -37,7 +38,7 @@ class_name DeckBuilder extends Control
 
 const SCENE_PATH := "res://menu/deck_builder.tscn"
 const TITLE := "Build Your Deck"
-const QUESTION_TITLE := "New Run"
+const QUESTION_TITLE := MainMenu.NEW_GAME_TEXT
 const QUESTION_TEXT := "Build your starting deck from common cards, or start with a random deck?"
 const BUILD_TEXT := "Build Deck"
 const RANDOM_TEXT := "Random Deck"

@@ -12,7 +12,7 @@
 ## - Retry Fight asks first, then starts this fight again from the beginning,
 ##   with the same deck and the same draws (RunManager.retry_fight()), as
 ##   the game over dialog's button of the same name does after a loss.
-## - Restart Run asks first, naming the fight it is on, with the main menu's
+## - New Game asks first, naming the fight it is on, with the main menu's
 ##   New Game question (MainMenu.ABANDON_TEXT), then starts a new run
 ##   (RunManager.open_new_run(): a random one, or the deck builder once it
 ##   is unlocked).
@@ -20,7 +20,7 @@
 ##   run stays saved as it was when this fight started, so Continue starts
 ##   this fight again (RunManager).
 ## In the tutorial (RunManager.tutorial), Restart Tutorial replaces Retry
-## Fight and Restart Run and starts the tutorial again straight away, and
+## Fight and New Game and starts the tutorial again straight away, and
 ## Quit to Menu asks with TUTORIAL_QUIT_QUESTION: the saved run is never
 ## touched there.
 ## The options and the questions are this dialog's own children: it is
@@ -35,7 +35,6 @@ class_name PauseMenu extends AcceptDialog
 const TITLE := "Paused"
 const RESUME_TEXT := "Resume"
 const OPTIONS_TEXT := "Options"
-const RESTART_TEXT := "Restart Run"
 const QUIT_TEXT := "Quit to Menu"
 const RETRY_QUESTION := "Start this fight again from the beginning?"
 const QUIT_QUESTION := "Quit to main menu? Continue will start this fight over again."
@@ -77,7 +76,7 @@ func _build_content() -> void:
 	add_child(_options)
 	_retry_dialog = _add_question("RetryDialog", GameOverDialog.RETRY_TEXT, RunManager.retry_fight)
 	_retry_dialog.dialog_text = RETRY_QUESTION
-	_restart_dialog = _add_question("RestartDialog", RESTART_TEXT, RunManager.open_new_run)
+	_restart_dialog = _add_question("RestartDialog", MainMenu.NEW_GAME_TEXT, RunManager.open_new_run)
 	_quit_dialog = _add_question("QuitDialog", QUIT_TEXT, _quit)
 	_quit_dialog.dialog_text = TUTORIAL_QUIT_QUESTION if RunManager.tutorial else QUIT_QUESTION
 	_add_button("ResumeButton", RESUME_TEXT, hide)
@@ -86,7 +85,7 @@ func _build_content() -> void:
 		_add_button("RestartButton", RESTART_TUTORIAL_TEXT, get_tree().reload_current_scene)
 	else:
 		_add_button("RetryButton", GameOverDialog.RETRY_TEXT, _retry_dialog.popup_centered)
-		_add_button("RestartButton", RESTART_TEXT, _ask_restart)
+		_add_button("RestartButton", MainMenu.NEW_GAME_TEXT, _ask_restart)
 	_add_button("QuitButton", QUIT_TEXT, _quit_dialog.popup_centered)
 
 func _add_button(button_name: String, text: String, on_pressed: Callable) -> void:
