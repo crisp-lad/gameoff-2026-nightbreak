@@ -22,6 +22,12 @@ func with_amount(p_amount: int) -> StatModifier:
 func get_effect_name() -> String:
 	return ""
 
+## The icon token (AbilityText.TOKEN_ICONS) a description draws before
+## get_effect_name() (StatModifierAbility.get_amount_text()): "" for none.
+## Thorns, OnHit and Piercing override it.
+func get_token() -> String:
+	return ""
+
 ## True for a modifier that counts only in the shift its ability triggered
 ## in, whatever the ability's `stat`, card type or Grow
 ## (StatModifierAbility.get_affected_stat()): Thorns, OnHit and Piercing.

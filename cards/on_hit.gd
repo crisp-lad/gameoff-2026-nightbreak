@@ -19,7 +19,7 @@ const STATUS_NAMES : Dictionary[Status, String] = {
 }
 
 ## Each status's on-hit icon token (AbilityText.TOKEN_ICONS), drawn before
-## its keyword in descriptions ("Apply {poison_hit} Poison 1"): the status's
+## its keyword in descriptions ("Add {poison_hit} Poison 1"): the status's
 ## own icon on an impact burst, so it doesn't read as stacks on the card.
 const STATUS_TOKENS : Dictionary[Status, String] = {
 	Status.POISON: "poison_hit",
@@ -44,7 +44,8 @@ func get_effect_name() -> String:
 func counts_in_its_shift_only() -> bool:
 	return true
 
-## The status's on-hit icon as a description token: "{poison_hit}".
+## The status's on-hit icon as a description token (StatModifier.get_token()):
+## "{poison_hit}".
 func get_token() -> String:
 	return "{%s}" % STATUS_TOKENS[status]
 

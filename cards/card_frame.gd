@@ -21,13 +21,12 @@ static func create(card: Card, card_scale: float) -> CardFrame:
 ## that clips (a ScrollContainer) keeps them whole. Returns the room added
 ## above and below.
 static func set_badge_margins(margin: MarginContainer, base: int, card_scale: float) -> float:
-	var top_left := (StatBadge.get_overhang(true) * card_scale).ceil()
-	var bottom_right := (StatBadge.get_overhang(false) * card_scale).ceil()
-	margin.add_theme_constant_override(&"margin_left", base + int(top_left.x))
-	margin.add_theme_constant_override(&"margin_top", base + int(top_left.y))
-	margin.add_theme_constant_override(&"margin_right", base + int(bottom_right.x))
-	margin.add_theme_constant_override(&"margin_bottom", base + int(bottom_right.y))
-	return top_left.y + bottom_right.y
+	var room := (StatBadge.get_overhang() * card_scale).ceil()
+	margin.add_theme_constant_override(&"margin_left", base + int(room.x))
+	margin.add_theme_constant_override(&"margin_top", base + int(room.y))
+	margin.add_theme_constant_override(&"margin_right", base + int(room.x))
+	margin.add_theme_constant_override(&"margin_bottom", base + int(room.y))
+	return room.y * 2.0
 
 ## Returns the card held by the frame among `container`'s children at
 ## `point`, in `container`'s own coordinates, or null if none.

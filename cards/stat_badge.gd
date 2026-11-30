@@ -4,92 +4,83 @@
 ## right, so the stat reads at a glance and the ability text gets the rest of
 ## the row.
 ##
-## The number is centred on a point INSET in from both edges at the corner,
-## so the badge hangs about half off the card. The badge is the stat's icon
-## itself (CardFace sets it to DAMAGE_ICON or ARMOR_ICON), drawn at
-## ICON_SCALE of its file's size, with the point the number centres on
-## (ICON_FACES: the disc behind the sword, the shield's middle) there. A card with no shift its
-## ability triggers for shows no icon (CardFace._has_current_shift()), and
-## the badge draws a circle in the shift's colors (FILL_COLORS,
-## BORDER_COLORS) in its place. The badge ignores the mouse, like the labels.
-class_name StatBadge extends Control
+## The badge is the stat's icon itself (CardFace sets it to DAMAGE_ICON or
+## ARMOR_ICON), drawn at ICON_SCALE of its file's size and placed so that
+## OVERHANG of it hangs off the card past both edges at the corner. The number
+## keeps its own size whatever the icon's, and its digits centre on the icon's
+## face (ICON_FACES: the disc behind the sword, the shield's middle). A label
+## centres its line box, which has room for the font's accents above and its
+## descenders below, so the digits' ink sits lower in it than its middle: the
+## badge raises the label by that much (_digit_rise).
+class_name StatBadge extends RefCounted
 
 ## The stat's icons: the shift that triggers deals damage, the other one is
 ## the card's armor then (Card.get_damage(), Card.get_armor()). Cut for the
-## badge (tools/slice_icons.gd) at twice the size they show, so they stay
+## badge (tools/slice_icons.gd) larger than they show, so they stay
 ## sharp on a card zoomed in the card viewer.
 const DAMAGE_ICON : Texture2D = preload("res://assets/icons/damage_badge.png")
 const ARMOR_ICON : Texture2D = preload("res://assets/icons/armor_badge.png")
 ## The size the icons show at, as a fraction of their files'.
-const ICON_SCALE := 0.5
-## Where on each icon, as shown, the number centres: the middle of the
-## icon's solid area, where the number reads.
+const ICON_SCALE := 0.4
+## Where on each icon, in its file's pixels, the number's digits centre: the
+## middle of the icon's solid area, where the number reads.
 const ICON_FACES : Dictionary[Texture2D, Vector2] = {
-	DAMAGE_ICON: Vector2(22.75, 27.25),
-	ARMOR_ICON: Vector2(21.25, 26.25),
+	DAMAGE_ICON: Vector2(48.5, 53.0),
+	ARMOR_ICON: Vector2(42.5, 52.5),
 }
-## How far in from both edges the number's centre is.
-const INSET := 14.0
-## The circle shown without an icon: its size and colors, the sun's gold by
-## day and the night's blue.
-const CIRCLE_SIZE := 52.0
-const FILL_COLORS : Dictionary[Shift.Type, Color] = {
-	Shift.Type.DAY: Color(0.85, 0.6, 0.1),
-	Shift.Type.NIGHT: Color(0.12, 0.16, 0.45),
-}
-const BORDER_COLORS : Dictionary[Shift.Type, Color] = {
-	Shift.Type.DAY: Color(1.0, 0.88, 0.45),
-	Shift.Type.NIGHT: Color(0.87, 0.9, 1.0),
-}
-const BORDER_WIDTH := 3.0
+## How much of the icon hangs off the card past each edge at its corner, as
+## a fraction of its size.
+const OVERHANG := 0.1
+## The digit whose ink the number centres on the face: one without a
+## descender, so every number sits at the same height.
+const REFERENCE_DIGIT := "0"
 
 var shift : Shift.Type
 var _stat : Label
 var _icon : TextureRect
+# How far below the middle of the stat's line box its digits' ink centres.
+var _digit_rise : float
 
-## A badge for `stat` and its `icon` (card.tscn's), hidden until place()
-## shows it.
+## A badge for `stat` and its `icon` (card.tscn's).
 func _init(p_shift: Shift.Type, stat: Label, icon: TextureRect) -> void:
 	shift = p_shift
 	_stat = stat
 	_icon = icon
-	name = "DayBadge" if shift == Shift.Type.DAY else "NightBadge"
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	visible = false
 	_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_digit_rise = _measure_digit_rise(stat)
 
-## How far any badge reaches past a card's edges, at the card's scale: past
-## its top left corner (the day badge) if `top_left`, else past its bottom
-## right corner (the night badge). CardFrame keeps room for it.
-static func get_overhang(top_left: bool) -> Vector2:
-	var reach := Vector2.ONE * (CIRCLE_SIZE / 2.0 - INSET)
+## How far a badge reaches past a card's edges at its corner, at the card's
+## scale (the same at both corners). CardFrame keeps room for it.
+static func get_overhang() -> Vector2:
+	var reach := Vector2.ZERO
 	for icon : Texture2D in ICON_FACES:
-		var face := ICON_FACES[icon]
-		var past := face if top_left else icon.get_size() * ICON_SCALE - face
-		reach = reach.max(past - Vector2.ONE * INSET)
+		reach = reach.max(icon.get_size() * ICON_SCALE * OVERHANG)
 	return reach
 
 ## Places the stat and its icon at the corner of a card of `card_size` (see
-## the class comment), the circle showing only while the stat shows without
-## an icon. Returns the rect the badge covers, empty while the stat is hidden.
+## the class comment). Returns the rect the icon covers, empty while it is
+## hidden.
 func place(card_size: Vector2) -> Rect2:
-	var night := shift == Shift.Type.NIGHT
-	var inward := -1.0 if night else 1.0
-	var point := (card_size if night else Vector2.ZERO) + Vector2.ONE * INSET * inward
+	if not _icon.visible:
+		return Rect2()
+	var item_size := _icon.texture.get_size() * ICON_SCALE
+	var overhang := item_size * OVERHANG
+	_icon.size = item_size
+	_icon.position = card_size + overhang - item_size if shift == Shift.Type.NIGHT else -overhang
+	var centre := _icon.position + ICON_FACES[_icon.texture] * ICON_SCALE
 	_stat.size = _stat.get_minimum_size()
-	_stat.position = point - _stat.size / 2.0
-	visible = _stat.visible and not _icon.visible
-	if _icon.visible:
-		_icon.size = _icon.texture.get_size() * ICON_SCALE
-		_icon.position = point - ICON_FACES[_icon.texture]
-		return Rect2(_icon.position, _icon.size)
-	size = Vector2.ONE * CIRCLE_SIZE
-	position = point - size / 2.0
-	return Rect2(position, size) if visible else Rect2()
+	_stat.position = centre - _stat.size / 2.0 - Vector2(0.0, _digit_rise)
+	return Rect2(_icon.position, _icon.size)
 
-func _draw() -> void:
-	var centre := size / 2.0
-	var radius := size.x / 2.0
-	draw_circle(centre, radius, FILL_COLORS[shift], true, -1.0, true)
-	draw_circle(centre, radius - BORDER_WIDTH / 2.0, BORDER_COLORS[shift], false, BORDER_WIDTH, true)
+# How far below the middle of `stat`'s line box (the font's height) the ink
+# of REFERENCE_DIGIT centres, from the glyph's bounds below the baseline.
+static func _measure_digit_rise(stat: Label) -> float:
+	var font := stat.get_theme_font(&"font")
+	var font_size := stat.get_theme_font_size(&"font_size")
+	var server := TextServerManager.get_primary_interface()
+	var rid := font.get_rids()[0]
+	var glyph := server.font_get_glyph_index(rid, font_size, REFERENCE_DIGIT.unicode_at(0), 0)
+	var top := server.font_get_glyph_offset(rid, Vector2i(font_size, 0), glyph).y
+	var height := server.font_get_glyph_size(rid, Vector2i(font_size, 0), glyph).y
+	return font.get_ascent(font_size) + top + height / 2.0 - font.get_height(font_size) / 2.0

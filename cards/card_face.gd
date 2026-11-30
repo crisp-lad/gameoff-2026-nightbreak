@@ -5,8 +5,8 @@
 ## statuses (poison, brittle, frail), on-hit statuses, pierce and ability text.
 ## Each shift has a row at its edge of the card, laid out from its own side
 ## so that the card reads the same turned upside down: at the top left, the
-## day stat on its badge (StatBadge: the damage or armor icon, half off the
-## card) with the day ability right of it, right-aligned; at the bottom right,
+## day stat on its badge (StatBadge: the damage or armor icon, a tenth off
+## the card) with the day ability right of it, right-aligned; at the bottom right,
 ## the night stat on its badge with the night ability left of it,
 ## left-aligned. Each ability is on one line with its icons, at the largest
 ## size from ABILITY_FONT_SIZES that fits (_fit_ability()), so short ones read
@@ -141,7 +141,7 @@ const BADGE_COLUMN_GAP := 2.0
 ## The smallest and largest font sizes of the ability text, which takes the
 ## largest that fits it on one line (_fit_ability()), and its icons' size as a
 ## fraction of the font size.
-const ABILITY_FONT_SIZES := Vector2i(16, 20)
+const ABILITY_FONT_SIZES := Vector2i(15, 20)
 const ABILITY_ICON_SCALE := 0.9
 
 ## Thickness of the outline around every text on the card: the stats, life
@@ -315,8 +315,9 @@ static func _text_theme(color: Color, outline: Color) -> Theme:
 ## damage it deals (Card.get_damage(), less its frailty); the other shows on
 ## StatBadge.ARMOR_ICON the card's whole armor in the shift that triggers
 ## (Card.get_armor(): that stat less brittleness), following the same shift as
-## the dimmed ability (Card.is_inactive_shift()). Without either, it shows no
-## icon, and its number (with modifiers) shows on the badge's circle.
+## the dimmed ability (Card.is_inactive_shift()). Without either (a card in a
+## pile), the stats show as they would in the day, the shift a game starts
+## in: the day stat as damage, the night stat as armor (_shows_armor()).
 ## Runs now, and drops a queued refresh (queue_labels()). Does nothing while
 ## `enabled` is off.
 func update_labels() -> void:
@@ -372,8 +373,9 @@ func _update_shift_labels(shift: Shift.Type, nodes: ShiftNodes) -> void:
 	var data := _card.data
 	var inactive := _card.is_inactive_shift(shift)
 	stat_label.visible = revealed and data != null and data.has_stats()
-	stat_icon.visible = stat_label.visible and _has_current_shift()
-	stat_icon.texture = StatBadge.ARMOR_ICON if inactive else StatBadge.DAMAGE_ICON
+	var as_armor := _shows_armor(shift)
+	stat_icon.visible = stat_label.visible
+	stat_icon.texture = StatBadge.ARMOR_ICON if as_armor else StatBadge.DAMAGE_ICON
 	UiTheme.tint_icon(stat_icon, stat_icon.texture)
 	var alpha := INACTIVE_SHIFT_ALPHA if inactive else 1.0
 	var stats := _shown_stats()
@@ -385,7 +387,7 @@ func _update_shift_labels(shift: Shift.Type, nodes: ShiftNodes) -> void:
 	# brittleness included; as damage, frailty included.
 	# The color compares what it shows with the base stat, so a buffed stat
 	# shows as buffed and brittleness or frailty as debuffed.
-	var shown := stats.get_armor(Shift.opposite(shift)) if inactive else stats.get_damage(shift)
+	var shown := stats.get_armor(Shift.opposite(shift)) if as_armor else stats.get_damage(shift)
 	stat_label.text = str(shown)
 	_set_label_color(stat_label, get_change_color(shown, _card.get_base_stat(shift)))
 	nodes.description = _get_ability_text(shift)
@@ -480,7 +482,7 @@ static func _show_amount(icon: TextureRect, label: Label, amount: int, alpha: fl
 
 ## What the card's row for `shift` shows, for the card viewer to explain
 ## (AbilityText.get_face_text()), from the card's edge: its stat as damage or
-## armor, or as the day or night stat when it shows no stat icon, then its
+## armor, then its
 ## icon column: thorns, statuses, on-hit statuses and pierce (AMOUNT_ROW). None for a
 ## face-down card or one without stats, any of those. The life isn't on a row (shows_life()).
 func get_shown_icons(shift: Shift.Type) -> Array[AbilityText.FaceIcon]:
@@ -489,9 +491,6 @@ func get_shown_icons(shift: Shift.Type) -> Array[AbilityText.FaceIcon]:
 	if nodes.stat_icon.visible:
 		shown.append(AbilityText.FaceIcon.ARMOR if nodes.stat_icon.texture == StatBadge.ARMOR_ICON
 				else AbilityText.FaceIcon.DAMAGE)
-	elif nodes.stat.visible:
-		shown.append(AbilityText.FaceIcon.DAY_STAT if shift == Shift.Type.DAY
-				else AbilityText.FaceIcon.NIGHT_STAT)
 	for i in AMOUNT_ROW.size():
 		if nodes.amount_icons[i].visible:
 			shown.append(AMOUNT_ROW[i]["icon"] as AbilityText.FaceIcon)
@@ -502,6 +501,14 @@ func get_shown_icons(shift: Shift.Type) -> Array[AbilityText.FaceIcon]:
 func _has_current_shift() -> bool:
 	return _card.has_active_shift() \
 			or (_card.shows_current_shift and ShiftToken.get_shift_token() != null)
+
+# True if `shift`'s stat shows as armor: in the shift that doesn't trigger
+# (Card.is_inactive_shift()), or for the night stat on a card with no
+# current shift, which shows the day's stats (see update_labels()).
+func _shows_armor(shift: Shift.Type) -> bool:
+	if _has_current_shift():
+		return _card.is_inactive_shift(shift)
+	return shift == Shift.Type.NIGHT
 
 # --- Forecast ---
 
@@ -663,10 +670,7 @@ class ShiftNodes extends RefCounted:
 		from_right = p_from_right
 		stat = face.get_node(prefix + "Stat") as Label
 		stat_icon = face.get_node(prefix + "StatIcon") as TextureRect
-		# First among the face's children, so its circle draws under the stat.
 		badge = StatBadge.new(Shift.Type.NIGHT if from_right else Shift.Type.DAY, stat, stat_icon)
-		face.add_child(badge)
-		face.move_child(badge, 0)
 		for entry in AMOUNT_ROW:
 			var node_name := prefix + (entry["node"] as String)
 			amounts.append(face.get_node(node_name) as Label)

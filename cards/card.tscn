@@ -15,6 +15,7 @@
 [ext_resource type="Texture2D" uid="uid://c14v7t0ycpror" path="res://assets/icons/poison_hit.png" id="15_poison_hit"]
 [ext_resource type="Texture2D" uid="uid://bc1288woix81a" path="res://assets/icons/brittle_hit.png" id="16_brittle_hit"]
 [ext_resource type="Texture2D" uid="uid://cnv5quqyps8ag" path="res://assets/icons/frail_hit.png" id="17_frail_hit"]
+[ext_resource type="FontFile" uid="uid://so0ionn1n65v" path="res://assets/fonts/body/Alegreya-VariableFont_wght.ttf" id="18_body"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_k7yv6"]
 bg_color = Color(0.3019608, 0.34509805, 0.5019608, 1)
@@ -29,6 +30,12 @@ corner_radius_bottom_left = 5
 shadow_color = Color(0, 0, 0, 0.45)
 shadow_size = 9
 shadow_offset = Vector2(4, 6)
+
+[sub_resource type="FontVariation" id="FontVariation_stat"]
+base_font = ExtResource("18_body")
+variation_opentype = {
+2003265652: 700
+}
 
 [node name="Card" type="Panel" unique_id=837315095]
 offset_right = 187.0
@@ -86,6 +93,7 @@ offset_left = 37.0
 offset_top = 5.0
 offset_right = 177.0
 offset_bottom = 35.0
+theme_override_fonts/font = SubResource("FontVariation_stat")
 theme_override_font_sizes/font_size = 30
 text = "0"
 
@@ -331,6 +339,7 @@ offset_left = 136.0
 offset_top = 288.0
 offset_right = 150.0
 offset_bottom = 318.0
+theme_override_fonts/font = SubResource("FontVariation_stat")
 theme_override_font_sizes/font_size = 30
 text = "0"
 vertical_alignment = 2

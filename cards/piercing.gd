@@ -12,5 +12,9 @@ class_name Piercing extends StatModifier
 func get_effect_name() -> String:
 	return "Pierce"
 
+## The pierce icon, drawn before the keyword: "{pierce} Pierce +2".
+func get_token() -> String:
+	return "{pierce}"
+
 func counts_in_its_shift_only() -> bool:
 	return true

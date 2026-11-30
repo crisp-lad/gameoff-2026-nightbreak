@@ -9,5 +9,9 @@ class_name Thorns extends StatModifier
 func get_effect_name() -> String:
 	return "thorns"
 
+## The thorns icon, drawn before the word: "+1 {thorns} thorns".
+func get_token() -> String:
+	return "{thorns}"
+
 func counts_in_its_shift_only() -> bool:
 	return true

@@ -67,7 +67,7 @@ func show_cards(cards: Array[Card], room: Vector2, min_scale: float, max_scale: 
 		frame.queue_free()
 	# The badges' room above and below, at the largest scale, comes out of
 	# the room's height.
-	var reach := StatBadge.get_overhang(true) + StatBadge.get_overhang(false)
+	var reach := StatBadge.get_overhang() * 2.0
 	var card_scale := _fit_grid(cards, room - Vector2(0.0, reach.y * max_scale), min_scale, max_scale)
 	for card in cards:
 		card.mouse_filter = Control.MOUSE_FILTER_IGNORE

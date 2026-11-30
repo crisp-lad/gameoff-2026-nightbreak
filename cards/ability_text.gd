@@ -23,13 +23,16 @@
 ##   the face's file, so the explanation shows what the player sees.
 ## - A description uses a token only for what reads clearly as an icon in a
 ##   short line: the day and night stat ({day}, {night}, "{day}{night}" for
-##   both), the creatures it affects ({sides}, {all}) and an on-hit status
+##   both), the creatures it affects ({sides}, {all}), an on-hit status
 ##   ({poison_hit}, {brittle_hit}, {frail_hit}: the status's face icon on an
 ##   impact burst, so it doesn't read as stacks on the card; the face shows
-##   it too, on a creature whose attacks give the status). Everything else is
-##   a word or a keyword: "+1 thorns", "Pierce +2", "Heal". The armor, thorns,
-##   poison, brittle, frail and pierce tokens are for explanation names; in a description they would look
-##   like the card's own armor, statuses and pierce. An on-hit keyword is
+##   it too, on a creature whose attacks give the status), thorns and pierce.
+##   An effect's icon goes right before its word, so it doesn't read as the
+##   card's own thorns or pierce: "+1 {thorns} thorns", "{pierce} Pierce +2"
+##   (StatModifier.get_token()). Everything else is a word or a keyword:
+##   "+1 life", "Heal". The armor, poison, brittle and frail tokens are for
+##   explanation names; in a description they would look
+##   like the card's own armor and statuses. An on-hit keyword is
 ##   named with its on-hit icon, as the description shows it, and shares its
 ##   name and text with that on-hit face icon, and its text with the status's.
 ## - An explanation's name starts with the token of the icon it explains, if
@@ -39,9 +42,9 @@
 class_name AbilityText extends RefCounted
 
 ## Height of an icon in a description: the height of its 12px text, which
-## also keeps "{sides} Grow +1 thorns" on one line.
+## also keeps "{sides} Grow +1 {thorns} thorns" on one line.
 const ICON_SIZE := 14
-## What the day and the night stat are, for the keywords and the face icons.
+## What the day and the night stat are, for the keywords.
 const DAY_STAT_TEXT := "Deals damage in the day, and is the card's armor at night."
 const NIGHT_STAT_TEXT := "Deals damage at night, and is the card's armor in the day."
 ## What armor does, for the face icon.
@@ -126,19 +129,16 @@ const MONSTER_TEXT := "Attacks your leftmost creature each round, with any damag
 
 ## What a card's face can show (CardFace.get_shown_icons(), shows_life()):
 ## on a shift's row, its stat as damage or armor (with their icons; as armor
-## it is the whole armor, after brittleness), or as the day or night stat
-## (without an icon, on a card no shift triggers for yet), its thorns, its
+## it is the whole armor, after brittleness), its thorns, its
 ## statuses (poison, brittle, frail), the on-hit statuses its attacks give
 ## (with their on-hit icons) and its pierce; above its name, its life.
-enum FaceIcon { DAMAGE, LIFE, DAY_STAT, NIGHT_STAT, ARMOR, THORNS, PIERCE, POISON, BRITTLE, FRAIL,
+enum FaceIcon { DAMAGE, LIFE, ARMOR, THORNS, PIERCE, POISON, BRITTLE, FRAIL,
 		POISON_HIT, BRITTLE_HIT, FRAIL_HIT }
 ## Each face icon's name as shown (with its icon's token, as the card face
 ## shows it) and what it means. Named like the keyword explaining the same.
 const FACE_ICONS : Dictionary[FaceIcon, Dictionary] = {
 	FaceIcon.DAMAGE: {"name": "{damage} Damage", "text": "The damage it deals when it attacks."},
 	FaceIcon.LIFE: {"name": "{life} Life", "text": "The damage it can take before it dies."},
-	FaceIcon.DAY_STAT: {"name": "{day} Day stat", "text": DAY_STAT_TEXT},
-	FaceIcon.NIGHT_STAT: {"name": "{night} Night stat", "text": NIGHT_STAT_TEXT},
 	FaceIcon.ARMOR: {"name": "{armor} Armor", "text": ARMOR_TEXT},
 	FaceIcon.THORNS: {"name": "{thorns} Thorns", "text": THORNS_TEXT},
 	FaceIcon.PIERCE: {"name": "{pierce} Pierce", "text": PIERCE_TEXT},

@@ -181,14 +181,15 @@ static func get_stat_shifts(affected_stat: Stat) -> Array[Shift.Type]:
 	return [Shift.Type.DAY, Shift.Type.NIGHT]
 
 ## The amount and what it changes when `card` triggers it in `shift`, for
-## descriptions: "+1 {day}", "+1 thorns", "Pierce +2",
-## "Apply {poison_hit} Poison 1", after the
+## descriptions: "+1 {day}", "+1 {thorns} thorns", "{pierce} Pierce +2",
+## "Add {poison_hit} Poison 1", after the
 ## keyword of a counted amount (COUNT_KEYWORDS): "Stash +1 {day}". Named by the
 ## modifier this ability gives (_create_modifier(),
-## StatModifier.get_effect_name()): a stat change by its stat's icon(s)
-## (get_stat_text()), an on-hit by "Apply", its status's on-hit icon
-## (OnHit.get_token()) and keyword before the amount, pierce by its keyword
-## before the amount, thorns by name alone
+## StatModifier.get_effect_name(), after its icon, StatModifier.get_token()):
+## a stat change by its stat's icon(s)
+## (get_stat_text()), an on-hit by "Add", its status's on-hit icon
+## and keyword before the amount, pierce by its icon and keyword
+## before the amount, thorns by their icon and name after it
 ## (the shift of both is their slot's, StatModifier.counts_in_its_shift_only()).
 ## The amount is counted `times` (the amount per
 ## count by default; get_face_description() passes the count now), and
@@ -199,12 +200,14 @@ func get_amount_text(card: CardData, shift: Shift.Type, times := 1,
 	var modifier := _create_modifier()
 	var affected_stat := get_affected_stat(card, shift)
 	var effect := modifier.get_effect_name()
+	if not modifier.get_token().is_empty():
+		effect = "%s %s" % [modifier.get_token(), effect]
 	var number := ("%d" if modifier is OnHit else "%+d") % (modifier.amount * times)
 	if color.a > 0.0:
 		number = CardFace.get_changed_bbcode(number, color)
 	var amount_text : String
 	if modifier is OnHit:
-		amount_text = "Apply %s %s %s" % [(modifier as OnHit).get_token(), effect, number]
+		amount_text = "Add %s %s" % [effect, number]
 	elif modifier is Piercing:
 		amount_text = "%s %s" % [effect, number]
 	else:
