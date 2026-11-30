@@ -2,7 +2,9 @@ Nightbreak is a roguelike card battler where every round switches between **day*
 
 Play it at https://crisp-lad.itch.io/nightbreak!
 
-<img src="https://img.itch.zone/aW1hZ2UvNTQ3MzE5MS8zMzA1OTc1My5naWY=/original/ve5dtT.gif" width="300">
+<a href="https://crisp-lad.itch.io/nightbreak">
+<img src="https://img.itch.zone/aW1hZ2UvNTQ3MzE5MS8zMzA1OTc1My5naWY=/original/ve5dtT.gif" width="600"></>
+</a>
 
 ## How it plays
 - **Two sides to every card.** A creature's day stat is its damage by day and its armor by night, and its night stat works the other way round. Each shift also activates a different card ability.
