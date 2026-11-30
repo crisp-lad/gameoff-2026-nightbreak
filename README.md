@@ -8,7 +8,7 @@ Play it at https://crisp-lad.itch.io/nightbreak!
 
 ## How it plays
 - **Two sides to every card.** A creature's day stat is its damage by day and its armor by night, and its night stat works the other way round. Each shift also activates a different card ability.
- Hold the line. Monsters always attack your leftmost creature, so the order you play cards in matters.
+- **Hold the line.** Monsters always attack your leftmost creature, so the order you play cards in matters.
 - **Creatures, modifiers and instances.** Summon creatures, attach modifiers to make them stronger, and play instance cards for a burst of power in the shift you play them.
 - **Break the monster.** Monsters keep face down cards as its extra lives. Deal enough damage in one big hit and you can break through several at once.
 - **Status effects.** Use poison, thorns, pierce, brittle and frail in your fights to weaken the monster.
