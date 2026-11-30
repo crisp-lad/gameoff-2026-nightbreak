@@ -1,22 +1,25 @@
-[gd_resource type="Resource" script_class="CardData" format=3 uid="uid://etr08vesdejj"]
+[gd_resource type="Resource" script_class="CardData" format=3 uid="uid://uulen63wftor"]
 
 [ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://cards/card_data.gd" id="1_s"]
 [ext_resource type="Script" uid="uid://dxujxiwshetjm" path="res://cards/abilities/player_hand_size_ability.gd" id="2_s"]
-[ext_resource type="Script" uid="uid://0mjieybhycpv" path="res://cards/abilities/adjacent_heal_ability.gd" id="3_s"]
-[ext_resource type="Texture2D" uid="uid://dyl65w2hlmkiy" path="res://assets/cards/art/1sun_stalker.png" id="art_tex"]
+[ext_resource type="Script" uid="uid://c1ixew1crwvu2" path="res://cards/abilities/adjacent_frail_ability.gd" id="3_s"]
+[ext_resource type="Texture2D" uid="uid://coethbphs8fc3" path="res://assets/cards/art/3spooky_tree.png" id="art_tex"]
 
 [sub_resource type="Resource" id="Resource_day"]
 script = ExtResource("2_s")
+amount = 2
 
 [sub_resource type="Resource" id="Resource_night"]
 script = ExtResource("3_s")
+direction = 1
 
 [resource]
 script = ExtResource("1_s")
-display_name = "Fen Stalker"
+display_name = "Lunar Shade"
+rarity = 2
 art = ExtResource("art_tex")
-life = 2
-day_stat = 1
+life = 3
+day_stat = 3
 day_ability = SubResource("Resource_day")
-night_stat = 1
+night_stat = 3
 night_ability = SubResource("Resource_night")

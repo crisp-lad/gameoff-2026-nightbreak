@@ -1,95 +1,45 @@
-[gd_resource type="Resource" script_class="MonsterData" format=3 uid="uid://ble065vmbgn0f"]
+[gd_resource type="Resource" script_class="MonsterData" format=3 uid="uid://cnuo1o3uvx0v8"]
 
 [ext_resource type="Script" uid="uid://boa142oo1db3b" path="res://monsters/monster_data.gd" id="1_s"]
 [ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://cards/card_data.gd" id="2_s"]
+[ext_resource type="Script" uid="uid://dxujxiwshetjm" path="res://cards/abilities/player_hand_size_ability.gd" id="3_s"]
 [ext_resource type="Script" uid="uid://jy7ykx27ysp" path="res://cards/abilities/player_mill_ability.gd" id="4_s"]
-[ext_resource type="Script" uid="uid://c0th8y4wumuds" path="res://cards/abilities/thorns_ability.gd" id="5_s"]
-[ext_resource type="Script" uid="uid://dkgx1knrd6mcw" path="res://cards/abilities/pierce_ability.gd" id="6_s"]
-[ext_resource type="Script" uid="uid://cm7tl35i70846" path="res://cards/abilities/poison_ability.gd" id="7_s"]
-[ext_resource type="Script" uid="uid://b7jpqoudn54h0" path="res://cards/abilities/heal_ability.gd" id="8_s"]
-[ext_resource type="Script" uid="uid://cp1yk5rminrol" path="res://cards/abilities/player_discard_ability.gd" id="9_s"]
-[ext_resource type="Script" uid="uid://dxujxiwshetjm" path="res://cards/abilities/player_hand_size_ability.gd" id="10_s"]
-[ext_resource type="Texture2D" uid="uid://bkwf5oybld4cd" path="res://assets/cards/art/3Zotoro.png" id="art_tex"]
-[ext_resource type="Script" uid="uid://dyihai0ioujei" path="res://cards/abilities/shift_ability.gd" id="rb_shift"]
+[ext_resource type="Script" uid="uid://cm7tl35i70846" path="res://cards/abilities/poison_ability.gd" id="5_s"]
+[ext_resource type="Script" uid="uid://dvv8vxvcv2713" path="res://cards/abilities/player_draw_ability.gd" id="6_s"]
+[ext_resource type="Texture2D" uid="uid://ctq5tjcdpxtmi" path="res://assets/cards/art/1abyssal_maw.png" id="art_tex"]
 
 [sub_resource type="Resource" id="Resource_c1_day"]
 script = ExtResource("5_s")
-amount = 2
 
 [sub_resource type="Resource" id="Resource_c1_night"]
 script = ExtResource("6_s")
-amount = 2
 
 [sub_resource type="Resource" id="Resource_c1"]
 script = ExtResource("2_s")
-display_name = "Gnashing Teeth"
+display_name = "Mire"
 type = 1
 rarity = 1
 day_ability = SubResource("Resource_c1_day")
 night_ability = SubResource("Resource_c1_night")
 
-[sub_resource type="Resource" id="Resource_c2_day"]
-script = ExtResource("4_s")
-amount = 3
-
-[sub_resource type="Resource" id="Resource_c2_night"]
-script = ExtResource("7_s")
-
-[sub_resource type="Resource" id="Resource_c2"]
-script = ExtResource("2_s")
-display_name = "Devour"
-type = 2
-rarity = 2
-day_ability = SubResource("Resource_c2_day")
-night_ability = SubResource("Resource_c2_night")
-
-[sub_resource type="Resource" id="Resource_c3_day"]
-script = ExtResource("8_s")
-
-[sub_resource type="Resource" id="Resource_c3_night"]
-script = ExtResource("9_s")
-
-[sub_resource type="Resource" id="Resource_c3"]
-script = ExtResource("2_s")
-display_name = "Undertow"
-type = 1
-rarity = 3
-day_ability = SubResource("Resource_c3_day")
-night_ability = SubResource("Resource_c3_night")
-
-[sub_resource type="Resource" id="Resource_c4_day"]
-script = ExtResource("10_s")
-
-[sub_resource type="Resource" id="Resource_c4_night"]
-script = ExtResource("4_s")
-amount = 2
-
-[sub_resource type="Resource" id="Resource_c4"]
-script = ExtResource("2_s")
-display_name = "Bottomless Hunger"
-type = 2
-rarity = 3
-day_ability = SubResource("Resource_c4_day")
-night_ability = SubResource("Resource_c4_night")
-
 [sub_resource type="Resource" id="Resource_c0_day"]
-script = ExtResource("rb_shift")
+script = ExtResource("3_s")
+amount = -1
 
 [sub_resource type="Resource" id="Resource_c0_night"]
 script = ExtResource("4_s")
 
 [sub_resource type="Resource" id="Resource_c0"]
 script = ExtResource("2_s")
-display_name = "Gloom Herald"
-rarity = 3
+display_name = "Abyssal Maw"
 art = ExtResource("art_tex")
-life = 6
-day_stat = 3
+life = 4
+day_stat = 1
 day_ability = SubResource("Resource_c0_day")
-night_stat = 3
+night_stat = 1
 night_ability = SubResource("Resource_c0_night")
 
 [resource]
 script = ExtResource("1_s")
 starting_card = SubResource("Resource_c0")
-deck = Array[ExtResource("2_s")]([SubResource("Resource_c1"), SubResource("Resource_c2"), SubResource("Resource_c3"), SubResource("Resource_c4")])
+deck = Array[ExtResource("2_s")]([SubResource("Resource_c1")])

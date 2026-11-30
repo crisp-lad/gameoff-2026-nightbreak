@@ -32,14 +32,14 @@ const MONSTER : MonsterData = preload("res://tutorial/tutorial_monster.tres")
 ## The player's cards, the first one drawn first. After the steps, the last
 ## ones play the fight out.
 const DECK : Array[CardData] = [
-	preload("res://cards/pool/dawn_sentry.tres"),
+	preload("res://cards/pool/darkling.tres"),
 	preload("res://cards/pool/whetstone.tres"),
-	preload("res://cards/pool/ogre.tres"),
+	preload("res://cards/pool/witchling.tres"),
 	preload("res://cards/pool/fortify.tres"),
 	preload("res://cards/pool/ward_charm.tres"),
-	preload("res://cards/pool/fen_stalker.tres"),
+	preload("res://cards/pool/day_strider.tres"),
 	preload("res://cards/pool/sharpen.tres"),
-	preload("res://cards/pool/cinder_runner.tres"),
+	preload("res://cards/pool/pire_vole.tres"),
 ]
 
 const Trigger := TutorialStep.Trigger

@@ -3,9 +3,9 @@
 [ext_resource type="Script" path="res://run/unlock.gd" id="1_unlock"]
 [ext_resource type="Script" path="res://cards/card_data.gd" id="1_data"]
 [ext_resource type="Resource" path="res://cards/pool/crown_of_ages.tres" id="2_card"]
-[ext_resource type="Resource" path="res://cards/pool/hearth_keeper.tres" id="3_card"]
-[ext_resource type="Resource" path="res://cards/pool/gambler.tres" id="4_card"]
-[ext_resource type="Resource" path="res://cards/pool/moonward_sentinel.tres" id="5_card"]
+[ext_resource type="Resource" path="res://cards/pool/lunar_shade.tres" id="3_card"]
+[ext_resource type="Resource" path="res://cards/pool/shadow_drinker.tres" id="4_card"]
+[ext_resource type="Resource" path="res://cards/pool/moonward.tres" id="5_card"]
 [ext_resource type="Resource" path="res://cards/pool/quick_study.tres" id="6_card"]
 [ext_resource type="Resource" path="res://cards/pool/moonlit_cloak.tres" id="7_card"]
 

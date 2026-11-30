@@ -2,10 +2,10 @@
 
 [ext_resource type="Script" path="res://run/unlock.gd" id="1_unlock"]
 [ext_resource type="Script" path="res://cards/card_data.gd" id="1_data"]
-[ext_resource type="Resource" path="res://cards/pool/elder_colossus.tres" id="2_card"]
+[ext_resource type="Resource" path="res://cards/pool/tenebrae.tres" id="2_card"]
 [ext_resource type="Resource" path="res://cards/pool/moonrise.tres" id="3_card"]
-[ext_resource type="Resource" path="res://cards/pool/twilight_scout.tres" id="4_card"]
-[ext_resource type="Resource" path="res://cards/pool/dusk_herald.tres" id="5_card"]
+[ext_resource type="Resource" path="res://cards/pool/centishade.tres" id="4_card"]
+[ext_resource type="Resource" path="res://cards/pool/nadr_fen.tres" id="5_card"]
 [ext_resource type="Resource" path="res://cards/pool/pack_saddle.tres" id="6_card"]
 [ext_resource type="Resource" path="res://cards/pool/smoke_bomb.tres" id="7_card"]
 

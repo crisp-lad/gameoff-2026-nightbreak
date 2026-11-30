@@ -7,7 +7,7 @@
 [ext_resource type="Resource" path="res://cards/pool/watchers_eye.tres" id="4_card"]
 [ext_resource type="Resource" path="res://cards/pool/tower_shield.tres" id="5_card"]
 [ext_resource type="Resource" path="res://cards/pool/rallying_cry.tres" id="6_card"]
-[ext_resource type="Resource" path="res://cards/pool/shieldmate.tres" id="7_card"]
+[ext_resource type="Resource" path="res://cards/pool/night_vigil.tres" id="7_card"]
 
 [resource]
 script = ExtResource("1_unlock")

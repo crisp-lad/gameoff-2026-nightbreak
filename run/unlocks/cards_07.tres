@@ -2,12 +2,12 @@
 
 [ext_resource type="Script" path="res://run/unlock.gd" id="1_unlock"]
 [ext_resource type="Script" path="res://cards/card_data.gd" id="1_data"]
-[ext_resource type="Resource" path="res://cards/pool/world_tree.tres" id="2_card"]
+[ext_resource type="Resource" path="res://cards/pool/yggdrasil.tres" id="2_card"]
 [ext_resource type="Resource" path="res://cards/pool/seed_pouch.tres" id="3_card"]
-[ext_resource type="Resource" path="res://cards/pool/ogre.tres" id="4_card"]
+[ext_resource type="Resource" path="res://cards/pool/witchling.tres" id="4_card"]
 [ext_resource type="Resource" path="res://cards/pool/iron_vow.tres" id="5_card"]
 [ext_resource type="Resource" path="res://cards/pool/dawn_caller.tres" id="6_card"]
-[ext_resource type="Resource" path="res://cards/pool/dawn_sentry.tres" id="7_card"]
+[ext_resource type="Resource" path="res://cards/pool/darkling.tres" id="7_card"]
 
 [resource]
 script = ExtResource("1_unlock")

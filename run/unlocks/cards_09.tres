@@ -2,11 +2,11 @@
 
 [ext_resource type="Script" path="res://run/unlock.gd" id="1_unlock"]
 [ext_resource type="Script" path="res://cards/card_data.gd" id="1_data"]
-[ext_resource type="Resource" path="res://cards/pool/void_reaver.tres" id="2_card"]
-[ext_resource type="Resource" path="res://cards/pool/sun_spire.tres" id="3_card"]
-[ext_resource type="Resource" path="res://cards/pool/gatekeeper.tres" id="4_card"]
+[ext_resource type="Resource" path="res://cards/pool/dusk_impaler.tres" id="2_card"]
+[ext_resource type="Resource" path="res://cards/pool/twilight_veil.tres" id="3_card"]
+[ext_resource type="Resource" path="res://cards/pool/spirit_jar.tres" id="4_card"]
 [ext_resource type="Resource" path="res://cards/pool/fortify.tres" id="5_card"]
-[ext_resource type="Resource" path="res://cards/pool/moss_golem.tres" id="6_card"]
+[ext_resource type="Resource" path="res://cards/pool/gibbous_mons.tres" id="6_card"]
 [ext_resource type="Resource" path="res://cards/pool/iron_plate.tres" id="7_card"]
 
 [resource]

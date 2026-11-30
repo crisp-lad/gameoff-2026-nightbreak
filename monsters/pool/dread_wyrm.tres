@@ -1,17 +1,16 @@
-[gd_resource type="Resource" script_class="MonsterData" format=3 uid="uid://b3m4psnlg3m0s"]
+[gd_resource type="Resource" script_class="MonsterData" format=3 uid="uid://dl4cunc3kqvps"]
 
 [ext_resource type="Script" uid="uid://boa142oo1db3b" path="res://monsters/monster_data.gd" id="1_s"]
 [ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://cards/card_data.gd" id="2_s"]
-[ext_resource type="Script" uid="uid://dyihai0ioujei" path="res://cards/abilities/shift_ability.gd" id="3_s"]
-[ext_resource type="Script" uid="uid://o1fl8pvxfe76" path="res://cards/abilities/stat_modifier_ability.gd" id="4_s"]
-[ext_resource type="Script" uid="uid://jy7ykx27ysp" path="res://cards/abilities/player_mill_ability.gd" id="5_s"]
-[ext_resource type="Script" uid="uid://b7jpqoudn54h0" path="res://cards/abilities/heal_ability.gd" id="6_s"]
-[ext_resource type="Script" uid="uid://cp1yk5rminrol" path="res://cards/abilities/player_discard_ability.gd" id="7_s"]
+[ext_resource type="Script" uid="uid://dhgn5lbjo6k4u" path="res://cards/abilities/growing_stat_ability.gd" id="3_s"]
+[ext_resource type="Script" uid="uid://dyihai0ioujei" path="res://cards/abilities/shift_ability.gd" id="4_s"]
+[ext_resource type="Script" uid="uid://c0th8y4wumuds" path="res://cards/abilities/thorns_ability.gd" id="5_s"]
+[ext_resource type="Script" uid="uid://cp1yk5rminrol" path="res://cards/abilities/player_discard_ability.gd" id="6_s"]
 [ext_resource type="Script" uid="uid://dkgx1knrd6mcw" path="res://cards/abilities/pierce_ability.gd" id="8_s"]
-[ext_resource type="Script" uid="uid://dxujxiwshetjm" path="res://cards/abilities/player_hand_size_ability.gd" id="9_s"]
-[ext_resource type="Script" uid="uid://dvv8vxvcv2713" path="res://cards/abilities/player_draw_ability.gd" id="10_s"]
-[ext_resource type="Script" uid="uid://c0th8y4wumuds" path="res://cards/abilities/thorns_ability.gd" id="11_s"]
-[ext_resource type="Texture2D" uid="uid://npi7gkiynqnl" path="res://assets/cards/art/3swordacorn.png" id="art_tex"]
+[ext_resource type="Script" uid="uid://jy7ykx27ysp" path="res://cards/abilities/player_mill_ability.gd" id="9_s"]
+[ext_resource type="Script" uid="uid://dxujxiwshetjm" path="res://cards/abilities/player_hand_size_ability.gd" id="10_s"]
+[ext_resource type="Script" uid="uid://o1fl8pvxfe76" path="res://cards/abilities/stat_modifier_ability.gd" id="20_stat"]
+[ext_resource type="Texture2D" uid="uid://wsds3vjf31va" path="res://assets/cards/art/4dread_maw.png" id="art_tex"]
 
 [sub_resource type="Resource" id="Resource_c1_day"]
 script = ExtResource("5_s")
@@ -21,72 +20,74 @@ script = ExtResource("6_s")
 
 [sub_resource type="Resource" id="Resource_c1"]
 script = ExtResource("2_s")
-display_name = "Dragon Scale"
+display_name = "Ember Scale"
 type = 1
 rarity = 1
 day_ability = SubResource("Resource_c1_day")
 night_ability = SubResource("Resource_c1_night")
 
 [sub_resource type="Resource" id="Resource_c2_day"]
-script = ExtResource("7_s")
+script = ExtResource("6_s")
 amount = 2
 
 [sub_resource type="Resource" id="Resource_c2_night"]
-script = ExtResource("8_s")
-amount = 3
+script = ExtResource("20_stat")
+stat = 0
 
 [sub_resource type="Resource" id="Resource_c2"]
 script = ExtResource("2_s")
-display_name = "Inferno"
+display_name = "Firestorm"
 type = 2
-rarity = 2
+rarity = 1
 day_ability = SubResource("Resource_c2_day")
 night_ability = SubResource("Resource_c2_night")
 
 [sub_resource type="Resource" id="Resource_c3_day"]
-script = ExtResource("9_s")
-amount = -2
+script = ExtResource("8_s")
+amount = 3
 
 [sub_resource type="Resource" id="Resource_c3_night"]
-script = ExtResource("10_s")
+script = ExtResource("9_s")
 
 [sub_resource type="Resource" id="Resource_c3"]
 script = ExtResource("2_s")
-display_name = "Terror"
-type = 2
+display_name = "Molten Fang"
+type = 1
 rarity = 2
 day_ability = SubResource("Resource_c3_day")
 night_ability = SubResource("Resource_c3_night")
 
 [sub_resource type="Resource" id="Resource_c4_day"]
-script = ExtResource("5_s")
+script = ExtResource("10_s")
 
 [sub_resource type="Resource" id="Resource_c4_night"]
-script = ExtResource("11_s")
+script = ExtResource("10_s")
+amount = -1
 
 [sub_resource type="Resource" id="Resource_c4"]
 script = ExtResource("2_s")
-display_name = "Ancient Hunger"
-type = 1
+display_name = "Cooling"
+type = 2
 rarity = 3
 day_ability = SubResource("Resource_c4_day")
 night_ability = SubResource("Resource_c4_night")
 
 [sub_resource type="Resource" id="Resource_c0_day"]
 script = ExtResource("3_s")
+stat = 0
 
 [sub_resource type="Resource" id="Resource_c0_night"]
 script = ExtResource("4_s")
 
 [sub_resource type="Resource" id="Resource_c0"]
 script = ExtResource("2_s")
-display_name = "Knightmare"
+display_name = "Dread Wyrm"
 rarity = 3
 art = ExtResource("art_tex")
-life = 13
-day_stat = 3
+life = 4
+day_stat = 6
 day_ability = SubResource("Resource_c0_day")
-night_stat = 2
+night_stat = 4
 night_ability = SubResource("Resource_c0_night")
 
 [resource]

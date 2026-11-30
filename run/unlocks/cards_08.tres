@@ -7,7 +7,7 @@
 [ext_resource type="Resource" path="res://cards/pool/war_cry.tres" id="4_card"]
 [ext_resource type="Resource" path="res://cards/pool/eclipse.tres" id="5_card"]
 [ext_resource type="Resource" path="res://cards/pool/living_bark.tres" id="6_card"]
-[ext_resource type="Resource" path="res://cards/pool/hungry_imp.tres" id="7_card"]
+[ext_resource type="Resource" path="res://cards/pool/sun_shrike.tres" id="7_card"]
 
 [resource]
 script = ExtResource("1_unlock")

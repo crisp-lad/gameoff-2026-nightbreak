@@ -2,12 +2,12 @@
 
 [ext_resource type="Script" path="res://run/unlock.gd" id="1_unlock"]
 [ext_resource type="Script" path="res://cards/card_data.gd" id="1_data"]
-[ext_resource type="Resource" path="res://cards/pool/solar_titan.tres" id="2_card"]
-[ext_resource type="Resource" path="res://cards/pool/bloodthirster.tres" id="3_card"]
-[ext_resource type="Resource" path="res://cards/pool/vigil_keeper.tres" id="4_card"]
-[ext_resource type="Resource" path="res://cards/pool/ember_hound.tres" id="5_card"]
-[ext_resource type="Resource" path="res://cards/pool/lamplighter.tres" id="6_card"]
-[ext_resource type="Resource" path="res://cards/pool/fen_stalker.tres" id="7_card"]
+[ext_resource type="Resource" path="res://cards/pool/solar_drake.tres" id="2_card"]
+[ext_resource type="Resource" path="res://cards/pool/glade_scavengers.tres" id="3_card"]
+[ext_resource type="Resource" path="res://cards/pool/moon_howler.tres" id="4_card"]
+[ext_resource type="Resource" path="res://cards/pool/pallor_weaver.tres" id="5_card"]
+[ext_resource type="Resource" path="res://cards/pool/moonlight_ward.tres" id="6_card"]
+[ext_resource type="Resource" path="res://cards/pool/day_strider.tres" id="7_card"]
 
 [resource]
 script = ExtResource("1_unlock")
