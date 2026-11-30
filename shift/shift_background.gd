@@ -16,6 +16,10 @@
 ## strokes) are variants that can replace it. The game scene has one
 ## background, so it sets the light on that shared material. Its GrassPush
 ## child pushes the blades aside around the cards and the held cursor.
+##
+## On a phone (MobileUi) the grass, its light and its pushing are too heavy
+## for the browser, so it drops its material and draws the plain tinted color:
+## no blades, no god rays, and GrassPush stays still.
 class_name ShiftBackground extends ShiftTint
 
 ## The light's color in each shift.
@@ -50,6 +54,8 @@ var _light_source := Vector2.ZERO:
 
 func _ready() -> void:
 	super()
+	if MobileUi.enabled:
+		material = null
 	_color = base_color
 	_light = Color.TRANSPARENT
 	_light_source = light_source(Shift.Type.DAY)

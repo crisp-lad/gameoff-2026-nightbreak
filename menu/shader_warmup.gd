@@ -7,7 +7,8 @@
 ##
 ## So for WARMUP_FRAMES it draws a real card, revealed, with the card's shader
 ## (CardMotion.SHADER) on it and its children and a glow (CardHighlight), and
-## a rect with the grass background's material (GRASS_MATERIAL). It has to be a
+## a rect with the grass background's material (GRASS_MATERIAL), except on a
+## phone (MobileUi), whose background has no grass (ShiftBackground). It has to be a
 ## real card because each way of drawing (the card's stylebox, its text, its
 ## art) builds its own variant of the shader. A hidden node is never drawn, so
 ## it never compiles anything: the menu puts this node first, under its opaque
@@ -38,10 +39,11 @@ static func add_to(menu: Control) -> void:
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var grass := ColorRect.new()
-	grass.material = GRASS_MATERIAL
-	grass.size = Vector2(64.0, 64.0)
-	add_child(grass)
+	if not MobileUi.enabled:
+		var grass := ColorRect.new()
+		grass.material = GRASS_MATERIAL
+		grass.size = Vector2(64.0, 64.0)
+		add_child(grass)
 	var card := Card.create_for_display(_pick_creature())
 	add_child(card)
 	var card_material := ShaderMaterial.new()

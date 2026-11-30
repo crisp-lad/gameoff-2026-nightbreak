@@ -16,7 +16,8 @@
 ## the first few near it, so pushers are listed by importance: the cursor,
 ## moving cards, the trail (newest first), then resting cards, and past
 ## MAX_PUSHERS the last are left out. Purely visual: with animations off
-## nothing is pushed.
+## nothing is pushed, and it doesn't run where ShiftToken turns it off
+## (`grass_motion`, and on a phone, where the background has no grass).
 class_name GrassPush extends Node
 
 ## Most pushers the shader takes (the size of its push_* arrays).

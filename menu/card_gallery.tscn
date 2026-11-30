@@ -14,3 +14,4 @@ script = ExtResource("1_gallery")
 shift_token = NodePath("ShiftToken")
 
 [node name="ShiftToken" parent="." unique_id=1370114479 instance=ExtResource("2_token")]
+grass_motion = false

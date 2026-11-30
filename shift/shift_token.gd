@@ -12,6 +12,10 @@
 ## ClickArea), e.g. to show the combat forecast (ForecastDisplay). The token
 ## itself does nothing with it. While `pulsing`, the icon swells and shrinks
 ## back, to show it can be tapped.
+##
+## Its Underlay holds the game area's grass background (ShiftBackground),
+## whose GrassPush moves the blades around the cards and the cursor unless
+## `grass_motion` is off or the game runs on a phone (MobileUi).
 class_name ShiftToken extends Node2D
 
 ## Emitted when the icon is clicked or tapped.
@@ -29,6 +33,9 @@ const PULSE_PERIOD := 1.6
 ## Icons the token shows for each shift. Set in the scene.
 @export var day_icon : Texture2D
 @export var night_icon : Texture2D
+## False to keep the background's grass still (GrassPush), e.g. in the card
+## gallery, whose many cards would push it everywhere. Always off on a phone.
+@export var grass_motion := true
 
 ## The current shift. Change it with shift_to() or toggle() so the change is
 ## broadcast on EventBus.shifted. The icon follows it.
@@ -83,6 +90,7 @@ func _ready() -> void:
 	_update_pulse()
 	_add_click_area()
 	_add_round_label()
+	($Underlay/ShiftBackground/GrassPush as Node).set_process(grass_motion and not MobileUi.enabled)
 	EventBus.game_started.connect(_on_game_started)
 	EventBus.turn_started.connect(_on_turn_started)
 

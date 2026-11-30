@@ -24,7 +24,8 @@
 ## The scene holds a real ShiftToken, so the cards dim the ability of the
 ## shift that won't trigger and show their damage and armor icons as they do
 ## in the hand, and the background and border follow the shift. The Shift
-## button, or a click or tap on the token's icon, toggles it.
+## button, or a click or tap on the token's icon, toggles it. Its grass
+## stays still (ShiftToken.grass_motion).
 ##
 ## A click or tap on a card (a long press on a phone, a right-click on a
 ## desktop) opens it in a CardViewer, with its keywords explained. The pages
