@@ -1,5 +1,6 @@
 // Grass background: a dense lawn of single blades seen from above, each
-// swaying in a wind that rolls across the field. Colored from the drawn color
+// swaying in a wind that rolls across the field and pushed aside by the cards
+// and the held cursor (GrassPush). Colored from the drawn color
 // (COLOR), which ShiftBackground fades with the shift,
 // and lit by its god rays (add_light()).
 // grass_highlighter.gdshader is a variant drawn as thick marker strokes.
@@ -39,6 +40,10 @@ void fragment() {
 	vec3 base = COLOR.rgb;
 	vec3 col = base * (0.72 + 0.12 * fbm(pos * 0.006));
 	vec2 cell = floor(pos / cell_size);
+	// Blades rooted up to two cells away can reach this pixel.
+	mat4 pushers;
+	vec4 push;
+	find_pushers(pos, 2.0 * cell_size, pushers, push);
 	// Rows top to bottom, so blades rooted lower overlap those above.
 	for (int y = -1; y <= 1; y++) {
 		for (int x = -1; x <= 1; x++) {
@@ -46,7 +51,7 @@ void fragment() {
 			for (int k = 0; k < BLADES_PER_CELL; k++) {
 				vec2 seed, root, dir;
 				float len;
-				if (!place_blade(c, k, cell_size, blade_length, height_variation, sway, clumping, TIME, seed, root, dir, len)) {
+				if (!place_blade(c, k, cell_size, blade_length, height_variation, sway, clumping, TIME, pushers, push, seed, root, dir, len)) {
 					continue;
 				}
 				float t;

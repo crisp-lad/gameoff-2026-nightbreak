@@ -33,8 +33,14 @@
 ## A torn card (tear(), a copy of the monster's defeated card, MonsterDefeat)
 ## draws only one of its pieces (card_tear.gdshaderinc), always with the
 ## shader, which follows the card wherever it flies.
+##
+## Every CardMotion in the tree is in GROUP, so the grass background
+## (GrassPush) can find the cards and push its blades away from where each is
+## drawn (get_drawn_rect()).
 class_name CardMotion extends Node
 
+## The group every CardMotion in the tree is in.
+const GROUP := &"card_motion"
 ## The shader that tilts and lifts the card.
 const SHADER : Shader = preload("res://cards/shaders/card_motion.gdshader")
 ## How fast, per second, the tilt eases towards the mouse, and back flat after
@@ -175,6 +181,7 @@ var _shadow_tween : Tween
 # --- Lifecycle ---
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	set_process(false)
 	# The card sets up its stylebox in its own _ready, which runs after this
 	# one.
@@ -409,7 +416,7 @@ func _rarity_shine() -> float:
 # same tilt, lift and flight.
 func _update_shader_parameters() -> void:
 	var xform := _card.get_global_transform()
-	var offset := (_flight_from - xform.origin) * (1.0 - _flight)
+	var offset := _flight_offset()
 	if highlight != null:
 		_set_projection_parameters(highlight.material as ShaderMaterial, offset)
 	for shader_material in _get_materials():
@@ -418,6 +425,18 @@ func _update_shader_parameters() -> void:
 		shader_material.set_shader_parameter(&"card_x", xform.x)
 		shader_material.set_shader_parameter(&"card_y", xform.y)
 		shader_material.set_shader_parameter(&"shine", _shine * _rarity_shine())
+
+## The card's global rect where it is drawn: where it is, or on its way
+## there while it flies (land_from()). Leaves out the tilt and the lift's
+## growth.
+func get_drawn_rect() -> Rect2:
+	var rect := _card.get_global_rect()
+	rect.position += _flight_offset()
+	return rect
+
+# How far from its place the card is drawn while it flies, zero once landed.
+func _flight_offset() -> Vector2:
+	return (_flight_from - _card.get_global_transform().origin) * (1.0 - _flight)
 
 # The materials drawn with the shader: the card's, once made, and the items'
 # copies of it.

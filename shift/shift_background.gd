@@ -14,7 +14,8 @@
 ## (pencil sketch), which ShaderWarmup also draws on the main menu;
 ## grass_material.tres (blades) and grass_highlighter_material.tres (marker
 ## strokes) are variants that can replace it. The game scene has one
-## background, so it sets the light on that shared material.
+## background, so it sets the light on that shared material. Its GrassPush
+## child pushes the blades aside around the cards and the held cursor.
 class_name ShiftBackground extends ShiftTint
 
 ## The light's color in each shift.
@@ -40,12 +41,12 @@ const LIGHT_DISTANCE := 1400.0
 var _light := Color.TRANSPARENT:
 	set(value):
 		_light = value
-		_set_light_parameter(&"light_color", Color(_light, 1.0))
-		_set_light_parameter(&"light_strength", _light.a)
+		set_shader_parameter(&"light_color", Color(_light, 1.0))
+		set_shader_parameter(&"light_strength", _light.a)
 var _light_source := Vector2.ZERO:
 	set(value):
 		_light_source = value
-		_set_light_parameter(&"light_source", _light_source)
+		set_shader_parameter(&"light_source", _light_source)
 
 func _ready() -> void:
 	super()
@@ -71,7 +72,9 @@ func _on_shifted(shift: Shift.Type) -> void:
 			Color(LIGHT_COLORS[shift], LIGHT_STRENGTHS[shift]), duration)
 	_tween.parallel().tween_property(self, ^"_light_source", light_source(shift), duration)
 
-func _set_light_parameter(parameter: StringName, value: Variant) -> void:
+## Sets `parameter` of the grass shader, on the background's material (the
+## light, and GrassPush's pushers).
+func set_shader_parameter(parameter: StringName, value: Variant) -> void:
 	var shader_material := material as ShaderMaterial
 	if shader_material != null:
 		shader_material.set_shader_parameter(parameter, value)

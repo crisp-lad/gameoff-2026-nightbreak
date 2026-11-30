@@ -1,6 +1,7 @@
-// Helpers shared by the grass background shaders (ShiftBackground), and the
-// god rays they all draw over the grass (add_light()). Positions are in pixels
-// of the 1920x1080 base viewport.
+// Helpers shared by the grass background shaders (ShiftBackground): placing
+// the blades, pushed aside by the cards and the cursor (find_pushers(),
+// GrassPush), and the god rays they all draw over the grass (add_light()).
+// Positions are in pixels of the 1920x1080 base viewport.
 
 float hash12(vec2 p) {
 	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -38,11 +39,89 @@ float fbm(vec2 p) {
 	return sum / 0.9375;
 }
 
+// The cards and the cursor push the grass aside, set by GrassPush. Each
+// pusher is a rounded rect, push_rects[i] = (centre x, centre y, half width,
+// half height), its corners rounded by PUSH_ROUNDING of its smaller half, and
+// pushes with push_strengths[i], 0 to 1. Blades rooted inside it or within
+// push_falloff pixels of its edge turn to point away from it, at full strength
+// push_bend of the way. Only the first push_count are used. The arrays hold
+// GrassPush.MAX_PUSHERS.
+uniform vec4 push_rects[32];
+uniform float push_strengths[32];
+uniform int push_count = 0;
+uniform float push_falloff = 40.0;
+uniform float push_bend : hint_range(0.0, 1.0) = 0.8;
+const float PUSH_ROUNDING = 0.5;
+// Most pushers a pixel's blades react to (find_pushers()).
+const int NEAR_PUSHERS = 4;
+
+// Pixels from p to the edge of the pusher `rect` (negative inside), and in
+// `away` the unit direction away from it: from its nearest edge, inside.
+float pusher_distance(vec2 p, vec4 rect, out vec2 away) {
+	float radius = min(rect.z, rect.w) * PUSH_ROUNDING;
+	vec2 q = p - rect.xy;
+	vec2 inner = rect.zw - radius;
+	vec2 outside = q - clamp(q, -inner, inner);
+	float out_length = length(outside);
+	if (out_length > 0.001) {
+		away = outside / out_length;
+		return out_length - radius;
+	}
+	vec2 edge = inner - abs(q);
+	away = edge.x < edge.y ? vec2(sign(q.x), 0.0) : vec2(0.0, sign(q.y));
+	return -radius - min(edge.x, edge.y);
+}
+
+// The pushers that can reach a blade rooted within `reach` pixels of p, up to
+// NEAR_PUSHERS (GrassPush lists the most important first): their rects in
+// the columns of `rects`, their strengths in `strengths` (0 in unused
+// slots). Found once per pixel, so each blade only checks these.
+void find_pushers(vec2 p, float reach, out mat4 rects, out vec4 strengths) {
+	rects = mat4(0.0);
+	strengths = vec4(0.0);
+	int found = 0;
+	for (int i = 0; i < push_count && found < NEAR_PUSHERS; i++) {
+		vec2 gap = abs(p - push_rects[i].xy) - push_rects[i].zw;
+		if (max(gap.x, gap.y) > reach + push_falloff) {
+			continue;
+		}
+		rects[found] = push_rects[i];
+		strengths[found] = push_strengths[i];
+		found++;
+	}
+}
+
+// `dir`, of a blade rooted at `root`, turned away from the pushers found by
+// find_pushers().
+vec2 push_blade(vec2 root, vec2 dir, mat4 rects, vec4 strengths) {
+	vec2 push = vec2(0.0);
+	for (int i = 0; i < NEAR_PUSHERS; i++) {
+		if (strengths[i] <= 0.0) {
+			continue;
+		}
+		vec2 away;
+		float d = pusher_distance(root, rects[i], away);
+		push += away * strengths[i] * (1.0 - smoothstep(0.0, push_falloff, d));
+	}
+	float amount = min(length(push), 1.0) * push_bend;
+	if (amount <= 0.0) {
+		return dir;
+	}
+	vec2 to = normalize(push);
+	float angle = atan(dir.x * to.y - dir.y * to.x, dot(dir, to)) * amount;
+	float c = cos(angle);
+	float s = sin(angle);
+	return vec2(dir.x * c - dir.y * s, dir.x * s + dir.y * c);
+}
+
 // Places blade `k` of cell `c` (cells are `cell_size` pixels): its hash
 // `seed` (for further per-blade randomness), `root`, unit direction `dir`
-// (bent by the wind at `time`) and length `len`, between `blade_length` and
-// `blade_length * (1 - height_variation)`. Returns false when the cell
-// grows no grass, so the blade isn't drawn.
+// (bent by the wind at `time`, then pushed aside by the pushers
+// `push_rects_near` and `push_strengths_near` from find_pushers()) and length
+// `len`, between `blade_length` and `blade_length * (1 - height_variation)`.
+// Returns false when the cell grows no grass, so the blade isn't drawn.
+// Pushing only turns a blade, never lengthens it, so it stays within reach of
+// the cells the shaders search.
 // `clumping`, 0 to 1, bunches the grass into tufts at random places: it pulls
 // the cell's blades towards one clump centre anywhere in the cell (0 scatters
 // them evenly, 1 grows them from one spot), and leaves a random share of
@@ -52,7 +131,8 @@ float fbm(vec2 p) {
 const float MAX_BARE_CELLS = 0.5;
 
 bool place_blade(vec2 c, int k, float cell_size, float blade_length, float height_variation,
-		float sway, float clumping, float time, out vec2 seed, out vec2 root, out vec2 dir, out float len) {
+		float sway, float clumping, float time, mat4 push_rects_near, vec4 push_strengths_near,
+		out vec2 seed, out vec2 root, out vec2 dir, out float len) {
 	if (hash12(c + 57.1) < clumping * MAX_BARE_CELLS) {
 		return false;
 	}
@@ -64,8 +144,8 @@ bool place_blade(vec2 c, int k, float cell_size, float blade_length, float heigh
 	float wind = sin(time * 1.4 - root.x * 0.008 + root.y * 0.003)
 			* (0.5 + 0.5 * value_noise(root * 0.004 + time * 0.2));
 	float angle = (hash12(seed + 5.3) - 0.5) * 0.9 + wind * sway;
-	dir = vec2(sin(angle), -cos(angle));
-	len = blade_length * (1.0 - height_variation * hash12(seed + 2.9));
+	dir = push_blade(root, vec2(sin(angle), -cos(angle)), push_rects_near, push_strengths_near);
+	len =blade_length * (1.0 - height_variation * hash12(seed + 2.9));
 	return true;
 }
 

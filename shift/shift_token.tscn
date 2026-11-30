@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" uid="uid://drqo6pohiexa3" path="res://assets/icons/moon_token.png" id="3_moon"]
 [ext_resource type="Script" uid="uid://bny0xha5elj13" path="res://shift/shift_border.gd" id="4_qhh0m"]
 [ext_resource type="Material" uid="uid://dvobu47ouaoxt" path="res://shift/grass_sketch_material.tres" id="4_yvua7"]
+[ext_resource type="Script" path="res://shift/grass_push.gd" id="7_push"]
 [ext_resource type="Script" uid="uid://cwaff5tyxbbrb" path="res://shift/shift_background.gd" id="5_shbg"]
 
 [node name="ShiftToken" type="Node2D" unique_id=1243493791]
@@ -29,6 +30,9 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("5_shbg")
+
+[node name="GrassPush" type="Node" parent="Underlay/ShiftBackground"]
+script = ExtResource("7_push")
 
 [node name="Overlay" type="CanvasLayer" parent="." unique_id=1689421108]
 

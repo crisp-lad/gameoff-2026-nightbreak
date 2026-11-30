@@ -84,13 +84,17 @@ void fragment() {
 	float hatch_gaps = step(0.35, value_noise(vec2(floor(across_hatch) * 3.1, dot(pos, vec2(-HATCH_DIR.y, HATCH_DIR.x)) * 0.05)));
 	col = mix(col, pencil_color, hatching * shade * hatch_gaps * outline(hatch_d, line_width));
 	vec2 cell = floor(pos / cell_size);
+	// Blades rooted up to two cells away can reach this pixel.
+	mat4 pushers;
+	vec4 push;
+	find_pushers(pos, 2.0 * cell_size, pushers, push);
 	for (int y = -1; y <= 1; y++) {
 		for (int x = -1; x <= 1; x++) {
 			vec2 c = cell + vec2(float(x), float(y));
 			for (int k = 0; k < BLADES_PER_CELL; k++) {
 				vec2 seed, root, dir;
 				float len;
-				if (!place_blade(c, k, cell_size, blade_length, height_variation, sway, clumping, time, seed, root, dir, len)) {
+				if (!place_blade(c, k, cell_size, blade_length, height_variation, sway, clumping, time, pushers, push, seed, root, dir, len)) {
 					continue;
 				}
 				float jitter = wobble * (value_noise(pos * 0.25 + seed * 7.3 + frame * 3.1) * 2.0 - 1.0);
