@@ -17,6 +17,8 @@
 ## - Options opens `options_dialog`, Credits rolls the credits (Credits).
 ## - While it first shows, ShaderWarmup compiles the game's shaders out of
 ##   sight, so the first fight doesn't stutter in a browser.
+## - Behind the title and buttons, creature cards and the monsters fought
+##   drift down and slowly turn over (FallingCards).
 ##
 ## As the first scene, it loads the player's saved options (Settings).
 ## It also tells the player what they unlocked that no game over dialog told
@@ -42,6 +44,12 @@ const ABANDON_TEXT := "Start a new run? Your current run (%s) will be lost."
 const TUTORIAL_QUESTION := "The tutorial walks you through a fight and explains the game as you play. Play it first?"
 const BUTTON_SIZE := Vector2(560.0, 100.0)
 const BUTTON_FONT_SIZE := 44
+## How much more opaque the menu's buttons are than the theme's (0.6, and
+## 0.3 while disabled), so they stand out over the falling cards
+## (FallingCards). Each state keeps its own shade.
+const BUTTON_OPACITY_SCALE := 1.6
+## The button states whose background BUTTON_OPACITY_SCALE applies to.
+const BUTTON_STATES : Array[StringName] = [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled"]
 
 ## Set in the scene.
 @export var continue_button : Button
@@ -89,10 +97,17 @@ func _ready() -> void:
 	(new_game_button if continue_button.disabled else continue_button).grab_focus()
 	unlock_dialog = UnlockDialog.announce(self)
 
-## Gives `button` the menu's size and text size, and its sound.
+## Gives `button` the menu's size, text size and more opaque background
+## (BUTTON_OPACITY_SCALE), and its sound. The background is the theme's for
+## each state, so a phone's padding stays.
 static func style_button(button: Button) -> void:
 	button.custom_minimum_size = BUTTON_SIZE
 	button.add_theme_font_size_override(&"font_size", BUTTON_FONT_SIZE)
+	for state in BUTTON_STATES:
+		var style := button.get_theme_stylebox(state).duplicate() as StyleBoxFlat
+		if style != null:
+			style.bg_color.a = minf(style.bg_color.a * BUTTON_OPACITY_SCALE, 1.0)
+			button.add_theme_stylebox_override(state, style)
 	Audio.bind_button(button)
 
 func _continue_run() -> void:

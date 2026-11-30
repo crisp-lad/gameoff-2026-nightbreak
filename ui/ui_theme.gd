@@ -173,6 +173,16 @@ static func icon_color(path: String) -> Color:
 static func tint_icon(item: CanvasItem, texture: Texture2D) -> void:
 	item.self_modulate = icon_color(texture.resource_path)
 
+## Makes `node` and every Control under it ignore the mouse, for something
+## only shown, never clicked or hovered (the main menu's ShaderWarmup and
+## FallingCards), so clicks reach what is behind it.
+static func ignore_mouse(node: Node) -> void:
+	var control := node as Control
+	if control != null:
+		control.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for child in node.get_children():
+		ignore_mouse(child)
+
 ## `window`'s rect on screen as drawn, with its frame and title bar: its
 ## position and size leave them out. The frame is the window's embedded
 ## border, grown past that rect by its expand margins.

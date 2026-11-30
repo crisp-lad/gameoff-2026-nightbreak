@@ -5,6 +5,7 @@
 [ext_resource type="FontFile" uid="uid://0hbb8u8nqhum" path="res://assets/fonts/title/PirataOne-Regular.ttf" id="3_title"]
 [ext_resource type="Texture2D" uid="uid://b1cxfm3rh7gtv" path="res://assets/backgrounds/background.png" id="4_bg"]
 [ext_resource type="Shader" uid="uid://bft2w75l2vti8" path="res://menu/menu_background.gdshader" id="5_bgshader"]
+[ext_resource type="Script" uid="uid://cks1jsg5n2q1a" path="res://menu/falling_cards.gd" id="6_falling"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_bg"]
 shader = ExtResource("5_bgshader")
@@ -45,6 +46,16 @@ mouse_filter = 2
 texture = ExtResource("4_bg")
 expand_mode = 1
 stretch_mode = 6
+
+[node name="FallingCards" type="Control" parent="." unique_id=1156757720]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("6_falling")
 
 [node name="Title" type="Label" parent="." unique_id=1337348516]
 layout_mode = 1

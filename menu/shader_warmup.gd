@@ -48,7 +48,7 @@ func _ready() -> void:
 	card_material.shader = CardMotion.SHADER
 	card.material = card_material
 	card.highlight_now = true
-	_ignore_mouse(self)
+	UiTheme.ignore_mouse(self)
 	for i in WARMUP_FRAMES:
 		await get_tree().process_frame
 	queue_free()
@@ -62,10 +62,3 @@ func _pick_creature() -> CardData:
 		if data != null and data.type == CardData.Type.CREATURE:
 			return data
 	return null
-
-func _ignore_mouse(node: Node) -> void:
-	var control := node as Control
-	if control != null:
-		control.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for child in node.get_children():
-		_ignore_mouse(child)
