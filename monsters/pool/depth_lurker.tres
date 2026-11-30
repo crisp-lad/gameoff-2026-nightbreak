@@ -20,7 +20,7 @@ script = ExtResource("6_s")
 
 [sub_resource type="Resource" id="Resource_c1"]
 script = ExtResource("2_s")
-display_name = "Chitin"
+display_name = "Deep Scales"
 type = 1
 rarity = 1
 day_ability = SubResource("Resource_c1_day")
@@ -35,7 +35,7 @@ amount = -1
 
 [sub_resource type="Resource" id="Resource_c2"]
 script = ExtResource("2_s")
-display_name = "Burrow"
+display_name = "Sink Below"
 type = 2
 rarity = 2
 day_ability = SubResource("Resource_c2_day")
@@ -49,7 +49,7 @@ script = ExtResource("rb_player_mill")
 
 [sub_resource type="Resource" id="Resource_c3"]
 script = ExtResource("2_s")
-display_name = "Acid Spit"
+display_name = "Pressure Crush"
 type = 2
 rarity = 2
 day_ability = SubResource("Resource_c3_day")

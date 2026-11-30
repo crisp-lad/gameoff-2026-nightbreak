@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="MonsterData" format=3 uid="uid://ble065vmbgn0f"]
+[gd_resource type="Resource" script_class="MonsterData" format=3 uid="uid://c27wr58yakdlj"]
 
 [ext_resource type="Script" uid="uid://boa142oo1db3b" path="res://monsters/monster_data.gd" id="1_s"]
 [ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://cards/card_data.gd" id="2_s"]
@@ -22,7 +22,7 @@ amount = 2
 
 [sub_resource type="Resource" id="Resource_c1"]
 script = ExtResource("2_s")
-display_name = "Gnashing Teeth"
+display_name = "Black Banner"
 type = 1
 rarity = 1
 day_ability = SubResource("Resource_c1_day")
@@ -37,7 +37,7 @@ script = ExtResource("7_s")
 
 [sub_resource type="Resource" id="Resource_c2"]
 script = ExtResource("2_s")
-display_name = "Devour"
+display_name = "Dark Tidings"
 type = 2
 rarity = 2
 day_ability = SubResource("Resource_c2_day")
@@ -51,7 +51,7 @@ script = ExtResource("9_s")
 
 [sub_resource type="Resource" id="Resource_c3"]
 script = ExtResource("2_s")
-display_name = "Undertow"
+display_name = "Mourning Bell"
 type = 1
 rarity = 3
 day_ability = SubResource("Resource_c3_day")
@@ -66,7 +66,7 @@ amount = 2
 
 [sub_resource type="Resource" id="Resource_c4"]
 script = ExtResource("2_s")
-display_name = "Bottomless Hunger"
+display_name = "Last Rites"
 type = 2
 rarity = 3
 day_ability = SubResource("Resource_c4_day")

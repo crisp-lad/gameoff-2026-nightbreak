@@ -586,10 +586,14 @@ func _column_offset(nodes: ShiftNodes, badge: Rect2) -> float:
 	return maxf(0.0, badge.end.y + BADGE_COLUMN_GAP - slot_top)
 
 # Centres the life's icon and number across the card, on their row below the
-# name (card.tscn).
+# name (card.tscn), with the number's digits centred on the icon's height the
+# way a stat's are on its badge (StatBadge.get_digit_rise()).
 func _layout_life() -> void:
-	var width := _life_icon.size.x + STAT_ICON_GAP + _life.get_minimum_size().x
+	_life.size = _life.get_minimum_size()
+	var width := _life_icon.size.x + STAT_ICON_GAP + _life.size.x
 	_layout_row([_life_icon, _life], (size.x - width) / 2.0)
+	var centre_y := _life_icon.position.y + _life_icon.size.y / 2.0
+	_life.position.y = centre_y - _life.size.y / 2.0 - StatBadge.get_digit_rise(_life)
 
 # Places the shift's ability ABILITY_GAP past `row_end` (BADGE_ABILITY_GAP
 # past the badge, or past the first column entry's inner end; at `edge`

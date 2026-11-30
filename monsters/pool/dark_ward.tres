@@ -21,7 +21,7 @@ script = ExtResource("6_s")
 
 [sub_resource type="Resource" id="Resource_c1"]
 script = ExtResource("2_s")
-display_name = "Petrify"
+display_name = "Dark Seal"
 type = 2
 rarity = 1
 day_ability = SubResource("Resource_c1_day")
@@ -36,7 +36,7 @@ script = ExtResource("7_s")
 
 [sub_resource type="Resource" id="Resource_c2"]
 script = ExtResource("2_s")
-display_name = "Stone Gaze"
+display_name = "Warding Gaze"
 type = 1
 rarity = 1
 day_ability = SubResource("Resource_c2_day")
@@ -51,7 +51,7 @@ script = ExtResource("4_s")
 
 [sub_resource type="Resource" id="Resource_c3"]
 script = ExtResource("2_s")
-display_name = "Scales"
+display_name = "Shadow Bulwark"
 type = 1
 rarity = 2
 day_ability = SubResource("Resource_c3_day")
@@ -67,7 +67,7 @@ stat = 1
 
 [sub_resource type="Resource" id="Resource_c4"]
 script = ExtResource("2_s")
-display_name = "Molting"
+display_name = "Cracked Ward"
 type = 2
 rarity = 3
 day_ability = SubResource("Resource_c4_day")

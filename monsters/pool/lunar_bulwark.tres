@@ -21,7 +21,7 @@ amount = -1
 
 [sub_resource type="Resource" id="Resource_c1"]
 script = ExtResource("2_s")
-display_name = "Ink Cloud"
+display_name = "Moon Shadow"
 type = 1
 rarity = 1
 day_ability = SubResource("Resource_c1_day")
@@ -37,7 +37,7 @@ amount = 2
 
 [sub_resource type="Resource" id="Resource_c2"]
 script = ExtResource("2_s")
-display_name = "Crushing Grip"
+display_name = "Crescent Ram"
 type = 2
 rarity = 1
 day_ability = SubResource("Resource_c2_day")
@@ -69,7 +69,7 @@ script = ExtResource("11_s")
 
 [sub_resource type="Resource" id="Resource_c4"]
 script = ExtResource("2_s")
-display_name = "Beached"
+display_name = "New Moon"
 type = 2
 rarity = 3
 day_ability = SubResource("Resource_c4_day")

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="MonsterData" format=3 uid="uid://b3m4psnlg3m0s"]
+[gd_resource type="Resource" script_class="MonsterData" format=3 uid="uid://cv8ifnfboycnd"]
 
 [ext_resource type="Script" uid="uid://boa142oo1db3b" path="res://monsters/monster_data.gd" id="1_s"]
 [ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://cards/card_data.gd" id="2_s"]
@@ -21,7 +21,7 @@ script = ExtResource("6_s")
 
 [sub_resource type="Resource" id="Resource_c1"]
 script = ExtResource("2_s")
-display_name = "Dragon Scale"
+display_name = "Night Plate"
 type = 1
 rarity = 1
 day_ability = SubResource("Resource_c1_day")
@@ -37,7 +37,7 @@ amount = 3
 
 [sub_resource type="Resource" id="Resource_c2"]
 script = ExtResource("2_s")
-display_name = "Inferno"
+display_name = "Dark Lance"
 type = 2
 rarity = 2
 day_ability = SubResource("Resource_c2_day")
@@ -66,7 +66,7 @@ script = ExtResource("11_s")
 
 [sub_resource type="Resource" id="Resource_c4"]
 script = ExtResource("2_s")
-display_name = "Ancient Hunger"
+display_name = "Spectral Steed"
 type = 1
 rarity = 3
 day_ability = SubResource("Resource_c4_day")

@@ -21,7 +21,7 @@ script = ExtResource("6_s")
 
 [sub_resource type="Resource" id="Resource_c1"]
 script = ExtResource("2_s")
-display_name = "Marrow"
+display_name = "Solar Core"
 type = 1
 rarity = 1
 day_ability = SubResource("Resource_c1_day")
@@ -36,7 +36,7 @@ script = ExtResource("8_s")
 
 [sub_resource type="Resource" id="Resource_c2"]
 script = ExtResource("2_s")
-display_name = "Grind"
+display_name = "Corona Burst"
 type = 2
 rarity = 1
 day_ability = SubResource("Resource_c2_day")
@@ -51,7 +51,7 @@ amount = 3
 
 [sub_resource type="Resource" id="Resource_c3"]
 script = ExtResource("2_s")
-display_name = "Rattle"
+display_name = "Flare Spikes"
 type = 1
 rarity = 2
 day_ability = SubResource("Resource_c3_day")
@@ -66,7 +66,7 @@ script = ExtResource("11_s")
 
 [sub_resource type="Resource" id="Resource_c4"]
 script = ExtResource("2_s")
-display_name = "Brittle"
+display_name = "Scorched Plating"
 type = 2
 rarity = 3
 day_ability = SubResource("Resource_c4_day")

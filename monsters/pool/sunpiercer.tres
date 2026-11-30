@@ -23,7 +23,7 @@ amount = 2
 
 [sub_resource type="Resource" id="Resource_c1"]
 script = ExtResource("2_s")
-display_name = "Soul Cage"
+display_name = "Sunlit Aegis"
 type = 1
 rarity = 1
 day_ability = SubResource("Resource_c1_day")
@@ -39,7 +39,7 @@ amount = 2
 
 [sub_resource type="Resource" id="Resource_c2"]
 script = ExtResource("2_s")
-display_name = "Dark Pact"
+display_name = "Piercing Ray"
 type = 2
 rarity = 1
 day_ability = SubResource("Resource_c2_day")
@@ -53,7 +53,7 @@ script = ExtResource("6_s")
 
 [sub_resource type="Resource" id="Resource_c3"]
 script = ExtResource("2_s")
-display_name = "Bone Throne"
+display_name = "Noon Glare"
 type = 1
 rarity = 2
 day_ability = SubResource("Resource_c3_day")

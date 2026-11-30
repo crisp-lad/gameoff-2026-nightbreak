@@ -23,7 +23,7 @@ amount = 2
 
 [sub_resource type="Resource" id="Resource_c1"]
 script = ExtResource("2_s")
-display_name = "Entangle"
+display_name = "Snare"
 type = 1
 rarity = 1
 day_ability = SubResource("Resource_c1_day")
@@ -37,7 +37,7 @@ script = ExtResource("8_s")
 
 [sub_resource type="Resource" id="Resource_c2"]
 script = ExtResource("2_s")
-display_name = "Bark Skin"
+display_name = "Poison Dart"
 type = 1
 rarity = 1
 day_ability = SubResource("Resource_c2_day")
@@ -52,7 +52,7 @@ script = ExtResource("10_s")
 
 [sub_resource type="Resource" id="Resource_c3"]
 script = ExtResource("2_s")
-display_name = "Root Rot"
+display_name = "Stalk"
 type = 2
 rarity = 2
 day_ability = SubResource("Resource_c3_day")
@@ -69,7 +69,7 @@ stat = 1
 
 [sub_resource type="Resource" id="Resource_c4"]
 script = ExtResource("2_s")
-display_name = "Shed Leaves"
+display_name = "Killing Shot"
 type = 1
 rarity = 3
 day_ability = SubResource("Resource_c4_day")

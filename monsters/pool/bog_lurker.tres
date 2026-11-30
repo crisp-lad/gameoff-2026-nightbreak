@@ -17,7 +17,7 @@ amount = 3
 
 [sub_resource type="Resource" id="Resource_c1"]
 script = ExtResource("2_s")
-display_name = "Spark"
+display_name = "Sunken Spines"
 type = 1
 rarity = 2
 day_ability = SubResource("Resource_c1_day")

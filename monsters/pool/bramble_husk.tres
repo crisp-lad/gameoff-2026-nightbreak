@@ -17,7 +17,7 @@ stat = 0
 
 [sub_resource type="Resource" id="Resource_c1"]
 script = ExtResource("2_s")
-display_name = "Hard Shell"
+display_name = "Briar Shell"
 type = 2
 rarity = 1
 day_ability = SubResource("Resource_c1_day")

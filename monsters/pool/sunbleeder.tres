@@ -18,7 +18,7 @@ script = ExtResource("4_s")
 
 [sub_resource type="Resource" id="Resource_c1"]
 script = ExtResource("2_s")
-display_name = "Bramble"
+display_name = "Sunburn"
 type = 1
 rarity = 1
 day_ability = SubResource("Resource_c1_day")
@@ -32,7 +32,7 @@ script = ExtResource("6_s")
 
 [sub_resource type="Resource" id="Resource_c2"]
 script = ExtResource("2_s")
-display_name = "Sap"
+display_name = "Bleeding Light"
 type = 2
 rarity = 2
 day_ability = SubResource("Resource_c2_day")
@@ -48,7 +48,7 @@ amount = 4
 
 [sub_resource type="Resource" id="Resource_c3"]
 script = ExtResource("2_s")
-display_name = "Thorn Burst"
+display_name = "Solar Gash"
 type = 2
 rarity = 3
 day_ability = SubResource("Resource_c3_day")

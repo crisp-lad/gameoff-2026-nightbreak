@@ -35,7 +35,7 @@ count = 1
 
 [sub_resource type="Resource" id="Resource_c2"]
 script = ExtResource("2_s")
-display_name = "Lure"
+display_name = "Sunrise Lure"
 type = 2
 rarity = 1
 day_ability = SubResource("Resource_c2_day")

@@ -20,7 +20,7 @@ script = ExtResource("8_s")
 
 [sub_resource type="Resource" id="Resource_c1"]
 script = ExtResource("2_s")
-display_name = "Thunderclap"
+display_name = "Lunar Rend"
 type = 2
 rarity = 1
 day_ability = SubResource("Resource_c1_day")
@@ -34,7 +34,7 @@ script = ExtResource("4_s")
 
 [sub_resource type="Resource" id="Resource_c2"]
 script = ExtResource("2_s")
-display_name = "Charged Hide"
+display_name = "Flayed Hide"
 type = 1
 rarity = 1
 day_ability = SubResource("Resource_c2_day")
@@ -49,7 +49,7 @@ amount = 3
 
 [sub_resource type="Resource" id="Resource_c3"]
 script = ExtResource("2_s")
-display_name = "Tempest"
+display_name = "Moonfall"
 type = 2
 rarity = 2
 day_ability = SubResource("Resource_c3_day")

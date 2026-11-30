@@ -21,7 +21,7 @@ script = ExtResource("6_s")
 
 [sub_resource type="Resource" id="Resource_c1"]
 script = ExtResource("2_s")
-display_name = "Magma Core"
+display_name = "Marrow Rot"
 type = 1
 rarity = 1
 day_ability = SubResource("Resource_c1_day")
@@ -36,7 +36,7 @@ script = ExtResource("8_s")
 
 [sub_resource type="Resource" id="Resource_c2"]
 script = ExtResource("2_s")
-display_name = "Eruption"
+display_name = "Grave Robbing"
 type = 2
 rarity = 1
 day_ability = SubResource("Resource_c2_day")
@@ -51,7 +51,7 @@ script = ExtResource("10_s")
 
 [sub_resource type="Resource" id="Resource_c3"]
 script = ExtResource("2_s")
-display_name = "Cinders"
+display_name = "Bone Spur"
 type = 1
 rarity = 2
 day_ability = SubResource("Resource_c3_day")

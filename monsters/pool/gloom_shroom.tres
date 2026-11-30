@@ -16,7 +16,7 @@ script = ExtResource("6_s")
 
 [sub_resource type="Resource" id="Resource_c1"]
 script = ExtResource("2_s")
-display_name = "Gnaw"
+display_name = "Gloom Spores"
 type = 2
 rarity = 3
 day_ability = SubResource("Resource_c1_day")

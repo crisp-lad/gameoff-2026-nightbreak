@@ -18,7 +18,7 @@ script = ExtResource("5_s")
 
 [sub_resource type="Resource" id="Resource_c1"]
 script = ExtResource("2_s")
-display_name = "Pestilence"
+display_name = "Pale Crown"
 type = 1
 rarity = 1
 day_ability = SubResource("Resource_c1_day")
@@ -32,7 +32,7 @@ script = ExtResource("7_s")
 
 [sub_resource type="Resource" id="Resource_c2"]
 script = ExtResource("2_s")
-display_name = "Swarm"
+display_name = "Pallid Court"
 type = 2
 rarity = 1
 day_ability = SubResource("Resource_c2_day")
@@ -48,7 +48,7 @@ amount = 3
 
 [sub_resource type="Resource" id="Resource_c3"]
 script = ExtResource("2_s")
-display_name = "Gnawing Dark"
+display_name = "Bleached Throne"
 type = 1
 rarity = 2
 day_ability = SubResource("Resource_c3_day")

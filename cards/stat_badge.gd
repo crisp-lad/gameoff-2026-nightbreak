@@ -48,7 +48,7 @@ func _init(p_shift: Shift.Type, stat: Label, icon: TextureRect) -> void:
 	_icon = icon
 	_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_digit_rise = _measure_digit_rise(stat)
+	_digit_rise = get_digit_rise(stat)
 
 ## How far a badge reaches past a card's edges at its corner, at the card's
 ## scale (the same at both corners). CardFrame keeps room for it.
@@ -73,9 +73,10 @@ func place(card_size: Vector2) -> Rect2:
 	_stat.position = centre - _stat.size / 2.0 - Vector2(0.0, _digit_rise)
 	return Rect2(_icon.position, _icon.size)
 
-# How far below the middle of `stat`'s line box (the font's height) the ink
-# of REFERENCE_DIGIT centres, from the glyph's bounds below the baseline.
-static func _measure_digit_rise(stat: Label) -> float:
+## How far below the middle of `stat`'s line box (the font's height) the ink
+## of REFERENCE_DIGIT centres, from the glyph's bounds below the baseline.
+## Raise a label by it to centre its digits on something (CardFace's life).
+static func get_digit_rise(stat: Label) -> float:
 	var font := stat.get_theme_font(&"font")
 	var font_size := stat.get_theme_font_size(&"font_size")
 	var server := TextServerManager.get_primary_interface()

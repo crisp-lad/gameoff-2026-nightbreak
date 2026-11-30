@@ -21,7 +21,7 @@ amount = 2
 
 [sub_resource type="Resource" id="Resource_c1"]
 script = ExtResource("2_s")
-display_name = "Serpent Hair"
+display_name = "Grave Blade"
 type = 1
 rarity = 1
 day_ability = SubResource("Resource_c1_day")
@@ -37,7 +37,7 @@ stat = 1
 
 [sub_resource type="Resource" id="Resource_c2"]
 script = ExtResource("2_s")
-display_name = "Venom"
+display_name = "Tomb Rot"
 type = 2
 rarity = 1
 day_ability = SubResource("Resource_c2_day")
@@ -52,7 +52,7 @@ script = ExtResource("9_s")
 
 [sub_resource type="Resource" id="Resource_c3"]
 script = ExtResource("2_s")
-display_name = "Coil"
+display_name = "Barrow Shield"
 type = 1
 rarity = 2
 day_ability = SubResource("Resource_c3_day")
@@ -67,7 +67,7 @@ amount = -2
 
 [sub_resource type="Resource" id="Resource_c4"]
 script = ExtResource("2_s")
-display_name = "Mirror Shield"
+display_name = "Rusted Helm"
 type = 2
 rarity = 3
 day_ability = SubResource("Resource_c4_day")

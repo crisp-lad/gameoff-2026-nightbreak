@@ -19,7 +19,7 @@ amount = 2
 
 [sub_resource type="Resource" id="Resource_c1"]
 script = ExtResource("2_s")
-display_name = "Gore"
+display_name = "Spiked Ward"
 type = 2
 rarity = 1
 day_ability = SubResource("Resource_c1_day")
@@ -34,7 +34,7 @@ amount = 2
 
 [sub_resource type="Resource" id="Resource_c2"]
 script = ExtResource("2_s")
-display_name = "Trample"
+display_name = "Grim Bastion"
 type = 1
 rarity = 1
 day_ability = SubResource("Resource_c2_day")
