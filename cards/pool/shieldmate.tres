@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://cards/card_data.gd" id="1_s"]
 [ext_resource type="Script" uid="uid://dvv8vxvcv2713" path="res://cards/abilities/player_draw_ability.gd" id="2_s"]
 [ext_resource type="Script" uid="uid://c1ixew1crwvu2" path="res://cards/abilities/adjacent_frail_ability.gd" id="3_s"]
+[ext_resource type="Texture2D" uid="uid://11g6lbntoidm" path="res://assets/cards/art/2grove_warden.png" id="art_tex"]
 
 [sub_resource type="Resource" id="Resource_day"]
 script = ExtResource("2_s")
@@ -12,7 +13,8 @@ script = ExtResource("3_s")
 
 [resource]
 script = ExtResource("1_s")
-display_name = "Shieldmate"
+display_name = "Night Vigil"
+art = ExtResource("art_tex")
 life = 2
 day_stat = 2
 day_ability = SubResource("Resource_day")

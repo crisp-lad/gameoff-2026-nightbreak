@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="CardData" format=3 uid="uid://b80bb2mkhvcij"]
 
-[ext_resource type="Texture2D" uid="uid://d1cv06afqtgy5" path="res://assets/cards/art/world_tree.png" id="1_58nmv"]
+[ext_resource type="Texture2D" uid="uid://d1cv06afqtgy5" path="res://assets/cards/art/4world_tree.png" id="1_58nmv"]
 [ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://cards/card_data.gd" id="1_data"]
 [ext_resource type="Script" uid="uid://bqgv7sgfmw8gv" path="res://cards/abilities/adjacent_stat_modifier_ability.gd" id="2_ab"]
 [ext_resource type="Script" uid="uid://dxujxiwshetjm" path="res://cards/abilities/player_hand_size_ability.gd" id="3_ab"]
@@ -16,7 +16,7 @@ amount = 2
 
 [resource]
 script = ExtResource("1_data")
-display_name = "World Tree"
+display_name = "Yggdrasil"
 rarity = 3
 art = ExtResource("1_58nmv")
 life = 3

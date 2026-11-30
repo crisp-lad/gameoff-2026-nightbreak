@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://cards/card_data.gd" id="1_s"]
 [ext_resource type="Script" uid="uid://dvv8vxvcv2713" path="res://cards/abilities/player_draw_ability.gd" id="2_s"]
 [ext_resource type="Script" uid="uid://o1fl8pvxfe76" path="res://cards/abilities/stat_modifier_ability.gd" id="3_s"]
+[ext_resource type="Texture2D" uid="uid://da30xu7hvqi4o" path="res://assets/cards/art/2snake_advisor.png" id="art_tex"]
 
 [sub_resource type="Resource" id="Resource_day"]
 script = ExtResource("2_s")
@@ -13,8 +14,9 @@ amount = -1
 
 [resource]
 script = ExtResource("1_s")
-display_name = "Gambler"
+display_name = "Shadow Drinker"
 rarity = 1
+art = ExtResource("art_tex")
 life = 3
 day_stat = 3
 day_ability = SubResource("Resource_day")

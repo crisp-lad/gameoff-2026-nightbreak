@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="CardData" format=3 uid="uid://c34fp60qwnidq"]
 
 [ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://cards/card_data.gd" id="1_data"]
-[ext_resource type="Texture2D" uid="uid://cw5gy45ifunu0" path="res://assets/cards/art/generic_monster.png" id="1_lf8sp"]
+[ext_resource type="Texture2D" uid="uid://cfss5c2h1qlyg" path="res://assets/cards/art/4walking_spider.png" id="1_lf8sp"]
 [ext_resource type="Script" uid="uid://dywnfiqngsip3" path="res://cards/abilities/adjacent_poison_ability.gd" id="3_ab"]
 [ext_resource type="Script" uid="uid://dvv8vxvcv2713" path="res://cards/abilities/player_draw_ability.gd" id="rb_player_draw"]
 
@@ -14,7 +14,7 @@ amount = 2
 
 [resource]
 script = ExtResource("1_data")
-display_name = "Void Reaver"
+display_name = "Dusk Impaler"
 rarity = 3
 art = ExtResource("1_lf8sp")
 life = 4

@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://cards/card_data.gd" id="1_s"]
 [ext_resource type="Script" uid="uid://dvv8vxvcv2713" path="res://cards/abilities/player_draw_ability.gd" id="2_s"]
 [ext_resource type="Script" uid="uid://cm7tl35i70846" path="res://cards/abilities/poison_ability.gd" id="3_s"]
+[ext_resource type="Texture2D" uid="uid://b7r5mgodrsb6s" path="res://assets/cards/art/2plotting_mask.png" id="art_tex"]
 
 [sub_resource type="Resource" id="Resource_day"]
 script = ExtResource("2_s")
@@ -12,8 +13,9 @@ script = ExtResource("3_s")
 
 [resource]
 script = ExtResource("1_s")
-display_name = "Dusk Herald"
+display_name = "Nadr Fen"
 rarity = 1
+art = ExtResource("art_tex")
 life = 2
 day_stat = 2
 day_ability = SubResource("Resource_day")

@@ -9,7 +9,7 @@
 [ext_resource type="Script" uid="uid://cp1yk5rminrol" path="res://cards/abilities/player_discard_ability.gd" id="7_s"]
 [ext_resource type="Script" uid="uid://0gx57x5nfdb8" path="res://cards/abilities/brittle_ability.gd" id="9_s"]
 [ext_resource type="Script" uid="uid://o1fl8pvxfe76" path="res://cards/abilities/stat_modifier_ability.gd" id="10_s"]
-[ext_resource type="Texture2D" uid="uid://da30xu7hvqi4o" path="res://assets/cards/art/snake_advisor.png" id="10_sm1ri"]
+[ext_resource type="Texture2D" uid="uid://bf6hb2nxiqkxv" path="res://assets/cards/art/3dawn_ward.png" id="art_tex"]
 [ext_resource type="Script" uid="uid://cd0d5ovypbcdt" path="res://cards/abilities/life_ability.gd" id="life_s"]
 
 [sub_resource type="Resource" id="Resource_c1_day"]
@@ -82,9 +82,9 @@ script = ExtResource("4_s")
 
 [sub_resource type="Resource" id="Resource_c0"]
 script = ExtResource("2_s")
-display_name = "Basilisk"
+display_name = "Dark Ward"
 rarity = 3
-art = ExtResource("10_sm1ri")
+art = ExtResource("art_tex")
 life = 3
 day_stat = 4
 day_ability = SubResource("Resource_c0_day")

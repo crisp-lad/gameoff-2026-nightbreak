@@ -4,9 +4,9 @@
 [ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://cards/card_data.gd" id="2_s"]
 [ext_resource type="Script" uid="uid://b7jpqoudn54h0" path="res://cards/abilities/heal_ability.gd" id="3_s"]
 [ext_resource type="Script" uid="uid://dkgx1knrd6mcw" path="res://cards/abilities/pierce_ability.gd" id="4_s"]
-[ext_resource type="Texture2D" uid="uid://b22qxxwbc8exr" path="res://assets/cards/art/centicreed.png" id="5_lkcdg"]
 [ext_resource type="Script" uid="uid://br44emvhjhxhn" path="res://cards/abilities/frail_ability.gd" id="5_s"]
 [ext_resource type="Script" uid="uid://o1fl8pvxfe76" path="res://cards/abilities/stat_modifier_ability.gd" id="20_stat"]
+[ext_resource type="Texture2D" uid="uid://bajmayju40ben" path="res://assets/cards/art/1famine_fawn.png" id="art_tex"]
 
 [sub_resource type="Resource" id="Resource_c1_day"]
 script = ExtResource("5_s")
@@ -31,8 +31,8 @@ script = ExtResource("4_s")
 
 [sub_resource type="Resource" id="Resource_c0"]
 script = ExtResource("2_s")
-display_name = "Shell Crab"
-art = ExtResource("5_lkcdg")
+display_name = "Bramble Husk"
+art = ExtResource("art_tex")
 life = 4
 day_stat = 1
 day_ability = SubResource("Resource_c0_day")

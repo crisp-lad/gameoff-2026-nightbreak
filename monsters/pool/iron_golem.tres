@@ -6,7 +6,7 @@
 [ext_resource type="Script" uid="uid://br44emvhjhxhn" path="res://cards/abilities/frail_ability.gd" id="5_s"]
 [ext_resource type="Script" uid="uid://cp1yk5rminrol" path="res://cards/abilities/player_discard_ability.gd" id="6_s"]
 [ext_resource type="Script" uid="uid://dxujxiwshetjm" path="res://cards/abilities/player_hand_size_ability.gd" id="7_s"]
-[ext_resource type="Texture2D" uid="uid://bp2rcw5v30fvy" path="res://assets/cards/art/tryhard_imp.png" id="7_xc6rq"]
+[ext_resource type="Texture2D" uid="uid://cwgikea8mu3id" path="res://assets/cards/art/2Parahelion.png" id="art_tex"]
 [ext_resource type="Script" uid="uid://cd0d5ovypbcdt" path="res://cards/abilities/life_ability.gd" id="life_s"]
 
 [sub_resource type="Resource" id="Resource_c1_day"]
@@ -47,9 +47,9 @@ amount = 2
 
 [sub_resource type="Resource" id="Resource_c0"]
 script = ExtResource("2_s")
-display_name = "Iron Golem"
+display_name = "Parahellion"
 rarity = 1
-art = ExtResource("7_xc6rq")
+art = ExtResource("art_tex")
 life = 4
 day_stat = 1
 day_ability = SubResource("Resource_c0_day")

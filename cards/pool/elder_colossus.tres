@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="CardData" format=3 uid="uid://cdhbdxk5aee1s"]
 
 [ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://cards/card_data.gd" id="1_data"]
-[ext_resource type="Texture2D" uid="uid://ba54ue6cfndm2" path="res://assets/cards/art/nocturn_nessie.png" id="1_icqm6"]
+[ext_resource type="Texture2D" uid="uid://dhyc6dgblaxnw" path="res://assets/cards/art/4mind_flayer.png" id="1_icqm6"]
 [ext_resource type="Script" uid="uid://c1ixew1crwvu2" path="res://cards/abilities/adjacent_frail_ability.gd" id="2_set"]
 [ext_resource type="Script" uid="uid://ch2unpsew3lyc" path="res://cards/abilities/adjacent_life_ability.gd" id="rb_adjacent_life"]
 
@@ -13,7 +13,7 @@ script = ExtResource("2_set")
 
 [resource]
 script = ExtResource("1_data")
-display_name = "Elder Colossus"
+display_name = "Tenebrae"
 rarity = 3
 art = ExtResource("1_icqm6")
 life = 4

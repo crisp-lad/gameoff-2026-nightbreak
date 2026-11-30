@@ -9,6 +9,7 @@
 [ext_resource type="Script" uid="uid://o1fl8pvxfe76" path="res://cards/abilities/stat_modifier_ability.gd" id="7_s"]
 [ext_resource type="Script" uid="uid://cp1yk5rminrol" path="res://cards/abilities/player_discard_ability.gd" id="9_s"]
 [ext_resource type="Script" uid="uid://0gx57x5nfdb8" path="res://cards/abilities/brittle_ability.gd" id="10_s"]
+[ext_resource type="Texture2D" uid="uid://b4g8tr2qrwrqq" path="res://assets/cards/art/3vine_satyr.png" id="art_tex"]
 [ext_resource type="Script" uid="uid://cd0d5ovypbcdt" path="res://cards/abilities/life_ability.gd" id="life_s"]
 
 [sub_resource type="Resource" id="Resource_c1_day"]
@@ -81,8 +82,9 @@ script = ExtResource("4_s")
 
 [sub_resource type="Resource" id="Resource_c0"]
 script = ExtResource("2_s")
-display_name = "Gorgon Matriarch"
+display_name = "Graveknight"
 rarity = 3
+art = ExtResource("art_tex")
 life = 6
 day_stat = 3
 day_ability = SubResource("Resource_c0_day")

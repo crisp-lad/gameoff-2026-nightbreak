@@ -4,9 +4,9 @@
 [ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://cards/card_data.gd" id="2_s"]
 [ext_resource type="Script" uid="uid://o1fl8pvxfe76" path="res://cards/abilities/stat_modifier_ability.gd" id="3_s"]
 [ext_resource type="Script" uid="uid://cm7tl35i70846" path="res://cards/abilities/poison_ability.gd" id="4_s"]
-[ext_resource type="Texture2D" uid="uid://bp2rcw5v30fvy" path="res://assets/cards/art/tryhard_imp.png" id="5_iqjer"]
 [ext_resource type="Script" uid="uid://c0th8y4wumuds" path="res://cards/abilities/thorns_ability.gd" id="5_s"]
 [ext_resource type="Script" uid="uid://dkgx1knrd6mcw" path="res://cards/abilities/pierce_ability.gd" id="6_s"]
+[ext_resource type="Texture2D" uid="uid://b8v6nvrsr77qa" path="res://assets/cards/art/1crab_fly.png" id="art_tex"]
 
 [sub_resource type="Resource" id="Resource_c1_day"]
 script = ExtResource("5_s")
@@ -32,8 +32,8 @@ script = ExtResource("4_s")
 
 [sub_resource type="Resource" id="Resource_c0"]
 script = ExtResource("2_s")
-display_name = "Cinder Imp"
-art = ExtResource("5_iqjer")
+display_name = "Bog Lurker"
+art = ExtResource("art_tex")
 life = 4
 day_stat = 2
 day_ability = SubResource("Resource_c0_day")

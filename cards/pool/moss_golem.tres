@@ -1,9 +1,9 @@
 [gd_resource type="Resource" script_class="CardData" format=3 uid="uid://c0nk5dxg1gfww"]
 
 [ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://cards/card_data.gd" id="1_s"]
-[ext_resource type="Texture2D" uid="uid://b0yrc42enu27u" path="res://assets/cards/art/saturn_child.png" id="1_tmgcm"]
 [ext_resource type="Script" uid="uid://bqgtnns3xt16c" path="res://cards/abilities/adjacent_brittle_ability.gd" id="2_s"]
 [ext_resource type="Script" uid="uid://bqgv7sgfmw8gv" path="res://cards/abilities/adjacent_stat_modifier_ability.gd" id="3_s"]
+[ext_resource type="Texture2D" uid="uid://bp2rcw5v30fvy" path="res://assets/cards/art/1tryhard_imp.png" id="art_tex"]
 
 [sub_resource type="Resource" id="Resource_day"]
 script = ExtResource("2_s")
@@ -14,8 +14,8 @@ amount = -1
 
 [resource]
 script = ExtResource("1_s")
-display_name = "Moss Golem"
-art = ExtResource("1_tmgcm")
+display_name = "Gibbous Mons"
+art = ExtResource("art_tex")
 life = 2
 day_stat = 3
 day_ability = SubResource("Resource_day")

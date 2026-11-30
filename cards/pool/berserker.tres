@@ -1,9 +1,9 @@
 [gd_resource type="Resource" script_class="CardData" format=3 uid="uid://ce7k5uxloekp0"]
 
 [ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://cards/card_data.gd" id="1_data"]
-[ext_resource type="Texture2D" uid="uid://eardyi5spql3" path="res://assets/cards/art/berserker.png" id="1_lx8fg"]
 [ext_resource type="Script" uid="uid://bkaqp7xcxpnew" path="res://cards/abilities/growing_thorns_ability.gd" id="2_ab"]
 [ext_resource type="Script" uid="uid://dvv8vxvcv2713" path="res://cards/abilities/player_draw_ability.gd" id="3_ab"]
+[ext_resource type="Texture2D" uid="uid://lbqyvbv1kan3" path="res://assets/cards/art/3plant_turtle.png" id="art_tex"]
 
 [sub_resource type="Resource" id="Resource_day"]
 script = ExtResource("2_ab")
@@ -13,9 +13,9 @@ script = ExtResource("3_ab")
 
 [resource]
 script = ExtResource("1_data")
-display_name = "Berserker"
+display_name = "Nocturtle"
 rarity = 2
-art = ExtResource("1_lx8fg")
+art = ExtResource("art_tex")
 life = 4
 day_stat = 4
 day_ability = SubResource("Resource_day")

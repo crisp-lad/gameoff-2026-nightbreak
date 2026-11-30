@@ -9,7 +9,7 @@
 [ext_resource type="Script" uid="uid://b7jpqoudn54h0" path="res://cards/abilities/heal_ability.gd" id="7_s"]
 [ext_resource type="Script" uid="uid://0gx57x5nfdb8" path="res://cards/abilities/brittle_ability.gd" id="8_s"]
 [ext_resource type="Script" uid="uid://dyihai0ioujei" path="res://cards/abilities/shift_ability.gd" id="10_s"]
-[ext_resource type="Texture2D" uid="uid://ba54ue6cfndm2" path="res://assets/cards/art/nocturn_nessie.png" id="11_6x8pw"]
+[ext_resource type="Texture2D" uid="uid://lbqyvbv1kan3" path="res://assets/cards/art/3plant_turtle.png" id="art_tex"]
 [ext_resource type="Script" uid="uid://cd0d5ovypbcdt" path="res://cards/abilities/life_ability.gd" id="life_s"]
 
 [sub_resource type="Resource" id="Resource_c1_day"]
@@ -82,9 +82,9 @@ script = ExtResource("4_s")
 
 [sub_resource type="Resource" id="Resource_c0"]
 script = ExtResource("2_s")
-display_name = "Behemoth"
+display_name = "Lumenoth"
 rarity = 3
-art = ExtResource("11_6x8pw")
+art = ExtResource("art_tex")
 life = 9
 day_stat = 2
 day_ability = SubResource("Resource_c0_day")

@@ -4,9 +4,9 @@
 [ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://cards/card_data.gd" id="2_s"]
 [ext_resource type="Script" uid="uid://dxujxiwshetjm" path="res://cards/abilities/player_hand_size_ability.gd" id="3_s"]
 [ext_resource type="Script" uid="uid://jy7ykx27ysp" path="res://cards/abilities/player_mill_ability.gd" id="4_s"]
-[ext_resource type="Texture2D" uid="uid://f5umplxjt1ql" path="res://assets/cards/art/grave_shuffler.png" id="5_lrec1"]
 [ext_resource type="Script" uid="uid://cm7tl35i70846" path="res://cards/abilities/poison_ability.gd" id="5_s"]
 [ext_resource type="Script" uid="uid://dvv8vxvcv2713" path="res://cards/abilities/player_draw_ability.gd" id="6_s"]
+[ext_resource type="Texture2D" uid="uid://ctq5tjcdpxtmi" path="res://assets/cards/art/1abyssal_maw.png" id="art_tex"]
 
 [sub_resource type="Resource" id="Resource_c1_day"]
 script = ExtResource("5_s")
@@ -31,8 +31,8 @@ script = ExtResource("4_s")
 
 [sub_resource type="Resource" id="Resource_c0"]
 script = ExtResource("2_s")
-display_name = "Bog Lurker"
-art = ExtResource("5_lrec1")
+display_name = "Abyssal Maw"
+art = ExtResource("art_tex")
 life = 4
 day_stat = 1
 day_ability = SubResource("Resource_c0_day")

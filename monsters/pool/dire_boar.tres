@@ -6,7 +6,7 @@
 [ext_resource type="Script" uid="uid://dkgx1knrd6mcw" path="res://cards/abilities/pierce_ability.gd" id="4_s"]
 [ext_resource type="Script" uid="uid://c0th8y4wumuds" path="res://cards/abilities/thorns_ability.gd" id="5_s"]
 [ext_resource type="Script" uid="uid://cp1yk5rminrol" path="res://cards/abilities/player_discard_ability.gd" id="6_s"]
-[ext_resource type="Texture2D" uid="uid://dyl65w2hlmkiy" path="res://assets/cards/art/sun_stalker.png" id="7_78i2j"]
+[ext_resource type="Texture2D" uid="uid://daiw2pdl40sph" path="res://assets/cards/art/1rock_monument.png" id="art_tex"]
 [ext_resource type="Script" uid="uid://cd0d5ovypbcdt" path="res://cards/abilities/life_ability.gd" id="life_s"]
 
 [sub_resource type="Resource" id="Resource_c1_day"]
@@ -51,9 +51,9 @@ count = 2
 
 [sub_resource type="Resource" id="Resource_c0"]
 script = ExtResource("2_s")
-display_name = "Dire Boar"
+display_name = "Dire Ward"
 rarity = 1
-art = ExtResource("7_78i2j")
+art = ExtResource("art_tex")
 life = 6
 day_stat = 3
 day_ability = SubResource("Resource_c0_day")

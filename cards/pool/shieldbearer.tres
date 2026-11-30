@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://cards/card_data.gd" id="1_data"]
 [ext_resource type="Script" uid="uid://b7jpqoudn54h0" path="res://cards/abilities/heal_ability.gd" id="2_ab"]
 [ext_resource type="Script" uid="uid://0mjieybhycpv" path="res://cards/abilities/adjacent_heal_ability.gd" id="3_ab"]
+[ext_resource type="Texture2D" uid="uid://bkwf5oybld4cd" path="res://assets/cards/art/3Zotoro.png" id="art_tex"]
 
 [sub_resource type="Resource" id="Resource_day"]
 script = ExtResource("2_ab")
@@ -12,8 +13,9 @@ script = ExtResource("3_ab")
 
 [resource]
 script = ExtResource("1_data")
-display_name = "Shieldbearer"
+display_name = "Dusk Bear"
 rarity = 1
+art = ExtResource("art_tex")
 life = 2
 day_stat = 2
 day_ability = SubResource("Resource_day")

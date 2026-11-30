@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://boa142oo1db3b" path="res://monsters/monster_data.gd" id="1_s"]
 [ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://cards/card_data.gd" id="2_s"]
 [ext_resource type="Script" uid="uid://c0th8y4wumuds" path="res://cards/abilities/thorns_ability.gd" id="3_s"]
+[ext_resource type="Texture2D" uid="uid://bc4drp81mbyi2" path="res://assets/cards/art/1dark_puff.png" id="4_yutps"]
 
 [sub_resource type="Resource" id="Resource_c1_day"]
 script = ExtResource("3_s")
@@ -19,7 +20,8 @@ night_ability = SubResource("Resource_c1_night")
 
 [sub_resource type="Resource" id="Resource_c0"]
 script = ExtResource("2_s")
-display_name = "Scarecrow"
+display_name = "Dark Puff"
+art = ExtResource("4_yutps")
 life = 5
 day_stat = 2
 night_stat = 1

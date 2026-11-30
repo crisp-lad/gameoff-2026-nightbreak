@@ -7,6 +7,7 @@
 [ext_resource type="Script" uid="uid://c0th8y4wumuds" path="res://cards/abilities/thorns_ability.gd" id="6_s"]
 [ext_resource type="Script" uid="uid://br44emvhjhxhn" path="res://cards/abilities/frail_ability.gd" id="7_s"]
 [ext_resource type="Script" uid="uid://o1fl8pvxfe76" path="res://cards/abilities/stat_modifier_ability.gd" id="8_s"]
+[ext_resource type="Texture2D" uid="uid://dvyoyk1ut048b" path="res://assets/cards/art/2grinning_maw.png" id="art_tex"]
 [ext_resource type="Script" uid="uid://cd0d5ovypbcdt" path="res://cards/abilities/life_ability.gd" id="life_s"]
 
 [sub_resource type="Resource" id="Resource_c1_day"]
@@ -48,8 +49,9 @@ amount = 2
 
 [sub_resource type="Resource" id="Resource_c0"]
 script = ExtResource("2_s")
-display_name = "Rust Beetle"
+display_name = "Bog Golem"
 rarity = 1
+art = ExtResource("art_tex")
 life = 6
 day_stat = 3
 day_ability = SubResource("Resource_c0_day")

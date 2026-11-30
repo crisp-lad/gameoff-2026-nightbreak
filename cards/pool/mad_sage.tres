@@ -1,9 +1,9 @@
 [gd_resource type="Resource" script_class="CardData" format=3 uid="uid://14p7hnxu0gfd"]
 
-[ext_resource type="Texture2D" uid="uid://b7r5mgodrsb6s" path="res://assets/cards/art/plotting_mask.png" id="1_jh88i"]
 [ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://cards/card_data.gd" id="1_s"]
 [ext_resource type="Script" uid="uid://dvv8vxvcv2713" path="res://cards/abilities/player_draw_ability.gd" id="2_s"]
 [ext_resource type="Script" uid="uid://cm7tl35i70846" path="res://cards/abilities/poison_ability.gd" id="3_s"]
+[ext_resource type="Texture2D" uid="uid://bla1nfrcjxocg" path="res://assets/cards/art/4aubrey.png" id="art_tex"]
 
 [sub_resource type="Resource" id="Resource_day"]
 script = ExtResource("2_s")
@@ -14,9 +14,9 @@ script = ExtResource("3_s")
 
 [resource]
 script = ExtResource("1_s")
-display_name = "Mad Sage"
+display_name = "Archfae"
 rarity = 2
-art = ExtResource("1_jh88i")
+art = ExtResource("art_tex")
 life = 3
 day_stat = 3
 day_ability = SubResource("Resource_day")

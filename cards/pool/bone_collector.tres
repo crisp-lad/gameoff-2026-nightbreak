@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="CardData" format=3 uid="uid://dh0bmh6sjf885"]
 
 [ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://cards/card_data.gd" id="1_data"]
-[ext_resource type="Texture2D" uid="uid://b0yrc42enu27u" path="res://assets/cards/art/saturn_child.png" id="1_hwo2h"]
+[ext_resource type="Texture2D" uid="uid://ba54ue6cfndm2" path="res://assets/cards/art/2nocturn_nessie.png" id="1_hwo2h"]
 [ext_resource type="Script" uid="uid://c1ixew1crwvu2" path="res://cards/abilities/adjacent_frail_ability.gd" id="1_set"]
 [ext_resource type="Script" uid="uid://jy7ykx27ysp" path="res://cards/abilities/player_mill_ability.gd" id="2_set"]
 
@@ -13,7 +13,7 @@ script = ExtResource("2_set")
 
 [resource]
 script = ExtResource("1_data")
-display_name = "Bone Collector"
+display_name = "Mirken Serpent"
 rarity = 1
 art = ExtResource("1_hwo2h")
 life = 3

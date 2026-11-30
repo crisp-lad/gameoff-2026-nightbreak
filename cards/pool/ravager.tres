@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="CardData" format=3 uid="uid://bxgkeqrby76du"]
 
 [ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://cards/card_data.gd" id="1_data"]
-[ext_resource type="Texture2D" uid="uid://cwgikea8mu3id" path="res://assets/cards/art/Parahelion.png" id="1_j4u8n"]
+[ext_resource type="Texture2D" uid="uid://wsds3vjf31va" path="res://assets/cards/art/4dread_maw.png" id="1_j4u8n"]
 [ext_resource type="Script" uid="uid://br44emvhjhxhn" path="res://cards/abilities/frail_ability.gd" id="1_set"]
 [ext_resource type="Script" uid="uid://cp1yk5rminrol" path="res://cards/abilities/player_discard_ability.gd" id="2_set"]
 
@@ -13,7 +13,7 @@ script = ExtResource("2_set")
 
 [resource]
 script = ExtResource("1_data")
-display_name = "Ravager"
+display_name = "Meridian Wyrm"
 rarity = 2
 art = ExtResource("1_j4u8n")
 life = 4

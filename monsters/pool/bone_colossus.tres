@@ -9,8 +9,8 @@
 [ext_resource type="Script" uid="uid://jy7ykx27ysp" path="res://cards/abilities/player_mill_ability.gd" id="8_s"]
 [ext_resource type="Script" uid="uid://dkgx1knrd6mcw" path="res://cards/abilities/pierce_ability.gd" id="9_s"]
 [ext_resource type="Script" uid="uid://0gx57x5nfdb8" path="res://cards/abilities/brittle_ability.gd" id="10_s"]
-[ext_resource type="Texture2D" uid="uid://b0yrc42enu27u" path="res://assets/cards/art/saturn_child.png" id="11_8umr3"]
 [ext_resource type="Script" uid="uid://dvv8vxvcv2713" path="res://cards/abilities/player_draw_ability.gd" id="11_s"]
+[ext_resource type="Texture2D" uid="uid://coethbphs8fc3" path="res://assets/cards/art/3spooky_tree.png" id="art_tex"]
 [ext_resource type="Script" uid="uid://cd0d5ovypbcdt" path="res://cards/abilities/life_ability.gd" id="life_s"]
 
 [sub_resource type="Resource" id="Resource_c1_day"]
@@ -81,9 +81,9 @@ amount = 2
 
 [sub_resource type="Resource" id="Resource_c0"]
 script = ExtResource("2_s")
-display_name = "Bone Colossus"
+display_name = "Coronal Colossus"
 rarity = 3
-art = ExtResource("11_8umr3")
+art = ExtResource("art_tex")
 life = 4
 day_stat = 3
 day_ability = SubResource("Resource_c0_day")

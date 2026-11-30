@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://cards/card_data.gd" id="1_data"]
 [ext_resource type="Script" uid="uid://dvv8vxvcv2713" path="res://cards/abilities/player_draw_ability.gd" id="2_ab"]
 [ext_resource type="Script" uid="uid://dyihai0ioujei" path="res://cards/abilities/shift_ability.gd" id="3_ab"]
+[ext_resource type="Texture2D" uid="uid://b22qxxwbc8exr" path="res://assets/cards/art/3centicreed.png" id="art_tex"]
 
 [sub_resource type="Resource" id="Resource_day"]
 script = ExtResource("2_ab")
@@ -12,8 +13,9 @@ script = ExtResource("3_ab")
 
 [resource]
 script = ExtResource("1_data")
-display_name = "Twilight Scout"
+display_name = "Centishade"
 rarity = 1
+art = ExtResource("art_tex")
 life = 3
 day_stat = 3
 day_ability = SubResource("Resource_day")

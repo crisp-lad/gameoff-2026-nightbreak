@@ -4,7 +4,7 @@
 [ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://cards/card_data.gd" id="2_s"]
 [ext_resource type="Script" uid="uid://c0th8y4wumuds" path="res://cards/abilities/thorns_ability.gd" id="3_s"]
 [ext_resource type="Script" uid="uid://b7jpqoudn54h0" path="res://cards/abilities/heal_ability.gd" id="4_s"]
-[ext_resource type="Texture2D" uid="uid://dyl65w2hlmkiy" path="res://assets/cards/art/sun_stalker.png" id="5_17rw4"]
+[ext_resource type="Texture2D" uid="uid://c4xayqhc1x4mp" path="res://assets/cards/art/1angry_puff.png" id="art_tex"]
 [ext_resource type="Script" uid="uid://cd0d5ovypbcdt" path="res://cards/abilities/life_ability.gd" id="life_s"]
 
 [sub_resource type="Resource" id="Resource_c1_day"]
@@ -30,8 +30,8 @@ script = ExtResource("4_s")
 
 [sub_resource type="Resource" id="Resource_c0"]
 script = ExtResource("2_s")
-display_name = "Bramble Hog"
-art = ExtResource("5_17rw4")
+display_name = "Mote Devourer"
+art = ExtResource("art_tex")
 life = 3
 day_stat = 1
 day_ability = SubResource("Resource_c0_day")

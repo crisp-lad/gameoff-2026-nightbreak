@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="CardData" format=3 uid="uid://bk5s36bqqst4m"]
 
+[ext_resource type="Texture2D" uid="uid://cw5gy45ifunu0" path="res://assets/cards/art/4generic_monster.png" id="1_3ljnn"]
 [ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://cards/card_data.gd" id="1_data"]
 [ext_resource type="Script" uid="uid://dkgx1knrd6mcw" path="res://cards/abilities/pierce_ability.gd" id="2_ab"]
 [ext_resource type="Script" uid="uid://kpcrslktjg60" path="res://cards/abilities/adjacent_thorns_ability.gd" id="3_ab"]
@@ -14,8 +15,9 @@ amount = 3
 
 [resource]
 script = ExtResource("1_data")
-display_name = "Aegis Titan"
+display_name = "Morrowdeep"
 rarity = 3
+art = ExtResource("1_3ljnn")
 life = 4
 day_stat = 4
 day_ability = SubResource("Resource_day")

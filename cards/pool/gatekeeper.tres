@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="CardData" format=3 uid="uid://d1j3qcifca7lf"]
 
 [ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://cards/card_data.gd" id="1_data"]
-[ext_resource type="Texture2D" uid="uid://bda5lgcdljldf" path="res://assets/cards/art/gloam_sentry.png" id="1_jhaiq"]
+[ext_resource type="Texture2D" uid="uid://e1xn7a5bk50r" path="res://assets/cards/art/2spirit_jar.png" id="1_jhaiq"]
 [ext_resource type="Script" uid="uid://dyihai0ioujei" path="res://cards/abilities/shift_ability.gd" id="2_ab"]
 [ext_resource type="Script" uid="uid://0mjieybhycpv" path="res://cards/abilities/adjacent_heal_ability.gd" id="3_ab"]
 
@@ -13,8 +13,7 @@ script = ExtResource("3_ab")
 
 [resource]
 script = ExtResource("1_data")
-display_name = "Gatekeeper"
-rarity = 1
+display_name = "Spirit Jar"
 art = ExtResource("1_jhaiq")
 life = 3
 day_stat = 4

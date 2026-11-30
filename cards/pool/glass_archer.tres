@@ -1,9 +1,9 @@
 [gd_resource type="Resource" script_class="CardData" format=3 uid="uid://ccm1pv4v7upvx"]
 
-[ext_resource type="Texture2D" uid="uid://b4g8tr2qrwrqq" path="res://assets/cards/art/vine_satyr.png" id="1_aud45"]
 [ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://cards/card_data.gd" id="1_s"]
 [ext_resource type="Script" uid="uid://cp1yk5rminrol" path="res://cards/abilities/player_discard_ability.gd" id="2_s"]
 [ext_resource type="Script" uid="uid://0gx57x5nfdb8" path="res://cards/abilities/brittle_ability.gd" id="3_s"]
+[ext_resource type="Texture2D" uid="uid://br03sw83jlmds" path="res://assets/cards/art/1dawn_monkey.png" id="art_tex"]
 
 [sub_resource type="Resource" id="Resource_day"]
 script = ExtResource("2_s")
@@ -13,8 +13,8 @@ script = ExtResource("3_s")
 
 [resource]
 script = ExtResource("1_s")
-display_name = "Glass Archer"
-art = ExtResource("1_aud45")
+display_name = "Dusk Watcher"
+art = ExtResource("art_tex")
 life = 3
 day_stat = 3
 day_ability = SubResource("Resource_day")

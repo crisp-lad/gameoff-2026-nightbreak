@@ -9,8 +9,8 @@
 [ext_resource type="Script" uid="uid://jy7ykx27ysp" path="res://cards/abilities/player_mill_ability.gd" id="7_s"]
 [ext_resource type="Script" uid="uid://cm7tl35i70846" path="res://cards/abilities/poison_ability.gd" id="8_s"]
 [ext_resource type="Script" uid="uid://dyihai0ioujei" path="res://cards/abilities/shift_ability.gd" id="9_s"]
-[ext_resource type="Texture2D" uid="uid://f5umplxjt1ql" path="res://assets/cards/art/grave_shuffler.png" id="10_b8ynh"]
 [ext_resource type="Script" uid="uid://dvv8vxvcv2713" path="res://cards/abilities/player_draw_ability.gd" id="10_s"]
+[ext_resource type="Texture2D" uid="uid://d0x82f83ju08n" path="res://assets/cards/art/3catapillsaur.png" id="art_tex"]
 
 [sub_resource type="Resource" id="Resource_c1_day"]
 script = ExtResource("5_s")
@@ -84,7 +84,7 @@ stat = 1
 script = ExtResource("2_s")
 display_name = "Abyss Watcher"
 rarity = 3
-art = ExtResource("10_b8ynh")
+art = ExtResource("art_tex")
 life = 12
 day_stat = 4
 day_ability = SubResource("Resource_c0_day")

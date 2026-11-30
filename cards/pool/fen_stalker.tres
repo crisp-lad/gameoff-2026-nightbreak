@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="CardData" format=3 uid="uid://cpuee5nik043l"]
 
-[ext_resource type="Texture2D" uid="uid://b4g8tr2qrwrqq" path="res://assets/cards/art/vine_satyr.png" id="1_nnndh"]
+[ext_resource type="Texture2D" uid="uid://dac4lnk4ab07g" path="res://assets/cards/art/1armadillon.png" id="1_nnndh"]
 [ext_resource type="Script" uid="uid://bjwtfl8wc0rs2" path="res://cards/card_data.gd" id="1_s"]
 [ext_resource type="Script" uid="uid://0gx57x5nfdb8" path="res://cards/abilities/brittle_ability.gd" id="2_s"]
 [ext_resource type="Script" uid="uid://o1fl8pvxfe76" path="res://cards/abilities/stat_modifier_ability.gd" id="3_s"]
@@ -14,7 +14,7 @@ amount = -1
 
 [resource]
 script = ExtResource("1_s")
-display_name = "Fen Stalker"
+display_name = "Day Strider"
 art = ExtResource("1_nnndh")
 life = 2
 day_stat = 3

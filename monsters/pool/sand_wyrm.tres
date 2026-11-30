@@ -7,6 +7,7 @@
 [ext_resource type="Script" uid="uid://0gx57x5nfdb8" path="res://cards/abilities/brittle_ability.gd" id="6_s"]
 [ext_resource type="Script" uid="uid://jy7ykx27ysp" path="res://cards/abilities/player_mill_ability.gd" id="7_s"]
 [ext_resource type="Script" uid="uid://b7jpqoudn54h0" path="res://cards/abilities/heal_ability.gd" id="8_s"]
+[ext_resource type="Texture2D" uid="uid://7lgf3htxvkt5" path="res://assets/cards/art/2sun_praiser.png" id="art_tex"]
 [ext_resource type="Script" uid="uid://bpooikiswif1s" path="res://cards/abilities/growing_pierce_ability.gd" id="rb_growing_pierce"]
 
 [sub_resource type="Resource" id="Resource_c1_day"]
@@ -62,8 +63,9 @@ script = ExtResource("rb_growing_pierce")
 
 [sub_resource type="Resource" id="Resource_c0"]
 script = ExtResource("2_s")
-display_name = "Sand Wyrm"
+display_name = "Duskborne"
 rarity = 2
+art = ExtResource("art_tex")
 life = 11
 day_stat = 3
 day_ability = SubResource("Resource_c0_day")

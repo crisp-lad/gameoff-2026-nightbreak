@@ -86,7 +86,7 @@ const TYPE_ICONS : Dictionary[CardData.Type, Texture2D] = {
 ## Art shown face up for each card type when the card has none of its own
 ## (CardData.art) and no Card.default_art, so every front has art.
 const DEFAULT_ARTS : Dictionary[CardData.Type, Texture2D] = {
-	CardData.Type.CREATURE: preload("res://assets/cards/art/grove_warden.png"),
+	CardData.Type.CREATURE: preload("uid://bc4drp81mbyi2"),
 	CardData.Type.MODIFIER: preload("res://assets/cards/art/generic_equip.png"),
 	CardData.Type.INSTANCE: preload("res://assets/cards/art/generic_spell.png"),
 }
