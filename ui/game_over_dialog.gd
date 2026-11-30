@@ -19,6 +19,10 @@
 ## Defeating the boss wins the whole game: instead of this dialog, the
 ## credits roll (RunManager.win_run()) after CREDITS_DELAY (_roll_credits()).
 ##
+## While the monster's card tears up on screen (MonsterDefeat), this dialog
+## waits for it to finish. The credits don't: their delay, counted from the
+## boss's defeat, outlasts it.
+##
 ## Once the run's scheduled monsters are defeated (Run.can_fight_boss()), a
 ## win also shows a Fight Boss button and a note saying what it does: it
 ## moves the run on to the boss instead, while Next Monster fights another
@@ -110,9 +114,9 @@ const BOSS_ICON_SCALE := 1.5
 const BOSS_GLOW_MIN := 4
 const BOSS_GLOW_MAX := 18
 const BOSS_GLOW_PERIOD := 1.6
-## How long the board stays on screen after the boss is defeated, before the
-## credits roll.
-const CREDITS_DELAY := 2.0
+## How long the board stays on screen after the boss is defeated, while its
+## card tears up (MonsterDefeat), before the credits roll.
+const CREDITS_DELAY := 3.0
 const BOSS_NOTE_TEXT := "Fight the boss to win the game, or keep fighting monsters to grow your deck."
 ## Follows the result's message: on the same line after a win, on its own
 ## line after a loss, whose message is too long for both to fit across a
@@ -265,12 +269,15 @@ func _add_label(parent: Node, label_name: String, centered := false) -> Label:
 
 # --- Result ---
 
-## Shows the dialog for a game that ended with `result`, or rolls the
-## credits if it won the game.
+## Shows the dialog for a game that ended with `result`, once the monster's
+## defeat has played (MonsterDefeat), or rolls the credits if it won the game.
 func show_result(result: GameResult.Type) -> void:
 	if result == GameResult.Type.BOSS_DEFEATED:
 		_roll_credits()
 		return
+	var defeat := MonsterDefeat.get_playing(owner)
+	if defeat != null:
+		await defeat.finished
 	var winner := GameResult.winner(result)
 	_continues = GameResult.continues_run(result)
 	title = TITLES[winner]

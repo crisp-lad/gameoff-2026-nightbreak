@@ -21,6 +21,10 @@
 ## default for a RichTextLabel such as the ability text): the clip stays on
 ## the item's unmoved rect, so it would cut off what the shader draws larger
 ## or tilted.
+##
+## A torn card (tear(), a copy of the monster's defeated card, MonsterDefeat)
+## draws only one of its pieces (card_tear.gdshaderinc), always with the
+## shader, which follows the card wherever it flies.
 class_name CardMotion extends Node
 
 ## The shader that tilts and lifts the card.
@@ -129,6 +133,8 @@ var _flight := 1.0:
 		_update_shader()
 var _z_before_flight := 0
 var _landing := false
+# True once the card is torn (tear()): it draws with the shader from then on.
+var _torn := false
 # The card's own panel stylebox (Card copies the scene's), whose shadow
 # follows the lift, and that shadow on the table (lift 0).
 var _style : StyleBoxFlat
@@ -313,10 +319,24 @@ func _stop_tilt() -> void:
 
 # --- Shader ---
 
-# Draws the card with the shader while it tilts, is off the table or flies,
-# and without it otherwise.
+## Draws only piece `piece` (counted along each row from the top left) of
+## the `grid` (columns, rows) of pieces the card is torn into, along lines
+## that `seed` shapes, from now on: copies of one card given the same seed
+## and grid fit together (MonsterDefeat). Call it once the card is in the
+## tree.
+func tear(piece: int, grid: Vector2i, seed: float) -> void:
+	_torn = true
+	_update_shader()
+	for shader_material in _get_materials():
+		shader_material.set_shader_parameter(&"tear_piece", piece)
+		shader_material.set_shader_parameter(&"tear_columns", grid.x)
+		shader_material.set_shader_parameter(&"tear_rows", grid.y)
+		shader_material.set_shader_parameter(&"tear_seed", seed)
+
+# Draws the card with the shader while it tilts, is off the table, flies or
+# is torn, and without it otherwise.
 func _update_shader() -> void:
-	var active := _tilting or _lift != 0.0 or _flight < 1.0
+	var active := _torn or _tilting or _lift != 0.0 or _flight < 1.0
 	if active and _material == null:
 		_material = ShaderMaterial.new()
 		_material.shader = SHADER
@@ -342,15 +362,20 @@ func _update_shader_parameters() -> void:
 	var offset := (_flight_from - xform.origin) * (1.0 - _flight)
 	if highlight != null:
 		_set_projection_parameters(highlight.material as ShaderMaterial, offset)
-	var materials := _item_materials.duplicate()
-	if _material != null:
-		materials.append(_material)
-	for shader_material : ShaderMaterial in materials:
+	for shader_material in _get_materials():
 		_set_projection_parameters(shader_material, offset)
 		shader_material.set_shader_parameter(&"card_origin", xform.origin)
 		shader_material.set_shader_parameter(&"card_x", xform.x)
 		shader_material.set_shader_parameter(&"card_y", xform.y)
 		shader_material.set_shader_parameter(&"shine", _shine * _rarity_shine())
+
+# The materials drawn with the shader: the card's, once made, and the items'
+# copies of it.
+func _get_materials() -> Array[ShaderMaterial]:
+	var materials := _item_materials.duplicate()
+	if _material != null:
+		materials.append(_material)
+	return materials
 
 # Sets the uniforms of card_projection.gdshaderinc, which say how the card is
 # turned, lifted and moved, on `shader_material`.

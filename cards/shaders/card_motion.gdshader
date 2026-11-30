@@ -9,11 +9,13 @@
 // space: a label's VERTEX is in the label's space and a hand card is rotated
 // and scaled. The card's art draws with its own copy of this shader, which
 // also tints it (art_tint.gdshaderinc, CardFace), and moves with the card as
-// CardMotion gives it the same parameters.
+// CardMotion gives it the same parameters. A torn card draws only one of its
+// pieces (card_tear.gdshaderinc).
 shader_type canvas_item;
 
 #include "res://cards/shaders/card_projection.gdshaderinc"
 #include "res://cards/shaders/art_tint.gdshaderinc"
+#include "res://cards/shaders/card_tear.gdshaderinc"
 
 // The card's global transform: its origin and the global vectors of its x and
 // y axes. Set by CardMotion every frame it uses the shader, as the card may move.
@@ -67,6 +69,11 @@ void vertex() {
 void fragment() {
 	vec4 uvs = uvs_over_distance / one_over_distance;
 	vec2 card_uv = uvs.xy;
+	vec2 card_point = card_uv * card_size;
+	float inside_piece = tear_inside(card_point);
+	if (inside_piece < 0.0) {
+		discard;
+	}
 	COLOR = texture(TEXTURE, uvs.zw) * vertex_color;
 	// Before the light, which stays white.
 	if (tint_color.a > 0.0) {
@@ -83,4 +90,7 @@ void fragment() {
 			* step(0.0, card_uv.y) * step(card_uv.y, 1.0);
 	float light = (band * 0.8 + glare * 0.4) * shine_strength * shine * tilted * inside;
 	COLOR.rgb = COLOR.rgb * (1.0 + depth * shade_strength * inside) + vec3(light);
+	if (tear_piece >= 0) {
+		COLOR.rgb = apply_tear_edge(COLOR.rgb, card_point, inside_piece, inside);
+	}
 }

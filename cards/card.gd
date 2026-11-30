@@ -314,6 +314,11 @@ func land_from(from: Vector2) -> void:
 func is_landing() -> bool:
 	return _motion.is_landing()
 
+## Draws only piece `piece` of the `grid` of pieces the card is torn into
+## (CardMotion.tear()).
+func tear(piece: int, grid: Vector2i, seed: float) -> void:
+	_motion.tear(piece, grid, seed)
+
 # --- Play area ---
 
 ## True if the card is in play: a child of a PlayArea, or attached to a card
@@ -357,7 +362,8 @@ func get_ability_anchor() -> Card:
 ## as a neighbour. Leaving the tree first also lets abilities clean up
 ## (tree_exiting) before card_discarded is emitted. The cards left in its row
 ## react to the change once it is out (PlayArea.react_to_row_change()). If the
-## zone has no side or its side has no pile, the card is only freed.
+## zone has no side or its side has no pile, the card is only freed: the
+## monster's, which MonsterDefeat tears up on screen first.
 ## `sound` plays the discard sound as the card sets off for the pile (only a
 ## discard from the hand passes it, Hand._discard()).
 func discard(sound := false) -> void:
@@ -368,12 +374,15 @@ func discard(sound := false) -> void:
 		queue_free()
 		return
 	var from := global_position
+	var pile := DiscardPile.get_for_side(zone.side)
+	if pile == null:
+		# Before it leaves its row, so the copies take its place on screen.
+		MonsterDefeat.play(self, zone)
 	get_parent().remove_child(self)
 	var play_area := zone as PlayArea
 	if play_area != null:
 		play_area.react_to_row_change()
 	show_behind_parent = false
-	var pile := DiscardPile.get_for_side(zone.side)
 	if pile != null:
 		pile.discard(self, from, sound)
 	else:
