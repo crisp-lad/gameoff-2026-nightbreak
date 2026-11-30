@@ -198,16 +198,20 @@ func _on_click_area_input(event: InputEvent) -> void:
 
 # --- Round ---
 
-# Centred on the icon, over it.
+# Centred on the icon, over it, with the digits' ink (not the font's line
+# box) on the icon's centre, the way a stat's are on its badge
+# (StatBadge.get_digit_rise()).
 func _add_round_label() -> void:
 	_round_label = OutlinedLabel.new(UiTheme.FontSize.NUMBER)
 	_round_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_round_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	var icon_size := _icon.get_rect().size * _icon.scale
 	_round_label.size = icon_size
-	_round_label.position = _icon.position - icon_size / 2
 	_round_label.visible = false
 	add_child(_round_label)
+	# Measured once in the tree, with the font it inherits.
+	_round_label.position = _icon.position - icon_size / 2 \
+			- Vector2(0.0, StatBadge.get_digit_rise(_round_label))
 
 func _on_turn_started(_side: Side.Type) -> void:
 	var turn_manager := TurnManager.get_turn_manager()
