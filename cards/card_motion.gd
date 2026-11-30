@@ -7,6 +7,14 @@
 ## (land_from()). Purely visual: nothing in the game reads it, and with
 ## animations off nothing moves.
 ##
+## The card's shadow falls away from the shift's light
+## (Shift.SHADOW_DIRECTIONS): short and dark by day, longer, softer and bluer
+## by night, changing over on a shift (SHIFT_SHADOW_DURATION). A card starts
+## with the current shift's shadow, or the day's where there is no shift token
+## (the menu's screens). It listens to EventBus.shifted itself, which game
+## logic on a card never does (PlayArea applies shifts in a fixed order):
+## the order doesn't matter for a shadow.
+##
 ## A child of Card (card.tscn), whose material and panel shadow it changes.
 ## The card's face (CardFace, its labels and icons) draws with the card's
 ## material (use_parent_material), so it tilts and rises with it; attached
@@ -66,10 +74,26 @@ const RARITY_SHINE : Dictionary[CardData.Rarity, float] = {
 ## A dragged card doesn't shimmer; once it is put down or lands, the shimmer
 ## fades back in at this rate per second.
 const SHINE_FADE_SPEED := 4.0
-## The shadow of a picked-up card (lift 1): further away, wider and fainter
-## than the scene's shadow of a card on the table. Lifts in between blend the
+## The shadow of a card resting on the table in each shift: how far it falls
+## along Shift.SHADOW_DIRECTIONS, how far it blurs, and its color.
+const SHADOW_LENGTHS : Dictionary[Shift.Type, float] = {
+	Shift.Type.DAY: 7.0,
+	Shift.Type.NIGHT: 11.0,
+}
+const SHADOW_SIZES : Dictionary[Shift.Type, float] = {
+	Shift.Type.DAY: 9.0,
+	Shift.Type.NIGHT: 14.0,
+}
+const SHADOW_COLORS : Dictionary[Shift.Type, Color] = {
+	Shift.Type.DAY: Color(0.0, 0.0, 0.0, 0.45),
+	Shift.Type.NIGHT: Color(0.0, 0.01, 0.05, 0.6),
+}
+## Seconds the shadow takes to change over to the new shift's.
+const SHIFT_SHADOW_DURATION := 0.6
+## The shadow of a picked-up card (lift 1), in either shift: further away,
+## wider and fainter than a card's on the table. Lifts in between blend the
 ## two.
-const LIFTED_SHADOW_OFFSET := Vector2(16.0, 28.0)
+const LIFTED_SHADOW_LENGTH := 32.0
 const LIFTED_SHADOW_SIZE := 26.0
 const LIFTED_SHADOW_ALPHA := 0.25
 ## Seconds a card takes to rise when it is picked up.
@@ -136,11 +160,15 @@ var _landing := false
 # True once the card is torn (tear()): it draws with the shader from then on.
 var _torn := false
 # The card's own panel stylebox (Card copies the scene's), whose shadow
-# follows the lift, and that shadow on the table (lift 0).
+# follows the lift and the shift.
 var _style : StyleBoxFlat
-var _rest_shadow_offset := Vector2.ZERO
-var _rest_shadow_size := 0
-var _rest_shadow_alpha := 0.0
+# Which shift's shadow the card casts: 0 the day's, 1 the night's, in between
+# while it swings over (_shadow_tween).
+var _night := 0.0:
+	set(value):
+		_night = value
+		_update_shadow()
+var _shadow_tween : Tween
 
 @onready var _card := get_parent() as Card
 
@@ -154,9 +182,9 @@ func _ready() -> void:
 
 func _on_card_ready() -> void:
 	_style = _card.get_theme_stylebox(&"panel") as StyleBoxFlat
-	_rest_shadow_offset = _style.shadow_offset
-	_rest_shadow_size = _style.shadow_size
-	_rest_shadow_alpha = _style.shadow_color.a
+	var token := ShiftToken.get_shift_token()
+	_night = 1.0 if token != null and token.is_night else 0.0
+	EventBus.shifted.connect(_on_shifted)
 	_card.hover_started.connect(_start_tilt.bind(true))
 	_card.hover_ended.connect(_start_tilt.bind(false))
 	_use_card_material(_card)
@@ -265,10 +293,32 @@ func _end_landing() -> void:
 	_landing = false
 	_card.landed.emit()
 
+# --- Shadow ---
+
+# The shadow on the table for the shift (_night), then lifted (_lift): a lift
+# below 0 (landing) draws it tighter than on the table.
 func _update_shadow() -> void:
-	_style.shadow_offset = _rest_shadow_offset.lerp(LIFTED_SHADOW_OFFSET, _lift)
-	_style.shadow_size = maxi(roundi(lerpf(_rest_shadow_size, LIFTED_SHADOW_SIZE, _lift)), 0)
-	_style.shadow_color.a = lerpf(_rest_shadow_alpha, LIFTED_SHADOW_ALPHA, _lift)
+	var day := Shift.Type.DAY
+	var night := Shift.Type.NIGHT
+	var direction := Shift.SHADOW_DIRECTIONS[day].lerp(Shift.SHADOW_DIRECTIONS[night], _night).normalized()
+	var length := lerpf(SHADOW_LENGTHS[day], SHADOW_LENGTHS[night], _night)
+	var blur := lerpf(SHADOW_SIZES[day], SHADOW_SIZES[night], _night)
+	var color := SHADOW_COLORS[day].lerp(SHADOW_COLORS[night], _night)
+	_style.shadow_offset = direction * lerpf(length, LIFTED_SHADOW_LENGTH, _lift)
+	_style.shadow_size = maxi(roundi(lerpf(blur, LIFTED_SHADOW_SIZE, _lift)), 0)
+	_style.shadow_color = Color(color, lerpf(color.a, LIFTED_SHADOW_ALPHA, _lift))
+
+# Swings the shadow over to the new shift's, at once while animations are off
+# or the card is out of the tree (in a pile), where it can't run a tween.
+func _on_shifted(shift: Shift.Type) -> void:
+	var target := 1.0 if shift == Shift.Type.NIGHT else 0.0
+	if _shadow_tween != null:
+		_shadow_tween.kill()
+	if not Animations.enabled or not is_inside_tree():
+		_night = target
+		return
+	_shadow_tween = create_tween().set_trans(Tween.TRANS_SINE)
+	_shadow_tween.tween_property(self, ^"_night", target, SHIFT_SHADOW_DURATION)
 
 # --- Tilt ---
 

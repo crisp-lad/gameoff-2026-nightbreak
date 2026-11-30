@@ -1,6 +1,7 @@
 // Grass background: a dense lawn of single blades seen from above, each
 // swaying in a wind that rolls across the field. Colored from the drawn color
-// (COLOR), which ShiftBackground fades with the shift.
+// (COLOR), which ShiftBackground fades with the shift,
+// and lit by its god rays (add_light()).
 // grass_highlighter.gdshader is a variant drawn as thick marker strokes.
 shader_type canvas_item;
 
@@ -57,5 +58,6 @@ void fragment() {
 			}
 		}
 	}
+	col = add_light(col, pos, TIME);
 	COLOR = vec4(col, 1.0);
 }

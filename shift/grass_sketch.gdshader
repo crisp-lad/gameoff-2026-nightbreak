@@ -6,7 +6,7 @@
 // anew every frame ("line boil") and the animation steps at `frame_rate`, so
 // it reads as hand-drawn frames. Each blade fades in from its root and has its
 // own slight tint. Colored from the drawn color (COLOR), which ShiftBackground
-// fades with the shift.
+// fades with the shift, and lit by its god rays (add_light()).
 shader_type canvas_item;
 
 #include "res://shift/grass.gdshaderinc"
@@ -112,5 +112,6 @@ void fragment() {
 			}
 		}
 	}
+	col = add_light(col, pos, time);
 	COLOR = vec4(col, 1.0);
 }

@@ -27,9 +27,6 @@ corner_radius_top_left = 5
 corner_radius_top_right = 5
 corner_radius_bottom_right = 5
 corner_radius_bottom_left = 5
-shadow_color = Color(0, 0, 0, 0.45)
-shadow_size = 9
-shadow_offset = Vector2(4, 6)
 
 [sub_resource type="FontVariation" id="FontVariation_stat"]
 base_font = ExtResource("18_body")

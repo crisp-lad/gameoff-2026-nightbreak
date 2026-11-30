@@ -1,5 +1,6 @@
-// Helpers shared by the grass background shaders (ShiftBackground). Positions
-// are in pixels of the 1920x1080 base viewport.
+// Helpers shared by the grass background shaders (ShiftBackground), and the
+// god rays they all draw over the grass (add_light()). Positions are in pixels
+// of the 1920x1080 base viewport.
 
 float hash12(vec2 p) {
 	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -110,4 +111,38 @@ vec3 vary_color(vec3 c, vec2 seed, float hue_amount, float saturation_amount) {
 	float luma = dot(c, vec3(0.299, 0.587, 0.114));
 	float saturation = 1.0 + (hash12(seed + 21.3) * 2.0 - 1.0) * saturation_amount;
 	return max(mix(vec3(luma), c, saturation), vec3(0.0));
+}
+
+// The light falling across the field in god rays, set by ShiftBackground for
+// the shift: where it shines from (pixels, off screen), its color, and how
+// bright it is (0, no light, until the starting shift is announced).
+uniform vec2 light_source = vec2(0.0, -600.0);
+uniform vec3 light_color : source_color = vec3(1.0);
+uniform float light_strength = 0.0;
+// Shafts per radian around the light: more makes more, narrower shafts.
+uniform float ray_frequency = 14.0;
+// Share of the field the shafts light, 0 to 1.
+uniform float ray_coverage : hint_range(0.0, 1.0) = 0.4;
+// Radians per second the shafts drift around the light.
+uniform float ray_drift = 0.03;
+// Pixels from the light at which the rays have faded out.
+uniform float ray_reach = 3600.0;
+
+// How bright the god rays are at `p`, 0 to light_strength: soft shafts
+// fanning out from light_source, drifting at `time` and fading with distance.
+float god_rays(vec2 p, float time) {
+	vec2 from_light = p - light_source;
+	float angle = atan(from_light.y, from_light.x) * ray_frequency;
+	float drift = time * ray_drift * ray_frequency;
+	float n = 0.65 * value_noise(vec2(angle + drift, 1.3))
+			+ 0.35 * value_noise(vec2(angle * 2.7 - drift * 1.6, 7.9));
+	float threshold = 1.0 - ray_coverage;
+	float shafts = smoothstep(threshold - 0.15, threshold + 0.15, n);
+	float fade = 1.0 - smoothstep(0.0, ray_reach, length(from_light));
+	return shafts * fade * light_strength;
+}
+
+// `col` lit by the god rays at `p`.
+vec3 add_light(vec3 col, vec2 p, float time) {
+	return col + light_color * god_rays(p, time);
 }

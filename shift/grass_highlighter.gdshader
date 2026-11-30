@@ -4,7 +4,8 @@
 // darker, and it pools along each stroke's edges, like a real highlighter.
 // Each stroke fades in from its root and has its own slight tint. The edges wobble a little and the animation
 // steps at `frame_rate`, so it reads as hand-drawn frames. Colored from the
-// drawn color (COLOR), which ShiftBackground fades with the shift.
+// drawn color (COLOR), which ShiftBackground fades with the shift,
+// and lit by its god rays (add_light()).
 shader_type canvas_item;
 
 #include "res://shift/grass.gdshaderinc"
@@ -84,5 +85,6 @@ void fragment() {
 			}
 		}
 	}
+	col = add_light(col, pos, time);
 	COLOR = vec4(col, 1.0);
 }
