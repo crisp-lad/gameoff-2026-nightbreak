@@ -24,6 +24,19 @@ const SLIDER_SIZE := Vector2(480.0, 40.0)
 const MOBILE_ROW_HEIGHT := 90.0
 const MOBILE_SLIDER_SIZE := Vector2(720.0, MOBILE_ROW_HEIGHT)
 const SPACING := 24
+## The fullscreen switch's drawing, 42×26 before scaling: {track} and
+## {knob} are its colors (RGB, with their alphas in {track_alpha} and
+## {knob_alpha}: the SVG renderer doesn't read 8-digit hex colors), {knob_x}
+## the knob's centre.
+const SWITCH_SVG := """<svg xmlns="http://www.w3.org/2000/svg" width="42" height="26" viewBox="0 0 42 26">
+<rect x="1" y="3" width="40" height="20" rx="10" fill="{track}" fill-opacity="{track_alpha}"/>
+<circle cx="{knob_x}" cy="13" r="12" fill="{knob}" fill-opacity="{knob_alpha}"/>
+</svg>"""
+const SWITCH_SCALE := 1.6
+const MOBILE_SWITCH_SCALE := 2.4
+const SWITCH_OFF_TRACK := Color(1.0, 1.0, 1.0, 0.25)
+const SWITCH_OFF_KNOB := Color(0.75, 0.75, 0.75)
+const SWITCH_ON_KNOB := Color.WHITE
 ## Shown instead of the fullscreen switch where the game can't go fullscreen
 ## (Fullscreen.supported), mostly iPhones, whose browsers only allow it for
 ## video. Safari can still hide its own toolbar.
@@ -101,7 +114,20 @@ func _new_fullscreen_control() -> Control:
 	_fullscreen = CheckButton.new()
 	_fullscreen.name = "Fullscreen"
 	_fullscreen.toggled.connect(Fullscreen.set_on)
+	_fullscreen.add_theme_icon_override(&"checked", _new_switch_icon(UiTheme.GOLD, SWITCH_ON_KNOB, 29))
+	_fullscreen.add_theme_icon_override(&"unchecked", _new_switch_icon(SWITCH_OFF_TRACK, SWITCH_OFF_KNOB, 13))
 	return _fullscreen
+
+# SWITCH_SVG drawn with these colors and the knob centred at `knob_x`.
+func _new_switch_icon(track: Color, knob: Color, knob_x: int) -> DPITexture:
+	var svg := SWITCH_SVG.format({
+		"track": "#" + track.to_html(false),
+		"track_alpha": track.a,
+		"knob": "#" + knob.to_html(false),
+		"knob_alpha": knob.a,
+		"knob_x": knob_x,
+	})
+	return DPITexture.create_from_string(svg, MOBILE_SWITCH_SCALE if MobileUi.enabled else SWITCH_SCALE)
 
 # --- Settings ---
 
