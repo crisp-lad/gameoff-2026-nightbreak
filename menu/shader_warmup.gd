@@ -22,7 +22,7 @@ class_name ShaderWarmup extends Control
 ## How many frames it draws before freeing itself.
 const WARMUP_FRAMES := 3
 ## The grass background's material (ShiftBackground, shift_token.tscn).
-const GRASS_MATERIAL : Material = preload("res://shift/grass_material.tres")
+const GRASS_MATERIAL : Material = preload("res://shift/grass_sketch_material.tres")
 
 ## True once a warm-up has started in this run of the game.
 static var warmed_up := false

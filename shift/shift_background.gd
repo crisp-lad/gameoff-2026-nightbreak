@@ -1,12 +1,12 @@
 ## The game area's background: a grass field (its material's shader, e.g.
-## grass_blades.gdshader) colored with `base_color`, tinted towards the current
+## grass_sketch.gdshader) colored with `base_color`, tinted towards the current
 ## shift's color (Shift.COLORS). The shader reads that color as the drawn rect's
 ## COLOR, so the grass fades with the shift like a plain color would. Shows
 ## `base_color` until the starting shift is announced. Lives in the shift token
 ## scene's Underlay layer, so it draws below the board. Its material is
-## grass_material.tres, which ShaderWarmup also draws on the main menu;
-## grass_highlighter_material.tres (marker strokes) and
-## grass_sketch_material.tres (pencil sketch) are hand-drawn variants that can
+## grass_sketch_material.tres (pencil sketch), which ShaderWarmup also draws on
+## the main menu; grass_material.tres (blades) and
+## grass_highlighter_material.tres (marker strokes) are variants that can
 ## replace it.
 class_name ShiftBackground extends ShiftTint
 
