@@ -11,14 +11,14 @@
 ##   change, and neither side's cards do anything random.
 ## - Where the player places a creature in the row doesn't matter, and every
 ##   modifier and instance comes when any creature will do.
-## - The monster deals 2 damage in the day, which Dawn Sentry's Frail
+## - The monster deals 2 damage in the day, which Darkling's Frail
 ##   lowers to 1 for the rest of the fight, and 1 at night. Each of its
 ##   attacks deals at least 1, so the player's leftmost creature loses a
-##   life every round: Dawn Sentry is hit in the first round and dies in
-##   the second, so the player sees a creature take damage and die. Ogre
+##   life every round: Darkling is hit in the first round and dies in
+##   the second, so the player sees a creature take damage and die. Witchling
 ##   (3 life) then lasts until the fifth round, and the card left in hand
 ##   after the discard is a creature, so there is always a creature for the
-##   cards that go on one, whether the player keeps Ogre held back or lets
+##   cards that go on one, whether the player keeps Witchling held back or lets
 ##   it attack. The monster is weak enough (5 life) that the player can't
 ##   lose playing the cards the steps ask for; tests/test_tutorial.gd plays
 ##   the fight through both ways and checks it is won.
@@ -78,38 +78,38 @@ static func steps() -> Array[TutorialStep]:
 				+ " night, and every card works differently in each. The number is the round.") \
 				.at(Target.SHIFT_TOKEN, Place.BOTTOM),
 		TutorialStep.new(Trigger.TURN_STARTED, "Your first card",
-				"You drew Dawn Sentry, a creature card. A card's top row is for the day, its bottom row"
+				"You drew Darkling, a creature card. A card's top row is for the day, its bottom row"
 				+ " for the night. In the day the top stat, with the sword, is the damage it deals,"
 				+ " and the bottom one, with the shield, is its armor, which lowers the damage of each"
 				+ " attack on it. At night they swap. The heart is its life.", PLAYER) \
 				.at(Target.HAND, Place.TOP),
 		TutorialStep.new(Trigger.NEXT, "Abilities",
 				"Next to each stat is that shift's ability. The top one works in the day, the bottom"
-				+ " one at night. %s Dawn Sentry to read it in detail. The panels beside it explain"
+				+ " one at night. %s Darkling to read it in detail. The panels beside it explain"
 				% long_press + " every keyword and icon on it.") \
 				.until(Trigger.CARD_VIEWED).at(Target.HAND, Place.TOP),
 		TutorialStep.new(Trigger.VIEWER_CLOSED, "Your first move",
 				"You can read any card this way: in your hand, in play, or in a card pile by %s it." % clicking
-				+ " Now drag Dawn Sentry into your row.") \
+				+ " Now drag Darkling into your row.") \
 				.allow([PLAY]).until(Trigger.CARD_PLAYED).at(Target.HAND, Place.TOP),
 		TutorialStep.new(Trigger.CARD_PLAYED, "In play",
-				"Dawn Sentry's day ability is now on. Its hits make the target Frail, which lowers"
+				"Darkling's day ability is now on. Its hits make the target Frail, which lowers"
 				+ " its damage in the day. End your turn. Each of your creatures attacks the"
 				+ " monster.") \
 				.allow([END_TURN]).until(Trigger.TURN_ENDED, PLAYER).at(Target.END_TURN, Place.TOP),
 		TutorialStep.new(Trigger.TURN_STARTED, "Combat",
-				"Dawn Sentry hit the monster for 1. Its 2 damage less the monster's 1 armor. Its"
+				"Darkling hit the monster for 1. Its 2 damage less the monster's 1 armor. Its"
 				+ " Frail also lowered the monster's damage in the day from 2 to 1, for the rest of"
 				+ " the fight.\n\nNow the monster attacks your leftmost creature.", Side.Type.MONSTER) \
 				.at(Target.MONSTER_CARD, Place.BOTTOM).shown_after(0.0),
 		TutorialStep.new(Trigger.HIT, "Taking hits",
-				"The monster hit Dawn Sentry for 1. Its 1 damage is less than Dawn Sentry's 2"
+				"The monster hit Darkling for 1. Its 1 damage is less than Darkling's 2"
 				+ " armor, but a hit always deals at least 1. Damage stays and cards don't heal"
-				+ " between turns, so Dawn Sentry has 1 life left.", PLAYER) \
+				+ " between turns, so Darkling has 1 life left.", PLAYER) \
 				.at(Target.PLAYER_ROW, Place.TOP),
 		TutorialStep.new(Trigger.SHIFTED, "Night falls",
 				"The round is over, and the game shifts to night. Now the bottom stats deal damage"
-				+ " and the top ones are armor, and the night abilities take over. Dawn Sentry"
+				+ " and the top ones are armor, and the night abilities take over. Darkling"
 				+ " flashed as its Pierce turned on, which ignores some of the target's armor.",
 				Shift.Type.NIGHT) \
 				.at(Target.SHIFT_TOKEN, Place.BOTTOM),
@@ -123,18 +123,18 @@ static func steps() -> Array[TutorialStep]:
 				+ " back to the attacker. End your turn.") \
 				.allow([END_TURN]).until(Trigger.TURN_ENDED, PLAYER).at(Target.END_TURN, Place.TOP),
 		TutorialStep.new(Trigger.KILLED, "Fallen",
-				"The monster hit Dawn Sentry again, and its life ran out. It died, and went to your"
+				"The monster hit Darkling again, and its life ran out. It died, and went to your"
 				+ " discard pile with Whetstone. Whetstone's thorns still hit the monster back for"
 				+ " 1 first.", PLAYER) \
 				.at(Target.DISCARD_PILE, Place.TOP),
 		# --- Round 3, day: a new creature ---
 		TutorialStep.new(Trigger.TURN_STARTED, "Your row",
-				"Another creature card, Ogre, to take Dawn Sentry's place. The monster always attacks"
+				"Another creature card, Witchling, to take Darkling's place. The monster always attacks"
 				+ " your leftmost creature, and damage past that creature's life goes on to the next"
 				+ " one. Where you put your creatures decides who takes the hits.", PLAYER) \
 				.allow([PLAY]).until(Trigger.CARD_PLAYED).at(Target.PLAYER_ROW, Place.TOP),
 		TutorialStep.new(Trigger.CARD_PLAYED, "Brittle",
-				"Ogre's hits make the target Brittle in the day, which lowers its armor. End your"
+				"Witchling's hits make the target Brittle in the day, which lowers its armor. End your"
 				+ " turn.") \
 				.allow([END_TURN]).until(Trigger.TURN_ENDED, PLAYER).at(Target.END_TURN, Place.TOP),
 		# --- Round 4, night: an instance that shifts ---
