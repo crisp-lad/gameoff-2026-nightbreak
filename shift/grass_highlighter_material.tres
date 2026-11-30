@@ -1,0 +1,20 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://13rcqm46h61r"]
+
+[ext_resource type="Shader" uid="uid://bcaur80fjqnmr" path="res://shift/grass_highlighter.gdshader" id="1_grass"]
+
+[resource]
+shader = ExtResource("1_grass")
+shader_parameter/cell_size = 30.0
+shader_parameter/blade_length = 23.0
+shader_parameter/blade_width = 8.0
+shader_parameter/taper = 0.45
+shader_parameter/sway = 0.3
+shader_parameter/clumping = 0.0
+shader_parameter/ink = 0.3
+shader_parameter/pooling = 0.6
+shader_parameter/root_fade_length = 0.4
+shader_parameter/hue_variation = 0.15
+shader_parameter/saturation_variation = 0.3
+shader_parameter/wobble = 0.8
+shader_parameter/paper = 0.95
+shader_parameter/frame_rate = 8.0

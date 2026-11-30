@@ -1,6 +1,7 @@
-// Grass background, prototype A: a dense lawn of single blades seen from
-// above, each swaying in a wind that rolls across the field. Colored from the
-// drawn color (COLOR), which ShiftBackground fades with the shift.
+// Grass background: a dense lawn of single blades seen from above, each
+// swaying in a wind that rolls across the field. Colored from the drawn color
+// (COLOR), which ShiftBackground fades with the shift.
+// grass_highlighter.gdshader is a variant drawn as thick marker strokes.
 shader_type canvas_item;
 
 #include "res://shift/grass.gdshaderinc"
@@ -8,11 +9,22 @@ shader_type canvas_item;
 // Pixels per cell; each cell grows BLADES_PER_CELL blades.
 uniform float cell_size = 18.0;
 uniform float blade_length = 17.0;
+// How much blade heights differ: 0 all reach blade_length, 1 some are
+// barely there.
+uniform float height_variation : hint_range(0.0, 1.0) = 0.35;
 uniform float blade_width = 3.5;
 // Radians the wind bends a blade.
 uniform float sway = 0.35;
+// How much each cell's blades bunch together into a tuft, 0 (even) to 1.
+uniform float clumping : hint_range(0.0, 1.0) = 0.0;
 // How much lighter or darker blades are than the ground, 0 to 1.
 uniform float contrast = 0.25;
+// Share of a blade's length, from the root, over which it fades into the
+// ground, so its base is the ground's color.
+uniform float root_fade_length = 0.5;
+// Most each blade's hue is turned (radians) and its saturation scaled.
+uniform float hue_variation = 0.15;
+uniform float saturation_variation = 0.3;
 
 const int BLADES_PER_CELL = 3;
 
@@ -31,18 +43,17 @@ void fragment() {
 		for (int x = -1; x <= 1; x++) {
 			vec2 c = cell + vec2(float(x), float(y));
 			for (int k = 0; k < BLADES_PER_CELL; k++) {
-				vec2 seed = c + float(k) * 31.7;
-				vec2 h = hash22(seed);
-				vec2 root = (c + h) * cell_size;
-				float wind = sin(TIME * 1.4 - root.x * 0.008 + root.y * 0.003)
-						* (0.5 + 0.5 * value_noise(root * 0.004 + TIME * 0.2));
-				float angle = (hash12(seed + 5.3) - 0.5) * 0.9 + wind * sway;
-				vec2 dir = vec2(sin(angle), -cos(angle));
-				float len = blade_length * (0.65 + 0.35 * h.y);
+				vec2 seed, root, dir;
+				float len;
+				if (!place_blade(c, k, cell_size, blade_length, height_variation, sway, clumping, TIME, seed, root, dir, len)) {
+					continue;
+				}
 				float t;
-				float cover = blade(pos, root, dir, len, blade_width, t);
+				float cover = coverage(blade_distance(pos, root, dir, len, blade_width, 1.0, t))
+						* root_fade(t, root_fade_length);
 				float shade = 0.85 + contrast * (t * 1.2 + (hash12(seed + 9.1) - 0.5));
-				col = mix(col, base * shade, cover);
+				vec3 blade_col = vary_color(base * shade, seed, hue_variation, saturation_variation);
+				col = mix(col, blade_col, cover);
 			}
 		}
 	}

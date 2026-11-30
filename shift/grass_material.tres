@@ -1,11 +1,15 @@
-[gd_resource type="ShaderMaterial" format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://bp4gv6l75mqrk"]
 
 [ext_resource type="Shader" uid="uid://robiuyismo5j" path="res://shift/grass_blades.gdshader" id="1_grass"]
 
 [resource]
 shader = ExtResource("1_grass")
-shader_parameter/cell_size = 18.0
-shader_parameter/blade_length = 17.0
-shader_parameter/blade_width = 3.5
+shader_parameter/cell_size = 26.13
+shader_parameter/blade_length = 36.64
+shader_parameter/blade_width = 4.615
 shader_parameter/sway = 0.35
-shader_parameter/contrast = 0.25
+shader_parameter/clumping = 0.542000025745
+shader_parameter/contrast = 0.45
+shader_parameter/root_fade_length = 0.5
+shader_parameter/hue_variation = 0.15
+shader_parameter/saturation_variation = 0.3
