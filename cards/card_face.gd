@@ -94,10 +94,10 @@ const DEFAULT_ARTS : Dictionary[CardData.Type, Texture2D] = {
 ## the highlight borders use.
 const RARITY_COLORS : Dictionary[CardData.Rarity, Color] = {
 	CardData.Rarity.COMMON: Color(0.6, 0.6, 0.6),
-	CardData.Rarity.UNCOMMON: Color(0.45, 0.85, 1.0),
-	CardData.Rarity.RARE: Color(0.75, 0.4, 1.0),
-	CardData.Rarity.LEGENDARY: Color(1.0, 0.55, 0.1),
-	CardData.Rarity.BOSS: Color(0.9, 0.1, 0.25),
+	CardData.Rarity.UNCOMMON: Color("2F5FBF"),
+	CardData.Rarity.RARE: Color("b158a8ff"),
+	CardData.Rarity.LEGENDARY: Color("e78f4aff"),
+	CardData.Rarity.BOSS: Color("9E1B32"),
 }
 ## A used-up card (Card.is_used_up()), or one set Card.greyed_out, is
 ## greyed out: its background and art tint (grey, so the art loses its
