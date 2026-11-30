@@ -14,6 +14,7 @@ script = ExtResource("3_ab")
 [resource]
 script = ExtResource("1_data")
 display_name = "Spirit Jar"
+rarity = 1
 art = ExtResource("1_jhaiq")
 life = 3
 day_stat = 4
