@@ -82,6 +82,34 @@ const HIGHLIGHT_GLOW_COLOR := Color(GOLD, 0.18)
 const HIGHLIGHT_GLOW_MIN := 0
 const HIGHLIGHT_GLOW_MAX := 8
 const HIGHLIGHT_GLOW_PERIOD := 1.6
+## The color each icon is tinted (icon_color()), by its file. The icons cut
+## from the hand-drawn sheet (tools/slice_icons.gd) are white with a dark
+## outline, so the game gives each its color here: the tint multiplies the
+## white and leaves the outline dark. An icon with no entry shows its own
+## colors (the skull and the eye are white on purpose; the arrow, modifier and
+## instance icons are colored SVGs). Each status keeps its color on its
+## on-hit icon, and damage and armor on their stat badges.
+const ICON_COLORS : Dictionary[String, Color] = {
+	"res://assets/icons/sun.png": Color("ffd700"),
+	"res://assets/icons/sun_token.png": Color("ffd700"),
+	"res://assets/icons/moon.png": Color("dfe6ff"),
+	"res://assets/icons/moon_token.png": Color("dfe6ff"),
+	"res://assets/icons/damage.png": Color("dfe3ec"),
+	"res://assets/icons/damage_badge.png": Color("dfe3ec"),
+	"res://assets/icons/armor.png": Color("7fb0e0"),
+	"res://assets/icons/armor_badge.png": Color("7fb0e0"),
+	"res://assets/icons/life.png": Color("e04050"),
+	"res://assets/icons/thorns.png": Color("c8874a"),
+	"res://assets/icons/pierce.png": Color("e0b030"),
+	"res://assets/icons/poison.png": Color("7cc04a"),
+	"res://assets/icons/poison_hit.png": Color("7cc04a"),
+	"res://assets/icons/brittle.png": Color("e04040"),
+	"res://assets/icons/brittle_hit.png": Color("e04040"),
+	"res://assets/icons/frail.png": Color("c090e0"),
+	"res://assets/icons/frail_hit.png": Color("c090e0"),
+	"res://assets/icons/hold.png": Color("e04040"),
+	"res://assets/icons/creature.png": Color("f4ecd8"),
+}
 
 static var _applied := false
 static var _phone_applied := false
@@ -134,6 +162,16 @@ static func pulse(node: Node, set_glow: Callable, min_size: int, max_size: int, 
 	var tween := node.create_tween().set_loops()
 	tween.tween_method(set_glow, min_size, max_size, period / 2.0).set_trans(Tween.TRANS_SINE)
 	tween.tween_method(set_glow, max_size, min_size, period / 2.0).set_trans(Tween.TRANS_SINE)
+
+## The color the icon at `path` is tinted (ICON_COLORS), white for one that
+## keeps its own colors.
+static func icon_color(path: String) -> Color:
+	return ICON_COLORS.get(path, Color.WHITE) as Color
+
+## Tints `item`, which shows `texture`, in that icon's color (icon_color()).
+## Sets self_modulate, so its modulate stays free for fading it.
+static func tint_icon(item: CanvasItem, texture: Texture2D) -> void:
+	item.self_modulate = icon_color(texture.resource_path)
 
 ## `window`'s rect on screen as drawn, with its frame and title bar: its
 ## position and size leave them out. The frame is the window's embedded

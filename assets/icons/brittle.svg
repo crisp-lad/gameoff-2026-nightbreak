@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 128 128">
-  <!-- A cracked shield: the card is brittle in this shift, each stack lowers its armor by 1. -->
-  <path d="M64 8 L 112 26 Q 114 84 64 120 Q 14 84 16 26 Z"
-      fill="#b03a3a" stroke="#1e1a14" stroke-width="8" stroke-linejoin="round"/>
-  <path d="M58 18 L 72 42 L 50 60 L 76 80 L 56 98 L 64 114" fill="none"
-      stroke="#1e1a14" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
-</svg>

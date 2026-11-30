@@ -7,14 +7,14 @@
 ## labels.
 class_name CardOverlay extends Control
 
-## The monster's skull, as on its last life.
-const SKULL_ICON : Texture2D = preload("res://assets/cards/monster_card_last_life.svg")
-const EYE_ICON : Texture2D = preload("res://assets/icons/eye.svg")
+## A skull: the creature is expected to die.
+const SKULL_ICON : Texture2D = preload("res://assets/icons/skull.png")
+const EYE_ICON : Texture2D = preload("res://assets/icons/eye.png")
 ## The width of SKULL_ICON and EYE_ICON, as a fraction of the card's, so they
 ## scale with the card on a phone.
 const FORECAST_ICON_WIDTH := 0.6
 ## A crossed-out sword: the creature won't attack.
-const HOLD_ICON : Texture2D = preload("res://assets/icons/hold.svg")
+const HOLD_ICON : Texture2D = preload("res://assets/icons/hold.png")
 ## The width of HOLD_ICON, as a fraction of the card's.
 const HOLD_ICON_WIDTH := 0.45
 
@@ -42,6 +42,7 @@ func _add_icon(icon_name: String, texture: Texture2D, width_fraction: float) -> 
 	var icon := TextureRect.new()
 	icon.name = icon_name
 	icon.texture = texture
+	UiTheme.tint_icon(icon, texture)
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE

@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 128 128">
-  <!-- A bramble of thorns: the card has thorns in this shift, each attack that damages it deals that much damage back to the attacker. -->
-  <path d="M64 6 L 75 38 L 105 23 L 90 53 L 122 64 L 90 75 L 105 105 L 75 90 L 64 122 L 53 90 L 23 105 L 38 75 L 6 64 L 38 53 L 23 23 L 53 38 Z"
-      fill="#c8874a" stroke="#1e1a14" stroke-width="8" stroke-linejoin="round"/>
-  <circle cx="64" cy="64" r="12" fill="#1e1a14"/>
-</svg>

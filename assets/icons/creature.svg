@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
-  <!-- Three claw slashes. -->
-  <g fill="#f4ecd8" stroke="#1e1a14" stroke-width="4" stroke-linejoin="round">
-    <path d="M38 10 Q 12 56 18 112 Q 34 60 54 18 Z"/>
-    <path d="M70 10 Q 44 58 50 118 Q 66 62 86 18 Z"/>
-    <path d="M102 14 Q 78 58 82 112 Q 98 62 116 22 Z"/>
-  </g>
-</svg>

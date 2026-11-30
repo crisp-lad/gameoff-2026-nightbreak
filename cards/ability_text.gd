@@ -16,7 +16,8 @@
 ## - Every icon in text is a token: a description, a keyword's name and a
 ##   face icon's name all write "{name}", never an image path or BBCode, so
 ##   tools can print it as a word and one icon is never drawn two ways.
-## - A new icon gets its file in assets/icons and its token in TOKEN_ICONS.
+## - A new icon gets its file in assets/icons (tools/slice_icons.gd), its
+##   color in UiTheme.ICON_COLORS and its token in TOKEN_ICONS.
 ##   An icon the card face also shows (damage, life, armor, thorns, poison,
 ##   brittle, frail, their on-hit icons, pierce) uses
 ##   the face's file, so the explanation shows what the player sees.
@@ -63,21 +64,21 @@ const THORNS_TEXT := "Each attack on it deals that much damage back to the attac
 ## (card.tscn); damage and armor are the shapes of its stat badges, which draw
 ## them larger in their own files (StatBadge.DAMAGE_ICON, ARMOR_ICON).
 const TOKEN_ICONS : Dictionary[String, String] = {
-	"day": "res://assets/icons/sun.svg",
-	"night": "res://assets/icons/moon.svg",
+	"day": "res://assets/icons/sun.png",
+	"night": "res://assets/icons/moon.png",
 	"sides": "res://assets/icons/arrow_sides.svg",
 	"all": "res://assets/icons/arrow_all.svg",
-	"damage": "res://assets/icons/damage.svg",
-	"life": "res://assets/icons/life.svg",
-	"armor": "res://assets/icons/armor.svg",
-	"brittle": "res://assets/icons/brittle.svg",
-	"frail": "res://assets/icons/frail.svg",
-	"thorns": "res://assets/icons/thorns.svg",
-	"poison": "res://assets/icons/poison.svg",
-	"poison_hit": "res://assets/icons/poison_hit.svg",
-	"brittle_hit": "res://assets/icons/brittle_hit.svg",
-	"frail_hit": "res://assets/icons/frail_hit.svg",
-	"pierce": "res://assets/icons/pierce.svg",
+	"damage": "res://assets/icons/damage.png",
+	"life": "res://assets/icons/life.png",
+	"armor": "res://assets/icons/armor.png",
+	"brittle": "res://assets/icons/brittle.png",
+	"frail": "res://assets/icons/frail.png",
+	"thorns": "res://assets/icons/thorns.png",
+	"poison": "res://assets/icons/poison.png",
+	"poison_hit": "res://assets/icons/poison_hit.png",
+	"brittle_hit": "res://assets/icons/brittle_hit.png",
+	"frail_hit": "res://assets/icons/frail_hit.png",
+	"pierce": "res://assets/icons/pierce.png",
 }
 ## Each keyword the card viewer explains below an ability's sentence
 ## (Ability.get_explanation(), get_keywords()): the pattern that finds it in
@@ -226,9 +227,11 @@ static func get_face_text(icon: FaceIcon, icon_size := ICON_SIZE) -> String:
 static func _explain(name: String, text: String) -> String:
 	return "[color=#%s]%s[/color]\n%s" % [UiTheme.GOLD.to_html(false), name, text]
 
-# The icon at `path`, `size` tall, as BBCode.
+# The icon at `path`, `size` tall and tinted its color (UiTheme.icon_color()),
+# as BBCode.
 static func _icon(path: String, size: int) -> String:
-	return "[img=%dx%d]%s[/img]" % [size, size, path]
+	return "[img width=%d height=%d color=#%s]%s[/img]" % [size, size,
+			UiTheme.icon_color(path).to_html(false), path]
 
 # `text` with each known token replaced by `replacement(token)`.
 static func _replace_tokens(text: String, replacement: Callable) -> String:

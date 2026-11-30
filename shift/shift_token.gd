@@ -161,6 +161,7 @@ func _announce(shift: Shift.Type) -> void:
 
 func _update_icon() -> void:
 	_icon.texture = day_icon if shift_type == Shift.Type.DAY else night_icon
+	UiTheme.tint_icon(_icon, _icon.texture)
 
 # Pulses only while `pulsing` and animations are on; at rest otherwise.
 func _update_pulse() -> void:

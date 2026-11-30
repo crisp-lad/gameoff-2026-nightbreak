@@ -6,23 +6,27 @@
 ##
 ## The number is centred on a point INSET in from both edges at the corner,
 ## so the badge hangs about half off the card. The badge is the stat's icon
-## itself (CardFace sets it to DAMAGE_ICON or ARMOR_ICON), drawn at its own
-## size, never scaled, with the point the number centres on (ICON_FACES: the
-## sword's blade, the shield's middle) there. A card with no shift its
+## itself (CardFace sets it to DAMAGE_ICON or ARMOR_ICON), drawn at
+## ICON_SCALE of its file's size, with the point the number centres on
+## (ICON_FACES: the disc behind the sword, the shield's middle) there. A card with no shift its
 ## ability triggers for shows no icon (CardFace._has_current_shift()), and
 ## the badge draws a circle in the shift's colors (FILL_COLORS,
 ## BORDER_COLORS) in its place. The badge ignores the mouse, like the labels.
 class_name StatBadge extends Control
 
 ## The stat's icons: the shift that triggers deals damage, the other one is
-## the card's armor then (Card.get_damage(), Card.get_armor()). Drawn for the
-## badge at the size they show.
-const DAMAGE_ICON : Texture2D = preload("res://assets/icons/damage_badge.svg")
-const ARMOR_ICON : Texture2D = preload("res://assets/icons/armor_badge.svg")
-## Where on each icon the number centres.
+## the card's armor then (Card.get_damage(), Card.get_armor()). Cut for the
+## badge (tools/slice_icons.gd) at twice the size they show, so they stay
+## sharp on a card zoomed in the card viewer.
+const DAMAGE_ICON : Texture2D = preload("res://assets/icons/damage_badge.png")
+const ARMOR_ICON : Texture2D = preload("res://assets/icons/armor_badge.png")
+## The size the icons show at, as a fraction of their files'.
+const ICON_SCALE := 0.5
+## Where on each icon, as shown, the number centres: the middle of the
+## icon's solid area, where the number reads.
 const ICON_FACES : Dictionary[Texture2D, Vector2] = {
-	DAMAGE_ICON: Vector2(26.0, 37.0),
-	ARMOR_ICON: Vector2(26.0, 26.0),
+	DAMAGE_ICON: Vector2(22.75, 27.25),
+	ARMOR_ICON: Vector2(21.25, 26.25),
 }
 ## How far in from both edges the number's centre is.
 const INSET := 14.0
@@ -62,7 +66,7 @@ static func get_overhang(top_left: bool) -> Vector2:
 	var reach := Vector2.ONE * (CIRCLE_SIZE / 2.0 - INSET)
 	for icon : Texture2D in ICON_FACES:
 		var face := ICON_FACES[icon]
-		var past := face if top_left else icon.get_size() - face
+		var past := face if top_left else icon.get_size() * ICON_SCALE - face
 		reach = reach.max(past - Vector2.ONE * INSET)
 	return reach
 
@@ -77,7 +81,7 @@ func place(card_size: Vector2) -> Rect2:
 	_stat.position = point - _stat.size / 2.0
 	visible = _stat.visible and not _icon.visible
 	if _icon.visible:
-		_icon.size = _icon.texture.get_size()
+		_icon.size = _icon.texture.get_size() * ICON_SCALE
 		_icon.position = point - ICON_FACES[_icon.texture]
 		return Rect2(_icon.position, _icon.size)
 	size = Vector2.ONE * CIRCLE_SIZE

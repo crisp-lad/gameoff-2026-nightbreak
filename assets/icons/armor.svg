@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 128 128">
-  <!-- A shield: the card has armor in this shift, each attack on it deals
-       that much less damage. The same shape as the stat badge's
-       armor_badge.svg, at text size. -->
-  <path d="M64 6 L117 24 Q119 92 64 124 Q9 92 11 24 Z"
-      fill="#7fb0e0" stroke="#1e1a14" stroke-width="8" stroke-linejoin="round"/>
-</svg>

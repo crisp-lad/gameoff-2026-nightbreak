@@ -89,8 +89,8 @@ const COMBAT_LOG_TEXT := "Combat Log"
 const COMBAT_LOG_ACTION := &"combat_log"
 ## The Fight Boss button's look: dark blood red per state, a border and a
 ## pulsing glow in the BOSS rarity's border color (CardFace.RARITY_COLORS),
-## bone-white outlined letters and the red-eyed horned skull of a monster's
-## last life. It is larger than the other buttons: BOSS_FONT_SCALE times the
+## bone-white outlined letters and the forecast's skull
+## (CardOverlay.SKULL_ICON). It is larger than the other buttons: BOSS_FONT_SCALE times the
 ## theme's font size and BOSS_EXTRA_PADDING more than the theme's padding on
 ## each side (so it stays tall enough to tap on a phone).
 const BOSS_BUTTON_COLORS : Dictionary[StringName, Color] = {
@@ -106,7 +106,7 @@ const BOSS_FONT_SCALE := 1.3
 const BOSS_EXTRA_PADDING := Vector2(16.0, 6.0)
 const BOSS_BORDER_WIDTH := 3
 const BOSS_CORNER_RADIUS := 6
-const BOSS_ICON : Texture2D = preload("res://assets/cards/monster_card_last_life.svg")
+const BOSS_ICON := CardOverlay.SKULL_ICON
 ## The icon's width, in multiples of the button's font size.
 const BOSS_ICON_SCALE := 1.5
 ## The glow grows from BOSS_GLOW_MIN to BOSS_GLOW_MAX pixels and back every

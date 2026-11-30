@@ -79,7 +79,7 @@ const MONSTER_STARTING_COLOR := Color(0.6, 0.14, 0.14)
 ## Icon for each card type, shown in the card type's explanation
 ## (AbilityText).
 const TYPE_ICONS : Dictionary[CardData.Type, Texture2D] = {
-	CardData.Type.CREATURE: preload("res://assets/icons/creature.svg"),
+	CardData.Type.CREATURE: preload("res://assets/icons/creature.png"),
 	CardData.Type.MODIFIER: preload("res://assets/icons/modifier.svg"),
 	CardData.Type.INSTANCE: preload("res://assets/icons/instance.svg"),
 }
@@ -219,6 +219,7 @@ func _ready() -> void:
 	_art.material = art_material
 	_overlay = CardOverlay.new(_card.size)
 	add_child(_overlay)
+	UiTheme.tint_icon(_life_icon, _life_icon.texture)
 
 # --- Face ---
 
@@ -373,6 +374,7 @@ func _update_shift_labels(shift: Shift.Type, nodes: ShiftNodes) -> void:
 	stat_label.visible = revealed and data != null and data.has_stats()
 	stat_icon.visible = stat_label.visible and _has_current_shift()
 	stat_icon.texture = StatBadge.ARMOR_ICON if inactive else StatBadge.DAMAGE_ICON
+	UiTheme.tint_icon(stat_icon, stat_icon.texture)
 	var alpha := INACTIVE_SHIFT_ALPHA if inactive else 1.0
 	var stats := _shown_stats()
 	var amounts := _get_amounts(shift)
@@ -668,7 +670,9 @@ class ShiftNodes extends RefCounted:
 		for entry in AMOUNT_ROW:
 			var node_name := prefix + (entry["node"] as String)
 			amounts.append(face.get_node(node_name) as Label)
-			amount_icons.append(face.get_node(node_name + "Icon") as TextureRect)
+			var icon := face.get_node(node_name + "Icon") as TextureRect
+			UiTheme.tint_icon(icon, icon.texture)
+			amount_icons.append(icon)
 		ability = face.get_node(prefix + "Ability") as RichTextLabel
 		ability_rect = Rect2(ability.position, ability.size)
 		var column : Array[Control] = []

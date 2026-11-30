@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://y0j10nsc311u"]
 
 [ext_resource type="Script" uid="uid://bemsvry1rapf3" path="res://shift/shift_token.gd" id="1_aehrj"]
-[ext_resource type="Texture2D" uid="uid://c1qlhjckn1t5" path="res://assets/icons/sun.svg" id="2_sun"]
-[ext_resource type="Texture2D" uid="uid://d2uemhqrnr8di" path="res://assets/icons/moon.svg" id="3_moon"]
+[ext_resource type="Texture2D" uid="uid://cknv7rm7ijgt0" path="res://assets/icons/sun_token.png" id="2_sun"]
+[ext_resource type="Texture2D" uid="uid://drqo6pohiexa3" path="res://assets/icons/moon_token.png" id="3_moon"]
 [ext_resource type="Script" uid="uid://bny0xha5elj13" path="res://shift/shift_border.gd" id="4_qhh0m"]
 [ext_resource type="Material" uid="uid://dvobu47ouaoxt" path="res://shift/grass_sketch_material.tres" id="4_yvua7"]
 [ext_resource type="Script" uid="uid://cwaff5tyxbbrb" path="res://shift/shift_background.gd" id="5_shbg"]
@@ -13,6 +13,7 @@ day_icon = ExtResource("2_sun")
 night_icon = ExtResource("3_moon")
 
 [node name="Icon" type="Sprite2D" parent="." unique_id=1821154541]
+scale = Vector2(0.5, 0.5)
 texture = ExtResource("2_sun")
 
 [node name="Underlay" type="CanvasLayer" parent="." unique_id=468893541]
