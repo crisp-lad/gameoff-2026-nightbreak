@@ -1,4 +1,5 @@
-// Tints a card's art in its type's colour (CardFace), for card_motion.gdshader:
+// Tints a card's art in its type's colour (CardFace), for card_motion.gdshader
+// (and the main menu's background, menu_background.gdshader):
 // only the art's own copy of that shader sets tint_color; the card's material,
 // which its text and icons draw with, leaves it transparent, and they are
 // drawn unchanged.

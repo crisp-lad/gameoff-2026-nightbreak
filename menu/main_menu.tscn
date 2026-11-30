@@ -3,6 +3,17 @@
 [ext_resource type="Script" uid="uid://c3hey8ovlf6k1" path="res://menu/main_menu.gd" id="1_menu"]
 [ext_resource type="Script" uid="uid://3weingcqxduv" path="res://menu/options_dialog.gd" id="2_opts"]
 [ext_resource type="FontFile" uid="uid://0hbb8u8nqhum" path="res://assets/fonts/title/PirataOne-Regular.ttf" id="3_title"]
+[ext_resource type="Texture2D" uid="uid://b1cxfm3rh7gtv" path="res://assets/backgrounds/background.png" id="4_bg"]
+[ext_resource type="Shader" uid="uid://bft2w75l2vti8" path="res://menu/menu_background.gdshader" id="5_bgshader"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_bg"]
+shader = ExtResource("5_bgshader")
+shader_parameter/tint_color = Color(0.14, 0.16, 0.25, 1)
+shader_parameter/invert = false
+shader_parameter/tint_strength = 0.8
+shader_parameter/tint_start = 0.25
+shader_parameter/tint_full = 0.8
+shader_parameter/max_dimming = 0.0
 
 [node name="MainMenu" type="Control" unique_id=432497849 node_paths=PackedStringArray("continue_button", "new_game_button", "tutorial_button", "gallery_button", "options_button", "credits_button", "options_dialog", "new_game_dialog", "tutorial_dialog")]
 layout_mode = 3
@@ -22,7 +33,8 @@ options_dialog = NodePath("OptionsDialog")
 new_game_dialog = NodePath("NewGameDialog")
 tutorial_dialog = NodePath("TutorialDialog")
 
-[node name="Background" type="ColorRect" parent="." unique_id=2107228562]
+[node name="Background" type="TextureRect" parent="." unique_id=2107228562]
+material = SubResource("ShaderMaterial_bg")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -30,7 +42,9 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.05, 0.06, 0.1, 1)
+texture = ExtResource("4_bg")
+expand_mode = 1
+stretch_mode = 6
 
 [node name="Title" type="Label" parent="." unique_id=1337348516]
 layout_mode = 1
@@ -75,7 +89,7 @@ text = "New Game"
 layout_mode = 2
 text = "Tutorial"
 
-[node name="GalleryButton" type="Button" parent="Buttons"]
+[node name="GalleryButton" type="Button" parent="Buttons" unique_id=1742742985]
 layout_mode = 2
 text = "Card Gallery"
 
